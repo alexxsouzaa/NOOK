@@ -309,7 +309,7 @@ export default function NovaMedicaoScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <TopBar title="Nova medição" />
+        <TopBar title="Nova medição" onBack={() => router.navigate(`/(app)/aquarium/${id}`)} />
 
         <ScrollView
           contentContainerStyle={styles.content}

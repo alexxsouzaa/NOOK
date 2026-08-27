@@ -229,7 +229,7 @@ export default function AquariumDetailScreen() {
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Voltar"
-            onPress={() => router.back()}
+            onPress={() => router.navigate('/(app)/aquariums')}
             style={[styles.heroBtn, { backgroundColor: 'rgba(255,255,255,0.25)', left: 16 }]}
           >
             <ArrowLeft size={22} color="#FFFFFF" />
