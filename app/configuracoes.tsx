@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '../src/components/ui/Screen';
@@ -6,6 +6,7 @@ import { TopBar } from '../src/components/ui/TopBar';
 import { Text } from '../src/components/ui/Text';
 import { Toggle } from '../src/components/ui/Toggle';
 import { useTheme } from '../src/theme/ThemeContext';
+import { useSettings } from '../src/hooks/useSettings';
 import {
   Moon,
   Bell,
@@ -13,28 +14,13 @@ import {
   Droplets,
   Sliders,
   Ruler,
-  Shield,
-  Download,
   Info,
   ChevronRight,
 } from 'lucide-react-native';
 
-interface SettingsState {
-  alertParams: boolean;
-  taskReminders: boolean;
-  measurementReminder: boolean;
-}
-
 export default function ConfiguracoesScreen() {
   const { colors, isDark, toggleTheme } = useTheme();
-  const [settings, setSettings] = useState<SettingsState>({
-    alertParams: true,
-    taskReminders: true,
-    measurementReminder: false,
-  });
-
-  const set = (key: keyof SettingsState) => (value: boolean) =>
-    setSettings((prev) => ({ ...prev, [key]: value }));
+  const { settings, update } = useSettings();
 
   const renderSectionLabel = (label: string) => (
     <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
@@ -72,8 +58,7 @@ export default function ConfiguracoesScreen() {
     iconBg: string,
     label: string,
     desc: string | undefined,
-    onPress: () => void,
-    value?: string
+    onPress: () => void
   ) => (
     <TouchableOpacity
       key={key}
@@ -93,16 +78,9 @@ export default function ConfiguracoesScreen() {
           </Text>
         )}
       </View>
-      {value ? (
-        <Text variant="bodySmall" color={colors.textMuted}>
-          {value}
-        </Text>
-      ) : null}
       <ChevronRight size={16} color={colors.textMuted} />
     </TouchableOpacity>
   );
-
-  const rowBase = styles.section;
 
   return (
     <Screen padding={false}>
@@ -111,7 +89,7 @@ export default function ConfiguracoesScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.group}>
           {renderSectionLabel('Aparência')}
-          <View style={[rowBase, { borderColor: colors.border }]}>
+          <View style={[styles.section, { borderColor: colors.border }]}>
             {renderRow(
               'theme',
               <Moon size={16} color={isDark ? colors.primary : colors.primaryDark} />,
@@ -129,14 +107,18 @@ export default function ConfiguracoesScreen() {
 
         <View style={styles.group}>
           {renderSectionLabel('Notificações')}
-          <View style={[rowBase, { borderColor: colors.border }]}>
+          <View style={[styles.section, { borderColor: colors.border }]}>
             {renderRow(
               'notif-params',
               <Bell size={16} color={colors.warning} />,
               colors.warningBg,
               'Alertas de parâmetros',
-              'Receber alertas quando parâmetros estiverem fora da faixa',
-              <Toggle value={settings.alertParams} onValueChange={set('alertParams')} />
+              'Mostrar alertas quando parâmetros saírem da faixa',
+              <Toggle
+                value={settings.alertParams}
+                onValueChange={(v) => update({ alertParams: v })}
+                accessibilityLabel="Alertas de parâmetros"
+              />
             )}
             {renderRow(
               'notif-tasks',
@@ -144,7 +126,11 @@ export default function ConfiguracoesScreen() {
               colors.infoBg,
               'Lembretes de tarefas',
               'Notificar sobre rotinas pendentes',
-              <Toggle value={settings.taskReminders} onValueChange={set('taskReminders')} />
+              <Toggle
+                value={settings.taskReminders}
+                onValueChange={(v) => update({ taskReminders: v })}
+                accessibilityLabel="Lembretes de tarefas"
+              />
             )}
             {renderRow(
               'notif-measure',
@@ -154,7 +140,8 @@ export default function ConfiguracoesScreen() {
               'Lembrar de registrar medições diárias',
               <Toggle
                 value={settings.measurementReminder}
-                onValueChange={set('measurementReminder')}
+                onValueChange={(v) => update({ measurementReminder: v })}
+                accessibilityLabel="Lembrete de medição"
               />
             )}
           </View>
@@ -162,7 +149,7 @@ export default function ConfiguracoesScreen() {
 
         <View style={styles.group}>
           {renderSectionLabel('Parâmetros')}
-          <View style={[rowBase, { borderColor: colors.border }]}>
+          <View style={[styles.section, { borderColor: colors.border }]}>
             {renderNavRow(
               'limites',
               <Sliders size={16} color={colors.success} />,
@@ -175,40 +162,43 @@ export default function ConfiguracoesScreen() {
               'unidades',
               <Ruler size={16} color={colors.textSecondary} />,
               colors.surfaceSecondary,
-              'Unidades de medida',
-              'Celsius / Fahrenheit, ppm / mg/L',
-              <Text variant="bodySmall" color={colors.textMuted}>
-                °C · ppm
-              </Text>
+              'Unidade de temperatura',
+              'Como a temperatura é exibida no app',
+              <View style={[styles.segment, { borderColor: colors.border }]}>
+                {(['celsius', 'fahrenheit'] as const).map((u) => {
+                  const active = settings.temperatureUnit === u;
+                  return (
+                    <TouchableOpacity
+                      key={u}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                      onPress={() => update({ temperatureUnit: u })}
+                      style={[styles.segmentBtn, active && { backgroundColor: colors.primaryDark }]}
+                    >
+                      <Text
+                        variant="caption"
+                        color={active ? '#FFFFFF' : colors.textSecondary}
+                        style={{ fontWeight: active ? '600' : '400' }}
+                      >
+                        {u === 'celsius' ? '°C' : '°F'}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             )}
           </View>
         </View>
 
         <View style={styles.group}>
           {renderSectionLabel('Conta')}
-          <View style={[rowBase, { borderColor: colors.border }]}>
-            {renderNavRow(
-              'privacidade',
-              <Shield size={16} color={colors.info} />,
-              colors.infoBg,
-              'Privacidade',
-              undefined,
-              () => {}
-            )}
-            {renderNavRow(
-              'exportar',
-              <Download size={16} color={colors.success} />,
-              colors.successBg,
-              'Exportar dados',
-              undefined,
-              () => {}
-            )}
+          <View style={[styles.section, { borderColor: colors.border }]}>
             {renderRow(
               'sobre',
               <Info size={16} color={colors.textSecondary} />,
               colors.surfaceSecondary,
               'Sobre',
-              'AquaMonitor v1.0.0',
+              'AquaMonitor',
               <Text variant="bodySmall" color={colors.textMuted}>
                 v1.0.0
               </Text>
@@ -257,5 +247,19 @@ const styles = StyleSheet.create({
   },
   itemText: {
     flex: 1,
+  },
+  segment: {
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 2,
+    gap: 2,
+  },
+  segmentBtn: {
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderRadius: 6,
+    alignItems: 'center',
+    minWidth: 44,
   },
 });

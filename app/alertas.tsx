@@ -11,6 +11,7 @@ import { EmptyState } from '../src/components/ui/EmptyState';
 import { useTheme } from '../src/theme/ThemeContext';
 import { useAquariums } from '../src/hooks/useAquariums';
 import { useRealAlerts, RealAlert } from '../src/hooks/useRealAlerts';
+import { useSettings } from '../src/hooks/useSettings';
 import { AlertTriangle, XCircle, CheckCircle, BellRing, Plus } from 'lucide-react-native';
 
 function formatRelative(dateStr: string): string {
@@ -55,6 +56,7 @@ export default function AlertasScreen() {
   const { colors, isDark } = useTheme();
   const { data: aquariums, isLoading: loadingAquariums } = useAquariums();
   const { alerts, done } = useRealAlerts();
+  const { settings } = useSettings();
   const [ackKeys, setAckKeys] = useState<string[]>([]);
 
   const isAcked = (a: RealAlert) => ackKeys.includes(alertKey(a));
@@ -170,6 +172,19 @@ export default function AlertasScreen() {
       <Screen padding={false}>
         <TopBar title="Alertas" />
         <AlertsSkeleton />
+      </Screen>
+    );
+  }
+
+  if (!settings.alertParams) {
+    return (
+      <Screen padding={false}>
+        <TopBar title="Alertas" />
+        <EmptyState
+          icon={<BellRing size={40} color={colors.textMuted} />}
+          title="Alertas desativados"
+          message="Ative os alertas de parâmetros em Configurações para ver as notificações por aqui."
+        />
       </Screen>
     );
   }

@@ -19,6 +19,11 @@ import { useTheme } from '~/theme/ThemeContext';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useMeasurements } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
+import { useSettings } from '~/hooks/useSettings';
+import {
+  formatTemperature,
+  temperatureUnitLabel,
+} from '~/services/repositories/settingsRepository';
 import { evaluateAllParameters } from '~/utils/parameterRules';
 import { Aquarium, AquariumType } from '~/types/aquarium';
 import { Measurement, ParameterStatus, ParameterLimits } from '~/types/measurement';
@@ -84,10 +89,12 @@ function coverGradient(
 function ParamChip({
   label,
   value,
+  unit,
   status,
 }: {
   label: string;
   value?: number;
+  unit: string;
   status: ParameterStatus | undefined;
 }) {
   const { colors } = useTheme();
@@ -105,11 +112,9 @@ function ParamChip({
         >
           {value === undefined ? '—' : String(value)}
         </RNText>
-        {value !== undefined && (
-          <RNText style={[styles.paramUnit, { color: colors.textMuted }]}>
-            {label === 'Temp' ? '°C' : label === 'pH' ? '' : 'ppm'}
-          </RNText>
-        )}
+        {value !== undefined && unit ? (
+          <RNText style={[styles.paramUnit, { color: colors.textMuted }]}>{unit}</RNText>
+        ) : null}
       </View>
     </View>
   );
@@ -117,9 +122,16 @@ function ParamChip({
 
 function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: () => void }) {
   const { colors } = useTheme();
+  const { settings } = useSettings();
   const { data: latestMeasurements } = useMeasurements(aquarium.id, 1);
   const effectiveLimits = useEffectiveLimits(aquarium.id);
   const latest = latestMeasurements?.[0] ?? null;
+
+  const unit = temperatureUnitLabel(settings.temperatureUnit);
+  const tempDisplay =
+    latest?.temperature != null
+      ? Number(formatTemperature(latest.temperature, settings.temperatureUnit))
+      : undefined;
 
   const statuses = latest ? evaluateAllParameters(latest, effectiveLimits) : null;
   const overall = evaluateOverall(latest, effectiveLimits);
@@ -168,9 +180,9 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
         </RNText>
 
         <View style={styles.params}>
-          <ParamChip label="Temp" value={latest?.temperature} status={statuses?.temperature} />
-          <ParamChip label="pH" value={latest?.ph} status={statuses?.ph} />
-          <ParamChip label="NH3" value={latest?.ammonia} status={statuses?.ammonia} />
+          <ParamChip label="Temp" value={tempDisplay} unit={unit} status={statuses?.temperature} />
+          <ParamChip label="pH" value={latest?.ph} unit="" status={statuses?.ph} />
+          <ParamChip label="NH3" value={latest?.ammonia} unit="ppm" status={statuses?.ammonia} />
         </View>
       </View>
 

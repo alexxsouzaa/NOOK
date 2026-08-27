@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 import { colors, ColorTheme } from './colors';
+import { getSettings, saveSettings } from '../services/repositories/settingsRepository';
 
 type ThemeContextType = {
   isDark: boolean;
@@ -16,10 +17,23 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const systemColorScheme = useColorScheme();
-  const [isDark, setIsDark] = useState(systemColorScheme === 'dark');
-  const currentIsDark = systemColorScheme !== null ? systemColorScheme === 'dark' : isDark;
+  // null = seguir o sistema
+  const [override, setOverride] = useState<boolean | null>(null);
 
-  const toggleTheme = () => setIsDark((prev) => !prev);
+  useEffect(() => {
+    getSettings()
+      .then((s) => setOverride(s.darkMode))
+      .catch(() => {});
+  }, []);
+
+  const currentIsDark = override === null ? systemColorScheme === 'dark' : override;
+
+  const toggleTheme = () => {
+    const base = override === null ? systemColorScheme === 'dark' : override;
+    const next = !base;
+    setOverride(next);
+    saveSettings({ darkMode: next }).catch(() => {});
+  };
 
   return (
     <ThemeContext.Provider

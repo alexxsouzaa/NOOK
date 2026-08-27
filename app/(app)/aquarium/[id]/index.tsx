@@ -13,6 +13,11 @@ import { useTheme } from '~/theme/ThemeContext';
 import { useAquarium } from '~/hooks/useAquariums';
 import { useMeasurements } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
+import { useSettings } from '~/hooks/useSettings';
+import {
+  formatTemperature,
+  temperatureUnitLabel,
+} from '~/services/repositories/settingsRepository';
 import { evaluateAllParameters } from '~/utils/parameterRules';
 import { AquariumType } from '~/types/aquarium';
 import { Measurement, ParameterLimits, ParameterStatus } from '~/types/measurement';
@@ -156,6 +161,7 @@ export default function AquariumDetailScreen() {
   const { data: aquarium, isLoading, error, refetch } = useAquarium(id || '');
   const { data: measurements } = useMeasurements(id!, 5);
   const effectiveLimits = useEffectiveLimits(id!);
+  const { settings } = useSettings();
   const [tab, setTab] = useState<Tab>('params');
 
   if (isLoading) {
@@ -305,15 +311,23 @@ export default function AquariumDetailScreen() {
         {tab === 'params' && (
           <View style={styles.section}>
             <View style={styles.paramsGrid}>
-              {paramsData.map((p) => (
-                <MetricCard
-                  key={p.key}
-                  label={p.label}
-                  value={(latest as unknown as Record<string, number | undefined>)?.[p.key]}
-                  unit={p.unit}
-                  status={statuses?.[p.key]}
-                />
-              ))}
+              {paramsData.map((p) => {
+                const isTemp = p.key === 'temperature';
+                const value = isTemp
+                  ? latest?.temperature != null
+                    ? Number(formatTemperature(latest.temperature, settings.temperatureUnit))
+                    : undefined
+                  : (latest as unknown as Record<string, number | undefined>)?.[p.key];
+                return (
+                  <MetricCard
+                    key={p.key}
+                    label={p.label}
+                    value={value}
+                    unit={isTemp ? temperatureUnitLabel(settings.temperatureUnit) : p.unit}
+                    status={statuses?.[p.key]}
+                  />
+                );
+              })}
             </View>
           </View>
         )}

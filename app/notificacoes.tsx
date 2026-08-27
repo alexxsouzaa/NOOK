@@ -10,6 +10,7 @@ import { useTheme } from '../src/theme/ThemeContext';
 import { useAquariums } from '../src/hooks/useAquariums';
 import { useRealAlerts } from '../src/hooks/useRealAlerts';
 import { useRotinas } from '../src/hooks/useRotinas';
+import { useSettings } from '../src/hooks/useSettings';
 import { CheckCheck, AlertTriangle, Info, CheckCircle, BellRing } from 'lucide-react-native';
 
 type Kind = 'parametro' | 'rotina';
@@ -64,6 +65,7 @@ export default function NotificacoesScreen() {
   const { data: aquariums, isLoading: loadingAquariums } = useAquariums();
   const { alerts, done } = useRealAlerts();
   const { data: routines = [] } = useRotinas();
+  const { settings } = useSettings();
   const [filter, setFilter] = useState<Filter>('Todas');
   const [readKeys, setReadKeys] = useState<string[]>([]);
 
@@ -80,20 +82,24 @@ export default function NotificacoesScreen() {
   });
 
   const raw: Omit<Notif, 'read'>[] = [
-    ...alerts.map((a) => ({
-      key: `parametro:${a.aquariumId}:${a.parameter}`,
-      type: 'parametro' as Kind,
-      title: `${a.parameter} em alerta`,
-      desc: `${a.aquarium}: ${a.value}${a.unit} (${a.limitText})`,
-      time: formatRelative(a.at),
-    })),
-    ...dueRoutines.map((r) => ({
-      key: `rotina:${r.id}`,
-      type: 'rotina' as Kind,
-      title: r.name,
-      desc: `${r.aquarium} · ${r.frequency}`,
-      time: 'Hoje',
-    })),
+    ...(settings.alertParams
+      ? alerts.map((a) => ({
+          key: `parametro:${a.aquariumId}:${a.parameter}`,
+          type: 'parametro' as Kind,
+          title: `${a.parameter} em alerta`,
+          desc: `${a.aquarium}: ${a.value}${a.unit} (${a.limitText})`,
+          time: formatRelative(a.at),
+        }))
+      : []),
+    ...(settings.taskReminders
+      ? dueRoutines.map((r) => ({
+          key: `rotina:${r.id}`,
+          type: 'rotina' as Kind,
+          title: r.name,
+          desc: `${r.aquarium} · ${r.frequency}`,
+          time: 'Hoje',
+        }))
+      : []),
   ];
 
   const notifications: Notif[] = raw.map((n) => ({ ...n, read: readKeys.includes(n.key) }));
