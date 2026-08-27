@@ -1,0 +1,437 @@
+import React, { useState } from 'react';
+import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
+import { Screen } from '~/components/ui/Screen';
+import { TopBar } from '~/components/ui/TopBar';
+import { Text } from '~/components/ui/Text';
+import { Input } from '~/components/ui/Input';
+import { Button } from '~/components/ui/Button';
+import { Alert } from '~/components/ui/Alert';
+import { Skeleton } from '~/components/ui/Skeleton';
+import { EmptyState } from '~/components/ui/EmptyState';
+import { useTheme } from '~/theme/ThemeContext';
+import { defaultParameterLimits } from '~/types/measurement';
+import { useAquariums } from '~/hooks/useAquariums';
+import { useAquariumLimits, useSaveAquariumLimits } from '~/hooks/useParameterLimits';
+import { ParameterLimitsOverrides } from '~/services/repositories/parameterLimitsRepository';
+import {
+  Thermometer,
+  FlaskConical,
+  Droplets,
+  Waves,
+  TestTubes,
+  Save,
+  RotateCcw,
+  CheckCircle2,
+  Fish,
+  LucideIcon,
+} from 'lucide-react-native';
+
+type FieldRow = { min: string; max: string };
+type FormState = Record<string, FieldRow>;
+
+const paramMeta: Record<string, { label: string; unit: string; icon: LucideIcon; hint: string }> = {
+  temperature: {
+    label: 'Temperatura',
+    unit: '°C',
+    hint: 'Faixa ideal para a maioria dos peixes',
+    icon: Thermometer,
+  },
+  ph: { label: 'pH', unit: '', hint: 'Acidez / alcalinidade', icon: FlaskConical },
+  ammonia: { label: 'Amônia', unit: 'ppm', hint: 'Tóxico em níveis elevados', icon: Droplets },
+  nitrite: { label: 'Nitrito', unit: 'ppm', hint: 'Intermediário do ciclo', icon: Waves },
+  nitrate: { label: 'Nitrato', unit: 'ppm', hint: 'Nutriente · controle por trocas', icon: Waves },
+  kh: { label: 'KH', unit: 'dKH', hint: 'Dureza carbonatada', icon: TestTubes },
+  gh: { label: 'GH', unit: 'dGH', hint: 'Dureza geral', icon: TestTubes },
+  tds: { label: 'TDS', unit: 'ppm', hint: 'Sólidos dissolvidos', icon: Waves },
+};
+
+function defaultRange(key: string): FieldRow {
+  const l = defaultParameterLimits[key] ?? { min: 0, max: 0 };
+  return {
+    min: String(l.warningMin !== undefined ? l.warningMin : l.min),
+    max: String(l.warningMax !== undefined ? l.warningMax : l.max),
+  };
+}
+
+function initWithSaved(saved: ParameterLimitsOverrides): FormState {
+  const out: FormState = {};
+  for (const key of Object.keys(defaultParameterLimits)) {
+    const base = defaultRange(key);
+    const override = saved[key];
+    out[key] = {
+      min: override?.idealMin !== undefined ? String(override.idealMin) : base.min,
+      max: override?.idealMax !== undefined ? String(override.idealMax) : base.max,
+    };
+  }
+  return out;
+}
+
+function LimitsSkeleton() {
+  const { colors } = useTheme();
+  return (
+    <View style={{ padding: 16, gap: 12 }}>
+      <Skeleton width="85%" height={14} borderRadius={6} />
+      {Array.from({ length: 4 }).map((_, i) => (
+        <View
+          key={i}
+          style={{
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: colors.border,
+            padding: 14,
+            gap: 12,
+          }}
+        >
+          <Skeleton width="45%" height={16} borderRadius={6} />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Skeleton width="45%" height={48} borderRadius={8} />
+            <Skeleton width="10%" height={48} borderRadius={8} />
+            <Skeleton width="45%" height={48} borderRadius={8} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function LimitsFormBody({
+  saved,
+  saveMutation,
+}: {
+  saved: ParameterLimitsOverrides;
+  saveMutation: ReturnType<typeof useSaveAquariumLimits>;
+}) {
+  const { colors } = useTheme();
+  const [form, setForm] = useState<FormState>(() => initWithSaved(saved));
+  const [error, setError] = useState<string | null>(null);
+  const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
+
+  const setField = (key: string, field: 'min' | 'max', value: string) => {
+    setError(null);
+    setErrorKey(null);
+    setSuccess(false);
+    setForm((prev) => ({ ...prev, [key]: { ...prev[key], [field]: value } }));
+  };
+
+  const buildOverrides = (): {
+    overrides: ParameterLimitsOverrides;
+    error: string | null;
+    errorKey: string | null;
+  } => {
+    const overrides: ParameterLimitsOverrides = {};
+    for (const key of Object.keys(defaultParameterLimits)) {
+      const entry = form[key];
+      if (!entry) continue;
+      const meta = paramMeta[key];
+      const minNum = entry.min.trim() === '' ? null : Number(entry.min);
+      const maxNum = entry.max.trim() === '' ? null : Number(entry.max);
+
+      if (minNum !== null && isNaN(minNum)) {
+        return { overrides, error: `${meta.label}: valor mínimo inválido.`, errorKey: key };
+      }
+      if (maxNum !== null && isNaN(maxNum)) {
+        return { overrides, error: `${meta.label}: valor máximo inválido.`, errorKey: key };
+      }
+      if (minNum !== null && maxNum !== null && minNum >= maxNum) {
+        return {
+          overrides,
+          error: `${meta.label}: o mínimo deve ser menor que o máximo.`,
+          errorKey: key,
+        };
+      }
+
+      const override: ParameterLimitsOverrides[string] = {};
+      if (minNum !== null) override.idealMin = minNum;
+      if (maxNum !== null) override.idealMax = maxNum;
+      if (Object.keys(override).length > 0) overrides[key] = override;
+    }
+    return { overrides, error: null, errorKey: null };
+  };
+
+  const handleSave = async () => {
+    const { overrides, error: err, errorKey: eKey } = buildOverrides();
+    if (err) {
+      setError(err);
+      setErrorKey(eKey);
+      return;
+    }
+    try {
+      await saveMutation.mutateAsync(overrides);
+      setError(null);
+      setErrorKey(null);
+      setSuccess(true);
+    } catch {
+      setError('Não foi possível salvar os limites. Tente novamente.');
+    }
+  };
+
+  const handleReset = async () => {
+    try {
+      await saveMutation.mutateAsync({});
+      setForm(initWithSaved({}));
+      setError(null);
+      setErrorKey(null);
+      setSuccess(true);
+    } catch {
+      setError('Não foi possível restaurar os padrões.');
+    }
+  };
+
+  return (
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <Text variant="bodySmall" color={colors.textSecondary} style={styles.intro}>
+        Ajuste a faixa ideal deste aquário. Medições fora da faixa aparecem como atenção ou críticas
+        nas avaliações.
+      </Text>
+
+      {error ? (
+        <Alert
+          variant="danger"
+          title="Revise a faixa"
+          message={error}
+          style={{ marginBottom: 12 }}
+        />
+      ) : null}
+      {success ? (
+        <Alert
+          variant="success"
+          title="Limites salvos"
+          message="O novo intervalo já é usado nas avaliações deste aquário."
+          style={{ marginBottom: 12 }}
+        />
+      ) : null}
+
+      {Object.entries(paramMeta).map(([key, meta]) => {
+        const current = form[key];
+        const isError = errorKey === key;
+        return (
+          <View
+            key={key}
+            style={[
+              styles.card,
+              {
+                borderColor: isError ? colors.danger : colors.border,
+                backgroundColor: colors.surface,
+              },
+            ]}
+          >
+            <View style={styles.cardHeader}>
+              <View style={[styles.icon, { backgroundColor: colors.primarySubtle }]}>
+                <meta.icon size={18} color={colors.primaryDark} />
+              </View>
+              <View style={styles.cardInfo}>
+                <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '600' }}>
+                  {meta.label}
+                  {meta.unit ? (
+                    <Text variant="caption" color={colors.textMuted}>
+                      {'  '}
+                      {meta.unit}
+                    </Text>
+                  ) : null}
+                </Text>
+                <Text variant="caption" color={colors.textMuted}>
+                  {meta.hint}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.inputRow}>
+              <View style={{ flex: 1 }}>
+                <Input
+                  label="Ideal mín."
+                  placeholder="—"
+                  value={current.min}
+                  onChangeText={(v) => setField(key, 'min', v)}
+                  keyboardType="numeric"
+                  error={isError ? ' ' : undefined}
+                />
+              </View>
+              <Text variant="bodySmall" color={colors.textMuted} style={styles.between}>
+                até
+              </Text>
+              <View style={{ flex: 1 }}>
+                <Input
+                  label="Ideal máx."
+                  placeholder="—"
+                  value={current.max}
+                  onChangeText={(v) => setField(key, 'max', v)}
+                  keyboardType="numeric"
+                  error={isError ? ' ' : undefined}
+                />
+              </View>
+            </View>
+          </View>
+        );
+      })}
+
+      <View style={{ marginTop: 8 }}>
+        <Button
+          title="Salvar limites"
+          onPress={handleSave}
+          loading={saveMutation.isPending}
+          variant="primary"
+          size="lg"
+          icon={<Save size={18} color="#FFFFFF" />}
+          style={{ width: '100%' }}
+        />
+        <Button
+          title="Restaurar padrões"
+          onPress={handleReset}
+          variant="ghost"
+          size="md"
+          icon={<RotateCcw size={16} color={colors.primary} />}
+          style={{ marginTop: 8, width: '100%' }}
+          textStyle={{ color: colors.primary }}
+        />
+      </View>
+
+      <View style={styles.footerNote}>
+        <CheckCircle2 size={14} color={colors.textFaint} />
+        <Text variant="caption" color={colors.textFaint}>
+          Valores em branco usam o padrão original.
+        </Text>
+      </View>
+    </ScrollView>
+  );
+}
+
+function LimitsForm({ aquariumId }: { aquariumId: string }) {
+  const { data: saved, isLoading } = useAquariumLimits(aquariumId);
+  const saveMutation = useSaveAquariumLimits(aquariumId);
+  if (isLoading || saved === undefined) return <LimitsSkeleton />;
+  return <LimitsFormBody key={aquariumId} saved={saved} saveMutation={saveMutation} />;
+}
+
+export default function ParametrosScreen() {
+  const { colors } = useTheme();
+  const { data: aquariums, isLoading: loadingAquariums } = useAquariums();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const activeId = selectedId ?? aquariums?.[0]?.id ?? '';
+
+  return (
+    <Screen padding={false}>
+      <TopBar title="Limites ideais" />
+
+      {loadingAquariums ? (
+        <LimitsSkeleton />
+      ) : !aquariums || aquariums.length === 0 ? (
+        <EmptyState
+          icon={<Fish size={48} color={colors.textMuted} />}
+          title="Nenhum aquário cadastrado"
+          message="Cadastre um aquário para configurar as faixas ideais de cada parâmetro."
+          action={
+            <Button
+              title="Criar aquário"
+              onPress={() => router.push('/criar-aquario')}
+              variant="primary"
+            />
+          }
+        />
+      ) : (
+        <>
+          <View style={styles.selectorWrap}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.selector}
+            >
+              {aquariums.map((aq) => {
+                const active = aq.id === activeId;
+                return (
+                  <TouchableOpacity
+                    key={aq.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => setSelectedId(aq.id)}
+                    style={[
+                      styles.chip,
+                      {
+                        backgroundColor: active ? colors.primary : colors.surface,
+                        borderColor: active ? colors.primary : colors.border,
+                      },
+                    ]}
+                  >
+                    <Text
+                      variant="bodySmall"
+                      color={active ? '#FFFFFF' : colors.textSecondary}
+                      style={{ fontWeight: active ? '600' : '500' }}
+                    >
+                      {aq.name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+
+          <LimitsForm key={activeId} aquariumId={activeId} />
+        </>
+      )}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: {
+    padding: 16,
+    paddingBottom: 40,
+  },
+  intro: {
+    marginBottom: 16,
+    lineHeight: 20,
+  },
+  selectorWrap: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 4,
+  },
+  selector: {
+    gap: 8,
+  },
+  chip: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 9999,
+    borderWidth: 1,
+  },
+  card: {
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 14,
+    marginBottom: 12,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 10,
+  },
+  icon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardInfo: {
+    flex: 1,
+  },
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 8,
+  },
+  between: {
+    paddingBottom: 18,
+  },
+  footerNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 12,
+  },
+});
