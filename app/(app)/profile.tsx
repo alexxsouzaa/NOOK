@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { View, ScrollView, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/hooks/useAuth';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import * as measurementRepo from '../../src/services/repositories/measurementRepository';
@@ -11,7 +13,6 @@ import { evaluateAllParameters } from '../../src/utils/parameterRules';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
 import { Text } from '../../src/components/ui/Text';
-import { Heading } from '../../src/components/ui/Heading';
 import { Skeleton } from '../../src/components/ui/Skeleton';
 import { useTheme } from '../../src/theme/ThemeContext';
 import {
@@ -50,6 +51,8 @@ function ProfileSkeleton() {
 
 export default function ProfileScreen() {
   const { colors, isDark } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [scrolled, setScrolled] = useState(false);
   const { user, logout } = useAuth();
   const { data: aquariums, isLoading: loadingAquariums } = useAquariums();
   const [stats, setStats] = useState<{ measurements: number; loaded: boolean }>({
@@ -169,21 +172,26 @@ export default function ProfileScreen() {
 
   return (
     <BlurredScreen>
-      <Screen padding={false}>
-        <View style={styles.titleRow}>
-          <Heading level={2}>Perfil</Heading>
-        </View>
-
+      <Screen padding={false} safeArea={false}>
+        <StatusBar style={scrolled ? (isDark ? 'light' : 'dark') : 'light'} />
         <ScrollView
           showsVerticalScrollIndicator={false}
+          scrollEventThrottle={32}
+          onScroll={({ nativeEvent }) => {
+            const y = nativeEvent.contentOffset.y;
+            setScrolled(y > 80);
+          }}
           contentContainerStyle={{ paddingBottom: 100 }}
         >
           <LinearGradient
             colors={heroColors}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={styles.hero}
+            style={[styles.hero, { height: 150 + insets.top, paddingTop: insets.top }]}
           >
+            <View style={styles.heroHeader}>
+              <Text style={styles.heroTitle}>Perfil</Text>
+            </View>
             <Fish size={90} color="rgba(255,255,255,0.18)" style={styles.heroWatermark} />
           </LinearGradient>
 
@@ -371,10 +379,17 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  titleRow: {
+  heroHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 20,
-    paddingBottom: 12,
+    paddingTop: 14,
+  },
+  heroTitle: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: -0.01,
   },
   hero: {
     height: 150,
