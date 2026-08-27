@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../../src/hooks/useAuth';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import * as measurementRepo from '../../src/services/repositories/measurementRepository';
@@ -19,6 +20,7 @@ import {
   LogOut,
   ChevronRight,
   Calendar,
+  Pencil,
 } from 'lucide-react-native';
 
 type MenuItem = {
@@ -40,7 +42,7 @@ function formatRelative(dateStr: string): string {
 }
 
 export default function ProfileScreen() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { user, logout } = useAuth();
   const { data: aquariums, isLoading: loadingAquariums } = useAquariums();
   const [stats, setStats] = useState<{ measurements: number; loaded: boolean }>({
@@ -109,6 +111,14 @@ export default function ProfileScreen() {
     ? new Date(user.createdAt).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })
     : null;
 
+  const initials = (user?.displayName || 'U')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
+
   const statValue = (v: number) => (stats.loaded ? String(v) : '—');
 
   if (loadingAquariums || (aquariums && aquariums.length > 0 && !stats.loaded)) {
@@ -138,25 +148,44 @@ export default function ProfileScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 100 }}
         >
-          <View style={styles.header}>
-            <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
-              <User size={32} color="#FFFFFF" />
-            </View>
-            <Text variant="h3" color={colors.textPrimary}>
-              {user?.displayName || 'Usuário'}
-            </Text>
-            <Text variant="bodySmall" color={colors.textSecondary}>
-              {user?.email || ''}
-            </Text>
-            {memberSince && (
-              <View style={styles.member}>
-                <Calendar size={14} color={colors.textMuted} />
-                <Text variant="caption" color={colors.textMuted}>
-                  Membro desde {memberSince}
-                </Text>
+          <LinearGradient
+            colors={
+              isDark
+                ? (['rgba(14,165,233,0.55)', 'rgba(99,102,241,0.55)'] as const)
+                : ([colors.primary, colors.accent] as const)
+            }
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.hero}
+          >
+            <View style={styles.heroContent}>
+              <View style={styles.avatarWrap}>
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>{initials}</Text>
+                </View>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Editar perfil"
+                  onPress={() => router.push('/editar-perfil')}
+                  style={styles.avatarEdit}
+                >
+                  <Pencil size={12} color="#FFFFFF" />
+                </TouchableOpacity>
               </View>
-            )}
-          </View>
+              <Text style={styles.heroName} numberOfLines={1}>
+                {user?.displayName || 'Usuário'}
+              </Text>
+              <Text style={styles.heroEmail} numberOfLines={1}>
+                {user?.email || ''}
+              </Text>
+              {memberSince && (
+                <View style={styles.memberChip}>
+                  <Calendar size={13} color="#FFFFFF" />
+                  <Text style={styles.memberText}>Membro desde {memberSince}</Text>
+                </View>
+              )}
+            </View>
+          </LinearGradient>
 
           <View
             style={[styles.stats, { backgroundColor: colors.surface, borderColor: colors.border }]}
@@ -262,24 +291,69 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    alignItems: 'center',
-    paddingVertical: 28,
-    paddingHorizontal: 16,
-  },
-  avatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+  hero: {
+    height: 210,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  heroContent: {
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingTop: 8,
+  },
+  avatarWrap: {
+    width: 88,
+    height: 88,
     marginBottom: 12,
   },
-  member: {
+  avatar: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: 'rgba(255,255,255,0.25)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    color: '#FFFFFF',
+    fontSize: 32,
+    fontWeight: '700',
+  },
+  avatarEdit: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroName: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: '700',
+    letterSpacing: -0.01,
+  },
+  heroEmail: {
+    color: 'rgba(255,255,255,0.85)',
+    fontSize: 14,
+    marginTop: 2,
+  },
+  memberChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 8,
+    gap: 5,
+    backgroundColor: 'rgba(0,0,0,0.28)',
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    marginTop: 12,
+  },
+  memberText: {
+    color: '#FFFFFF',
+    fontSize: 12,
   },
   stats: {
     flexDirection: 'row',
@@ -287,6 +361,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
     marginHorizontal: 16,
+    marginTop: 16,
   },
   stat: {
     flex: 1,
