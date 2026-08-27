@@ -4,6 +4,7 @@ import { Screen } from '../src/components/ui/Screen';
 import { TopBar } from '../src/components/ui/TopBar';
 import { Text } from '../src/components/ui/Text';
 import { Badge } from '../src/components/ui/Badge';
+import { EmptyState } from '../src/components/ui/EmptyState';
 import { useTheme } from '../src/theme/ThemeContext';
 import { CheckCheck, AlertTriangle, Info, CheckCircle, BellRing } from 'lucide-react-native';
 
@@ -130,15 +131,15 @@ export default function NotificacoesScreen() {
         ))}
       </ScrollView>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
-        {visible.length === 0 ? (
-          <View style={styles.empty}>
-            <Text variant="body" color={colors.textMuted}>
-              Nenhuma notificação
-            </Text>
-          </View>
-        ) : (
-          visible.map((n) => (
+      {visible.length === 0 ? (
+        <EmptyState
+          icon={<BellRing size={40} color={colors.textMuted} />}
+          title="Nenhuma notificação"
+          message="Você está em dia. Alertas e lembretes aparecem aqui."
+        />
+      ) : (
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
+          {visible.map((n) => (
             <TouchableOpacity
               key={n.id}
               accessibilityRole="button"
@@ -176,9 +177,9 @@ export default function NotificacoesScreen() {
               </View>
               {!n.read && <View style={[styles.unreadDot, { backgroundColor: colors.primary }]} />}
             </TouchableOpacity>
-          ))
-        )}
-      </ScrollView>
+          ))}
+        </ScrollView>
+      )}
 
       {unreadCount > 0 && (
         <View style={styles.footer}>
@@ -236,10 +237,6 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     marginTop: 6,
     flexShrink: 0,
-  },
-  empty: {
-    paddingVertical: 56,
-    alignItems: 'center',
   },
   footer: {
     padding: 16,

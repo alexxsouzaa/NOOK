@@ -4,6 +4,7 @@ import { Screen } from '../src/components/ui/Screen';
 import { TopBar } from '../src/components/ui/TopBar';
 import { Text } from '../src/components/ui/Text';
 import { Badge } from '../src/components/ui/Badge';
+import { EmptyState } from '../src/components/ui/EmptyState';
 import { useTheme } from '../src/theme/ThemeContext';
 import { AlertTriangle, XCircle, CheckCircle, Thermometer } from 'lucide-react-native';
 
@@ -143,32 +144,40 @@ export default function AlertasScreen() {
     <Screen padding={false}>
       <TopBar title="Alertas" />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <View style={styles.section}>
-          <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
-            Ativos ({active.length})
-          </Text>
-          {active.length === 0 ? (
-            <View style={styles.empty}>
-              <Thermometer size={28} color={colors.textMuted} />
-              <Text variant="bodySmall" color={colors.textMuted} style={{ marginTop: 8 }}>
-                Nenhum alerta ativo
-              </Text>
-            </View>
-          ) : (
-            active.map(renderAlert)
-          )}
-        </View>
-
-        {resolved.length > 0 && (
+      {alerts.length === 0 ? (
+        <EmptyState
+          icon={<AlertTriangle size={40} color={colors.textMuted} />}
+          title="Nenhum alerta"
+          message="Quando um parâmetro sair da faixa ideal, os alertas aparecem aqui."
+        />
+      ) : (
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
           <View style={styles.section}>
             <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
-              Reconhecidos ({resolved.length})
+              Ativos ({active.length})
             </Text>
-            {resolved.map(renderAlert)}
+            {active.length === 0 ? (
+              <View style={styles.empty}>
+                <Thermometer size={28} color={colors.textMuted} />
+                <Text variant="bodySmall" color={colors.textMuted} style={{ marginTop: 8 }}>
+                  Nenhum alerta ativo
+                </Text>
+              </View>
+            ) : (
+              active.map(renderAlert)
+            )}
           </View>
-        )}
-      </ScrollView>
+
+          {resolved.length > 0 && (
+            <View style={styles.section}>
+              <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
+                Reconhecidos ({resolved.length})
+              </Text>
+              {resolved.map(renderAlert)}
+            </View>
+          )}
+        </ScrollView>
+      )}
     </Screen>
   );
 }
@@ -183,8 +192,8 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.06,
+    textTransform: 'none',
+    letterSpacing: 0,
     marginBottom: 8,
   },
   card: {
