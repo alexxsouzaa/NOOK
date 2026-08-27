@@ -193,7 +193,6 @@ export default function ProfileScreen() {
               {
                 backgroundColor: colors.surface,
                 borderColor: colors.border,
-                shadowColor: colors.textPrimary,
               },
             ]}
           >
@@ -304,7 +303,6 @@ export default function ProfileScreen() {
                 {
                   backgroundColor: colors.surface,
                   borderColor: colors.border,
-                  shadowColor: colors.textPrimary,
                 },
               ]}
             >
@@ -343,7 +341,6 @@ export default function ProfileScreen() {
                 {
                   backgroundColor: colors.surface,
                   borderColor: colors.border,
-                  shadowColor: colors.textPrimary,
                 },
               ]}
             >
@@ -396,10 +393,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 8,
     alignItems: 'center',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 4,
   },
   avatarWrap: {
     width: 72,
@@ -515,10 +508,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     overflow: 'hidden',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
   },
   menuItem: {
     flexDirection: 'row',
