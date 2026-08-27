@@ -12,6 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Screen } from '~/components/ui/Screen';
 import { BlurredScreen } from '~/components/navigation/blurTarget';
 import { Text } from '~/components/ui/Text';
+import { Heading } from '~/components/ui/Heading';
 import { Button } from '~/components/ui/Button';
 import { Skeleton } from '~/components/ui/Skeleton';
 import { useTheme } from '~/theme/ThemeContext';
@@ -29,8 +30,6 @@ import {
   Check,
   AlertTriangle,
   XCircle,
-  Sun,
-  Moon,
 } from 'lucide-react-native';
 
 const TYPE_LABEL: Record<AquariumType, string> = {
@@ -219,7 +218,7 @@ function CardSkeleton() {
 }
 
 export default function AquariumsScreen() {
-  const { colors, isDark, toggleTheme } = useTheme();
+  const { colors } = useTheme();
   const { data: aquariums, isLoading, isRefetching, refetch } = useAquariums();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -239,25 +238,11 @@ export default function AquariumsScreen() {
   const header = (
     <View style={styles.header}>
       <View style={styles.headerText}>
-        <Text variant="h4" color={colors.textPrimary}>
-          Aquários
-        </Text>
+        <Heading level={2}>Aquários</Heading>
         <Text variant="caption" color={colors.textMuted} style={{ marginTop: 4 }}>
           {subtitle}
         </Text>
       </View>
-      <TouchableOpacity
-        accessibilityRole="button"
-        accessibilityLabel={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
-        onPress={toggleTheme}
-        style={[styles.themeBtn, { backgroundColor: colors.surfaceSecondary }]}
-      >
-        {isDark ? (
-          <Sun size={18} color={colors.textSecondary} />
-        ) : (
-          <Moon size={18} color={colors.textSecondary} />
-        )}
-      </TouchableOpacity>
     </View>
   );
 
@@ -301,7 +286,7 @@ export default function AquariumsScreen() {
 
   return (
     <BlurredScreen>
-      <Screen>
+      <Screen padding={false}>
         {header}
         {isLoading ? (
           <View style={styles.list}>
@@ -342,23 +327,12 @@ export default function AquariumsScreen() {
 
 const styles = StyleSheet.create({
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingTop: 20,
     paddingBottom: 12,
   },
   headerText: {
     minWidth: 0,
-    flex: 1,
-  },
-  themeBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   list: {
     paddingHorizontal: 16,
