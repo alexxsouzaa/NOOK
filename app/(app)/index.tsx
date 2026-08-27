@@ -901,7 +901,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingTop: 24,
   },
   headerLeft: {
@@ -969,7 +969,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 20,
     marginTop: 16,
-    marginHorizontal: 20,
+    marginHorizontal: 16,
   },
   evalTop: {
     flexDirection: 'row',
@@ -1023,7 +1023,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     marginTop: 12,
-    marginHorizontal: 20,
+    marginHorizontal: 16,
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
@@ -1039,7 +1039,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 12,
     marginTop: 16,
-    marginHorizontal: 20,
+    marginHorizontal: 16,
   },
   paramCard: {
     flexBasis: '46%',
@@ -1066,7 +1066,7 @@ const styles = StyleSheet.create({
   },
   section: {
     marginTop: 28,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -1079,8 +1079,8 @@ const styles = StyleSheet.create({
     letterSpacing: -0.01,
   },
   quickRow: {
-    marginHorizontal: -20,
-    paddingHorizontal: 20,
+    marginHorizontal: -16,
+    paddingHorizontal: 16,
     flexGrow: 0,
   },
   quickCard: {
@@ -1176,7 +1176,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   sheetTitle: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingVertical: 10,
   },
   sheetBody: {

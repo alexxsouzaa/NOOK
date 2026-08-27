@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '../src/components/ui/Screen';
 import { TopBar } from '../src/components/ui/TopBar';
@@ -8,7 +8,7 @@ import { Input } from '../src/components/ui/Input';
 import { Button } from '../src/components/ui/Button';
 import { useTheme } from '../src/theme/ThemeContext';
 import { useAuth } from '../src/hooks/useAuth';
-import { User, Camera, Save } from 'lucide-react-native';
+import { User, Save } from 'lucide-react-native';
 
 export default function EditarPerfilScreen() {
   const { colors } = useTheme();
@@ -37,27 +37,9 @@ export default function EditarPerfilScreen() {
         contentContainerStyle={styles.content}
       >
         <View style={styles.avatar}>
-          <View style={[styles.avatarWrap, { backgroundColor: 'transparent' }]}>
-            <View style={[styles.avatarCircle, { backgroundColor: colors.primary }]}>
-              <User size={36} color="#FFFFFF" />
-            </View>
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Alterar foto"
-              onPress={() => {}}
-              style={[
-                styles.cameraBtn,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
-              <Camera size={14} color={colors.textSecondary} />
-            </TouchableOpacity>
+          <View style={[styles.avatarCircle, { backgroundColor: colors.primary }]}>
+            <User size={36} color="#FFFFFF" />
           </View>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Alterar foto">
-            <Text variant="bodySmall" color={colors.primary} style={{ marginTop: 10 }}>
-              Alterar foto
-            </Text>
-          </TouchableOpacity>
         </View>
 
         <View style={[styles.section, { borderColor: colors.border }]}>
@@ -90,7 +72,7 @@ export default function EditarPerfilScreen() {
             label="Nova senha"
             value={newPassword}
             onChangeText={setNewPassword}
-            placeholder="Mínimo de caracteres"
+            placeholder="Mínimo 6 caracteres"
             secureTextEntry
           />
         </View>
@@ -102,7 +84,7 @@ export default function EditarPerfilScreen() {
           variant="primary"
           size="lg"
           icon={<Save size={18} color="#FFFFFF" />}
-          style={{ marginTop: 8 }}
+          style={{ marginTop: 8, width: '100%' }}
         />
       </ScrollView>
     </Screen>
@@ -118,27 +100,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 16,
   },
-  avatarWrap: {
-    width: 84,
-    height: 84,
-  },
   avatarCircle: {
     width: 84,
     height: 84,
     borderRadius: 42,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  cameraBtn: {
-    position: 'absolute',
-    right: -4,
-    bottom: -4,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
   },
   section: {
     borderRadius: 12,

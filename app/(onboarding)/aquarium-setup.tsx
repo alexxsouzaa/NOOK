@@ -96,7 +96,7 @@ export default function AquariumSetupScreen() {
             loading={createAquarium.isPending}
             variant="primary"
             size="lg"
-            style={{ marginTop: 16 }}
+            style={{ marginTop: 16, width: '100%' }}
           />
 
           <Button

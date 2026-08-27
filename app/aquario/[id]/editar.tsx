@@ -171,6 +171,7 @@ function AquarioForm({ aquarium, aquariumId }: { aquarium: Aquarium; aquariumId:
             variant="primary"
             size="lg"
             icon={<Save size={18} color="#FFFFFF" />}
+            style={{ width: '100%' }}
           />
 
           <TouchableOpacity

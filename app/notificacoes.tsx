@@ -4,70 +4,101 @@ import { Screen } from '../src/components/ui/Screen';
 import { TopBar } from '../src/components/ui/TopBar';
 import { Text } from '../src/components/ui/Text';
 import { Badge } from '../src/components/ui/Badge';
+import { Skeleton } from '../src/components/ui/Skeleton';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { useTheme } from '../src/theme/ThemeContext';
+import { useAquariums } from '../src/hooks/useAquariums';
+import { useRealAlerts } from '../src/hooks/useRealAlerts';
+import { useRotinas } from '../src/hooks/useRotinas';
 import { CheckCheck, AlertTriangle, Info, CheckCircle, BellRing } from 'lucide-react-native';
 
-type NotificationItem = {
-  id: number;
-  type: 'parametro' | 'rotina' | 'manutencao' | 'sistema';
+type Kind = 'parametro' | 'rotina';
+type Filter = 'Todas' | 'Alertas' | 'Lembretes' | 'Sistema';
+
+type Notif = {
+  key: string;
+  type: Kind;
   title: string;
   desc: string;
   time: string;
   read: boolean;
 };
 
-type Filter = 'Todas' | 'Alertas' | 'Lembretes' | 'Sistema';
+function formatRelative(dateStr: string): string {
+  const d = new Date(dateStr);
+  const diffHours = Math.floor((new Date().getTime() - d.getTime()) / 3600000);
+  if (diffHours < 1) return 'Agora';
+  if (diffHours < 24) return `há ${diffHours}h`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays === 1) return 'Ontem';
+  return `há ${diffDays}d`;
+}
 
-const initialNotifications: NotificationItem[] = [
-  {
-    id: 1,
-    type: 'parametro',
-    title: 'Temperatura acima do limite',
-    desc: 'Aquário Marinho: 25.8°C (limite: 25.5°C)',
-    time: 'Há 2h',
-    read: false,
-  },
-  {
-    id: 2,
-    type: 'rotina',
-    title: 'Troca de água prevista para hoje',
-    desc: 'Aquário Nature',
-    time: 'Há 4h',
-    read: false,
-  },
-  {
-    id: 3,
-    type: 'manutencao',
-    title: 'Filtro precisa de limpeza',
-    desc: 'Última limpeza: há 14 dias',
-    time: 'Ontem',
-    read: true,
-  },
-  {
-    id: 4,
-    type: 'sistema',
-    title: 'Dados sincronizados',
-    desc: 'Todas as medições foram salvas',
-    time: 'Ontem',
-    read: true,
-  },
-];
+function NotifSkeleton() {
+  const { colors } = useTheme();
+  return (
+    <View style={{ padding: 16, gap: 12 }}>
+      {Array.from({ length: 4 }).map((_, i) => (
+        <View
+          key={i}
+          style={{
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: colors.border,
+            padding: 14,
+            gap: 8,
+          }}
+        >
+          <Skeleton width="55%" height={14} borderRadius={6} />
+          <Skeleton width="80%" height={12} borderRadius={6} />
+        </View>
+      ))}
+    </View>
+  );
+}
 
 const filters: Filter[] = ['Todas', 'Alertas', 'Lembretes', 'Sistema'];
 
-const filterForType = {
-  parametro: 'Alertas',
-  manutencao: 'Alertas',
-  rotina: 'Lembretes',
-  sistema: 'Sistema',
-} as const;
-
 export default function NotificacoesScreen() {
   const { colors } = useTheme();
-  const [notifications, setNotifications] = useState(initialNotifications);
+  const { data: aquariums, isLoading: loadingAquariums } = useAquariums();
+  const { alerts, done } = useRealAlerts();
+  const { data: routines = [] } = useRotinas();
   const [filter, setFilter] = useState<Filter>('Todas');
+  const [readKeys, setReadKeys] = useState<string[]>([]);
 
+  // Rotinas pendentes com vencimento para hoje
+  const today = new Date();
+  const dueRoutines = routines.filter((r) => {
+    if (r.status === 'concluida') return false;
+    const d = new Date(r.nextDate);
+    return (
+      d.getFullYear() === today.getFullYear() &&
+      d.getMonth() === today.getMonth() &&
+      d.getDate() === today.getDate()
+    );
+  });
+
+  const raw: Omit<Notif, 'read'>[] = [
+    ...alerts.map((a) => ({
+      key: `parametro:${a.aquariumId}:${a.parameter}`,
+      type: 'parametro' as Kind,
+      title: `${a.parameter} em alerta`,
+      desc: `${a.aquarium}: ${a.value}${a.unit} (${a.limitText})`,
+      time: formatRelative(a.at),
+    })),
+    ...dueRoutines.map((r) => ({
+      key: `rotina:${r.id}`,
+      type: 'rotina' as Kind,
+      title: r.name,
+      desc: `${r.aquarium} · ${r.frequency}`,
+      time: 'Hoje',
+    })),
+  ];
+
+  const notifications: Notif[] = raw.map((n) => ({ ...n, read: readKeys.includes(n.key) }));
+
+  const filterForType: Record<Kind, Filter> = { parametro: 'Alertas', rotina: 'Lembretes' };
   const visible =
     filter === 'Todas'
       ? notifications
@@ -75,36 +106,43 @@ export default function NotificacoesScreen() {
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const markRead = (id: number) =>
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+  const markRead = (key: string) =>
+    setReadKeys((prev) => (prev.includes(key) ? prev : [...prev, key]));
+  const markAllRead = () => setReadKeys(raw.map((n) => n.key));
 
-  const markAllRead = () => setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-
-  const iconFor = (type: NotificationItem['type'], unread: boolean) => {
-    const color = unread ? colors.primary : colors.textMuted;
+  const iconFor = (type: Kind) => {
     switch (type) {
       case 'parametro':
         return <AlertTriangle size={18} color={colors.warning} />;
       case 'rotina':
         return <BellRing size={18} color={colors.primary} />;
-      case 'manutencao':
-        return <AlertTriangle size={18} color={colors.warning} />;
-      case 'sistema':
-        return <CheckCircle size={18} color={colors.success} />;
       default:
-        return <Info size={18} color={color} />;
+        return <Info size={18} color={colors.textMuted} />;
     }
   };
+
+  if (loadingAquariums || !done) {
+    return (
+      <Screen padding={false}>
+        <TopBar title="Notificações" />
+        <NotifSkeleton />
+      </Screen>
+    );
+  }
 
   return (
     <Screen padding={false}>
       <TopBar
         title="Notificações"
-        action={{
-          icon: <CheckCheck size={20} color={colors.primary} />,
-          label: 'Marcar todas como lidas',
-          onPress: markAllRead,
-        }}
+        action={
+          unreadCount > 0
+            ? {
+                icon: <CheckCheck size={20} color={colors.primary} />,
+                label: 'Marcar todas como lidas',
+                onPress: markAllRead,
+              }
+            : undefined
+        }
       />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filters}>
@@ -131,20 +169,26 @@ export default function NotificacoesScreen() {
         ))}
       </ScrollView>
 
-      {visible.length === 0 ? (
+      {!aquariums || aquariums.length === 0 ? (
         <EmptyState
           icon={<BellRing size={40} color={colors.textMuted} />}
-          title="Nenhuma notificação"
+          title="Nenhum aquário cadastrado"
+          message="Cadastre um aquário para receber alertas e lembretes."
+        />
+      ) : visible.length === 0 ? (
+        <EmptyState
+          icon={<CheckCircle size={40} color={colors.textMuted} />}
+          title="Tudo em dia"
           message="Você está em dia. Alertas e lembretes aparecem aqui."
         />
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
           {visible.map((n) => (
             <TouchableOpacity
-              key={n.id}
+              key={n.key}
               accessibilityRole="button"
               accessibilityLabel={n.title}
-              onPress={() => markRead(n.id)}
+              onPress={() => markRead(n.key)}
               style={[
                 styles.item,
                 {
@@ -157,12 +201,10 @@ export default function NotificacoesScreen() {
               <View
                 style={[
                   styles.itemIcon,
-                  {
-                    backgroundColor: n.read ? colors.surfaceSecondary : colors.primarySubtle,
-                  },
+                  { backgroundColor: n.read ? colors.surfaceSecondary : colors.primarySubtle },
                 ]}
               >
-                {iconFor(n.type, !n.read)}
+                {iconFor(n.type)}
               </View>
               <View style={styles.itemContent}>
                 <Text variant="bodySmall" color={colors.textPrimary} style={{ fontWeight: '600' }}>
@@ -204,7 +246,7 @@ const styles = StyleSheet.create({
     borderRadius: 9999,
     borderWidth: 1,
     marginRight: 8,
-    minHeight: 40,
+    minHeight: 48,
     justifyContent: 'center',
   },
   list: {

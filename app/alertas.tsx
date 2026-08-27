@@ -1,72 +1,69 @@
 import React, { useState } from 'react';
 import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
 import { Screen } from '../src/components/ui/Screen';
 import { TopBar } from '../src/components/ui/TopBar';
 import { Text } from '../src/components/ui/Text';
 import { Badge } from '../src/components/ui/Badge';
+import { Button } from '../src/components/ui/Button';
+import { Skeleton } from '../src/components/ui/Skeleton';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { useTheme } from '../src/theme/ThemeContext';
-import { AlertTriangle, XCircle, CheckCircle, Thermometer } from 'lucide-react-native';
+import { useAquariums } from '../src/hooks/useAquariums';
+import { useRealAlerts, RealAlert } from '../src/hooks/useRealAlerts';
+import { AlertTriangle, XCircle, CheckCircle, BellRing, Plus } from 'lucide-react-native';
 
-type AlertItem = {
-  id: number;
-  aquarium: string;
-  parameter: string;
-  value: number;
-  unit: string;
-  limit: string;
-  severity: 'danger' | 'warning';
-  time: string;
-  acknowledged: boolean;
-};
+function formatRelative(dateStr: string): string {
+  const d = new Date(dateStr);
+  const diffHours = Math.floor((new Date().getTime() - d.getTime()) / 3600000);
+  if (diffHours < 1) return 'Agora';
+  if (diffHours < 24) return `há ${diffHours}h`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays === 1) return 'Ontem';
+  return `há ${diffDays}d`;
+}
 
-const initialAlerts: AlertItem[] = [
-  {
-    id: 1,
-    aquarium: 'Aquário Marinho',
-    parameter: 'Temperatura',
-    value: 25.8,
-    unit: '°C',
-    limit: 'limite: 25.5°C',
-    severity: 'warning',
-    time: 'Há 2h',
-    acknowledged: false,
-  },
-  {
-    id: 2,
-    aquarium: 'Aquário Nature',
-    parameter: 'Amônia',
-    value: 0.4,
-    unit: 'ppm',
-    limit: 'máximo: 0.5 ppm',
-    severity: 'warning',
-    time: 'Há 1d',
-    acknowledged: false,
-  },
-  {
-    id: 3,
-    aquarium: 'Aquário Nature',
-    parameter: 'pH',
-    value: 8.9,
-    unit: '',
-    limit: 'faixa: 6.5 – 8.4',
-    severity: 'danger',
-    time: 'Há 3d',
-    acknowledged: false,
-  },
-];
+function alertKey(a: RealAlert): string {
+  return `${a.aquariumId}:${a.parameter}`;
+}
+
+function AlertsSkeleton() {
+  const { colors } = useTheme();
+  return (
+    <View style={{ padding: 16, gap: 12 }}>
+      {Array.from({ length: 3 }).map((_, i) => (
+        <View
+          key={i}
+          style={{
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: colors.border,
+            padding: 14,
+            gap: 8,
+          }}
+        >
+          <Skeleton width="45%" height={14} borderRadius={6} />
+          <Skeleton width="60%" height={18} borderRadius={6} />
+          <Skeleton width="80%" height={12} borderRadius={6} />
+        </View>
+      ))}
+    </View>
+  );
+}
 
 export default function AlertasScreen() {
   const { colors, isDark } = useTheme();
-  const [alerts, setAlerts] = useState(initialAlerts);
+  const { data: aquariums, isLoading: loadingAquariums } = useAquariums();
+  const { alerts, done } = useRealAlerts();
+  const [ackKeys, setAckKeys] = useState<string[]>([]);
 
-  const active = alerts.filter((a) => !a.acknowledged);
-  const resolved = alerts.filter((a) => a.acknowledged);
+  const isAcked = (a: RealAlert) => ackKeys.includes(alertKey(a));
+  const active = alerts.filter((a) => !isAcked(a));
+  const resolved = alerts.filter((a) => isAcked(a));
 
-  const acknowledge = (id: number) =>
-    setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, acknowledged: true } : a)));
+  const acknowledge = (a: RealAlert) => setAckKeys((prev) => [...prev, alertKey(a)]);
 
-  const renderAlert = (a: AlertItem) => {
+  const renderAlert = (a: RealAlert) => {
     const color = a.severity === 'danger' ? colors.danger : colors.warning;
     const textColor =
       a.severity === 'danger'
@@ -79,7 +76,7 @@ export default function AlertasScreen() {
 
     return (
       <View
-        key={a.id}
+        key={alertKey(a)}
         style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
       >
         <View style={styles.cardHeader}>
@@ -100,14 +97,12 @@ export default function AlertasScreen() {
               {a.aquarium}
             </Text>
             <Text variant="caption" color={colors.textMuted}>
-              {a.time}
+              {formatRelative(a.at)}
             </Text>
           </View>
-          {a.severity === 'danger' ? (
-            <Badge variant="danger">Crítico</Badge>
-          ) : (
-            <Badge variant="warning">Atenção</Badge>
-          )}
+          <Badge variant={a.severity === 'danger' ? 'danger' : 'warning'}>
+            {a.severity === 'danger' ? 'Crítico' : 'Atenção'}
+          </Badge>
         </View>
 
         <View style={styles.paramRow}>
@@ -120,14 +115,14 @@ export default function AlertasScreen() {
           </Text>
         </View>
         <Text variant="caption" color={colors.textMuted}>
-          {a.limit}
+          {a.limitText}
         </Text>
 
-        {!a.acknowledged && (
+        {!isAcked(a) && (
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Reconhecer alerta"
-            onPress={() => acknowledge(a.id)}
+            onPress={() => acknowledge(a)}
             style={[styles.ackBtn, { borderColor: colors.border }]}
           >
             <CheckCircle size={16} color={colors.primary} />
@@ -140,6 +135,45 @@ export default function AlertasScreen() {
     );
   };
 
+  if (loadingAquariums) {
+    return (
+      <Screen padding={false}>
+        <TopBar title="Alertas" />
+        <AlertsSkeleton />
+      </Screen>
+    );
+  }
+
+  if (!aquariums || aquariums.length === 0) {
+    return (
+      <Screen padding={false}>
+        <TopBar title="Alertas" />
+        <EmptyState
+          icon={<BellRing size={40} color={colors.textMuted} />}
+          title="Nenhum aquário cadastrado"
+          message="Cadastre um aquário e registre medições para acompanhar os alertas por parâmetro."
+          action={
+            <Button
+              title="Criar aquário"
+              onPress={() => router.push('/criar-aquario')}
+              variant="primary"
+              icon={<Plus size={18} color="#FFFFFF" />}
+            />
+          }
+        />
+      </Screen>
+    );
+  }
+
+  if (!done) {
+    return (
+      <Screen padding={false}>
+        <TopBar title="Alertas" />
+        <AlertsSkeleton />
+      </Screen>
+    );
+  }
+
   return (
     <Screen padding={false}>
       <TopBar title="Alertas" />
@@ -148,7 +182,7 @@ export default function AlertasScreen() {
         <EmptyState
           icon={<AlertTriangle size={40} color={colors.textMuted} />}
           title="Nenhum alerta"
-          message="Quando um parâmetro sair da faixa ideal, os alertas aparecem aqui."
+          message="Todos os parâmetros estão dentro da faixa ideal. Continue acompanhando!"
         />
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
@@ -157,9 +191,8 @@ export default function AlertasScreen() {
               Ativos ({active.length})
             </Text>
             {active.length === 0 ? (
-              <View style={styles.empty}>
-                <Thermometer size={28} color={colors.textMuted} />
-                <Text variant="bodySmall" color={colors.textMuted} style={{ marginTop: 8 }}>
+              <View style={styles.inlineEmpty}>
+                <Text variant="bodySmall" color={colors.textMuted}>
                   Nenhum alerta ativo
                 </Text>
               </View>
@@ -233,13 +266,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 8,
+    paddingVertical: 10,
     borderRadius: 8,
     borderWidth: 1,
     marginTop: 4,
   },
-  empty: {
+  inlineEmpty: {
     alignItems: 'center',
-    paddingVertical: 28,
+    paddingVertical: 24,
   },
 });

@@ -189,5 +189,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 9999,
     borderWidth: 1,
+    minHeight: 48,
+    justifyContent: 'center',
   },
 });

@@ -235,6 +235,7 @@ export default function CriarAquarioScreen() {
             variant="primary"
             size="lg"
             icon={<Plus size={18} color="#FFFFFF" />}
+            style={{ width: '100%' }}
           />
         </ScrollView>
       </KeyboardAvoidingView>
