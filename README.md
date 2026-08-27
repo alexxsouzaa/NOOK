@@ -57,6 +57,11 @@ src/
 UI → Hooks → Services → Repositories → Firebase
 ```
 
+## Distribuição
+
+Para gerar os builds de produção (Android/iOS), publisher e checklist de release,
+consulte [RELEASE.md](RELEASE.md).
+
 ## Como Adicionar uma Nova Feature
 
 1. Criar tipos em `src/types/`
