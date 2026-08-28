@@ -5,7 +5,6 @@ import {
   FlatList,
   RefreshControl,
   TouchableOpacity,
-  Animated,
   StyleSheet,
 } from 'react-native';
 import { router } from 'expo-router';
@@ -217,7 +216,6 @@ export default function AquariumsScreen() {
   const insets = useSafeAreaInsets();
   const { data: aquariums, isLoading, isRefetching, refetch } = useAquariums();
   const [refreshing, setRefreshing] = useState(false);
-  const [scrollY] = useState(() => new Animated.Value(0));
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -232,43 +230,26 @@ export default function AquariumsScreen() {
         ? '1 tanque'
         : `${aquariums.length} tanques`;
 
-  const headerFullHeight = insets.top + 96;
-  const headerCollapsedHeight = insets.top + 6;
-  const headerHeight = scrollY.interpolate({
-    inputRange: [0, 90],
-    outputRange: [headerFullHeight, headerCollapsedHeight],
-    extrapolate: 'clamp',
-  });
-  const headerOpacity = scrollY.interpolate({
-    inputRange: [0, 90],
-    outputRange: [1, 0],
-    extrapolate: 'clamp',
-  });
-
   const header = (
-    <Animated.View style={[styles.header, { backgroundColor: '#101010', height: headerHeight }]}>
-      <Animated.View style={{ opacity: headerOpacity }}>
-        <View style={[styles.headerContent, { paddingTop: insets.top + 20 }]}>
-          <View style={styles.headerRow}>
-            <View style={styles.headerText}>
-              <RNText style={styles.headerTitle}>Aquários</RNText>
-              <Text variant="caption" color="rgba(255,255,255,0.6)" style={{ marginTop: 4 }}>
-                {subtitle}
-              </Text>
-            </View>
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Adicionar aquário"
-              onPress={() => router.push('/criar-aquario')}
-              style={styles.headerAction}
-              hitSlop={8}
-            >
-              <PlusCircle size={32} color="#FFFFFF" />
-            </TouchableOpacity>
-          </View>
+    <View style={[styles.header, { backgroundColor: '#101010', paddingTop: insets.top + 20 }]}>
+      <View style={styles.headerRow}>
+        <View style={styles.headerText}>
+          <RNText style={styles.headerTitle}>Aquários</RNText>
+          <Text variant="caption" color="rgba(255,255,255,0.6)" style={{ marginTop: 4 }}>
+            {subtitle}
+          </Text>
         </View>
-      </Animated.View>
-    </Animated.View>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Adicionar aquário"
+          onPress={() => router.push('/criar-aquario')}
+          style={styles.headerAction}
+          hitSlop={8}
+        >
+          <PlusCircle size={32} color="#FFFFFF" />
+        </TouchableOpacity>
+      </View>
+    </View>
   );
 
   const empty = (
@@ -319,10 +300,6 @@ export default function AquariumsScreen() {
             )}
             contentContainerStyle={styles.listContent}
             ListHeaderComponent={listLabel}
-            onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-              useNativeDriver: false,
-            })}
-            scrollEventThrottle={16}
             ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
             refreshControl={
               <RefreshControl
@@ -341,9 +318,6 @@ export default function AquariumsScreen() {
 
 const styles = StyleSheet.create({
   header: {
-    overflow: 'hidden',
-  },
-  headerContent: {
     paddingHorizontal: 16,
     paddingBottom: 16,
   },
