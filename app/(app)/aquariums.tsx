@@ -147,9 +147,6 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
         <View style={[styles.typeChip, { backgroundColor: 'rgba(255,255,255,0.12)' }]}>
           <RNText style={styles.typeChipText}>{TYPE_LABEL[aquarium.type]}</RNText>
         </View>
-        <View style={styles.coverIcon}>
-          <Drops size={22} color="#FFFFFF" />
-        </View>
         <View style={styles.coverBadge}>
           <View style={[styles.badge, { borderColor: 'rgba(255,255,255,0.18)' }]}>
             <View style={[styles.badgeDot, { backgroundColor: tone }]} />
@@ -275,20 +272,6 @@ export default function AquariumsScreen() {
     </View>
   );
 
-  const addCard = (
-    <TouchableOpacity
-      accessibilityRole="button"
-      accessibilityLabel="Adicionar aquário"
-      onPress={() => router.push('/criar-aquario')}
-      style={[styles.addCard, { borderColor: colors.border }]}
-    >
-      <View style={[styles.addIcon, { backgroundColor: colors.primary }]}>
-        <Plus size={18} color="#FFFFFF" />
-      </View>
-      <RNText style={[styles.addText, { color: colors.textSecondary }]}>Adicionar aquário</RNText>
-    </TouchableOpacity>
-  );
-
   const listLabel = (
     <RNText style={[styles.listLabel, { color: colors.textMuted }]}>Seus tanques</RNText>
   );
@@ -317,7 +300,6 @@ export default function AquariumsScreen() {
             )}
             contentContainerStyle={styles.listContent}
             ListHeaderComponent={listLabel}
-            ListFooterComponent={addCard}
             ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
             refreshControl={
               <RefreshControl
