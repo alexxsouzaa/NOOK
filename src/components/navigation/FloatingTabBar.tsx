@@ -1,4 +1,4 @@
-import React, { ComponentType, useState, useEffect } from 'react';
+import React, { ComponentType, useState, useEffect, useRef } from 'react';
 import { View, Pressable, Text, StyleSheet, Animated, LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
@@ -19,6 +19,8 @@ const TABS: TabDef[] = [
   { name: 'rotinas', label: 'Rotinas', icon: CalendarCheck },
   { name: 'profile', label: 'Perfil', icon: User },
 ];
+
+const INACTIVE_COLOR = '#4D4D4D';
 
 type Rect = { x: number; width: number };
 
@@ -43,6 +45,7 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
   const [progress] = useState(() => new Animated.Value(0));
   const [pop] = useState(() => new Animated.Value(1));
   const [rects, setRects] = useState<(Rect | undefined)[]>([]);
+  const itemXs = useRef<Record<number, number>>({});
 
   useEffect(() => {
     if (activeTabIndex < 0) return;
@@ -65,13 +68,18 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
     if (!focused && !event.defaultPrevented) navigation.navigate(tab.name);
   };
 
-  const onTabLayout = (index: number) => (e: LayoutChangeEvent) => {
+  const onItemLayout = (index: number) => (e: LayoutChangeEvent) => {
+    itemXs.current[index] = e.nativeEvent.layout.x;
+  };
+
+  const onContentLayout = (index: number) => (e: LayoutChangeEvent) => {
     const { x, width } = e.nativeEvent.layout;
+    const absX = (itemXs.current[index] ?? 0) + x;
     setRects((prev) => {
       const cur = prev[index];
-      if (cur && Math.abs(cur.x - x) < 0.5 && Math.abs(cur.width - width) < 0.5) return prev;
+      if (cur && Math.abs(cur.x - absX) < 0.5 && Math.abs(cur.width - width) < 0.5) return prev;
       const next = [...prev];
-      next[index] = { x, width };
+      next[index] = { x: absX, width };
       return next;
     });
   };
@@ -126,24 +134,26 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
         {TABS.map((tab, index) => {
           const focused = activeName === tab.name;
           const route = state.routes.find((r) => r.name === tab.name);
-          const color = focused ? activeColor : colors.textMuted;
+          const color = focused ? activeColor : INACTIVE_COLOR;
           const Icon = tab.icon;
 
           return (
             <Pressable
               key={tab.name}
               onPress={() => handlePress(tab, route?.key ?? tab.name, focused)}
-              onLayout={onTabLayout(index)}
+              onLayout={onItemLayout(index)}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={tab.label}
               style={styles.item}
             >
               <Animated.View
+                onLayout={onContentLayout(index)}
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 5,
+                  paddingHorizontal: 14,
                   transform: [
                     {
                       scale: focused
@@ -181,7 +191,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-around',
     paddingVertical: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     overflow: 'hidden',
   },
   indicator: {
@@ -198,7 +208,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    paddingHorizontal: 12,
   },
   label: {
     fontSize: 13,
