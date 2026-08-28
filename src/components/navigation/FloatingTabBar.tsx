@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, Text, StyleSheet } from 'react-native';
+import { View, Pressable, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { useTheme } from '../../theme/ThemeContext';
@@ -43,61 +43,67 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
   };
 
   return (
-    <BlurView
-      intensity={70}
-      tint={isDark ? 'dark' : 'light'}
-      blurMethod={target ? 'dimezisBlurViewSdk31Plus' : 'none'}
-      blurTarget={target ? { current: target } : undefined}
-      style={[
-        styles.container,
-        {
-          bottom: insets.bottom + 12,
-          borderColor: colors.border,
-          backgroundColor: isDark ? 'rgba(16,16,16,0.72)' : 'rgba(255,255,255,0.72)',
-        },
-      ]}
-    >
-      {TABS.map((tab) => {
-        const focused = activeName === tab.name;
-        const route = state.routes.find((r) => r.name === tab.name);
-        const color = focused ? activeColor : colors.textMuted;
-        const Icon = tab.icon;
+    <View style={[styles.wrap, { bottom: insets.bottom + 12 }]} pointerEvents="box-none">
+      <BlurView
+        intensity={70}
+        tint={isDark ? 'dark' : 'light'}
+        blurMethod={target ? 'dimezisBlurViewSdk31Plus' : 'none'}
+        blurTarget={target ? { current: target } : undefined}
+        style={[
+          styles.container,
+          {
+            borderColor: colors.border,
+            backgroundColor: isDark ? 'rgba(16,16,16,0.72)' : 'rgba(255,255,255,0.72)',
+          },
+        ]}
+      >
+        {TABS.map((tab) => {
+          const focused = activeName === tab.name;
+          const route = state.routes.find((r) => r.name === tab.name);
+          const color = focused ? activeColor : colors.textMuted;
+          const Icon = tab.icon;
 
-        return (
-          <Pressable
-            key={tab.name}
-            onPress={() => handlePress(tab, route?.key ?? tab.name, focused)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: focused }}
-            accessibilityLabel={tab.label}
-            style={[
-              styles.item,
-              focused && { backgroundColor: colors.primarySubtle, paddingHorizontal: 14 },
-            ]}
-          >
-            <Icon size={22} color={color} />
-            {focused && (
-              <Text style={[styles.label, { color, fontWeight: '600' }]}>{tab.label}</Text>
-            )}
-          </Pressable>
-        );
-      })}
-    </BlurView>
+          return (
+            <Pressable
+              key={tab.name}
+              onPress={() => handlePress(tab, route?.key ?? tab.name, focused)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              accessibilityLabel={tab.label}
+              style={[
+                styles.item,
+                focused && { backgroundColor: colors.primarySubtle, paddingHorizontal: 14 },
+              ]}
+            >
+              <Icon size={22} color={color} />
+              {focused && (
+                <Text style={[styles.label, { color, fontWeight: '600' }]}>{tab.label}</Text>
+              )}
+            </Pressable>
+          );
+        })}
+      </BlurView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  wrap: {
     position: 'absolute',
-    left: 16,
-    right: 16,
-    borderRadius: 9999,
-    borderWidth: 1,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  container: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingVertical: 8,
-    paddingHorizontal: 10,
+    gap: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+    borderRadius: 9999,
+    borderWidth: 1,
     overflow: 'hidden',
     elevation: 12,
     shadowColor: '#000',
