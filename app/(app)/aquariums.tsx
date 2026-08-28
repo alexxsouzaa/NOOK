@@ -63,17 +63,18 @@ function statusMeta(status: string) {
 }
 
 function ParamChip({ label, value, unit }: { label: string; value?: number; unit: string }) {
+  const { colors } = useTheme();
   return (
-    <View style={[styles.param, { backgroundColor: '#101010' }]}>
+    <View style={[styles.param, { backgroundColor: colors.surfaceSecondary }]}>
       <View style={styles.paramHead}>
-        <RNText style={[styles.paramLabel, { color: 'rgba(255,255,255,0.7)' }]}>{label}</RNText>
+        <RNText style={[styles.paramLabel, { color: colors.textMuted }]}>{label}</RNText>
       </View>
       <View style={styles.paramValueRow}>
-        <RNText style={[styles.paramValue, { color: '#FFFFFF' }]}>
+        <RNText style={[styles.paramValue, { color: colors.textPrimary }]}>
           {value === undefined ? '—' : String(value)}
         </RNText>
         {value !== undefined && unit ? (
-          <RNText style={[styles.paramUnit, { color: 'rgba(255,255,255,0.7)' }]}>{unit}</RNText>
+          <RNText style={[styles.paramUnit, { color: colors.textMuted }]}>{unit}</RNText>
         ) : null}
       </View>
     </View>
@@ -104,7 +105,7 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
       onPress={onPress}
       style={[styles.aqCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
     >
-      <View style={[styles.cover, { backgroundColor: '#101010' }]}>
+      <View style={[styles.cover, { backgroundColor: colors.surfaceSecondary }]}>
         <View style={styles.coverBadge}>
           <Badge variant={meta.tone}>{meta.label}</Badge>
         </View>
@@ -188,11 +189,13 @@ export default function AquariumsScreen() {
         : `${aquariums.length} tanques`;
 
   const header = (
-    <View style={[styles.header, { backgroundColor: '#101010', paddingTop: insets.top + 20 }]}>
+    <View
+      style={[styles.header, { backgroundColor: colors.background, paddingTop: insets.top + 20 }]}
+    >
       <View style={styles.headerRow}>
         <View style={styles.headerText}>
-          <RNText style={styles.headerTitle}>Aquários</RNText>
-          <Text variant="caption" color="rgba(255,255,255,0.6)" style={{ marginTop: 4 }}>
+          <RNText style={[styles.headerTitle, { color: colors.textPrimary }]}>Aquários</RNText>
+          <Text variant="caption" color={colors.textMuted} style={{ marginTop: 4 }}>
             {subtitle}
           </Text>
         </View>
@@ -203,7 +206,7 @@ export default function AquariumsScreen() {
           style={styles.headerAction}
           hitSlop={8}
         >
-          <PlusCircle size={32} color="#FFFFFF" />
+          <PlusCircle size={32} color={colors.textPrimary} />
         </TouchableOpacity>
       </View>
     </View>
