@@ -27,17 +27,8 @@ import {
 } from '~/services/repositories/settingsRepository';
 import { evaluateAllParameters } from '~/utils/parameterRules';
 import { Aquarium, AquariumType } from '~/types/aquarium';
-import { Measurement, ParameterStatus, ParameterLimits } from '~/types/measurement';
-import {
-  Drops,
-  Plus,
-  PlusCircle,
-  ChevronRight,
-  Clock3,
-  Check,
-  AlertTriangle,
-  XCircle,
-} from 'reicon-react-native';
+import { Measurement, ParameterLimits } from '~/types/measurement';
+import { Drops, Plus, PlusCircle, ChevronRight, Clock3 } from 'reicon-react-native';
 
 const TYPE_LABEL: Record<AquariumType, string> = {
   freshwater: 'Água Doce',
@@ -71,40 +62,18 @@ function statusMeta(status: string) {
   }
 }
 
-function statusIcon(status: ParameterStatus | undefined) {
-  if (status === 'critical') return <XCircle size={11} color="#FFFFFF" />;
-  if (status === 'warning') return <AlertTriangle size={11} color="#FFFFFF" />;
-  return <Check size={11} color="#FFFFFF" />;
-}
-
-function ParamChip({
-  label,
-  value,
-  unit,
-  status,
-}: {
-  label: string;
-  value?: number;
-  unit: string;
-  status: ParameterStatus | undefined;
-}) {
-  const { colors } = useTheme();
-  const tone =
-    status === 'critical' ? colors.danger : status === 'warning' ? colors.warning : colors.success;
+function ParamChip({ label, value, unit }: { label: string; value?: number; unit: string }) {
   return (
-    <View style={[styles.param, { backgroundColor: colors.surfaceSecondary }]}>
+    <View style={[styles.param, { backgroundColor: '#101010' }]}>
       <View style={styles.paramHead}>
-        {statusIcon(status)}
-        <RNText style={[styles.paramLabel, { color: colors.textMuted }]}>{label}</RNText>
+        <RNText style={[styles.paramLabel, { color: 'rgba(255,255,255,0.7)' }]}>{label}</RNText>
       </View>
       <View style={styles.paramValueRow}>
-        <RNText
-          style={[styles.paramValue, { color: value === undefined ? colors.textMuted : tone }]}
-        >
+        <RNText style={[styles.paramValue, { color: '#FFFFFF' }]}>
           {value === undefined ? '—' : String(value)}
         </RNText>
         {value !== undefined && unit ? (
-          <RNText style={[styles.paramUnit, { color: colors.textMuted }]}>{unit}</RNText>
+          <RNText style={[styles.paramUnit, { color: 'rgba(255,255,255,0.7)' }]}>{unit}</RNText>
         ) : null}
       </View>
     </View>
@@ -124,7 +93,6 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
       ? Number(formatTemperature(latest.temperature, settings.temperatureUnit))
       : undefined;
 
-  const statuses = latest ? evaluateAllParameters(latest, effectiveLimits) : null;
   const overall = evaluateOverall(latest, effectiveLimits);
   const meta = statusMeta(overall);
 
@@ -154,9 +122,9 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
         </RNText>
 
         <View style={styles.params}>
-          <ParamChip label="Temp" value={tempDisplay} unit={unit} status={statuses?.temperature} />
-          <ParamChip label="pH" value={latest?.ph} unit="" status={statuses?.ph} />
-          <ParamChip label="NH3" value={latest?.ammonia} unit="ppm" status={statuses?.ammonia} />
+          <ParamChip label="Temp" value={tempDisplay} unit={unit} />
+          <ParamChip label="pH" value={latest?.ph} unit="" />
+          <ParamChip label="NH3" value={latest?.ammonia} unit="ppm" />
         </View>
       </View>
 
