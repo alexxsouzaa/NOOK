@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, TextInput, Text, ViewStyle, TextInputProps } from 'react-native';
+import { View, TextInput, ViewStyle, TextInputProps } from 'react-native';
+import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme';
 
@@ -28,9 +29,7 @@ export function Input({
   return (
     <View style={[{ marginBottom: spacing[4] }, containerStyle]}>
       {label && (
-        <Text
-          style={{ fontSize: 14, fontWeight: '500', color: colors.textSecondary, marginBottom: 6 }}
-        >
+        <Text variant="body" color={colors.textSecondary} style={{ marginBottom: spacing[1] }}>
           {label}
         </Text>
       )}
@@ -65,10 +64,14 @@ export function Input({
         {rightIcon && <View style={{ marginLeft: spacing[2] }}>{rightIcon}</View>}
       </View>
       {hint && (
-        <Text style={{ fontSize: 12, color: colors.textMuted, marginTop: spacing[1] }}>{hint}</Text>
+        <Text variant="caption" color={colors.textMuted} style={{ marginTop: spacing[1] }}>
+          {hint}
+        </Text>
       )}
       {error && (
-        <Text style={{ fontSize: 12, color: colors.danger, marginTop: spacing[1] }}>{error}</Text>
+        <Text variant="caption" color={colors.danger} style={{ marginTop: spacing[1] }}>
+          {error}
+        </Text>
       )}
     </View>
   );
