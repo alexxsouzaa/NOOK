@@ -41,7 +41,7 @@ export function TopBar({
   right,
   left,
   titleSize = 'md',
-  hasBorder = true,
+  hasBorder = false,
   style,
 }: TopBarProps) {
   const { colors } = useTheme();
@@ -64,7 +64,7 @@ export function TopBar({
         style,
       ]}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
         {showBack && (
           <TouchableOpacity
             accessibilityRole="button"
