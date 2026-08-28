@@ -12,7 +12,7 @@ import { router } from 'expo-router';
 import { Screen } from '~/components/ui/Screen';
 import { BlurredScreen } from '~/components/navigation/blurTarget';
 import { Text } from '~/components/ui/Text';
-import { Heading } from '~/components/ui/Heading';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '~/components/ui/Button';
 import { Skeleton } from '~/components/ui/Skeleton';
 import { useTheme } from '~/theme/ThemeContext';
@@ -30,6 +30,7 @@ import { Measurement, ParameterStatus, ParameterLimits } from '~/types/measureme
 import {
   Drops,
   Plus,
+  PlusCircle,
   ChevronRight,
   Clock3,
   Check,
@@ -215,6 +216,7 @@ function CardSkeleton() {
 
 export default function AquariumsScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { data: aquariums, isLoading, isRefetching, refetch } = useAquariums();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -232,12 +234,23 @@ export default function AquariumsScreen() {
         : `${aquariums.length} tanques`;
 
   const header = (
-    <View style={styles.header}>
-      <View style={styles.headerText}>
-        <Heading level={2}>Aquários</Heading>
-        <Text variant="caption" color={colors.textMuted} style={{ marginTop: 4 }}>
-          {subtitle}
-        </Text>
+    <View style={[styles.header, { backgroundColor: '#101010', paddingTop: insets.top + 20 }]}>
+      <View style={styles.headerRow}>
+        <View style={styles.headerText}>
+          <RNText style={styles.headerTitle}>Aquários</RNText>
+          <Text variant="caption" color="rgba(255,255,255,0.6)" style={{ marginTop: 4 }}>
+            {subtitle}
+          </Text>
+        </View>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Adicionar aquário"
+          onPress={() => router.push('/criar-aquario')}
+          style={styles.headerAction}
+          hitSlop={8}
+        >
+          <PlusCircle size={32} color="#FFFFFF" />
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -282,7 +295,7 @@ export default function AquariumsScreen() {
 
   return (
     <BlurredScreen>
-      <Screen padding={false}>
+      <Screen padding={false} safeArea={false}>
         {header}
         {isLoading ? (
           <View style={styles.list}>
@@ -324,8 +337,23 @@ export default function AquariumsScreen() {
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 16,
-    paddingTop: 20,
-    paddingBottom: 12,
+    paddingBottom: 16,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  headerTitle: {
+    fontSize: 32,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  headerAction: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerText: {
     minWidth: 0,
