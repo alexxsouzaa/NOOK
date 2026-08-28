@@ -1,6 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, View, ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
@@ -15,14 +15,16 @@ interface TopBarAction {
 
 interface TopBarProps {
   title: string;
-  /** Subtítulo exibido abaixo do título (usado no modo grande). */
+  /** Subtítulo exibido abaixo do título (modo grande). */
   subtitle?: string;
   onBack?: () => void;
   /** Mostra o botão de voltar (padrão: true). */
   showBack?: boolean;
   action?: TopBarAction;
-  /** Conteúdo arbitrário à direita (usado no modo grande). */
+  /** Conteúdo arbitrário à direita. */
   right?: React.ReactNode;
+  /** Conteúdo arbitrário à esquerda (ex.: botão custom). */
+  left?: React.ReactNode;
   /** 'md' — título h4 (padrão); 'lg' — título 32px bold + subtítulo. */
   titleSize?: 'md' | 'lg';
   /** Borda inferior (padrão: true). */
@@ -37,22 +39,25 @@ export function TopBar({
   showBack = true,
   action,
   right,
+  left,
   titleSize = 'md',
   hasBorder = true,
   style,
 }: TopBarProps) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const large = titleSize === 'lg';
 
   return (
-    <SafeAreaView
-      edges={['top']}
+    <View
       style={[
         {
           backgroundColor: colors.background,
+          paddingTop: large ? insets.top + spacing[4] : insets.top + spacing[2],
           paddingHorizontal: spacing[3],
+          paddingBottom: large ? spacing[4] : spacing[2],
           minHeight: large ? undefined : 56,
-          paddingBottom: large ? spacing[4] : 0,
+          justifyContent: 'center',
           borderBottomWidth: hasBorder ? 1 : 0,
           borderBottomColor: colors.borderSubtle,
         },
@@ -75,6 +80,8 @@ export function TopBar({
             <ArrowLeft size={22} color={colors.textSecondary} />
           </TouchableOpacity>
         )}
+
+        {left}
 
         {large ? (
           <View style={{ flex: 1 }}>
@@ -105,6 +112,6 @@ export function TopBar({
             </TouchableOpacity>
           ) : null)}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
