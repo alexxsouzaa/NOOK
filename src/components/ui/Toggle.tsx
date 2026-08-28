@@ -10,6 +10,7 @@ interface ToggleProps {
 
 export function Toggle({ value, onValueChange, accessibilityLabel }: ToggleProps) {
   const { colors } = useTheme();
+  const thumbColor = value ? colors.background : '#FFFFFF';
 
   return (
     <Pressable
@@ -22,6 +23,7 @@ export function Toggle({ value, onValueChange, accessibilityLabel }: ToggleProps
         height: 22,
         borderRadius: 9999,
         backgroundColor: value ? colors.primary : colors.borderStrong,
+        padding: 2,
         justifyContent: 'center',
       }}
     >
@@ -30,8 +32,8 @@ export function Toggle({ value, onValueChange, accessibilityLabel }: ToggleProps
           width: 18,
           height: 18,
           borderRadius: 9999,
-          backgroundColor: value ? colors.background : '#FFFFFF',
-          marginLeft: value ? 20 : 2,
+          backgroundColor: thumbColor,
+          transform: [{ translateX: value ? 18 : 0 }],
         }}
       />
     </Pressable>
