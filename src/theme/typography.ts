@@ -1,9 +1,9 @@
 import { Platform } from 'react-native';
 
 const fontFamily = Platform.select({
-  ios: 'Plus Jakarta Sans',
-  android: 'Plus Jakarta Sans',
-  web: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
+  ios: 'System',
+  android: 'sans-serif',
+  web: "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
   default: 'System',
 });
 
@@ -12,43 +12,45 @@ export const typography = {
   sizes: {
     xs: 11,
     sm: 13,
-    md: 15,
-    lg: 18,
+    md: 14,
+    lg: 16,
     xl: 20,
     '2xl': 24,
     '3xl': 28,
-    '4xl': 32,
+    '4xl': 34,
   },
   weights: {
     regular: '400' as const,
     medium: '500' as const,
     semibold: '600' as const,
     bold: '700' as const,
-    extrabold: '800' as const,
   },
   lineHeights: {
-    tight: 1.15,
+    tight: 1.2,
     normal: 1.5,
     relaxed: 1.55,
   },
   tokens: {
     display: {
-      fontSize: 32,
-      fontWeight: '800' as const,
+      fontSize: 34,
+      fontWeight: '700' as const,
       lineHeight: 1.15,
+      letterSpacing: -0.68,
     },
     h1: {
-      fontSize: 28,
+      fontSize: 24,
       fontWeight: '700' as const,
       lineHeight: 1.2,
+      letterSpacing: -0.24,
     },
     h2: {
-      fontSize: 22,
-      fontWeight: '700' as const,
+      fontSize: 20,
+      fontWeight: '600' as const,
       lineHeight: 1.25,
+      letterSpacing: -0.2,
     },
     h3: {
-      fontSize: 18,
+      fontSize: 16,
       fontWeight: '600' as const,
       lineHeight: 1.3,
     },
@@ -58,9 +60,9 @@ export const typography = {
       lineHeight: 1.35,
     },
     body: {
-      fontSize: 15,
+      fontSize: 14,
       fontWeight: '400' as const,
-      lineHeight: 1.55,
+      lineHeight: 1.5,
     },
     bodySmall: {
       fontSize: 13,
@@ -68,9 +70,16 @@ export const typography = {
       lineHeight: 1.5,
     },
     caption: {
-      fontSize: 11,
+      fontSize: 12,
+      fontWeight: '400' as const,
+      lineHeight: 1.4,
+    },
+    microCaps: {
+      fontSize: 12,
       fontWeight: '500' as const,
       lineHeight: 1.4,
+      textTransform: 'uppercase' as const,
+      letterSpacing: 0.72,
     },
     button: {
       fontSize: 14,
@@ -84,8 +93,9 @@ export const typography = {
     },
     mono: {
       fontSize: 15,
-      fontWeight: '600' as const,
-      lineHeight: 1.2,
+      fontWeight: '500' as const,
+      lineHeight: 1.4,
+      fontVariant: ['tabular-nums'] as const,
     },
   },
 } as const;

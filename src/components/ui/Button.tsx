@@ -1,14 +1,16 @@
 import React from 'react';
-import { TouchableOpacity, Text, ActivityIndicator, ViewStyle, TextStyle } from 'react-native';
+import { TouchableOpacity, ActivityIndicator, ViewStyle, TextStyle } from 'react-native';
+import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
+import { radius } from '../../theme';
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+type ButtonVariant =
+  'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'success' | 'danger';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps {
-  title: string;
-  onPress: () => void;
+  title?: string;
+  onPress?: () => void;
   variant?: ButtonVariant;
   size?: ButtonSize;
   disabled?: boolean;
@@ -29,11 +31,16 @@ export function Button({
   style,
   textStyle,
 }: ButtonProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+
+  const resolved = variant === 'danger' ? 'destructive' : variant;
+  const onPrimary = isDark ? '#101010' : '#FFFFFF';
+  const onDestructive = '#FFFFFF';
+  const onSuccess = '#FFFFFF';
 
   const getButtonStyle = (): ViewStyle => {
     const base: ViewStyle = {
-      borderRadius: radius.full,
+      borderRadius: radius.sm,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -41,39 +48,50 @@ export function Button({
     };
 
     const sizes: Record<ButtonSize, ViewStyle> = {
-      sm: { paddingVertical: spacing[2], paddingHorizontal: spacing[3] },
-      md: { paddingVertical: spacing[3], paddingHorizontal: spacing[4] },
-      lg: { paddingVertical: spacing[4], paddingHorizontal: spacing[6] },
+      sm: { paddingVertical: 6, paddingHorizontal: 12, minHeight: 32 },
+      md: { paddingVertical: 9, paddingHorizontal: 16, minHeight: 40 },
+      lg: { paddingVertical: 13, paddingHorizontal: 20, minHeight: 48 },
     };
 
     const variants: Record<ButtonVariant, ViewStyle> = {
-      primary: { backgroundColor: colors.primaryDark },
-      secondary: { backgroundColor: colors.surfaceSecondary },
-      outline: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
+      primary: { backgroundColor: colors.primary },
+      secondary: { backgroundColor: colors.primarySubtle },
+      outline: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.borderStrong },
       ghost: { backgroundColor: 'transparent' },
-      danger: { backgroundColor: colors.dangerDark },
+      destructive: { backgroundColor: colors.danger },
+      success: { backgroundColor: colors.success },
+      danger: { backgroundColor: colors.danger },
     };
 
-    return { ...base, ...sizes[size], ...variants[variant] };
+    return { ...base, ...sizes[size], ...variants[resolved] };
   };
 
   const getTextStyle = (): TextStyle => {
     const sizes: Record<ButtonSize, TextStyle> = {
       sm: { fontSize: 14 },
-      md: { fontSize: 16 },
-      lg: { fontSize: 18 },
+      md: { fontSize: 14 },
+      lg: { fontSize: 15 },
     };
 
     const variants: Record<ButtonVariant, TextStyle> = {
-      primary: { color: '#FFFFFF' },
+      primary: { color: onPrimary },
       secondary: { color: colors.textPrimary },
       outline: { color: colors.textPrimary },
-      ghost: { color: colors.primary },
-      danger: { color: '#FFFFFF' },
+      ghost: { color: colors.textPrimary },
+      destructive: { color: onDestructive },
+      success: { color: onSuccess },
+      danger: { color: onDestructive },
     };
 
-    return { ...sizes[size], ...variants[variant], fontWeight: '600' };
+    return { ...sizes[size], ...variants[resolved], fontWeight: '600' };
   };
+
+  const spinnerColor =
+    resolved === 'primary'
+      ? onPrimary
+      : resolved === 'destructive' || resolved === 'success'
+        ? '#FFFFFF'
+        : colors.primary;
 
   return (
     <TouchableOpacity
@@ -86,10 +104,7 @@ export function Button({
       accessibilityState={{ disabled, busy: loading }}
     >
       {loading ? (
-        <ActivityIndicator
-          color={variant === 'primary' || variant === 'danger' ? '#FFFFFF' : colors.primary}
-          size="small"
-        />
+        <ActivityIndicator color={spinnerColor} size="small" />
       ) : (
         <>
           {icon}
