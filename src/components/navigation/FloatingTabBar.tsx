@@ -9,7 +9,7 @@ import { Home, Droplet, Chart, CalendarCheck, User } from 'reicon-react-native';
 type TabDef = {
   name: string;
   label: string;
-  icon: ComponentType<{ size?: number; color?: string }>;
+  icon: ComponentType<{ size?: number; color?: string; weight?: 'Outline' | 'Filled' }>;
 };
 
 const TABS: TabDef[] = [
@@ -79,7 +79,7 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
                 focused && { backgroundColor: colors.primarySubtle, paddingHorizontal: 14 },
               ]}
             >
-              <Icon size={22} color={color} />
+              <Icon size={22} color={color} weight={focused ? 'Filled' : 'Outline'} />
               {focused && (
                 <Text style={[styles.label, { color, fontWeight: '600' }]}>{tab.label}</Text>
               )}
