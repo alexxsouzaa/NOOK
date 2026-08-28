@@ -181,10 +181,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    alignItems: 'stretch',
+    alignItems: 'center',
   },
   container: {
-    marginHorizontal: 16,
     borderRadius: 9999,
     borderWidth: 1,
     flexDirection: 'row',
