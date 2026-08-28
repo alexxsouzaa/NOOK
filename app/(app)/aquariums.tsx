@@ -8,7 +8,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
+
 import { Screen } from '~/components/ui/Screen';
 import { BlurredScreen } from '~/components/navigation/blurTarget';
 import { Text } from '~/components/ui/Text';
@@ -73,17 +73,6 @@ function statusIcon(status: ParameterStatus | undefined) {
   if (status === 'critical') return <XCircle size={11} color="#FFFFFF" />;
   if (status === 'warning') return <AlertTriangle size={11} color="#FFFFFF" />;
   return <Check size={11} color="#FFFFFF" />;
-}
-
-function coverGradient(
-  type: AquariumType,
-  hasCo2: boolean,
-  colors: ReturnType<typeof useTheme>['colors']
-) {
-  if (type === 'saltwater' || type === 'brackish')
-    return [colors.info, colors.primaryDark] as const;
-  if (hasCo2) return [colors.success, colors.primaryDark] as const;
-  return [colors.primary, colors.primaryDark] as const;
 }
 
 function ParamChip({
@@ -153,13 +142,8 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
       onPress={onPress}
       style={[styles.aqCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
     >
-      <LinearGradient
-        colors={coverGradient(aquarium.type, Boolean(aquarium.co2), colors)}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.cover}
-      >
-        <View style={[styles.typeChip, { backgroundColor: 'rgba(15,23,42,0.45)' }]}>
+      <View style={[styles.cover, { backgroundColor: '#171717' }]}>
+        <View style={[styles.typeChip, { backgroundColor: 'rgba(255,255,255,0.12)' }]}>
           <RNText style={styles.typeChipText}>{TYPE_LABEL[aquarium.type]}</RNText>
         </View>
         <View style={styles.coverIcon}>
@@ -171,7 +155,7 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
             <RNText style={[styles.badgeText, { color: '#FFFFFF' }]}>{meta.label}</RNText>
           </View>
         </View>
-      </LinearGradient>
+      </View>
 
       <View style={styles.body}>
         <RNText style={[styles.name, { color: colors.textPrimary }]}>{aquarium.name}</RNText>
