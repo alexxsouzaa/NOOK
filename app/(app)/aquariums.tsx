@@ -137,16 +137,18 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
       style={[styles.aqCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
     >
       <View style={[styles.cover, { backgroundColor: '#101010' }]}>
-        <View style={[styles.typeChip, { backgroundColor: 'rgba(255,255,255,0.12)' }]}>
-          <RNText style={styles.typeChipText}>{TYPE_LABEL[aquarium.type]}</RNText>
-        </View>
         <View style={styles.coverBadge}>
           <Badge variant={meta.tone}>{meta.label}</Badge>
         </View>
       </View>
 
       <View style={styles.body}>
-        <RNText style={[styles.name, { color: colors.textPrimary }]}>{aquarium.name}</RNText>
+        <View style={styles.nameRow}>
+          <RNText style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
+            {aquarium.name}
+          </RNText>
+          <Badge variant="neutral">{TYPE_LABEL[aquarium.type]}</Badge>
+        </View>
         <RNText style={[styles.meta, { color: colors.textMuted }]} numberOfLines={1}>
           {aquarium.volume} litros
         </RNText>
@@ -402,10 +404,16 @@ const styles = StyleSheet.create({
   body: {
     padding: 12,
   },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   name: {
     fontSize: 17,
     fontWeight: '700',
     letterSpacing: -0.01,
+    flexShrink: 1,
   },
   meta: {
     fontSize: 13,
