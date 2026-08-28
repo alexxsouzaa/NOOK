@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { Sparkles, Pencil, Plus, Check } from 'lucide-react-native';
+import { Sparkles, Pencil, Plus, Check, Trash2 } from 'lucide-react-native';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
 import { Text } from '../../src/components/ui/Text';
@@ -10,7 +10,7 @@ import { Badge } from '../../src/components/ui/Badge';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Button } from '../../src/components/ui/Button';
 import { useTheme } from '../../src/theme/ThemeContext';
-import { useRotinas, useUpdateRoutineStatus } from '../../src/hooks/useRotinas';
+import { useRotinas, useUpdateRoutineStatus, useDeleteRotina } from '../../src/hooks/useRotinas';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { Routine } from '../../src/types/rotina';
 import { routineIcon, routineLabel, frequencyLabel, formatDate } from '../../src/utils/routineMeta';
@@ -20,6 +20,7 @@ export default function RotinasScreen() {
   const { data: routines = [] } = useRotinas();
   const { data: aquariums = [] } = useAquariums();
   const updateStatus = useUpdateRoutineStatus();
+  const remove = useDeleteRotina();
   const [filter, setFilter] = useState<'todas' | 'diarias' | 'semanais' | 'mensais'>('todas');
 
   const aquariumName = (id: string) =>
@@ -54,6 +55,17 @@ export default function RotinasScreen() {
       id: routine.id,
       status: routine.status === 'pendente' ? 'concluida' : 'pendente',
     });
+  };
+
+  const confirmDelete = (routine: Routine) => {
+    Alert.alert('Excluir rotina', `Excluir "${routineLabel(routine)}"?`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Excluir',
+        style: 'destructive',
+        onPress: () => remove.mutate(routine.id),
+      },
+    ]);
   };
 
   const getDueText = (nextDate: string) => {
@@ -107,6 +119,14 @@ export default function RotinasScreen() {
               onPress={() => router.push(`/editar-rotina?id=${routine.id}`)}
             >
               <Pencil size={15} color={colors.textMuted} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Excluir rotina"
+              style={styles.iconBtn}
+              onPress={() => confirmDelete(routine)}
+            >
+              <Trash2 size={15} color={colors.danger} />
             </TouchableOpacity>
             {showCheck && (
               <TouchableOpacity
