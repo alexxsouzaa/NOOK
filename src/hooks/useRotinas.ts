@@ -13,6 +13,16 @@ export function useRotinas() {
   });
 }
 
+export function useRotina(rotinaId: string) {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ['rotina', user?.uid, rotinaId],
+    queryFn: () => rotinaRepo.getRotina(user!.uid, rotinaId),
+    enabled: !!user && !!rotinaId,
+  });
+}
+
 export function useCreateRotina() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -20,6 +30,20 @@ export function useCreateRotina() {
   return useMutation({
     mutationFn: (data: RoutineInput) => rotinaRepo.createRotina(user!.uid, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['rotinas', user?.uid] }),
+  });
+}
+
+export function useUpdateRotina() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ rotinaId, data }: { rotinaId: string; data: RoutineInput }) =>
+      rotinaRepo.updateRotina(user!.uid, rotinaId, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['rotinas', user?.uid] });
+      queryClient.invalidateQueries({ queryKey: ['rotina', user?.uid, variables.rotinaId] });
+    },
   });
 }
 

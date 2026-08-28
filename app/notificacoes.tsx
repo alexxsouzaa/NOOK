@@ -11,6 +11,7 @@ import { useAquariums } from '../src/hooks/useAquariums';
 import { useRealAlerts } from '../src/hooks/useRealAlerts';
 import { useRotinas } from '../src/hooks/useRotinas';
 import { useSettings } from '../src/hooks/useSettings';
+import { routineLabel, frequencyLabel } from '../src/utils/routineMeta';
 import { CheckCheck, AlertTriangle, Info, CheckCircle, BellRing } from 'lucide-react-native';
 
 type Kind = 'parametro' | 'rotina';
@@ -95,8 +96,10 @@ export default function NotificacoesScreen() {
       ? dueRoutines.map((r) => ({
           key: `rotina:${r.id}`,
           type: 'rotina' as Kind,
-          title: r.name,
-          desc: `${r.aquarium} · ${r.frequency}`,
+          title: routineLabel(r),
+          desc: `${
+            (aquariums ?? []).find((a) => a.id === r.aquariumId)?.name ?? 'Aquário'
+          } · ${frequencyLabel(r.frequency, r.frequencyDays)}`,
           time: 'Hoje',
         }))
       : []),

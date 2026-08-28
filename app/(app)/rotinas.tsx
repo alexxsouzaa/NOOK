@@ -1,31 +1,37 @@
 import React, { useState } from 'react';
 import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
+import { Sparkles, Pencil, Plus, Check } from 'lucide-react-native';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
 import { Text } from '../../src/components/ui/Text';
 import { Heading } from '../../src/components/ui/Heading';
 import { Badge } from '../../src/components/ui/Badge';
+import { EmptyState } from '../../src/components/ui/EmptyState';
+import { Button } from '../../src/components/ui/Button';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useRotinas, useUpdateRoutineStatus } from '../../src/hooks/useRotinas';
+import { useAquariums } from '../../src/hooks/useAquariums';
 import { Routine } from '../../src/types/rotina';
-import { Check, Plus } from 'lucide-react-native';
-import { taskIconMap, taskIconColorMap, taskIconBgMap } from '../../src/utils/taskStyles';
+import { routineIcon, routineLabel, frequencyLabel, formatDate } from '../../src/utils/routineMeta';
 
 export default function RotinasScreen() {
   const { colors } = useTheme();
   const { data: routines = [] } = useRotinas();
+  const { data: aquariums = [] } = useAquariums();
   const updateStatus = useUpdateRoutineStatus();
   const [filter, setFilter] = useState<'todas' | 'diarias' | 'semanais' | 'mensais'>('todas');
+
+  const aquariumName = (id: string) =>
+    aquariums.find((a) => a.id === id)?.name ?? 'Aquário removido';
 
   const pending = routines.filter((r) => r.status === 'pendente');
   const completed = routines.filter((r) => r.status === 'concluida');
 
-  const matchesFrequency = (freq: string) => {
-    const f = freq.toLowerCase();
-    if (filter === 'diarias') return f.includes('dia');
-    if (filter === 'semanais') return f.includes('semana');
-    if (filter === 'mensais') return f.includes('mês') || f.includes('mes');
+  const matchesFrequency = (freq: Routine['frequency']) => {
+    if (filter === 'diarias') return freq === 'daily';
+    if (filter === 'semanais') return freq === 'weekly';
+    if (filter === 'mensais') return freq === 'monthly';
     return true;
   };
 
@@ -51,18 +57,17 @@ export default function RotinasScreen() {
   };
 
   const getDueText = (nextDate: string) => {
-    const due = new Date(nextDate);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
+    const due = new Date(nextDate);
     const diffDays = Math.ceil((due.getTime() - today.getTime()) / 86400000);
-
     if (diffDays <= 0) return { text: 'Hoje', color: colors.warning };
     if (diffDays === 1) return { text: 'Amanhã', color: colors.textSecondary };
     return { text: `Em ${diffDays}d`, color: colors.textMuted };
   };
 
   const renderRoutine = (routine: Routine, showCheck: boolean) => {
-    const Icon = taskIconMap[routine.type];
+    const Icon = routineIcon(routine.type);
     const due = getDueText(routine.nextDate);
 
     return (
@@ -73,55 +78,93 @@ export default function RotinasScreen() {
           { backgroundColor: colors.surface, borderColor: colors.border },
         ]}
       >
-        <View style={[styles.routineIcon, { backgroundColor: taskIconBgMap[routine.type] }]}>
-          <Icon size={18} color={taskIconColorMap[routine.type]} />
+        <View style={[styles.routineIcon, { backgroundColor: colors.primarySubtle }]}>
+          <Icon size={18} color={colors.primary} />
         </View>
         <View style={styles.routineContent}>
           <Text variant="bodySmall" color={colors.textPrimary} style={styles.routineName}>
-            {routine.name}
+            {routineLabel(routine)}
           </Text>
           <Text variant="caption" color={colors.textMuted}>
-            {routine.aquarium}
+            {aquariumName(routine.aquariumId)}
           </Text>
           <Text variant="caption" color={colors.textSecondary}>
-            {routine.frequency}
+            {frequencyLabel(routine.frequency, routine.frequencyDays)}
+          </Text>
+          <Text variant="caption" color={due.color}>
+            Próxima: {formatDate(routine.nextDate)}
           </Text>
         </View>
         <View style={styles.routineRight}>
           <Text variant="caption" color={due.color}>
             {due.text}
           </Text>
-          {showCheck && (
+          <View style={styles.actionsRow}>
             <TouchableOpacity
-              accessibilityRole="checkbox"
-              accessibilityLabel={`Marcar "${routine.name}" como ${
-                routine.status === 'concluida' ? 'pendente' : 'concluída'
-              }`}
-              accessibilityState={{ checked: routine.status === 'concluida' }}
-              style={styles.checkHitbox}
-              onPress={() => toggleCheck(routine)}
+              accessibilityRole="button"
+              accessibilityLabel="Editar rotina"
+              style={styles.iconBtn}
+              onPress={() => router.push(`/editar-rotina?id=${routine.id}`)}
             >
-              <View
-                style={[
-                  styles.checkButton,
-                  { borderColor: colors.border },
-                  routine.status === 'concluida' && {
-                    backgroundColor: colors.primary,
-                    borderColor: colors.primary,
-                  },
-                ]}
-              >
-                <Check
-                  size={12}
-                  color={routine.status === 'concluida' ? '#FFFFFF' : 'transparent'}
-                />
-              </View>
+              <Pencil size={15} color={colors.textMuted} />
             </TouchableOpacity>
-          )}
+            {showCheck && (
+              <TouchableOpacity
+                accessibilityRole="checkbox"
+                accessibilityLabel="Marcar como concluída"
+                accessibilityState={{ checked: routine.status === 'concluida' }}
+                style={styles.checkHitbox}
+                onPress={() => toggleCheck(routine)}
+              >
+                <View
+                  style={[
+                    styles.checkButton,
+                    { borderColor: colors.border },
+                    routine.status === 'concluida' && {
+                      backgroundColor: colors.primary,
+                      borderColor: colors.primary,
+                    },
+                  ]}
+                >
+                  <Check
+                    size={12}
+                    color={routine.status === 'concluida' ? '#FFFFFF' : 'transparent'}
+                  />
+                </View>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       </View>
     );
   };
+
+  if (routines.length === 0) {
+    return (
+      <BlurredScreen>
+        <Screen padding={false}>
+          <View style={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 12 }}>
+            <Heading level={2}>Rotinas</Heading>
+          </View>
+          <View style={styles.emptyWrap}>
+            <EmptyState
+              icon={<Sparkles size={40} color={colors.textMuted} />}
+              title="Nenhuma rotina cadastrada"
+              message="Crie uma rotina para acompanhar a manutenção do seu aquário."
+            />
+            <Button
+              title="Criar rotina"
+              onPress={() => router.push('/criar-rotina')}
+              variant="primary"
+              size="lg"
+              icon={<Plus size={18} color="#FFFFFF" />}
+              style={{ width: '100%' }}
+            />
+          </View>
+        </Screen>
+      </BlurredScreen>
+    );
+  }
 
   return (
     <BlurredScreen>
@@ -231,6 +274,11 @@ export default function RotinasScreen() {
 }
 
 const styles = StyleSheet.create({
+  emptyWrap: {
+    paddingHorizontal: 16,
+    marginTop: 24,
+    gap: 12,
+  },
   summary: {
     flexDirection: 'row',
     borderRadius: 12,
@@ -289,6 +337,7 @@ const styles = StyleSheet.create({
   },
   routineContent: {
     flex: 1,
+    gap: 1,
   },
   routineName: {
     fontWeight: '500',
@@ -296,6 +345,17 @@ const styles = StyleSheet.create({
   routineRight: {
     alignItems: 'flex-end',
     gap: 6,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  iconBtn: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   checkHitbox: {
     width: 44,

@@ -48,6 +48,7 @@ function RootNavigator() {
       <Stack.Screen name="editar-perfil" />
       <Stack.Screen name="criar-aquario" />
       <Stack.Screen name="criar-rotina" />
+      <Stack.Screen name="editar-rotina" />
       <Stack.Screen name="parametros" />
       <Stack.Screen name="aquario/[id]/editar" />
     </Stack>

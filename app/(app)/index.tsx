@@ -27,7 +27,7 @@ import { useAtividades, useCreateAtividade } from '../../src/hooks/useAtividades
 import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
 import { ActivityType } from '../../src/types/atividade';
 import { ParameterLimits } from '../../src/types/measurement';
-import { taskIconMap, taskIconColorMap, taskIconBgMap } from '../../src/utils/taskStyles';
+import { routineIcon, routineLabel } from '../../src/utils/routineMeta';
 import {
   User,
   Bell,
@@ -544,21 +544,21 @@ export default function DashboardScreen() {
             </View>
 
             {pendingTasks.map((task) => {
-              const Icon = taskIconMap[task.type];
+              const Icon = routineIcon(task.type);
               const due = getDue(task.nextDate);
               return (
                 <TouchableOpacity
                   key={task.id}
                   accessibilityRole="button"
-                  accessibilityLabel={task.name}
+                  accessibilityLabel={routineLabel(task)}
                   onPress={() => router.push('/rotinas')}
                   style={[
                     styles.taskItem,
                     { backgroundColor: colors.surface, borderColor: colors.border },
                   ]}
                 >
-                  <View style={[styles.taskIcon, { backgroundColor: taskIconBgMap[task.type] }]}>
-                    <Icon size={18} color={taskIconColorMap[task.type]} />
+                  <View style={[styles.taskIcon, { backgroundColor: colors.primarySubtle }]}>
+                    <Icon size={18} color={colors.primary} />
                   </View>
                   <View style={styles.taskContent}>
                     <Text
@@ -566,10 +566,10 @@ export default function DashboardScreen() {
                       color={colors.textPrimary}
                       style={{ fontWeight: '500' }}
                     >
-                      {task.name}
+                      {routineLabel(task)}
                     </Text>
                     <Text variant="caption" color={colors.textMuted}>
-                      {task.aquarium}
+                      {aquariums.find((a) => a.id === task.aquariumId)?.name ?? 'Aquário'}
                     </Text>
                   </View>
                   <Text
