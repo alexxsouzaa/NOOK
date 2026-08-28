@@ -1,17 +1,21 @@
-import React from 'react';
+import React, { ComponentType } from 'react';
 import { View, Pressable, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { useTheme } from '../../theme/ThemeContext';
 import { useBlurTarget } from './blurTarget';
-import { Home, Fish, BarChart3, CalendarCheck, User, LucideIcon } from 'lucide-react-native';
+import { Home, Droplet, Chart, CalendarCheck, User } from 'reicon-react-native';
 
-type TabDef = { name: string; label: string; icon: LucideIcon };
+type TabDef = {
+  name: string;
+  label: string;
+  icon: ComponentType<{ size?: number; color?: string }>;
+};
 
 const TABS: TabDef[] = [
   { name: 'index', label: 'Início', icon: Home },
-  { name: 'aquariums', label: 'Aquários', icon: Fish },
-  { name: 'history', label: 'Histórico', icon: BarChart3 },
+  { name: 'aquariums', label: 'Aquários', icon: Droplet },
+  { name: 'history', label: 'Histórico', icon: Chart },
   { name: 'rotinas', label: 'Rotinas', icon: CalendarCheck },
   { name: 'profile', label: 'Perfil', icon: User },
 ];
