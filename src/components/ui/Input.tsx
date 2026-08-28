@@ -48,14 +48,6 @@ export function Input({
           borderRadius: radius.field,
           backgroundColor: inputBg,
           paddingHorizontal: spacing[3],
-          ...(isFocused
-            ? {
-                shadowColor: colors.primary,
-                shadowOpacity: 0.15,
-                shadowRadius: 3,
-                shadowOffset: { width: 0, height: 0 },
-              }
-            : {}),
         }}
       >
         {leftIcon && <View style={{ marginRight: spacing[2] }}>{leftIcon}</View>}
