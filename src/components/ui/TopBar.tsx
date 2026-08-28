@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
-import { ArrowLeft } from 'reicon-react-native';
+import { ArrowLeft2 } from 'reicon-react-native';
 import { spacing } from '../../theme';
 
 interface TopBarAction {
@@ -77,7 +77,7 @@ export function TopBar({
               justifyContent: 'center',
             }}
           >
-            <ArrowLeft size={22} color={colors.textSecondary} />
+            <ArrowLeft2 size={22} color={colors.textSecondary} />
           </TouchableOpacity>
         )}
 
