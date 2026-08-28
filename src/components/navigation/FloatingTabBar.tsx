@@ -153,7 +153,7 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 5,
-                  paddingHorizontal: 14,
+                  paddingHorizontal: 7,
                   transform: [
                     {
                       scale: focused
