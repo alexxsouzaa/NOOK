@@ -528,6 +528,7 @@ const styles = StyleSheet.create({
   equipItem: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingVertical: 10,
   },
   equipDivider: {
