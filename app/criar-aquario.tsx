@@ -11,7 +11,7 @@ export default function CriarAquarioScreen() {
 
   return (
     <Screen padding={false} safeArea={false}>
-      <TopBar title="Novo aquário" titleSize="lg" />
+      <TopBar title="Novo aquário" />
       <AquariumForm
         initial={null}
         submitLabel="Criar aquário"

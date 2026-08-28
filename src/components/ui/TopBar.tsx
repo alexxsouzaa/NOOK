@@ -104,7 +104,16 @@ export function TopBar({
             ) : null}
           </View>
         ) : (
-          <Text variant="h4" color={colors.textPrimary} style={{ flex: 1 }}>
+          <Text
+            numberOfLines={1}
+            style={{
+              fontSize: 16,
+              lineHeight: 22,
+              fontWeight: '400',
+              color: colors.textPrimary,
+              flexShrink: 1,
+            }}
+          >
             {title}
           </Text>
         )}
