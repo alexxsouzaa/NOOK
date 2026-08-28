@@ -142,7 +142,7 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
       onPress={onPress}
       style={[styles.aqCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
     >
-      <View style={[styles.cover, { backgroundColor: '#171717' }]}>
+      <View style={[styles.cover, { backgroundColor: '#101010' }]}>
         <View style={[styles.typeChip, { backgroundColor: 'rgba(255,255,255,0.12)' }]}>
           <RNText style={styles.typeChipText}>{TYPE_LABEL[aquarium.type]}</RNText>
         </View>
