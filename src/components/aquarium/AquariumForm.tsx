@@ -5,8 +5,10 @@ import { Input } from '../ui/Input';
 import { Select, SelectOption } from '../ui/Select';
 import { Toggle } from '../ui/Toggle';
 import { Button } from '../ui/Button';
+import { Chip } from '../ui/Chip';
 import { Text } from '../ui/Text';
 import { useTheme } from '../../theme/ThemeContext';
+import { radius } from '../../theme';
 import {
   Aquarium,
   AquariumInput,
@@ -44,7 +46,7 @@ interface AquariumFormProps {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.section, { borderColor: colors.border }]}>
+    <View style={[styles.section, { borderColor: colors.cardBorder }]}>
       <Text variant="bodySmall" color={colors.textPrimary} style={styles.sectionTitle}>
         {title}
       </Text>
@@ -138,22 +140,12 @@ export function AquariumForm({
   const filterChips = hasFilter && (
     <View style={styles.chips}>
       {FILTRATION_OPTIONS.map((opt) => (
-        <TouchableOpacity
+        <Chip
           key={opt}
+          label={opt}
+          selected={filtration === opt}
           onPress={() => setFiltration(opt)}
-          accessibilityRole="button"
-          style={[
-            styles.chip,
-            {
-              backgroundColor: filtration === opt ? colors.primaryDark : colors.surfaceSecondary,
-              borderColor: colors.border,
-            },
-          ]}
-        >
-          <Text variant="caption" color={filtration === opt ? '#FFFFFF' : colors.textSecondary}>
-            {opt}
-          </Text>
-        </TouchableOpacity>
+        />
       ))}
     </View>
   );
@@ -161,22 +153,7 @@ export function AquariumForm({
   const lightChips = hasLight && (
     <View style={styles.chips}>
       {LIGHTING_OPTIONS.map((opt) => (
-        <TouchableOpacity
-          key={opt}
-          onPress={() => setLighting(opt)}
-          accessibilityRole="button"
-          style={[
-            styles.chip,
-            {
-              backgroundColor: lighting === opt ? colors.primaryDark : colors.surfaceSecondary,
-              borderColor: colors.border,
-            },
-          ]}
-        >
-          <Text variant="caption" color={lighting === opt ? '#FFFFFF' : colors.textSecondary}>
-            {opt}
-          </Text>
-        </TouchableOpacity>
+        <Chip key={opt} label={opt} selected={lighting === opt} onPress={() => setLighting(opt)} />
       ))}
     </View>
   );
@@ -489,7 +466,7 @@ function ReviewRow({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   section: {
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: radius.card,
     padding: 16,
     marginTop: 12,
   },
