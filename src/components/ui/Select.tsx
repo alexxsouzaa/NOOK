@@ -40,7 +40,7 @@ export function Select({
   disabled,
   containerStyle,
 }: SelectProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { height } = useWindowDimensions();
   const [open, setOpen] = useState(false);
 
@@ -59,8 +59,12 @@ export function Select({
         style={[
           styles.field,
           {
-            borderColor: error ? colors.danger : open ? colors.primary : colors.border,
-            backgroundColor: disabled ? colors.surfaceSecondary : colors.surface,
+            borderColor: error ? colors.danger : open ? colors.primary : colors.cardBorder,
+            backgroundColor: disabled
+              ? colors.surfaceSecondary
+              : isDark
+                ? '#171717'
+                : colors.surfaceElevated,
           },
         ]}
       >
@@ -131,7 +135,7 @@ export function Select({
 
 const styles = StyleSheet.create({
   label: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '500',
     marginBottom: 6,
   },
@@ -140,13 +144,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderRadius: radius.sm,
-    paddingVertical: spacing[3],
+    borderRadius: radius.field,
     paddingHorizontal: spacing[3],
-    minHeight: 52,
+    height: 42,
   },
   value: {
-    fontSize: 16,
+    fontSize: 14,
     flex: 1,
     marginRight: 8,
   },
@@ -159,8 +162,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(15,23,42,0.4)',
   },
   sheet: {
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     borderTopWidth: 1,
     paddingTop: 8,
     paddingBottom: 20,
@@ -187,7 +190,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   optionLabel: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '500',
   },
 });

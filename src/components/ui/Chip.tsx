@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
+import { radius } from '../../theme';
 
 interface ChipProps {
   label: string;
@@ -11,7 +12,7 @@ interface ChipProps {
 
 export function Chip({ label, selected, onPress, count }: ChipProps) {
   const { colors, isDark } = useTheme();
-  const onPrimary = isDark ? '#101010' : '#FFFFFF';
+  const onPrimary = isDark ? '#070005' : '#FFFFFF';
 
   return (
     <Pressable
@@ -22,7 +23,7 @@ export function Chip({ label, selected, onPress, count }: ChipProps) {
       style={[
         styles.chip,
         {
-          borderColor: selected ? colors.primary : colors.border,
+          borderColor: selected ? 'transparent' : colors.border,
           backgroundColor: selected ? colors.primary : 'transparent',
         },
       ]}
@@ -37,22 +38,11 @@ export function Chip({ label, selected, onPress, count }: ChipProps) {
         {label}
       </Text>
       {count !== undefined && count !== null && (
-        <View
-          style={[
-            styles.count,
-            { backgroundColor: selected ? 'rgba(255,255,255,0.25)' : colors.surfaceSecondary },
-          ]}
+        <Text
+          style={{ fontSize: 10, color: selected ? onPrimary : colors.textMuted, opacity: 0.7 }}
         >
-          <Text
-            style={{
-              color: selected ? onPrimary : colors.textMuted,
-              fontSize: 11,
-              fontWeight: '600',
-            }}
-          >
-            {count}
-          </Text>
-        </View>
+          {count}
+        </Text>
       )}
     </Pressable>
   );
@@ -60,21 +50,13 @@ export function Chip({ label, selected, onPress, count }: ChipProps) {
 
 const styles = StyleSheet.create({
   chip: {
+    height: 32,
     paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 9999,
+    borderRadius: radius.full,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    minHeight: 40,
-  },
-  count: {
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 5,
+    gap: 6,
   },
 });

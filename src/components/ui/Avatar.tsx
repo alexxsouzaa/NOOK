@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
 
-const SIZES = { sm: 24, md: 32, lg: 40, xl: 56 };
+const SIZES = { sm: 32, md: 44, lg: 56, xl: 72 };
+const FONT = { sm: 14, md: 16, lg: 20, xl: 24 };
 
 interface AvatarProps {
   size?: keyof typeof SIZES;
@@ -10,7 +10,6 @@ interface AvatarProps {
 }
 
 export function Avatar({ size = 'md', label = '?' }: AvatarProps) {
-  const { colors } = useTheme();
   const px = SIZES[size];
   const initial = (label || '?').trim().slice(0, 1).toUpperCase();
 
@@ -18,17 +17,10 @@ export function Avatar({ size = 'md', label = '?' }: AvatarProps) {
     <View
       style={[
         styles.circle,
-        {
-          width: px,
-          height: px,
-          borderRadius: px / 2,
-          backgroundColor: colors.surfaceSecondary,
-        },
+        { width: px, height: px, borderRadius: px / 2, backgroundColor: '#989898' },
       ]}
     >
-      <Text style={{ color: colors.textPrimary, fontSize: px * 0.4, fontWeight: '600' }}>
-        {initial}
-      </Text>
+      <Text style={{ color: '#070005', fontSize: FONT[size], fontWeight: '600' }}>{initial}</Text>
     </View>
   );
 }

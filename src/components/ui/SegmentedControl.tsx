@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Pressable, ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { Text } from './Text';
+import { radius } from '../../theme';
 
 interface SegmentedControlProps {
   options: string[];
@@ -23,37 +24,43 @@ export function SegmentedControl({
       style={[
         {
           flexDirection: 'row',
-          backgroundColor: colors.surfaceSecondary,
-          borderRadius: 8,
-          padding: 4,
+          backgroundColor: colors.surface,
+          borderRadius: radius.field,
+          borderWidth: 1,
+          borderColor: colors.cardBorder,
+          padding: 3,
+          gap: 2,
         },
         style,
       ]}
     >
-      {options.map((option, index) => (
-        <Pressable
-          key={option}
-          onPress={() => onChange(index)}
-          style={{
-            flex: 1,
-            paddingVertical: 8,
-            paddingHorizontal: 12,
-            borderRadius: 6,
-            backgroundColor: selectedIndex === index ? colors.primary : 'transparent',
-            alignItems: 'center',
-          }}
-          accessibilityRole="radio"
-          accessibilityState={{ checked: selectedIndex === index }}
-        >
-          <Text
-            variant="bodySmall"
-            color={selectedIndex === index ? '#FFFFFF' : colors.textSecondary}
-            style={{ fontWeight: selectedIndex === index ? '600' : '400' }}
+      {options.map((option, index) => {
+        const active = selectedIndex === index;
+        return (
+          <Pressable
+            key={option}
+            onPress={() => onChange(index)}
+            style={{
+              flex: 1,
+              paddingVertical: 7,
+              paddingHorizontal: 14,
+              borderRadius: radius.xs,
+              backgroundColor: active ? colors.textPrimary : 'transparent',
+              alignItems: 'center',
+            }}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: active }}
           >
-            {option}
-          </Text>
-        </Pressable>
-      ))}
+            <Text
+              variant="bodySmall"
+              color={active ? colors.background : colors.textSecondary}
+              style={{ fontWeight: '500' }}
+            >
+              {option}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

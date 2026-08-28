@@ -16,11 +16,11 @@ export function Card({ children, onPress, style }: CardProps) {
   const content = (
     <View
       style={{
-        backgroundColor: colors.surface,
-        borderRadius: radius.md,
+        backgroundColor: colors.surfaceElevated,
+        borderRadius: radius.card,
         padding: spacing[4],
         borderWidth: 1,
-        borderColor: colors.border,
+        borderColor: colors.cardBorder,
         ...style,
       }}
     >

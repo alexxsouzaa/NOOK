@@ -15,16 +15,29 @@ export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
   const { colors } = useTheme();
 
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 }}>
-      {icon || <Inbox size={48} color={colors.textMuted} />}
-      <Text variant="h3" color={colors.textPrimary} style={{ marginTop: 16, textAlign: 'center' }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
+      <View
+        style={{
+          width: 48,
+          height: 48,
+          borderRadius: 24,
+          backgroundColor: colors.surfaceSecondary,
+          borderWidth: 1,
+          borderColor: colors.border,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {icon || <Inbox size={24} color={colors.textMuted} />}
+      </View>
+      <Text variant="h3" color={colors.textPrimary} style={{ marginTop: 12, textAlign: 'center' }}>
         {title}
       </Text>
       {message && (
         <Text
           variant="bodySmall"
           color={colors.textMuted}
-          style={{ marginTop: 8, textAlign: 'center' }}
+          style={{ marginTop: 8, textAlign: 'center', maxWidth: 260 }}
         >
           {message}
         </Text>
