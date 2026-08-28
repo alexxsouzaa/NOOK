@@ -76,7 +76,11 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
               accessibilityLabel={tab.label}
               style={[
                 styles.item,
-                focused && { backgroundColor: colors.primarySubtle, paddingHorizontal: 14 },
+                focused && {
+                  backgroundColor: colors.primarySubtle,
+                  paddingHorizontal: 20,
+                  paddingVertical: 11,
+                },
               ]}
             >
               <Icon size={22} color={color} weight={focused ? 'Filled' : 'Outline'} />
