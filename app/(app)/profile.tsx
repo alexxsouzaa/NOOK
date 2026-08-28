@@ -21,13 +21,13 @@ import {
   Bell,
   BellRing,
   Sliders,
-  LogOut,
+  Logout,
   ChevronRight,
   Calendar,
-  Pencil,
-  Fish,
+  Pen,
+  Drops,
   Activity,
-} from 'lucide-react-native';
+} from 'reicon-react-native';
 
 type MenuItem = {
   icon: React.ReactNode;
@@ -192,7 +192,7 @@ export default function ProfileScreen() {
             <View style={styles.heroHeader}>
               <Text style={styles.heroTitle}>Perfil</Text>
             </View>
-            <Fish size={90} color="rgba(255,255,255,0.18)" style={styles.heroWatermark} />
+            <Drops size={90} color="rgba(255,255,255,0.18)" style={styles.heroWatermark} />
           </LinearGradient>
 
           <View
@@ -214,7 +214,7 @@ export default function ProfileScreen() {
                 onPress={() => router.push('/editar-perfil')}
                 style={[styles.avatarEdit, { backgroundColor: colors.primary }]}
               >
-                <Pencil size={13} color="#FFFFFF" />
+                <Pen size={13} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
 
@@ -359,7 +359,7 @@ export default function ProfileScreen() {
                 style={styles.menuItem}
               >
                 <View style={[styles.menuIcon, { backgroundColor: colors.dangerBg }]}>
-                  <LogOut size={16} color={colors.danger} />
+                  <Logout size={16} color={colors.danger} />
                 </View>
                 <Text variant="body" color={colors.danger} style={styles.menuText}>
                   Sair da conta

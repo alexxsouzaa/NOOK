@@ -9,7 +9,7 @@ import { Input } from '../../src/components/ui/Input';
 import { Button } from '../../src/components/ui/Button';
 import { Alert } from '../../src/components/ui/Alert';
 import { useTheme } from '../../src/theme/ThemeContext';
-import { Mail, Lock, User } from 'lucide-react-native';
+import { Envelope, Lock, User } from 'reicon-react-native';
 
 export default function RegisterScreen() {
   const { colors } = useTheme();
@@ -92,7 +92,7 @@ export default function RegisterScreen() {
               keyboardType="email-address"
               autoCapitalize="none"
               autoComplete="email"
-              leftIcon={<Mail size={20} color={colors.textMuted} />}
+              leftIcon={<Envelope size={20} color={colors.textMuted} />}
             />
 
             <Input

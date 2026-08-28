@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Save } from 'lucide-react-native';
+import { Save } from 'reicon-react-native';
 import { Screen } from '../src/components/ui/Screen';
 import { TopBar } from '../src/components/ui/TopBar';
 import { RoutineForm } from '../src/components/routine/RoutineForm';

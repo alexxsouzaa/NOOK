@@ -10,7 +10,7 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
-import { ChevronDown, Check } from 'lucide-react-native';
+import { ChevronDown, Check } from 'reicon-react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme';
 

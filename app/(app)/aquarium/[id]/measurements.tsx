@@ -26,17 +26,15 @@ import { getStatusColor } from '~/utils/parameterRules';
 import { ParameterLimits, ParameterStatus } from '~/types/measurement';
 import {
   Thermometer,
-  FlaskConical,
-  Droplets,
+  Flask,
+  Drops,
   Leaf,
-  TestTubes,
-  Waves,
-  Beaker,
+  TestTube,
   Minus,
   Plus,
-  CheckCircle2,
-  LucideIcon,
-} from 'lucide-react-native';
+  CheckCircle,
+  IconComponent,
+} from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -46,7 +44,7 @@ interface ParamDef {
   unit: string;
   step: number;
   placeholder: string;
-  icon: LucideIcon;
+  icon: IconComponent;
 }
 
 const PARAMS: ParamDef[] = [
@@ -64,7 +62,7 @@ const PARAMS: ParamDef[] = [
     unit: '',
     step: 0.1,
     placeholder: '7,2',
-    icon: FlaskConical,
+    icon: Flask,
   },
   {
     key: 'ammonia',
@@ -72,7 +70,7 @@ const PARAMS: ParamDef[] = [
     unit: 'ppm',
     step: 0.01,
     placeholder: '0',
-    icon: Droplets,
+    icon: Drops,
   },
   {
     key: 'nitrite',
@@ -80,7 +78,7 @@ const PARAMS: ParamDef[] = [
     unit: 'ppm',
     step: 0.01,
     placeholder: '0',
-    icon: Waves,
+    icon: Drops,
   },
   {
     key: 'nitrate',
@@ -96,7 +94,7 @@ const PARAMS: ParamDef[] = [
     unit: 'dKH',
     step: 1,
     placeholder: '4',
-    icon: TestTubes,
+    icon: TestTube,
   },
   {
     key: 'gh',
@@ -104,7 +102,7 @@ const PARAMS: ParamDef[] = [
     unit: 'dGH',
     step: 1,
     placeholder: '8',
-    icon: Beaker,
+    icon: Flask,
   },
   {
     key: 'tds',
@@ -112,7 +110,7 @@ const PARAMS: ParamDef[] = [
     unit: 'ppm',
     step: 1,
     placeholder: '180',
-    icon: Waves,
+    icon: Drops,
   },
 ];
 
@@ -389,7 +387,7 @@ export default function NovaMedicaoScreen() {
             disabled={filledCount === 0}
             variant="primary"
             size="lg"
-            icon={<CheckCircle2 size={18} color="#FFFFFF" />}
+            icon={<CheckCircle size={18} color="#FFFFFF" />}
             style={{ width: '100%' }}
           />
         </View>

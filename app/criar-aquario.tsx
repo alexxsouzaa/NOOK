@@ -1,6 +1,6 @@
 import React from 'react';
 import { router } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { Plus } from 'reicon-react-native';
 import { Screen } from '../src/components/ui/Screen';
 import { TopBar } from '../src/components/ui/TopBar';
 import { AquariumForm } from '../src/components/aquarium/AquariumForm';

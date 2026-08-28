@@ -4,7 +4,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { Measurement, ParameterLimits } from '../../types/measurement';
 import { evaluateAllParameters } from '../../utils/parameterRules';
 import { StatusBadge } from '../ui/StatusBadge';
-import { Thermometer, FlaskConical, Droplets } from 'lucide-react-native';
+import { Thermometer, Flask, Drops } from 'reicon-react-native';
 
 interface MeasurementCardProps {
   measurement: Measurement;
@@ -53,7 +53,7 @@ export function MeasurementCard({ measurement, limits }: MeasurementCardProps) {
         )}
         {measurement.ph !== undefined && (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <FlaskConical size={14} color={colors.textMuted} style={{ marginRight: 4 }} />
+            <Flask size={14} color={colors.textMuted} style={{ marginRight: 4 }} />
             <Text style={{ fontSize: 14, color: colors.textPrimary }}>
               pH {measurement.ph.toFixed(1)}
             </Text>
@@ -64,7 +64,7 @@ export function MeasurementCard({ measurement, limits }: MeasurementCardProps) {
         )}
         {measurement.ammonia !== undefined && (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Droplets size={14} color={colors.textMuted} style={{ marginRight: 4 }} />
+            <Drops size={14} color={colors.textMuted} style={{ marginRight: 4 }} />
             <Text style={{ fontSize: 14, color: colors.textPrimary }}>
               NH₃ {measurement.ammonia.toFixed(2)}
             </Text>

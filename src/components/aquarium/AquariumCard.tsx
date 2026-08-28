@@ -4,7 +4,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { Aquarium } from '../../types/aquarium';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
-import { Thermometer, FlaskConical } from 'lucide-react-native';
+import { Thermometer, Flask } from 'reicon-react-native';
 
 interface AquariumCardProps {
   aquarium: Aquarium;
@@ -50,7 +50,7 @@ export function AquariumCard({ aquarium, onPress }: AquariumCardProps) {
         )}
         {aquarium.phTarget && (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <FlaskConical size={14} color={colors.textMuted} style={{ marginRight: 4 }} />
+            <Flask size={14} color={colors.textMuted} style={{ marginRight: 4 }} />
             <Text style={{ fontSize: 12, color: colors.textMuted }}>pH {aquarium.phTarget}</Text>
           </View>
         )}

@@ -11,12 +11,12 @@ import {
   Moon,
   Bell,
   Calendar,
-  Droplets,
+  Drops,
   Sliders,
   Ruler,
-  Info,
+  InfoCircle,
   ChevronRight,
-} from 'lucide-react-native';
+} from 'reicon-react-native';
 
 export default function ConfiguracoesScreen() {
   const { colors, isDark, toggleTheme } = useTheme();
@@ -134,7 +134,7 @@ export default function ConfiguracoesScreen() {
             )}
             {renderRow(
               'notif-measure',
-              <Droplets size={16} color={colors.primary} />,
+              <Drops size={16} color={colors.primary} />,
               colors.primarySubtle,
               'Lembrete de medição',
               'Lembrar de registrar medições diárias',
@@ -195,7 +195,7 @@ export default function ConfiguracoesScreen() {
           <View style={[styles.section, { borderColor: colors.border }]}>
             {renderRow(
               'sobre',
-              <Info size={16} color={colors.textSecondary} />,
+              <InfoCircle size={16} color={colors.textSecondary} />,
               colors.surfaceSecondary,
               'Sobre',
               'AquaMonitor',

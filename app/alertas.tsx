@@ -12,7 +12,7 @@ import { useTheme } from '../src/theme/ThemeContext';
 import { useAquariums } from '../src/hooks/useAquariums';
 import { useRealAlerts, RealAlert } from '../src/hooks/useRealAlerts';
 import { useSettings } from '../src/hooks/useSettings';
-import { AlertTriangle, XCircle, CheckCircle, BellRing, Plus } from 'lucide-react-native';
+import { AlertTriangle, XCircle, CheckCircle, BellRing, Plus } from 'reicon-react-native';
 
 function formatRelative(dateStr: string): string {
   const d = new Date(dateStr);

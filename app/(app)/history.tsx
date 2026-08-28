@@ -21,7 +21,7 @@ import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
 import { evaluateAllParameters, getStatusColor } from '../../src/utils/parameterRules';
 import { Measurement } from '../../src/types/measurement';
 import { TrendChart } from '../../src/components/ui/TrendChart';
-import { Plus } from 'lucide-react-native';
+import { Plus } from 'reicon-react-native';
 
 type Filter = {
   label: string;

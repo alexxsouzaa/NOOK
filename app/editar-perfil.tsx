@@ -8,7 +8,7 @@ import { Input } from '../src/components/ui/Input';
 import { Button } from '../src/components/ui/Button';
 import { useTheme } from '../src/theme/ThemeContext';
 import { useAuth } from '../src/hooks/useAuth';
-import { User, Save } from 'lucide-react-native';
+import { User, Save } from 'reicon-react-native';
 
 export default function EditarPerfilScreen() {
   const { colors } = useTheme();

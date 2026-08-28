@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
-import { Plus, X } from 'lucide-react-native';
+import { Plus, X } from 'reicon-react-native';
 import { Input } from '../ui/Input';
 import { Select, SelectOption } from '../ui/Select';
 import { Toggle } from '../ui/Toggle';

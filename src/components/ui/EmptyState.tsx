@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { Text } from './Text';
-import { Inbox } from 'lucide-react-native';
+import { Inbox } from 'reicon-react-native';
 
 interface EmptyStateProps {
   icon?: React.ReactNode;

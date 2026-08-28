@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { ParameterStatus } from '../../types/measurement';
 import { getStatusColor, getStatusLabel } from '../../utils/parameterRules';
-import { CheckCircle, AlertTriangle, XCircle, MinusCircle } from 'lucide-react-native';
+import { CheckCircle, AlertTriangle, XCircle, MinusCircle } from 'reicon-react-native';
 
 interface ParameterCardProps {
   label: string;

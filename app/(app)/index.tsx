@@ -35,20 +35,19 @@ import {
   Clock3,
   Plus,
   Check,
-  Fish,
+  Drops,
   Thermometer,
-  FlaskConical,
+  Flask,
   AlertTriangle,
   Leaf,
-  TestTubes,
+  TestTube,
   ChevronRight,
-  Droplets,
-  Wrench,
+  Settings2,
   CheckCircle,
   CalendarCheck,
-  Utensils,
-  LucideIcon,
-} from 'lucide-react-native';
+  ForkKnife,
+  IconComponent,
+} from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh';
 
@@ -74,25 +73,25 @@ const PARAM_UI: Record<ParamKey, { label: string; unit: string }> = {
   kh: { label: 'KH', unit: 'dKH' },
 };
 
-const ACTIVITY_ICONS: Record<ActivityType, LucideIcon> = {
-  medicao: TestTubes,
-  troca: Droplets,
-  alimentacao: Fish,
-  manutencao: Wrench,
+const ACTIVITY_ICONS: Record<ActivityType, IconComponent> = {
+  medicao: TestTube,
+  troca: Drops,
+  alimentacao: Drops,
+  manutencao: Settings2,
 };
 
-const paramIconFor: Record<ParamKey, LucideIcon> = {
+const paramIconFor: Record<ParamKey, IconComponent> = {
   temperature: Thermometer,
-  ph: FlaskConical,
+  ph: Flask,
   ammonia: AlertTriangle,
   nitrite: AlertTriangle,
   nitrate: Leaf,
-  kh: TestTubes,
+  kh: TestTube,
 };
 
 type FabAction = {
   key: string;
-  icon: LucideIcon;
+  icon: IconComponent;
   label: string;
   desc: string;
   tint: { bg: string; fg: string };
@@ -159,7 +158,7 @@ export default function DashboardScreen() {
     return (
       <Screen>
         <EmptyState
-          icon={<Fish size={48} color={colors.textMuted} />}
+          icon={<Drops size={48} color={colors.textMuted} />}
           title="Nenhum aquário cadastrado"
           message="Adicione seu primeiro aquário para começar a monitorar seus parâmetros."
           action={
@@ -205,7 +204,7 @@ export default function DashboardScreen() {
   const fabActions: FabAction[] = [
     {
       key: 'medicao',
-      icon: TestTubes,
+      icon: TestTube,
       label: 'Nova medição',
       desc: 'Registrar parâmetros da água',
       tint: { bg: colors.primarySubtle, fg: isDark ? colors.primary : colors.primaryDark },
@@ -216,7 +215,7 @@ export default function DashboardScreen() {
     },
     {
       key: 'aquario',
-      icon: Fish,
+      icon: Drops,
       label: 'Novo aquário',
       desc: 'Adicionar ao monitoramento',
       tint: { bg: colors.infoBg, fg: isDark ? colors.info : colors.infoText },
@@ -227,7 +226,7 @@ export default function DashboardScreen() {
     },
     {
       key: 'atividade',
-      icon: Utensils,
+      icon: ForkKnife,
       label: 'Nova atividade',
       desc: 'Registrar alimentação',
       tint: { bg: colors.successBg, fg: isDark ? colors.success : colors.successText },
@@ -393,7 +392,7 @@ export default function DashboardScreen() {
                 </Text>
                 <Text style={[styles.evalUnit, { color: colors.textMuted }]}>pontos</Text>
               </ScoreRing>
-              <View style={styles.evalInfo}>
+              <View style={styles.evalInfoCircle}>
                 <View style={styles.evalNameRow}>
                   <Text
                     variant="body"
@@ -728,9 +727,9 @@ function AquariumPicker({
                   ]}
                 >
                   <View style={[styles.pickIcon, { backgroundColor: colors.surfaceSecondary }]}>
-                    <Fish size={20} color={colors.textMuted} />
+                    <Drops size={20} color={colors.textMuted} />
                   </View>
-                  <View style={styles.pickInfo}>
+                  <View style={styles.pickInfoCircle}>
                     <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '600' }}>
                       {aq.name}
                     </Text>
@@ -948,7 +947,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.06,
     marginTop: 1,
   },
-  evalInfo: {
+  evalInfoCircle: {
     flex: 1,
     minWidth: 0,
   },
@@ -1169,7 +1168,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  pickInfo: {
+  pickInfoCircle: {
     flex: 1,
   },
   addNew: {

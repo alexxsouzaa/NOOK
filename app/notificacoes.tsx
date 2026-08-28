@@ -12,7 +12,7 @@ import { useRealAlerts } from '../src/hooks/useRealAlerts';
 import { useRotinas } from '../src/hooks/useRotinas';
 import { useSettings } from '../src/hooks/useSettings';
 import { routineLabel, frequencyLabel } from '../src/utils/routineMeta';
-import { CheckCheck, AlertTriangle, Info, CheckCircle, BellRing } from 'lucide-react-native';
+import { CheckCircle, AlertTriangle, InfoCircle, BellRing } from 'reicon-react-native';
 
 type Kind = 'parametro' | 'rotina';
 type Filter = 'Todas' | 'Alertas' | 'Lembretes' | 'Sistema';
@@ -126,7 +126,7 @@ export default function NotificacoesScreen() {
       case 'rotina':
         return <BellRing size={18} color={colors.primary} />;
       default:
-        return <Info size={18} color={colors.textMuted} />;
+        return <InfoCircle size={18} color={colors.textMuted} />;
     }
   };
 
@@ -146,7 +146,7 @@ export default function NotificacoesScreen() {
         action={
           unreadCount > 0
             ? {
-                icon: <CheckCheck size={20} color={colors.primary} />,
+                icon: <CheckCircle size={20} color={colors.primary} />,
                 label: 'Marcar todas como lidas',
                 onPress: markAllRead,
               }

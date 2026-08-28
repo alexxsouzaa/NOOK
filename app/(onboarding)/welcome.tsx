@@ -6,7 +6,7 @@ import { Text } from '../../src/components/ui/Text';
 import { Heading } from '../../src/components/ui/Heading';
 import { Button } from '../../src/components/ui/Button';
 import { useTheme } from '../../src/theme/ThemeContext';
-import { Droplets } from 'lucide-react-native';
+import { Drops } from 'reicon-react-native';
 
 export default function WelcomeScreen() {
   const { colors } = useTheme();
@@ -25,7 +25,7 @@ export default function WelcomeScreen() {
             marginBottom: 32,
           }}
         >
-          <Droplets size={48} color="#FFFFFF" />
+          <Drops size={48} color="#FFFFFF" />
         </View>
 
         <Heading level={1} align="center">

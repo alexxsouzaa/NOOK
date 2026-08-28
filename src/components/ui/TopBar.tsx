@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft } from 'reicon-react-native';
 import { spacing } from '../../theme';
 
 interface TopBarAction {

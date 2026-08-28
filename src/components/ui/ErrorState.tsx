@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { Text } from './Text';
-import { AlertCircle } from 'lucide-react-native';
+import { AlertCircle } from 'reicon-react-native';
 import { Button } from './Button';
 
 interface ErrorStateProps {

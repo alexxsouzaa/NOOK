@@ -1,20 +1,12 @@
 import { SelectOption } from '../components/ui/Select';
 import { RoutineType, RoutineFrequency } from '../types/rotina';
-import {
-  Droplets,
-  Wrench,
-  FlaskConical,
-  Fish,
-  Leaf,
-  Sparkles,
-  LucideIcon,
-} from 'lucide-react-native';
+import { Drops, Settings2, Flask, Leaf, Sparkles, IconComponent } from 'reicon-react-native';
 
 /** Ícone por categoria de rotina. */
-export function routineIcon(type: RoutineType): LucideIcon {
+export function routineIcon(type: RoutineType): IconComponent {
   if (type === 'custom') return Sparkles;
-  if (type.startsWith('test_')) return FlaskConical;
-  if (type === 'feeding' || type.startsWith('fauna_')) return Fish;
+  if (type.startsWith('test_')) return Flask;
+  if (type === 'feeding' || type.startsWith('fauna_')) return Drops;
   if (type === 'pruning' || type === 'replant' || type === 'fertilize' || type.startsWith('plant_'))
     return Leaf;
   if (
@@ -24,8 +16,8 @@ export function routineIcon(type: RoutineType): LucideIcon {
     type.startsWith('substrate_') ||
     type.startsWith('equipment_')
   )
-    return Droplets;
-  return Wrench;
+    return Drops;
+  return Settings2;
 }
 
 /** Tipos de rotina organizados por categoria (lista achatada para o Select). */

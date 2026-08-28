@@ -16,34 +16,35 @@ import { useAquariumLimits, useSaveAquariumLimits } from '~/hooks/useParameterLi
 import { ParameterLimitsOverrides } from '~/services/repositories/parameterLimitsRepository';
 import {
   Thermometer,
-  FlaskConical,
-  Droplets,
-  Waves,
-  TestTubes,
+  Flask,
+  Drops,
+  TestTube,
   Save,
-  RotateCcw,
-  CheckCircle2,
-  Fish,
-  LucideIcon,
-} from 'lucide-react-native';
+  RotateLeft,
+  CheckCircle,
+  IconComponent,
+} from 'reicon-react-native';
 
 type FieldRow = { min: string; max: string };
 type FormState = Record<string, FieldRow>;
 
-const paramMeta: Record<string, { label: string; unit: string; icon: LucideIcon; hint: string }> = {
+const paramMeta: Record<
+  string,
+  { label: string; unit: string; icon: IconComponent; hint: string }
+> = {
   temperature: {
     label: 'Temperatura',
     unit: '°C',
     hint: 'Faixa ideal para a maioria dos peixes',
     icon: Thermometer,
   },
-  ph: { label: 'pH', unit: '', hint: 'Acidez / alcalinidade', icon: FlaskConical },
-  ammonia: { label: 'Amônia', unit: 'ppm', hint: 'Tóxico em níveis elevados', icon: Droplets },
-  nitrite: { label: 'Nitrito', unit: 'ppm', hint: 'Intermediário do ciclo', icon: Waves },
-  nitrate: { label: 'Nitrato', unit: 'ppm', hint: 'Nutriente · controle por trocas', icon: Waves },
-  kh: { label: 'KH', unit: 'dKH', hint: 'Dureza carbonatada', icon: TestTubes },
-  gh: { label: 'GH', unit: 'dGH', hint: 'Dureza geral', icon: TestTubes },
-  tds: { label: 'TDS', unit: 'ppm', hint: 'Sólidos dissolvidos', icon: Waves },
+  ph: { label: 'pH', unit: '', hint: 'Acidez / alcalinidade', icon: Flask },
+  ammonia: { label: 'Amônia', unit: 'ppm', hint: 'Tóxico em níveis elevados', icon: Drops },
+  nitrite: { label: 'Nitrito', unit: 'ppm', hint: 'Intermediário do ciclo', icon: Drops },
+  nitrate: { label: 'Nitrato', unit: 'ppm', hint: 'Nutriente · controle por trocas', icon: Drops },
+  kh: { label: 'KH', unit: 'dKH', hint: 'Dureza carbonatada', icon: TestTube },
+  gh: { label: 'GH', unit: 'dGH', hint: 'Dureza geral', icon: TestTube },
+  tds: { label: 'TDS', unit: 'ppm', hint: 'Sólidos dissolvidos', icon: Drops },
 };
 
 function defaultRange(key: string): FieldRow {
@@ -221,7 +222,7 @@ function LimitsFormBody({
               <View style={[styles.icon, { backgroundColor: colors.primarySubtle }]}>
                 <meta.icon size={18} color={colors.primaryDark} />
               </View>
-              <View style={styles.cardInfo}>
+              <View style={styles.cardInfoCircle}>
                 <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '600' }}>
                   {meta.label}
                   {meta.unit ? (
@@ -281,14 +282,14 @@ function LimitsFormBody({
           onPress={handleReset}
           variant="ghost"
           size="md"
-          icon={<RotateCcw size={16} color={colors.primary} />}
+          icon={<RotateLeft size={16} color={colors.primary} />}
           style={{ marginTop: 8, width: '100%' }}
           textStyle={{ color: colors.primary }}
         />
       </View>
 
       <View style={styles.footerNote}>
-        <CheckCircle2 size={14} color={colors.textFaint} />
+        <CheckCircle size={14} color={colors.textFaint} />
         <Text variant="caption" color={colors.textFaint}>
           Valores em branco usam o padrão original.
         </Text>
@@ -319,7 +320,7 @@ export default function ParametrosScreen() {
         <LimitsSkeleton />
       ) : !aquariums || aquariums.length === 0 ? (
         <EmptyState
-          icon={<Fish size={48} color={colors.textMuted} />}
+          icon={<Drops size={48} color={colors.textMuted} />}
           title="Nenhum aquário cadastrado"
           message="Cadastre um aquário para configurar as faixas ideais de cada parâmetro."
           action={
@@ -418,7 +419,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardInfo: {
+  cardInfoCircle: {
     flex: 1,
   },
   inputRow: {

@@ -23,16 +23,16 @@ import { AquariumType } from '~/types/aquarium';
 import { Measurement, ParameterLimits, ParameterStatus } from '~/types/measurement';
 import {
   ArrowLeft,
-  Pencil,
-  Fish,
+  Pen,
+  Drops,
   Plus,
   Thermometer,
   Cloud,
-  Funnel,
+  Filter,
   Sun,
   Leaf,
   Ruler,
-} from 'lucide-react-native';
+} from 'reicon-react-native';
 import { formatLiter } from '~/utils/aquariumCapacity';
 
 const TYPE_LABEL: Record<AquariumType, string> = {
@@ -217,7 +217,7 @@ export default function AquariumDetailScreen() {
   if (aquarium.filtration)
     equipItems.push({
       name: aquarium.filtration,
-      icon: <Funnel size={16} color={colors.primary} />,
+      icon: <Filter size={16} color={colors.primary} />,
     });
   if (aquarium.lighting)
     equipItems.push({ name: aquarium.lighting, icon: <Sun size={16} color={colors.primary} /> });
@@ -249,7 +249,7 @@ export default function AquariumDetailScreen() {
             <ArrowLeft size={22} color="#FFFFFF" />
           </TouchableOpacity>
 
-          <Fish size={64} color="rgba(255,255,255,0.4)" />
+          <Drops size={64} color="rgba(255,255,255,0.4)" />
 
           <TouchableOpacity
             accessibilityRole="button"
@@ -257,7 +257,7 @@ export default function AquariumDetailScreen() {
             onPress={() => router.push(`/aquario/${id}/editar`)}
             style={[styles.heroBtn, { backgroundColor: 'rgba(0,0,0,0.3)', right: 16 }]}
           >
-            <Pencil size={18} color="#FFFFFF" />
+            <Pen size={18} color="#FFFFFF" />
           </TouchableOpacity>
         </LinearGradient>
 
@@ -370,7 +370,7 @@ export default function AquariumDetailScreen() {
                     ]}
                   >
                     <View style={[styles.equipIcon, { backgroundColor: colors.primarySubtle }]}>
-                      <Fish size={16} color={colors.primary} />
+                      <Drops size={16} color={colors.primary} />
                     </View>
                     <Text variant="body" color={colors.textPrimary} style={{ flex: 1 }}>
                       {f.species}

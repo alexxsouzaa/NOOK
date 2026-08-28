@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, ViewStyle, TextStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { Info, AlertTriangle, XCircle, CheckCircle } from 'lucide-react-native';
+import { InfoCircle, AlertTriangle, XCircle, CheckCircle } from 'reicon-react-native';
 
 type AlertVariant = 'info' | 'warning' | 'danger' | 'success';
 
@@ -13,7 +13,7 @@ interface AlertProps {
 }
 
 const icons = {
-  info: Info,
+  info: InfoCircle,
   warning: AlertTriangle,
   danger: XCircle,
   success: CheckCircle,

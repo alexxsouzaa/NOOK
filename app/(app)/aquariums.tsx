@@ -28,14 +28,14 @@ import { evaluateAllParameters } from '~/utils/parameterRules';
 import { Aquarium, AquariumType } from '~/types/aquarium';
 import { Measurement, ParameterStatus, ParameterLimits } from '~/types/measurement';
 import {
-  Fish,
+  Drops,
   Plus,
   ChevronRight,
   Clock3,
   Check,
   AlertTriangle,
   XCircle,
-} from 'lucide-react-native';
+} from 'reicon-react-native';
 
 const TYPE_LABEL: Record<AquariumType, string> = {
   freshwater: 'Água Doce',
@@ -163,7 +163,7 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
           <RNText style={styles.typeChipText}>{TYPE_LABEL[aquarium.type]}</RNText>
         </View>
         <View style={styles.coverIcon}>
-          <Fish size={22} color="#FFFFFF" />
+          <Drops size={22} color="#FFFFFF" />
         </View>
         <View style={styles.coverBadge}>
           <View style={[styles.badge, { borderColor: 'rgba(255,255,255,0.18)' }]}>
@@ -261,7 +261,7 @@ export default function AquariumsScreen() {
   const empty = (
     <View style={styles.empty}>
       <View style={[styles.emptyIcon, { backgroundColor: colors.primary }]}>
-        <Fish size={30} color="#FFFFFF" />
+        <Drops size={30} color="#FFFFFF" />
       </View>
       <Text variant="h3" color={colors.textPrimary} align="center">
         Nenhum aquário cadastrado

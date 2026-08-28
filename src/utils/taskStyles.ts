@@ -1,13 +1,13 @@
-import { Droplets, TestTube, Sparkles, Fish, Leaf } from 'lucide-react-native';
-import type { LucideIcon } from 'lucide-react-native';
+import { Drops, TestTube, Sparkles, Leaf } from 'reicon-react-native';
+import type { IconComponent } from 'reicon-react-native';
 
 export const taskIconMap = {
-  water: Droplets,
+  water: Drops,
   test: TestTube,
   clean: Sparkles,
-  feed: Fish,
+  feed: Drops,
   fert: Leaf,
-} as const satisfies Record<string, LucideIcon>;
+} as const satisfies Record<string, IconComponent>;
 
 export const taskIconColorMap = {
   water: '#3B82F6',

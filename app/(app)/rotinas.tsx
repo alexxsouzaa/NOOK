@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, ScrollView, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { Sparkles, Pencil, Plus, Check, Trash2 } from 'lucide-react-native';
+import { Sparkles, Pen, Plus, Check, Trash2 } from 'reicon-react-native';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
 import { Text } from '../../src/components/ui/Text';
@@ -118,7 +118,7 @@ export default function RotinasScreen() {
               style={styles.iconBtn}
               onPress={() => router.push(`/editar-rotina?id=${routine.id}`)}
             >
-              <Pencil size={15} color={colors.textMuted} />
+              <Pen size={15} color={colors.textMuted} />
             </TouchableOpacity>
             <TouchableOpacity
               accessibilityRole="button"

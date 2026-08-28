@@ -9,7 +9,7 @@ import { Input } from '../../src/components/ui/Input';
 import { Button } from '../../src/components/ui/Button';
 import { Alert } from '../../src/components/ui/Alert';
 import { useTheme } from '../../src/theme/ThemeContext';
-import { Mail, ArrowLeft } from 'lucide-react-native';
+import { Envelope, ArrowLeft } from 'reicon-react-native';
 
 export default function ForgotPasswordScreen() {
   const { colors } = useTheme();
@@ -85,7 +85,7 @@ export default function ForgotPasswordScreen() {
               keyboardType="email-address"
               autoCapitalize="none"
               autoComplete="email"
-              leftIcon={<Mail size={20} color={colors.textMuted} />}
+              leftIcon={<Envelope size={20} color={colors.textMuted} />}
             />
 
             <Button

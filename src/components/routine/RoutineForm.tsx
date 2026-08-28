@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { Fish } from 'lucide-react-native';
+import { Drops } from 'reicon-react-native';
 import { Input } from '../ui/Input';
 import { Select, SelectOption } from '../ui/Select';
 import { Button } from '../ui/Button';
@@ -60,7 +60,7 @@ export function RoutineForm({
     return (
       <ScrollView contentContainerStyle={styles.emptyWrap}>
         <EmptyState
-          icon={<Fish size={40} color={colors.textMuted} />}
+          icon={<Drops size={40} color={colors.textMuted} />}
           title="Nenhum aquário cadastrado"
           message="Cadastre um aquário para começar a criar rotinas de manutenção."
         />
