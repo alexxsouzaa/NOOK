@@ -129,7 +129,7 @@ export default function NotificacoesScreen() {
 
   if (loadingAquariums || !done) {
     return (
-      <Screen padding={false}>
+      <Screen padding={false} safeArea={false}>
         <TopBar title="Notificações" />
         <NotifSkeleton />
       </Screen>
@@ -137,7 +137,7 @@ export default function NotificacoesScreen() {
   }
 
   return (
-    <Screen padding={false}>
+    <Screen padding={false} safeArea={false}>
       <TopBar
         title="Notificações"
         action={

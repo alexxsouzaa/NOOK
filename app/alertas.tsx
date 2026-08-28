@@ -139,7 +139,7 @@ export default function AlertasScreen() {
 
   if (loadingAquariums) {
     return (
-      <Screen padding={false}>
+      <Screen padding={false} safeArea={false}>
         <TopBar title="Alertas" />
         <AlertsSkeleton />
       </Screen>
@@ -148,7 +148,7 @@ export default function AlertasScreen() {
 
   if (!aquariums || aquariums.length === 0) {
     return (
-      <Screen padding={false}>
+      <Screen padding={false} safeArea={false}>
         <TopBar title="Alertas" />
         <EmptyState
           icon={<BellRing size={40} color={colors.textMuted} />}
@@ -169,7 +169,7 @@ export default function AlertasScreen() {
 
   if (!done) {
     return (
-      <Screen padding={false}>
+      <Screen padding={false} safeArea={false}>
         <TopBar title="Alertas" />
         <AlertsSkeleton />
       </Screen>
@@ -178,7 +178,7 @@ export default function AlertasScreen() {
 
   if (!settings.alertParams) {
     return (
-      <Screen padding={false}>
+      <Screen padding={false} safeArea={false}>
         <TopBar title="Alertas" />
         <EmptyState
           icon={<BellRing size={40} color={colors.textMuted} />}
@@ -190,7 +190,7 @@ export default function AlertasScreen() {
   }
 
   return (
-    <Screen padding={false}>
+    <Screen padding={false} safeArea={false}>
       <TopBar title="Alertas" />
 
       {alerts.length === 0 ? (

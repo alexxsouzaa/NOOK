@@ -221,7 +221,7 @@ export default function AquariumDetailScreen() {
   ];
 
   return (
-    <Screen padding={false}>
+    <Screen padding={false} safeArea={false}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 96 }}
         showsVerticalScrollIndicator={false}

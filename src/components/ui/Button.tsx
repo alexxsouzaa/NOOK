@@ -33,7 +33,7 @@ export function Button({
 
   const getButtonStyle = (): ViewStyle => {
     const base: ViewStyle = {
-      borderRadius: radius.sm,
+      borderRadius: radius.full,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',

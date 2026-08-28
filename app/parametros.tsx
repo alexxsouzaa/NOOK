@@ -312,7 +312,7 @@ export default function ParametrosScreen() {
   const activeId = selectedId ?? aquariums?.[0]?.id ?? '';
 
   return (
-    <Screen padding={false}>
+    <Screen padding={false} safeArea={false}>
       <TopBar title="Limites ideais" />
 
       {loadingAquariums ? (

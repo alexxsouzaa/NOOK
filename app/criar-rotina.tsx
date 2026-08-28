@@ -90,7 +90,7 @@ export default function CriarRotinaScreen() {
   );
 
   return (
-    <Screen padding={false}>
+    <Screen padding={false} safeArea={false}>
       <TopBar title="Nova rotina" />
       <KeyboardAvoidingView
         style={{ flex: 1 }}

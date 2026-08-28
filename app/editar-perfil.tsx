@@ -28,7 +28,7 @@ export default function EditarPerfilScreen() {
   };
 
   return (
-    <Screen padding={false}>
+    <Screen padding={false} safeArea={false}>
       <TopBar title="Editar perfil" />
 
       <ScrollView

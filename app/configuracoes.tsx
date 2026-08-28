@@ -83,7 +83,7 @@ export default function ConfiguracoesScreen() {
   );
 
   return (
-    <Screen padding={false}>
+    <Screen padding={false} safeArea={false}>
       <TopBar title="Configurações" />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>

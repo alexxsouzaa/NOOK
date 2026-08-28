@@ -1,15 +1,36 @@
 export type AquariumType =
   'freshwater' | 'saltwater' | 'brackish' | 'paludarium' | 'riparium' | 'vivarium';
 
+/** Dimensões em centímetros. */
+export interface AquariumDimensions {
+  /** comprimento (cm) */
+  length: number;
+  /** largura (cm) */
+  width: number;
+  /** altura (cm) */
+  height: number;
+  /** altura do substrato (cm) */
+  substrateHeight: number;
+}
+
+export interface FaunaEntry {
+  species: string;
+  quantity: number;
+}
+
+export interface FloraEntry {
+  plant: string;
+  quantity: number;
+}
+
 export interface Aquarium {
   id: string;
   name: string;
+  /** capacidade total (L) — calculada a partir das dimensões */
   volume: number;
-  dimensions?: {
-    width: number;
-    height: number;
-    depth: number;
-  };
+  /** capacidade útil estimada (L) — descontando substrato */
+  usableVolume?: number;
+  dimensions?: AquariumDimensions;
   type: AquariumType;
   setupDate?: Date;
   substrate?: string;
@@ -21,6 +42,8 @@ export interface Aquarium {
   phTarget?: number;
   khTarget?: number;
   ghTarget?: number;
+  fauna?: FaunaEntry[];
+  flora?: FloraEntry[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -28,11 +51,8 @@ export interface Aquarium {
 export interface AquariumInput {
   name: string;
   volume: number;
-  dimensions?: {
-    width: number;
-    height: number;
-    depth: number;
-  };
+  usableVolume?: number;
+  dimensions?: AquariumDimensions;
   type: AquariumType;
   setupDate?: Date;
   substrate?: string;
@@ -44,4 +64,6 @@ export interface AquariumInput {
   phTarget?: number;
   khTarget?: number;
   ghTarget?: number;
+  fauna?: FaunaEntry[];
+  flora?: FloraEntry[];
 }
