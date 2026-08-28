@@ -27,12 +27,12 @@ import { useAtividades, useCreateAtividade } from '../../src/hooks/useAtividades
 import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
 import { ActivityType } from '../../src/types/atividade';
 import { ParameterLimits } from '../../src/types/measurement';
-import { aquariumStatusMap } from '../../src/utils/aquariumStatus';
 import { taskIconMap, taskIconColorMap, taskIconBgMap } from '../../src/utils/taskStyles';
 import {
   User,
   Bell,
   ChevronDown,
+  Clock3,
   Plus,
   Check,
   Fish,
@@ -141,12 +141,6 @@ export default function DashboardScreen() {
     8
   );
   const latest = latestMeasurements?.[0] ?? null;
-  const previous = latestMeasurements?.[1] ?? null;
-
-  const phDelta =
-    latest && previous && latest.ph !== undefined && previous.ph !== undefined
-      ? latest.ph - previous.ph
-      : null;
 
   const { data: rotinas, refetch: refetchRotinas } = useRotinas();
   const { data: atividades, refetch: refetchAtividades } = useAtividades();
@@ -295,15 +289,6 @@ export default function DashboardScreen() {
           ? colors.warning
           : colors.danger;
 
-  const aquariumStatus = noData
-    ? 'sem_dados'
-    : scoreClass === 'critical'
-      ? 'critico'
-      : scoreClass === 'attention'
-        ? 'atencao'
-        : 'estavel';
-  const statusInfo = aquariumStatusMap[aquariumStatus];
-
   const formatMeasurement = (date: Date | string | undefined) => {
     if (!date) return null;
     const d = new Date(date);
@@ -364,7 +349,6 @@ export default function DashboardScreen() {
                   { backgroundColor: colors.surface, borderColor: colors.border },
                 ]}
               >
-                <View style={[styles.switcherDot, { backgroundColor: statusInfo.color }]} />
                 <Text
                   variant="caption"
                   color={colors.textPrimary}
@@ -419,7 +403,7 @@ export default function DashboardScreen() {
                     {selected?.name}
                   </Text>
                   <Text style={[styles.evalVolume, { color: colors.textMuted }]}>
-                    {selected?.volume} L
+                    · {selected?.volume} L
                   </Text>
                 </View>
                 <Text variant="bodySmall" color={verdictColor} style={{ fontWeight: '600' }}>
@@ -431,29 +415,10 @@ export default function DashboardScreen() {
               </View>
             </View>
             <View style={[styles.evalMeta, { borderTopColor: colors.borderSubtle }]}>
-              <View style={[styles.clockDot, { backgroundColor: colors.primary }]} />
+              <Clock3 size={14} color={colors.textFaint} />
               <Text variant="caption" color={colors.textFaint}>
-                Última medição: {formatMeasurement(latest?.measuredAt) ?? 'sem registro'}
+                Última medição · {formatMeasurement(latest?.measuredAt) ?? 'sem registro'}
               </Text>
-              {phDelta !== null && (
-                <Text
-                  variant="caption"
-                  color={
-                    phDelta > 0.05
-                      ? isDark
-                        ? colors.warning
-                        : colors.warningText
-                      : phDelta < -0.05
-                        ? isDark
-                          ? colors.success
-                          : colors.successText
-                        : colors.textMuted
-                  }
-                >
-                  · pH {phDelta > 0 ? '+' : ''}
-                  {phDelta.toFixed(1)}
-                </Text>
-              )}
               {loadingMeasurements && <ActivityIndicator size="small" color={colors.textMuted} />}
             </View>
           </View>
@@ -959,11 +924,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontWeight: '500',
   },
-  switcherDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
   evalCard: {
     borderRadius: 24,
     borderWidth: 1,
@@ -994,13 +954,13 @@ const styles = StyleSheet.create({
   evalNameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
+    gap: 6,
     marginBottom: 4,
   },
   evalName: {
     fontWeight: '700',
     letterSpacing: -0.01,
+    flexShrink: 1,
   },
   evalVolume: {
     fontSize: 11,
@@ -1027,12 +987,6 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-  },
-  clockDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    opacity: 0.5,
   },
   paramGrid: {
     flexDirection: 'row',

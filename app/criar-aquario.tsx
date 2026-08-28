@@ -12,6 +12,7 @@ import { Screen } from '../src/components/ui/Screen';
 import { TopBar } from '../src/components/ui/TopBar';
 import { Text } from '../src/components/ui/Text';
 import { Input } from '../src/components/ui/Input';
+import { Select, SelectOption } from '../src/components/ui/Select';
 import { Button } from '../src/components/ui/Button';
 import { Alert } from '../src/components/ui/Alert';
 import { Toggle } from '../src/components/ui/Toggle';
@@ -20,10 +21,13 @@ import { useCreateAquarium } from '../src/hooks/useAquariums';
 import { AquariumType } from '../src/types/aquarium';
 import { Plus, Camera } from 'lucide-react-native';
 
-const typeOptions: { label: string; value: AquariumType }[] = [
+const typeOptions: SelectOption[] = [
   { label: 'Água doce', value: 'freshwater' },
   { label: 'Marinho', value: 'saltwater' },
   { label: 'Salobra', value: 'brackish' },
+  { label: 'Paludário', value: 'paludarium' },
+  { label: 'Ripário', value: 'riparium' },
+  { label: 'Vivário', value: 'vivarium' },
 ];
 
 export default function CriarAquarioScreen() {
@@ -123,46 +127,19 @@ export default function CriarAquarioScreen() {
               onChangeText={setName}
             />
 
-            <View style={styles.formRow}>
-              <View style={{ flex: 1 }}>
-                <Input
-                  label="Volume (L)"
-                  placeholder="45"
-                  value={volume}
-                  onChangeText={setVolume}
-                  keyboardType="numeric"
-                />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text variant="bodySmall" color={colors.textSecondary} style={styles.fieldLabel}>
-                  Tipo
-                </Text>
-                <View style={[styles.segmentBar, { backgroundColor: colors.surfaceSecondary }]}>
-                  {typeOptions.map((opt) => (
-                    <TouchableOpacity
-                      key={opt.value}
-                      accessibilityRole="button"
-                      accessibilityLabel={opt.label}
-                      onPress={() => setType(opt.value)}
-                      style={[
-                        styles.segment,
-                        {
-                          backgroundColor: type === opt.value ? colors.primaryDark : 'transparent',
-                        },
-                      ]}
-                    >
-                      <Text
-                        variant="caption"
-                        color={type === opt.value ? '#FFFFFF' : colors.textSecondary}
-                        style={{ fontWeight: type === opt.value ? '600' : '400' }}
-                      >
-                        {opt.label}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-            </View>
+            <Input
+              label="Volume (L)"
+              placeholder="45"
+              value={volume}
+              onChangeText={setVolume}
+              keyboardType="numeric"
+            />
+            <Select
+              label="Tipo de aquário"
+              value={type}
+              options={typeOptions}
+              onChange={(v) => setType(v as AquariumType)}
+            />
 
             <Text variant="bodySmall" color={colors.textSecondary} style={styles.fieldLabel}>
               Dimensões (cm)
