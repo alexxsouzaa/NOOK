@@ -28,7 +28,7 @@ import {
 import { evaluateAllParameters } from '~/utils/parameterRules';
 import { Aquarium, AquariumType } from '~/types/aquarium';
 import { Measurement, ParameterLimits } from '~/types/measurement';
-import { Drops, Plus, PlusCircle, ChevronRight, Clock3 } from 'reicon-react-native';
+import { Drops, Plus, PlusCircle, Clock3 } from 'reicon-react-native';
 
 const TYPE_LABEL: Record<AquariumType, string> = {
   freshwater: 'Água Doce',
@@ -129,13 +129,10 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
       </View>
 
       <View style={[styles.footer, { borderTopColor: colors.borderSubtle }]}>
-        <View style={styles.footerText}>
-          <Clock3 size={12} color={colors.textMuted} />
-          <RNText style={[styles.footerCaption, { color: colors.textMuted }]}>
-            Última medição: {latest ? formatRelative(latest.measuredAt) : 'nenhuma ainda'}
-          </RNText>
-        </View>
-        <ChevronRight size={15} color={colors.textMuted} />
+        <Clock3 size={14} color={colors.textFaint} />
+        <Text variant="caption" color={colors.textFaint}>
+          Última medição · {latest ? formatRelative(latest.measuredAt) : 'sem registro'}
+        </Text>
       </View>
     </TouchableOpacity>
   );
@@ -423,19 +420,11 @@ const styles = StyleSheet.create({
   },
   footer: {
     borderTopWidth: 1,
-    paddingVertical: 10,
+    paddingVertical: 12,
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  footerText: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  footerCaption: {
-    fontSize: 11,
+    gap: 6,
   },
   addCard: {
     marginTop: 12,
