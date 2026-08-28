@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
   footer: {
     borderTopWidth: 1,
     paddingVertical: 12,
-    paddingHorizontal: 12,
+    marginHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
