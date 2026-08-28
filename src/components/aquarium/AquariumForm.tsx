@@ -46,7 +46,12 @@ interface AquariumFormProps {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.section, { borderColor: colors.cardBorder }]}>
+    <View
+      style={[
+        styles.section,
+        { borderColor: colors.cardBorder, backgroundColor: colors.surfaceElevated },
+      ]}
+    >
       <Text variant="bodySmall" color={colors.textPrimary} style={styles.sectionTitle}>
         {title}
       </Text>
