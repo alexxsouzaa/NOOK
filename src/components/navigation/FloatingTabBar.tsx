@@ -26,8 +26,6 @@ export interface FloatingTabBarProps {
   };
 }
 
-const BAR_HEIGHT = 60;
-
 export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
@@ -93,13 +91,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 16,
     right: 16,
-    height: BAR_HEIGHT,
     borderRadius: 9999,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    paddingHorizontal: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
     overflow: 'hidden',
     elevation: 12,
     shadowColor: '#000',
@@ -108,13 +106,13 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
   },
   item: {
-    height: 40,
     borderRadius: 9999,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingHorizontal: 6,
+    paddingVertical: 9,
+    paddingHorizontal: 8,
   },
   label: {
     fontSize: 13,
