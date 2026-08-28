@@ -1,11 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Pressable,
-  Text,
-  StyleSheet,
-  Animated as RNAnimated,
-  LayoutChangeEvent,
-} from 'react-native';
+import React from 'react';
+import { Pressable, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { useTheme } from '../../theme/ThemeContext';
@@ -32,45 +26,18 @@ export interface FloatingTabBarProps {
   };
 }
 
-const BAR_HEIGHT = 64;
-const INDICATOR_INSET = 6;
-const INDICATOR_GAP = 5;
+const BAR_HEIGHT = 60;
 
 export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const { target } = useBlurTarget();
-  const [width, setWidth] = useState(0);
 
   const activeName = state.routes[state.index]?.name;
   const activeTabIndex = TABS.findIndex((t) => t.name === activeName);
-
-  const slide = useMemo(() => new RNAnimated.Value(0), []);
-
-  useEffect(() => {
-    if (activeTabIndex < 0) return;
-    RNAnimated.spring(slide, {
-      toValue: activeTabIndex,
-      useNativeDriver: true,
-      damping: 22,
-      stiffness: 320,
-      mass: 0.7,
-    }).start();
-  }, [activeTabIndex, slide]);
-
   if (activeTabIndex < 0) return null;
 
-  const tabWidth = width / TABS.length;
-  const indicatorWidth = tabWidth - INDICATOR_GAP * 2;
   const activeColor = isDark ? colors.primary : colors.primaryDark;
-  const indicatorBg = colors.primarySubtle;
-
-  const translateX = slide.interpolate({
-    inputRange: TABS.map((_, i) => i),
-    outputRange: TABS.map((_, i) => i * tabWidth),
-  });
-
-  const handleLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
 
   const handlePress = (tab: TabDef, routeKey: string, focused: boolean) => {
     const event = navigation.emit({ type: 'tabPress', target: routeKey, canPreventDefault: true });
@@ -83,26 +50,15 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
       tint={isDark ? 'dark' : 'light'}
       blurMethod={target ? 'dimezisBlurViewSdk31Plus' : 'none'}
       blurTarget={target ? { current: target } : undefined}
-      onLayout={handleLayout}
       style={[
         styles.container,
         {
           bottom: insets.bottom + 12,
           borderColor: colors.border,
+          backgroundColor: isDark ? 'rgba(16,16,16,0.72)' : 'rgba(255,255,255,0.72)',
         },
       ]}
     >
-      <RNAnimated.View
-        pointerEvents="none"
-        style={[
-          styles.indicator,
-          {
-            width: indicatorWidth,
-            backgroundColor: indicatorBg,
-            transform: [{ translateX }],
-          },
-        ]}
-      />
       {TABS.map((tab) => {
         const focused = activeName === tab.name;
         const route = state.routes.find((r) => r.name === tab.name);
@@ -116,10 +72,15 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
             accessibilityLabel={tab.label}
-            style={styles.item}
+            style={[
+              styles.item,
+              focused && { backgroundColor: colors.primarySubtle, paddingHorizontal: 14 },
+            ]}
           >
             <Icon size={22} color={color} />
-            <Text style={[styles.label, { color }]}>{tab.label}</Text>
+            {focused && (
+              <Text style={[styles.label, { color, fontWeight: '600' }]}>{tab.label}</Text>
+            )}
           </Pressable>
         );
       })}
@@ -137,28 +98,25 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    overflow: 'hidden',
+    justifyContent: 'space-around',
+    paddingHorizontal: 6,
     elevation: 12,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.12,
     shadowRadius: 12,
   },
-  indicator: {
-    position: 'absolute',
-    top: INDICATOR_INSET,
-    bottom: INDICATOR_INSET,
-    left: INDICATOR_GAP,
-    borderRadius: 9999,
-  },
   item: {
-    flex: 1,
+    height: 40,
+    borderRadius: 9999,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
+    gap: 6,
+    paddingHorizontal: 6,
   },
   label: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '500',
   },
 });
