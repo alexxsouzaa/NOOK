@@ -85,7 +85,16 @@ export function TopBar({
 
         {large ? (
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 32, fontWeight: '700', color: colors.textPrimary }}>
+            <Text
+              numberOfLines={1}
+              style={{
+                fontSize: 32,
+                lineHeight: 40,
+                fontWeight: '700',
+                color: colors.textPrimary,
+                flexShrink: 1,
+              }}
+            >
               {title}
             </Text>
             {subtitle ? (
