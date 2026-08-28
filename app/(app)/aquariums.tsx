@@ -14,6 +14,7 @@ import { BlurredScreen } from '~/components/navigation/blurTarget';
 import { Text } from '~/components/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '~/components/ui/Button';
+import { Badge } from '~/components/ui/Badge';
 import { Skeleton } from '~/components/ui/Skeleton';
 import { useTheme } from '~/theme/ThemeContext';
 import { useAquariums } from '~/hooks/useAquariums';
@@ -126,14 +127,6 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
   const statuses = latest ? evaluateAllParameters(latest, effectiveLimits) : null;
   const overall = evaluateOverall(latest, effectiveLimits);
   const meta = statusMeta(overall);
-  const tone =
-    meta.tone === 'success'
-      ? colors.success
-      : meta.tone === 'warning'
-        ? colors.warning
-        : meta.tone === 'danger'
-          ? colors.danger
-          : colors.textMuted;
 
   return (
     <TouchableOpacity
@@ -148,10 +141,7 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
           <RNText style={styles.typeChipText}>{TYPE_LABEL[aquarium.type]}</RNText>
         </View>
         <View style={styles.coverBadge}>
-          <View style={[styles.badge, { borderColor: 'rgba(255,255,255,0.18)' }]}>
-            <View style={[styles.badgeDot, { backgroundColor: tone }]} />
-            <RNText style={[styles.badgeText, { color: '#FFFFFF' }]}>{meta.label}</RNText>
-          </View>
+          <Badge variant={meta.tone}>{meta.label}</Badge>
         </View>
       </View>
 
