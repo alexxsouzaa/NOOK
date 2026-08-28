@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TextStyle, ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
+import { radius } from '../../theme';
 
 export type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
 
@@ -11,7 +12,7 @@ interface BadgeProps {
   children?: React.ReactNode;
 }
 
-export function Badge({ label, variant = 'default', size = 'sm', children }: BadgeProps) {
+export function Badge({ label, variant = 'default', children }: BadgeProps) {
   const { colors } = useTheme();
   const content = label || children;
 
@@ -26,9 +27,9 @@ export function Badge({ label, variant = 'default', size = 'sm', children }: Bad
       case 'info':
         return { bg: colors.infoBg, text: colors.infoText };
       case 'neutral':
-        return { bg: colors.surfaceSecondary, text: colors.textSecondary };
+        return { bg: colors.neutralBg, text: colors.neutralText };
       default:
-        return { bg: colors.surfaceSecondary, text: colors.textSecondary };
+        return { bg: colors.neutralBg, text: colors.neutralText };
     }
   };
 
@@ -36,18 +37,20 @@ export function Badge({ label, variant = 'default', size = 'sm', children }: Bad
 
   const containerStyle: ViewStyle = {
     backgroundColor: styles.bg,
-    borderRadius: 9999,
-    paddingHorizontal: size === 'sm' ? 8 : 12,
-    paddingVertical: size === 'sm' ? 2 : 4,
+    borderRadius: radius.full,
+    height: 24,
+    paddingHorizontal: 10,
+    paddingVertical: 0,
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'center',
+    gap: 6,
   };
 
   const textStyle: TextStyle = {
     color: styles.text,
-    fontSize: size === 'sm' ? 12 : 14,
+    fontSize: 12,
     fontWeight: '500',
   };
 

@@ -55,8 +55,8 @@ export function Button({
 
     const variants: Record<ButtonVariant, ViewStyle> = {
       primary: { backgroundColor: colors.primary },
-      secondary: { backgroundColor: colors.primarySubtle },
-      outline: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.borderStrong },
+      secondary: { backgroundColor: colors.secondary },
+      outline: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
       ghost: { backgroundColor: 'transparent' },
       destructive: { backgroundColor: colors.danger },
       success: { backgroundColor: colors.success },
@@ -70,7 +70,7 @@ export function Button({
     const sizes: Record<ButtonSize, TextStyle> = {
       sm: { fontSize: 14 },
       md: { fontSize: 14 },
-      lg: { fontSize: 15 },
+      lg: { fontSize: 14 },
     };
 
     const variants: Record<ButtonVariant, TextStyle> = {
@@ -83,7 +83,7 @@ export function Button({
       danger: { color: onDestructive },
     };
 
-    return { ...sizes[size], ...variants[resolved], fontWeight: '600' };
+    return { ...sizes[size], ...variants[resolved], fontWeight: '500' };
   };
 
   const spinnerColor =

@@ -23,13 +23,18 @@ export function Input({
   style,
   ...props
 }: InputProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const [isFocused, setIsFocused] = useState(false);
+  const inputBg = isDark ? '#171717' : colors.surfaceElevated;
 
   return (
     <View style={[{ marginBottom: spacing[4] }, containerStyle]}>
       {label && (
-        <Text variant="body" color={colors.textSecondary} style={{ marginBottom: spacing[1] }}>
+        <Text
+          variant="bodySmall"
+          color={colors.textSecondary}
+          style={{ marginBottom: 6, fontWeight: '500' }}
+        >
           {label}
         </Text>
       )}
@@ -37,11 +42,20 @@ export function Input({
         style={{
           flexDirection: 'row',
           alignItems: 'center',
+          height: 42,
           borderWidth: 1,
-          borderColor: error ? colors.danger : isFocused ? colors.primary : colors.border,
-          borderRadius: radius.sm,
-          backgroundColor: colors.surface,
+          borderColor: error ? colors.danger : isFocused ? colors.primary : colors.cardBorder,
+          borderRadius: radius.field,
+          backgroundColor: inputBg,
           paddingHorizontal: spacing[3],
+          ...(isFocused
+            ? {
+                shadowColor: colors.primary,
+                shadowOpacity: 0.15,
+                shadowRadius: 3,
+                shadowOffset: { width: 0, height: 0 },
+              }
+            : {}),
         }}
       >
         {leftIcon && <View style={{ marginRight: spacing[2] }}>{leftIcon}</View>}
@@ -49,8 +63,9 @@ export function Input({
           style={[
             {
               flex: 1,
-              paddingVertical: spacing[3],
-              fontSize: 16,
+              paddingVertical: 0,
+              fontSize: 14,
+              lineHeight: 20,
               color: colors.textPrimary,
             },
             style,
@@ -64,12 +79,12 @@ export function Input({
         {rightIcon && <View style={{ marginLeft: spacing[2] }}>{rightIcon}</View>}
       </View>
       {hint && (
-        <Text variant="caption" color={colors.textMuted} style={{ marginTop: spacing[1] }}>
+        <Text variant="caption" color={colors.textMuted} style={{ marginTop: 6 }}>
           {hint}
         </Text>
       )}
       {error && (
-        <Text variant="caption" color={colors.danger} style={{ marginTop: spacing[1] }}>
+        <Text variant="caption" color={colors.danger} style={{ marginTop: 6 }}>
           {error}
         </Text>
       )}
