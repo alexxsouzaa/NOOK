@@ -206,7 +206,7 @@ export default function AquariumsScreen() {
           style={styles.headerAction}
           hitSlop={8}
         >
-          <PlusCircle size={32} color={colors.textPrimary} />
+          <PlusCircle size={32} color="#4D4D4D" />
         </TouchableOpacity>
       </View>
     </View>
