@@ -204,6 +204,7 @@ export function AquariumForm({
           value={name}
           onChangeText={setName}
           placeholder="Ex.: Aquário Nature"
+          hint="Aparecerá no dashboard e nos registros."
         />
         <Select
           label="Tipo de aquário"

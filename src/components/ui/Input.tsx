@@ -6,6 +6,7 @@ import { spacing, radius } from '../../theme';
 interface InputProps extends TextInputProps {
   label?: string;
   error?: string;
+  hint?: string;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   containerStyle?: ViewStyle;
@@ -14,6 +15,7 @@ interface InputProps extends TextInputProps {
 export function Input({
   label,
   error,
+  hint,
   leftIcon,
   rightIcon,
   containerStyle,
@@ -62,6 +64,9 @@ export function Input({
         />
         {rightIcon && <View style={{ marginLeft: spacing[2] }}>{rightIcon}</View>}
       </View>
+      {hint && (
+        <Text style={{ fontSize: 12, color: colors.textMuted, marginTop: spacing[1] }}>{hint}</Text>
+      )}
       {error && (
         <Text style={{ fontSize: 12, color: colors.danger, marginTop: spacing[1] }}>{error}</Text>
       )}
