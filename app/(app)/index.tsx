@@ -101,6 +101,7 @@ type FabAction = {
 
 export default function DashboardScreen() {
   const { colors, isDark } = useTheme();
+  const onPrimary = isDark ? '#101010' : '#FFFFFF';
   const { user } = useAuth();
   const { data: aquariums, isLoading, isError, refetch } = useAquariums();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -327,7 +328,7 @@ export default function DashboardScreen() {
           <View style={styles.header}>
             <View style={styles.headerLeft}>
               <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
-                <User size={20} color="#FFFFFF" />
+                <User size={20} color={onPrimary} />
               </View>
               <View>
                 <Text variant="caption" color={colors.textMuted}>
@@ -653,7 +654,7 @@ export default function DashboardScreen() {
           style={[styles.fab, { backgroundColor: colors.primaryDark }]}
           activeOpacity={0.85}
         >
-          <Plus size={22} color="#FFFFFF" />
+          <Plus size={22} color={onPrimary} />
         </TouchableOpacity>
 
         <FabActionSheet visible={fabOpen} actions={fabActions} onClose={() => setFabOpen(false)} />
@@ -1106,7 +1107,7 @@ const styles = StyleSheet.create({
     bottom: 96,
     width: 52,
     height: 52,
-    borderRadius: 16,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 8,
