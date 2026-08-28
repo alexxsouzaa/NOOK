@@ -186,6 +186,7 @@ const styles = StyleSheet.create({
   },
   indicator: {
     position: 'absolute',
+    left: 0,
     top: 6,
     bottom: 6,
     borderRadius: 9999,
