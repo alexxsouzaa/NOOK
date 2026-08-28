@@ -12,7 +12,7 @@ import { router } from 'expo-router';
 import { Screen } from '~/components/ui/Screen';
 import { BlurredScreen } from '~/components/navigation/blurTarget';
 import { Text } from '~/components/ui/Text';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TopBar } from '~/components/ui/TopBar';
 import { Button } from '~/components/ui/Button';
 import { Badge } from '~/components/ui/Badge';
 import { Skeleton } from '~/components/ui/Skeleton';
@@ -170,8 +170,8 @@ function CardSkeleton() {
 }
 
 export default function AquariumsScreen() {
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
+  const { colors, isDark } = useTheme();
+  const onPrimary = isDark ? '#101010' : '#FFFFFF';
   const { data: aquariums, isLoading, isRefetching, refetch } = useAquariums();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -189,16 +189,13 @@ export default function AquariumsScreen() {
         : `${aquariums.length} tanques`;
 
   const header = (
-    <View
-      style={[styles.header, { backgroundColor: colors.background, paddingTop: insets.top + 20 }]}
-    >
-      <View style={styles.headerRow}>
-        <View style={styles.headerText}>
-          <RNText style={[styles.headerTitle, { color: colors.textPrimary }]}>Aquários</RNText>
-          <Text variant="caption" color={colors.textMuted} style={{ marginTop: 4 }}>
-            {subtitle}
-          </Text>
-        </View>
+    <TopBar
+      title="Aquários"
+      titleSize="lg"
+      subtitle={subtitle}
+      showBack={false}
+      hasBorder={false}
+      right={
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="Adicionar aquário"
@@ -208,14 +205,14 @@ export default function AquariumsScreen() {
         >
           <PlusCircle size={32} color="#4D4D4D" />
         </TouchableOpacity>
-      </View>
-    </View>
+      }
+    />
   );
 
   const empty = (
     <View style={styles.empty}>
       <View style={[styles.emptyIcon, { backgroundColor: colors.primary }]}>
-        <Drops size={30} color="#FFFFFF" />
+        <Drops size={30} color={onPrimary} />
       </View>
       <Text variant="h3" color={colors.textPrimary} align="center">
         Nenhum aquário cadastrado
@@ -227,7 +224,7 @@ export default function AquariumsScreen() {
         title="Criar primeiro aquário"
         onPress={() => router.push('/criar-aquario')}
         variant="primary"
-        icon={<Plus size={18} color="#FFFFFF" />}
+        icon={<Plus size={18} color={onPrimary} />}
       />
     </View>
   );
