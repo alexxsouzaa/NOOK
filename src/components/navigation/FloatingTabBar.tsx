@@ -1,10 +1,23 @@
-import React, { ComponentType } from 'react';
-import { View, Pressable, Text, StyleSheet } from 'react-native';
+import React, { ComponentType, useState, useEffect } from 'react';
+import {
+  View,
+  Pressable,
+  Text,
+  StyleSheet,
+  Animated,
+  LayoutAnimation,
+  Platform,
+  UIManager,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { useTheme } from '../../theme/ThemeContext';
 import { useBlurTarget } from './blurTarget';
 import { Home, Droplet, Chart, CalendarCheck, User } from 'reicon-react-native';
+
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 type TabDef = {
   name: string;
@@ -37,11 +50,20 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
 
   const activeName = state.routes[state.index]?.name;
   const activeTabIndex = TABS.findIndex((t) => t.name === activeName);
+
+  const [pop] = useState(() => new Animated.Value(1));
+
+  useEffect(() => {
+    pop.setValue(0);
+    Animated.spring(pop, { toValue: 1, useNativeDriver: true, friction: 7, tension: 60 }).start();
+  }, [activeName, pop]);
+
   if (activeTabIndex < 0) return null;
 
   const activeColor = isDark ? colors.primary : colors.primaryDark;
 
   const handlePress = (tab: TabDef, routeKey: string, focused: boolean) => {
+    LayoutAnimation.configureNext(LayoutAnimation.create(240, 'easeInEaseOut', 'opacity'));
     const event = navigation.emit({ type: 'tabPress', target: routeKey, canPreventDefault: true });
     if (!focused && !event.defaultPrevented) navigation.navigate(tab.name);
   };
@@ -83,10 +105,25 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
                 },
               ]}
             >
-              <Icon size={22} color={color} weight={focused ? 'Filled' : 'Outline'} />
-              {focused && (
-                <Text style={[styles.label, { color, fontWeight: '600' }]}>{tab.label}</Text>
-              )}
+              <Animated.View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 5,
+                  transform: [
+                    {
+                      scale: focused
+                        ? pop.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] })
+                        : 1,
+                    },
+                  ],
+                }}
+              >
+                <Icon size={22} color={color} weight={focused ? 'Filled' : 'Outline'} />
+                {focused && (
+                  <Text style={[styles.label, { color, fontWeight: '600' }]}>{tab.label}</Text>
+                )}
+              </Animated.View>
             </Pressable>
           );
         })}
