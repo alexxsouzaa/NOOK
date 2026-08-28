@@ -363,59 +363,34 @@ export function AquariumForm({
       </Section>
 
       <Section title="Equipamentos">
-        <View
-          style={[
-            styles.equipCard,
-            { borderColor: colors.cardBorder, backgroundColor: colors.surfaceElevated },
-          ]}
-        >
-          <View style={styles.equipItem}>
-            <Text variant="body" color={colors.textPrimary}>
-              Filtragem
-            </Text>
-            <Toggle value={hasFilter} onValueChange={setHasFilter} accessibilityLabel="Filtragem" />
-          </View>
-          {filterChips}
+        <View style={styles.equipItem}>
+          <Text variant="body" color={colors.textPrimary}>
+            Filtragem
+          </Text>
+          <Toggle value={hasFilter} onValueChange={setHasFilter} accessibilityLabel="Filtragem" />
         </View>
-        <View
-          style={[
-            styles.equipCard,
-            { borderColor: colors.cardBorder, backgroundColor: colors.surfaceElevated },
-          ]}
-        >
-          <View style={styles.equipItem}>
-            <Text variant="body" color={colors.textPrimary}>
-              Iluminação
-            </Text>
-            <Toggle value={hasLight} onValueChange={setHasLight} accessibilityLabel="Iluminação" />
-          </View>
-          {lightChips}
+        {filterChips}
+        <View style={[styles.equipDivider, { backgroundColor: colors.border }]} />
+        <View style={styles.equipItem}>
+          <Text variant="body" color={colors.textPrimary}>
+            Iluminação
+          </Text>
+          <Toggle value={hasLight} onValueChange={setHasLight} accessibilityLabel="Iluminação" />
         </View>
-        <View
-          style={[
-            styles.equipCard,
-            { borderColor: colors.cardBorder, backgroundColor: colors.surfaceElevated },
-          ]}
-        >
-          <View style={styles.equipItem}>
-            <Text variant="body" color={colors.textPrimary}>
-              Aquecedor / Termostato
-            </Text>
-            <Toggle value={heater} onValueChange={setHeater} accessibilityLabel="Aquecedor" />
-          </View>
+        {lightChips}
+        <View style={[styles.equipDivider, { backgroundColor: colors.border }]} />
+        <View style={styles.equipItem}>
+          <Text variant="body" color={colors.textPrimary}>
+            Aquecedor / Termostato
+          </Text>
+          <Toggle value={heater} onValueChange={setHeater} accessibilityLabel="Aquecedor" />
         </View>
-        <View
-          style={[
-            styles.equipCard,
-            { borderColor: colors.cardBorder, backgroundColor: colors.surfaceElevated },
-          ]}
-        >
-          <View style={styles.equipItem}>
-            <Text variant="body" color={colors.textPrimary}>
-              CO₂
-            </Text>
-            <Toggle value={co2} onValueChange={setCo2} accessibilityLabel="CO2" />
-          </View>
+        <View style={[styles.equipDivider, { backgroundColor: colors.border }]} />
+        <View style={styles.equipItem}>
+          <Text variant="body" color={colors.textPrimary}>
+            CO₂
+          </Text>
+          <Toggle value={co2} onValueChange={setCo2} accessibilityLabel="CO2" />
         </View>
       </Section>
 
@@ -553,13 +528,11 @@ const styles = StyleSheet.create({
   equipItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
+    paddingVertical: 10,
   },
-  equipCard: {
-    borderWidth: 1,
-    borderRadius: radius.card,
-    padding: 16,
-    marginBottom: 10,
+  equipDivider: {
+    height: 1,
+    marginVertical: 8,
   },
   reviewRow: {
     flexDirection: 'row',
