@@ -100,6 +100,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-around',
     paddingHorizontal: 6,
+    overflow: 'hidden',
     elevation: 12,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -4 },
