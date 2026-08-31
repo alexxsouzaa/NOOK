@@ -20,6 +20,7 @@ import { useTheme } from '~/theme/ThemeContext';
 import { useAquarium } from '~/hooks/useAquariums';
 import { useCreateMeasurement } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
+import { useTopBarScroll } from '~/hooks/useTopBarScroll';
 import { measurementSchema } from '~/schemas/measurementSchema';
 import { evaluateParameter } from '~/utils/parameterRules';
 import { getStatusColor } from '~/utils/parameterRules';
@@ -260,6 +261,7 @@ export default function NovaMedicaoScreen() {
   const { data: aquarium } = useAquarium(id!);
   const mutation = useCreateMeasurement();
   const effectiveLimits = useEffectiveLimits(id!);
+  const { scrolled, onScroll } = useTopBarScroll();
 
   const [values, setValues] = useState<Record<string, string>>({});
   const [notes, setNotes] = useState('');
@@ -307,11 +309,17 @@ export default function NovaMedicaoScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <TopBar title="Nova medição" onBack={() => router.navigate(`/(app)/aquarium/${id}`)} />
+        <TopBar
+          title="Nova medição"
+          scrolled={scrolled}
+          onBack={() => router.navigate(`/(app)/aquarium/${id}`)}
+        />
 
         <ScrollView
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
+          scrollEventThrottle={32}
+          onScroll={onScroll}
           keyboardShouldPersistTaps="handled"
         >
           <View style={[styles.contextCard, { backgroundColor: colors.surface }]}>
@@ -323,7 +331,7 @@ export default function NovaMedicaoScreen() {
                 {filledCount}/{PARAMS.length} preenchidos
               </Text>
             </View>
-            <View style={[styles.progressTrack, { backgroundColor: colors.surfaceSecondary }]}>
+            <View style={[styles.progressTrack, { backgroundColor: colors.borderStrong }]}>
               <View
                 style={[
                   styles.progressFill,

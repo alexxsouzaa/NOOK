@@ -65,7 +65,7 @@ export function RangeBar({
       ) : null}
 
       <View style={styles.trackOuter}>
-        <View style={[styles.track, { backgroundColor: colors.surfaceSecondary }]}>
+        <View style={[styles.track, { backgroundColor: colors.borderStrong }]}>
           {/* Faixa ideal */}
           <View
             style={[
