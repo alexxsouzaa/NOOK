@@ -728,10 +728,10 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   listInner: {
-    gap: 16,
+    gap: 12,
   },
   sectionGroup: {
-    gap: 8,
+    gap: 6,
   },
   emptyWrap: {
     flex: 1,
@@ -751,11 +751,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   trendSection: {
-    marginBottom: 24,
+    marginBottom: 16,
   },
   trendChips: {
-    marginTop: 10,
-    marginBottom: 12,
+    marginTop: 4,
+    marginBottom: 8,
   },
   trendRow: {
     gap: 8,
@@ -763,13 +763,13 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontWeight: '600',
-    marginBottom: 8,
+    marginBottom: 4,
   },
   trendHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 8,
   },
   paramButton: {
     flexDirection: 'row',
@@ -855,7 +855,7 @@ const styles = StyleSheet.create({
   },
   dateHeader: {
     fontWeight: '600',
-    paddingVertical: 10,
+    paddingVertical: 6,
     textTransform: 'none',
     letterSpacing: 0,
   },
