@@ -16,7 +16,7 @@ import { Text } from '../../src/components/ui/Text';
 import { TopBar } from '../../src/components/ui/TopBar';
 import { Button } from '../../src/components/ui/Button';
 import { Chip } from '../../src/components/ui/Chip';
-import { StatusBadge } from '../../src/components/ui/StatusBadge';
+import { Badge } from '../../src/components/ui/Badge';
 import { Skeleton } from '../../src/components/ui/Skeleton';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { ErrorState } from '../../src/components/ui/ErrorState';
@@ -33,7 +33,7 @@ import { useTopBarScroll } from '../../src/hooks/useTopBarScroll';
 import { evaluateAllParameters } from '../../src/utils/parameterRules';
 import { healthScore } from '../../src/utils/healthScore';
 import { Measurement, ParameterStatus } from '../../src/types/measurement';
-import { Plus, ChevronDown, Settings2, Check, Flask } from 'reicon-react-native';
+import { Plus, ChevronDown, Settings2, Check, Flask, ArrowRight2 } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -135,9 +135,10 @@ function MeasurementListItem({
   onPress: () => void;
 }) {
   const { colors } = useTheme();
-  const dateLabel = `${sectionTitle(new Date(item.measuredAt), periodBounds(new Date(item.measuredAt)))}, ${new Date(
-    item.measuredAt
-  ).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+  const dateLabel = new Date(item.measuredAt).toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
   const keys = PARAM_KEYS.filter((k) => item[k] !== undefined && item[k] !== null);
   const worst = keys.reduce<ParameterStatus>((acc, k) => {
     const s = statuses[k];
@@ -153,6 +154,14 @@ function MeasurementListItem({
         : keys.length > 0
           ? 'Normal'
           : 'Sem referência';
+  const badgeVariant: 'danger' | 'warning' | 'success' | 'neutral' =
+    worst === 'critical'
+      ? 'danger'
+      : worst === 'warning'
+        ? 'warning'
+        : keys.length > 0
+          ? 'success'
+          : 'neutral';
 
   // Parâmetros com valor, formatados como "pH 7.2 · Amônia 0.5".
   const summary = keys
@@ -161,27 +170,31 @@ function MeasurementListItem({
     .join(' · ');
   const label = keys.length > 0 ? summary : 'Sem parâmetros registrados';
 
+  const fullDate = new Date(item.measuredAt).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: 'short',
+  });
+
   return (
     <ListRow
       icon={<Flask size={18} color={colors.textMuted} />}
       iconBg={colors.surfaceSecondary}
       title={label}
-      subtitle={dateLabel}
-      trailing={
-        <StatusBadge
-          status={
-            worst === 'normal'
-              ? 'normal'
-              : worst === 'warning'
-                ? 'warning'
-                : worst === 'critical'
-                  ? 'critical'
-                  : 'no_data'
-          }
-          size="sm"
-        />
+      subtitle={
+        <View style={styles.badgeRow}>
+          <Badge variant={badgeVariant} size="sm">
+            {levelLabelValue}
+          </Badge>
+          <Text variant="caption" color={colors.textMuted}>
+            ·
+          </Text>
+          <Text variant="caption" color={colors.textMuted}>
+            {fullDate} · {dateLabel}
+          </Text>
+        </View>
       }
-      accessibilityLabel={`Teste às ${dateLabel}. ${levelLabelValue}. Toque para ver detalhes.`}
+      trailing={<ArrowRight2 size={18} color={colors.textMuted} aria-hidden />}
+      accessibilityLabel={`Teste ${dateLabel}. ${levelLabelValue}. Toque para ver detalhes.`}
       onPress={onPress}
       style={{ minHeight: 56 }}
     />
@@ -826,5 +839,12 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     textTransform: 'none',
     letterSpacing: 0,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 4,
+    flexWrap: 'wrap',
   },
 });

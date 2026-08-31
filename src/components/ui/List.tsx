@@ -30,7 +30,7 @@ function RowIcon({ icon, iconBg }: RowIconProps) {
 export interface ListRowProps extends RowIconProps {
   title: string;
   /** Texto secundário (subtítulo), ex.: data, quantidade ou status. */
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   /** Conteúdo à direita (ex.: Badge ou Chevron). */
   trailing?: React.ReactNode;
   /** Torna a linha interativa (usada para navegação). */
@@ -56,18 +56,24 @@ export function ListRow({
     <>
       <RowIcon icon={icon} iconBg={iconBg} />
       <View style={styles.main}>
-        <Text
-          variant="body"
-          color={colors.textPrimary}
-          style={{ fontWeight: '500' }}
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text variant="caption" color={colors.textMuted} style={styles.subtitle}>
-            {subtitle}
+        {title === '' ? null : (
+          <Text
+            variant="body"
+            color={colors.textPrimary}
+            style={{ fontWeight: '500' }}
+            numberOfLines={1}
+          >
+            {title}
           </Text>
+        )}
+        {subtitle ? (
+          typeof subtitle === 'string' ? (
+            <Text variant="caption" color={colors.textMuted} style={styles.subtitle}>
+              {subtitle}
+            </Text>
+          ) : (
+            <View style={styles.subtitle}>{subtitle}</View>
+          )
         ) : null}
       </View>
       {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
