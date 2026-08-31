@@ -20,7 +20,7 @@ import { EmptyState } from '../../src/components/ui/EmptyState';
 import { ErrorState } from '../../src/components/ui/ErrorState';
 import { TrendChart } from '../../src/components/ui/TrendChart';
 import { Fab } from '../../src/components/ui/Fab';
-import { WaterQualityCard } from '../../src/components/waterQuality/WaterQualityCard';
+import { WaterQualityCard } from '../../src/components/ui/WaterQualityCard';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
