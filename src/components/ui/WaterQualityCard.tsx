@@ -7,6 +7,7 @@ import { ProgressBar } from './ProgressBar';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme';
 import { evaluateAllParameters, getStatusColor } from '../../utils/parameterRules';
+import { healthScore } from '../../utils/healthScore';
 import type { Measurement, ParameterLimits, ParameterStatus } from '../../types/measurement';
 import type { AquariumType } from '../../types/aquarium';
 
@@ -55,10 +56,9 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
     const statuses = evaluateAllParameters(measurement, limits);
     const has = (k: ParamKey) => measurement[k] !== undefined && measurement[k] !== null;
     const present = PARAM_KEYS.filter(has);
-    const okCount = present.filter((k) => statuses[k] === 'normal').length;
     const count = present.length;
     const filled = count / PARAM_KEYS.length;
-    const score = count > 0 ? Math.round((okCount / count) * 100) : 0;
+    const score = healthScore(measurement, limits) ?? 0;
     const status =
       count === 0 ? 'Sem dados' : score >= 80 ? 'Estável' : score >= 50 ? 'Atenção' : 'Crítico';
 
@@ -133,7 +133,7 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
                     {m.value}/{m.max}
                   </Text>
                 </View>
-                <ProgressBar value={pct} height={4} color={m.color} />
+                <ProgressBar value={pct} height={4} color={colors.primary} />
               </View>
             );
           })}

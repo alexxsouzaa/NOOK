@@ -3,10 +3,13 @@ import {
   View,
   ScrollView,
   TouchableOpacity,
+  TextInput,
   StyleSheet,
   SectionList,
+  Modal,
   useWindowDimensions,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
@@ -28,10 +31,25 @@ import { useMeasurements } from '../../src/hooks/useMeasurements';
 import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
 import { useTopBarScroll } from '../../src/hooks/useTopBarScroll';
 import { evaluateAllParameters, getStatusColor } from '../../src/utils/parameterRules';
+import { healthScore } from '../../src/utils/healthScore';
 import { Measurement, ParameterStatus } from '../../src/types/measurement';
-import { Plus, ChevronDown, Settings2 } from 'reicon-react-native';
+import { Plus, ChevronDown, Settings2, Check } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
+
+type TrendParamKey = ParamKey | 'health';
+
+type PeriodKey = '24h' | '7d' | '30d' | '1y' | 'custom' | 'all';
+
+/** Valores de exibição e duração (ms) dos períodos fixos. */
+const PERIODS: { key: PeriodKey; label: string; ms?: number }[] = [
+  { key: '24h', label: '24h', ms: 24 * 3600 * 1000 },
+  { key: '7d', label: '7 dias', ms: 7 * 24 * 3600 * 1000 },
+  { key: '30d', label: '30 dias', ms: 30 * 24 * 3600 * 1000 },
+  { key: '1y', label: '1 ano', ms: 365 * 24 * 3600 * 1000 },
+  { key: 'custom', label: 'Personalizado' },
+  { key: 'all', label: 'Tudo' },
+];
 
 const PARAM_KEYS: ParamKey[] = [
   'temperature',
@@ -55,12 +73,14 @@ const PARAM_UI: Record<ParamKey, { label: string; unit: string }> = {
   tds: { label: 'TDS', unit: 'ppm' },
 };
 
-type TrendFilter = { label: string; key: ParamKey | null };
+/** Rótulo de um parâmetro de tendência (inclui o indicador de saúde). */
+function trendLabel(key: TrendParamKey): string {
+  return key === 'health' ? 'Saúde do Aquário' : PARAM_UI[key].label;
+}
 
-const TREND_FILTERS: TrendFilter[] = [
-  { label: 'Todos', key: null },
-  ...PARAM_KEYS.map((key) => ({ label: PARAM_UI[key].label, key })),
-];
+function trendUnit(key: TrendParamKey): string {
+  return key === 'health' ? 'pts' : PARAM_UI[key].unit;
+}
 
 type Section = { title: string; data: Measurement[] };
 
@@ -72,10 +92,6 @@ function sectionTitle(date: Date): string {
   if (days === 0) return 'Hoje';
   if (days === 1) return 'Ontem';
   return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
-}
-
-function trimNumber(value: number): string {
-  return String(Math.round(value * 100) / 100);
 }
 
 function groupByDay(measurements: Measurement[]): Section[] {
@@ -211,12 +227,44 @@ function HistorySkeleton() {
   );
 }
 
+// Input compacto de data (dd/mm/aaaa) para o período personalizado.
+function InputCustom({
+  value,
+  onChangeText,
+  placeholder,
+  invalid,
+}: {
+  value: string;
+  onChangeText: (t: string) => void;
+  placeholder?: string;
+  invalid?: boolean;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.customInput, { borderColor: invalid ? colors.danger : colors.border }]}>
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={colors.textMuted}
+        keyboardType="number-pad"
+        maxLength={10}
+        style={{ color: colors.textPrimary, fontSize: 13, flex: 1, paddingVertical: 0 }}
+      />
+    </View>
+  );
+}
+
 export default function HistoryScreen() {
   const { colors } = useTheme();
   const { data: aquariums, isLoading: loadingAquariums, isError: aquariumsError } = useAquariums();
   const { selectedId } = useSelectedAquarium();
-  const [filterLabel, setFilterLabel] = useState('Todos');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [trendParam, setTrendParam] = useState<TrendParamKey>('health');
+  const [period, setPeriod] = useState<PeriodKey>('30d');
+  const [paramModalOpen, setParamModalOpen] = useState(false);
+  const [customStart, setCustomStart] = useState('');
+  const [customEnd, setCustomEnd] = useState('');
   const { width: windowWidth } = useWindowDimensions();
   const { scrolled, onScroll } = useTopBarScroll();
 
@@ -234,46 +282,82 @@ export default function HistoryScreen() {
   } = useMeasurements(activeId);
   const effectiveLimits = useEffectiveLimits(activeId);
 
-  const selectedParam = TREND_FILTERS.find((f) => f.label === filterLabel);
+  // --- Filtro de período + dados da tendência ---
+  const { trendData, customValid, customStartTs, customEndTs } = React.useMemo<{
+    trendData: { value: number; label: string }[];
+    customValid: boolean;
+    customStartTs: number | null;
+    customEndTs: number | null;
+  }>(() => {
+    const periodMs = PERIODS.find((p) => p.key === period)?.ms;
+    // "Personalizado": converte as datas de texto (dd/mm/aaaa) em timestamps.
+    const parseBR = (v: string): number | null => {
+      const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v.trim());
+      if (!m) return null;
+      const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+      return Number.isNaN(d.getTime()) ? null : d.getTime();
+    };
+    const customStartTsValue = customStart.trim() ? parseBR(customStart) : null;
+    const customEndTsValue = customEnd.trim() ? parseBR(customEnd) : null;
+    // Referência de "agora" = data da medição mais recente (fonte pura, estável entre renders).
+    const lastTs = measurements.reduce<number | null>(
+      (acc, m) => Math.max(acc ?? 0, new Date(m.measuredAt).getTime()),
+      null
+    );
+    const refNow = lastTs ?? 0;
+    const rangeStart =
+      period === 'custom' ? customStartTsValue : period === 'all' ? null : refNow - (periodMs ?? 0);
+    const rangeEnd = period === 'custom' ? customEndTsValue : null;
 
-  const trendData = selectedParam?.key
-    ? measurements
-        .filter((m) => m[selectedParam.key!] !== undefined)
-        .map((m) => ({
-          value: m[selectedParam.key!] as number,
-          label: new Date(m.measuredAt).toLocaleTimeString('pt-BR', {
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
-        }))
-        .reverse()
-        .slice(-20)
-    : [];
+    /** Extrai o valor (numérico) de uma medição conforme o parâmetro de tendência. */
+    const valueFor = (m: Measurement, key: TrendParamKey): number | null =>
+      key === 'health'
+        ? healthScore(m, effectiveLimits)
+        : ((m[key] as number | null | undefined) ?? null);
 
-  const showChart = !!selectedParam?.key && trendData.length >= 2;
-  const chartTitle = selectedParam?.key
-    ? `${selectedParam.label}${PARAM_UI[selectedParam.key].unit ? ` (${PARAM_UI[selectedParam.key].unit})` : ''}`
+    const inRange = (m: Measurement): boolean => {
+      const t = new Date(m.measuredAt).getTime();
+      if (rangeStart !== null && t < rangeStart) return false;
+      if (rangeEnd !== null && t > rangeEnd) return false;
+      return true;
+    };
+
+    const data = measurements
+      .filter(inRange)
+      .filter((m) => valueFor(m, trendParam) !== null)
+      .map((m) => ({
+        value: valueFor(m, trendParam) as number,
+        label: new Date(m.measuredAt).toLocaleTimeString('pt-BR', {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+      }))
+      .reverse()
+      .slice(-100);
+
+    const valid =
+      period !== 'custom' ||
+      (customStartTsValue !== null &&
+        customEndTsValue !== null &&
+        customEndTsValue >= customStartTsValue);
+
+    return {
+      trendData: data,
+      customValid: valid,
+      customStartTs: customStartTsValue,
+      customEndTs: customEndTsValue,
+    };
+  }, [measurements, period, customStart, customEnd, trendParam, effectiveLimits]);
+  const showChart = customValid && trendData.length >= 2;
+  const chartTitle = trendParam
+    ? `${trendLabel(trendParam)}${trendUnit(trendParam) ? ` (${trendUnit(trendParam)})` : ''} · ${PERIODS.find((p) => p.key === period)?.label ?? ''}`
     : '';
 
-  // Aba "Todos": grade horizontal de mini-tendências, uma por parâmetro medido.
-  const allParamsTrend = PARAM_KEYS.filter((k) =>
+  // --- Parâmetros disponíveis para seleção no modal (respeita o que já foi medido). ---
+  const measuredParams = PARAM_KEYS.filter((k) =>
     measurements.some((m) => m[k] !== undefined && m[k] !== null)
-  )
-    .map((k) => {
-      const series = measurements
-        .filter((m) => m[k] !== undefined && m[k] !== null)
-        .map((m) => ({
-          value: m[k] as number,
-          label: new Date(m.measuredAt).toLocaleTimeString('pt-BR', {
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
-        }))
-        .reverse()
-        .slice(-20);
-      return { key: k, label: PARAM_UI[k].label, unit: PARAM_UI[k].unit, series };
-    })
-    .filter((t) => t.series.length >= 2);
+  );
+  const selectableParams: TrendParamKey[] = ['health', ...measuredParams];
 
   const sections = groupByDay(measurements);
   const lastMeasurement = measurements[0] ?? null;
@@ -282,18 +366,18 @@ export default function HistoryScreen() {
     if (activeId) router.push(`/(app)/aquarium/${activeId}/measurements`);
   };
 
-  const renderChips = () => (
+  const renderPeriodPills = () => (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.trendRow}
     >
-      {TREND_FILTERS.map((f) => (
+      {PERIODS.map((p) => (
         <Chip
-          key={f.label}
-          label={f.label}
-          selected={f.label === filterLabel}
-          onPress={() => setFilterLabel(f.label)}
+          key={p.key}
+          label={p.label}
+          selected={p.key === period}
+          onPress={() => setPeriod(p.key)}
         />
       ))}
     </ScrollView>
@@ -399,59 +483,65 @@ export default function HistoryScreen() {
       />
 
       <View style={styles.trendSection}>
-        <Text variant="bodySmall" color={colors.textPrimary} style={styles.sectionTitle}>
-          Tendência
-        </Text>
-        <View style={styles.trendChips}>{renderChips()}</View>
-        {selectedParam?.key === null ? (
-          allParamsTrend.length === 0 ? (
-            <View
-              style={[
-                styles.chart,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
-              <Text variant="bodySmall" color={colors.textSecondary} style={styles.chartEmpty}>
-                Registre mais testes para comparar a tendência dos parâmetros.
-              </Text>
-            </View>
-          ) : (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.sparkRow}
-            >
-              {allParamsTrend.map((t) => {
-                const latest = t.series[t.series.length - 1]?.value;
-                return (
-                  <View
-                    key={t.key}
-                    style={[
-                      styles.sparkCard,
-                      { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
-                    ]}
-                  >
-                    <View style={styles.sparkHeader}>
-                      <Text variant="caption" color={colors.textMuted}>
-                        {t.label}
-                      </Text>
-                      <Text variant="caption" color={colors.textPrimary} style={styles.sparkValue}>
-                        {latest !== undefined ? trimNumber(latest) : '—'}
-                        {t.unit ? ` ${t.unit}` : ''}
-                      </Text>
-                    </View>
-                    <TrendChart
-                      data={t.series}
-                      width={120}
-                      height={44}
-                      showLabels={false}
-                      accessibilityLabel={`Tendência de ${t.label}`}
-                    />
-                  </View>
-                );
-              })}
-            </ScrollView>
-          )
+        <View style={styles.trendHeader}>
+          <Text variant="bodySmall" color={colors.textPrimary} style={styles.sectionTitle}>
+            Tendências
+          </Text>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Parâmetro: ${trendLabel(trendParam)}`}
+            onPress={() => setParamModalOpen(true)}
+            style={[
+              styles.paramButton,
+              { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+            ]}
+          >
+            <Text variant="caption" color={colors.textSecondary} style={styles.paramButtonText}>
+              {trendLabel(trendParam)}
+            </Text>
+            <ChevronDown size={14} color={colors.textSecondary} />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.trendChips}>{renderPeriodPills()}</View>
+
+        {period === 'custom' ? (
+          <View style={styles.customRow}>
+            <Text variant="caption" color={colors.textMuted}>
+              De
+            </Text>
+            <InputCustom
+              value={customStart}
+              onChangeText={setCustomStart}
+              placeholder="dd/mm/aaaa"
+              invalid={
+                customStart.trim().length > 0 &&
+                (customStartTs === null || (customEndTs !== null && customStartTs > customEndTs))
+              }
+            />
+            <Text variant="caption" color={colors.textMuted}>
+              até
+            </Text>
+            <InputCustom
+              value={customEnd}
+              onChangeText={setCustomEnd}
+              placeholder="dd/mm/aaaa"
+              invalid={
+                customEnd.trim().length > 0 &&
+                (customEndTs === null || (customStartTs !== null && customEndTs < customStartTs))
+              }
+            />
+          </View>
+        ) : null}
+
+        {!customValid ? (
+          <View
+            style={[styles.chart, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          >
+            <Text variant="bodySmall" color={colors.textSecondary} style={styles.chartEmpty}>
+              Informe um período válido (data final após a inicial) para ver a tendência.
+            </Text>
+          </View>
         ) : showChart ? (
           <View
             style={[styles.chart, { backgroundColor: colors.surface, borderColor: colors.border }]}
@@ -471,7 +561,8 @@ export default function HistoryScreen() {
             style={[styles.chart, { backgroundColor: colors.surface, borderColor: colors.border }]}
           >
             <Text variant="bodySmall" color={colors.textSecondary} style={styles.chartEmpty}>
-              Selecione um parâmetro acima para ver a tendência.
+              Não existem dados suficientes para {trendLabel(trendParam)} no período selecionado.
+              Altere o parâmetro ou o período para continuar.
             </Text>
           </View>
         )}
@@ -523,6 +614,75 @@ export default function HistoryScreen() {
 
         <Fab onPress={registerTest} accessibilityLabel="Nova medição" />
       </Screen>
+
+      {/* Modal de seleção de parâmetro da tendência */}
+      <Modal
+        visible={paramModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setParamModalOpen(false)}
+      >
+        <SafeAreaView style={{ flex: 1 }}>
+          <TouchableOpacity
+            style={[styles.sheetOverlay, { backgroundColor: colors.overlay }]}
+            activeOpacity={1}
+            onPress={() => setParamModalOpen(false)}
+            accessibilityLabel="Fechar"
+          />
+          <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
+            <View style={[styles.sheetHandle, { backgroundColor: colors.borderStrong }]} />
+            <Text variant="h3" color={colors.textPrimary} style={styles.sheetTitle}>
+              Parâmetro da tendência
+            </Text>
+            <ScrollView contentContainerStyle={styles.sheetBody}>
+              {selectableParams.length === 0 ? (
+                <Text variant="bodySmall" color={colors.textMuted}>
+                  Registre medições para escolher um parâmetro.
+                </Text>
+              ) : (
+                selectableParams.map((key) => {
+                  const active = key === trendParam;
+                  return (
+                    <TouchableOpacity
+                      key={key}
+                      accessibilityRole="button"
+                      accessibilityLabel={trendLabel(key)}
+                      accessibilityState={{ selected: active }}
+                      onPress={() => {
+                        setTrendParam(key);
+                        setParamModalOpen(false);
+                      }}
+                      style={[
+                        styles.paramItem,
+                        {
+                          backgroundColor: colors.surface,
+                          borderColor: active ? colors.primary : colors.border,
+                        },
+                      ]}
+                    >
+                      <View style={styles.paramItemInfo}>
+                        <Text
+                          variant="body"
+                          color={colors.textPrimary}
+                          style={styles.paramItemName}
+                        >
+                          {trendLabel(key)}
+                        </Text>
+                        {key !== 'health' ? (
+                          <Text variant="caption" color={colors.textMuted}>
+                            {trendUnit(key)}
+                          </Text>
+                        ) : null}
+                      </View>
+                      {active && <Check size={20} color={colors.primary} />}
+                    </TouchableOpacity>
+                  );
+                })
+              )}
+            </ScrollView>
+          </View>
+        </SafeAreaView>
+      </Modal>
     </BlurredScreen>
   );
 }
@@ -567,6 +727,38 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginBottom: 8,
   },
+  trendHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  paramButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 9999,
+    borderWidth: 1,
+  },
+  paramButtonText: {
+    fontWeight: '600',
+    maxWidth: 160,
+  },
+  customRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  customInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
   chart: {
     padding: 16,
     borderRadius: 12,
@@ -580,24 +772,43 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     textAlign: 'center',
   },
-  sparkRow: {
-    gap: 10,
-    paddingRight: 16,
+  sheetOverlay: {
+    flex: 1,
   },
-  sparkCard: {
-    minWidth: 132,
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 10,
-    gap: 6,
+  sheet: {
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingBottom: 24,
+    maxHeight: '70%',
   },
-  sparkHeader: {
+  sheetHandle: {
+    width: 32,
+    height: 4,
+    borderRadius: 2,
+    alignSelf: 'center',
+    marginTop: 10,
+    marginBottom: 6,
+  },
+  sheetTitle: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  sheetBody: {
+    padding: 20,
+    gap: 8,
+  },
+  paramItem: {
     flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: 6,
+    alignItems: 'center',
+    gap: 12,
+    padding: 12,
+    borderRadius: 16,
+    borderWidth: 1,
   },
-  sparkValue: {
+  paramItemInfo: {
+    flex: 1,
+  },
+  paramItemName: {
     fontWeight: '600',
   },
   dateHeader: {
