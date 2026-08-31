@@ -16,9 +16,11 @@ import { Button } from '../../src/components/ui/Button';
 import { Chip } from '../../src/components/ui/Chip';
 import { StatusBadge } from '../../src/components/ui/StatusBadge';
 import { Skeleton } from '../../src/components/ui/Skeleton';
-import { Card } from '../../src/components/ui/Card';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { ErrorState } from '../../src/components/ui/ErrorState';
+import { TrendChart } from '../../src/components/ui/TrendChart';
+import { Fab } from '../../src/components/ui/Fab';
+import { WaterQualityCard } from '../../src/components/ui/WaterQualityCard';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
@@ -26,11 +28,7 @@ import { useMeasurements } from '../../src/hooks/useMeasurements';
 import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
 import { useTopBarScroll } from '../../src/hooks/useTopBarScroll';
 import { evaluateAllParameters, getStatusColor } from '../../src/utils/parameterRules';
-import { Measurement, ParameterStatus, ParameterLimits } from '../../src/types/measurement';
-import { TrendChart } from '../../src/components/ui/TrendChart';
-import { Fab } from '../../src/components/ui/Fab';
-import { Badge } from '../../src/components/ui/Badge';
-import type { BadgeVariant } from '../../src/components/ui/Badge';
+import { Measurement, ParameterStatus } from '../../src/types/measurement';
 import { Plus, ChevronDown, Settings2 } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
@@ -85,113 +83,6 @@ function groupByDay(measurements: Measurement[]): Section[] {
     else sections.push({ title, data: [m] });
   }
   return sections;
-}
-
-function paramCount(m: Measurement): number {
-  return PARAM_KEYS.filter((k) => m[k] !== undefined && m[k] !== null).length;
-}
-
-function relativeTime(date: Date): string {
-  const diffMs = Date.now() - new Date(date).getTime();
-  const mins = Math.floor(diffMs / 60000);
-  if (mins < 1) return 'Agora';
-  if (mins < 60) return `há ${mins}min`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `há ${hours}h`;
-  const days = Math.floor(hours / 24);
-  if (days === 1) return 'há 1 dia';
-  return `há ${days} dias`;
-}
-
-function avgGapDays(ms: Measurement[]): number | null {
-  if (ms.length < 2) return null;
-  const newest = new Date(ms[0].measuredAt).getTime();
-  const oldest = new Date(ms[ms.length - 1].measuredAt).getTime();
-  if (oldest >= newest) return null;
-  return (newest - oldest) / (1000 * 3600 * 24) / (ms.length - 1);
-}
-
-function formatFrequency(days: number): string {
-  if (days < 1) return 'diário';
-  const rounded = Math.round(days);
-  if (rounded === 1) return 'a cada 1 dia';
-  return `a cada ${rounded} dias`;
-}
-
-function testGaps(ms: Measurement[]): number[] {
-  const gaps: number[] = [];
-  for (let i = 0; i < ms.length - 1; i++) {
-    const g = new Date(ms[i].measuredAt).getTime() - new Date(ms[i + 1].measuredAt).getTime();
-    if (g > 3600000) gaps.push(g);
-  }
-  return gaps;
-}
-
-function regularityVariant(ms: Measurement[]): BadgeVariant {
-  const gaps = testGaps(ms);
-  if (gaps.length < 2) return 'neutral';
-  const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
-  const variance = gaps.reduce((a, b) => a + (b - mean) * (b - mean), 0) / gaps.length;
-  const cv = Math.sqrt(variance) / mean;
-  return cv < 0.6 ? 'success' : 'warning';
-}
-
-function stabilityVariant(ms: Measurement[]): BadgeVariant {
-  const window = ms.slice(0, 10);
-  const series: Record<string, number[]> = {};
-  for (const m of window) {
-    for (const k of PARAM_KEYS) {
-      const v = m[k];
-      if (v !== undefined && v !== null) {
-        if (!series[k]) series[k] = [];
-        series[k].push(v);
-      }
-    }
-  }
-  const rels: number[] = [];
-  for (const values of Object.values(series)) {
-    if (values.length < 3) continue;
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const mean = values.reduce((a, b) => a + b, 0) / values.length;
-    if (mean === 0) continue;
-    rels.push((max - min) / mean);
-  }
-  if (rels.length === 0) return 'neutral';
-  const avg = rels.reduce((a, b) => a + b, 0) / rels.length;
-  return avg < 0.2 ? 'success' : 'warning';
-}
-
-function trimNumber(value: number): string {
-  return String(Math.round(value * 100) / 100);
-}
-
-/** Faixa ideal legível do parâmetro. Ex.: "Ideal 22–30°C", "≤ 0.5 ppm". */
-function rangeText(key: ParamKey, limits: ParameterLimits): string {
-  const unit = PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : '';
-  const { warningMin, warningMax } = limits;
-  if (warningMin !== undefined && warningMax !== undefined)
-    return `Ideal ${trimNumber(warningMin)}–${trimNumber(warningMax)}${unit}`;
-  if (warningMax !== undefined) return `≤ ${trimNumber(warningMax)}${unit}`;
-  if (warningMin !== undefined) return `≥ ${trimNumber(warningMin)}${unit}`;
-  return unit ? `Em ${unit}` : '';
-}
-
-/** Variação vs o teste anterior, com seta. Retorna null quando sem comparação. */
-function deltaText(
-  key: ParamKey,
-  current: Measurement,
-  previous: Measurement | undefined
-): { arrow: string; text: string; up: boolean; down: boolean } | null {
-  if (!previous) return null;
-  const now = current[key];
-  const before = previous[key];
-  if (now === undefined || now === null || before === undefined || before === null) return null;
-  const diff = Math.round((now - before) * 100) / 100;
-  const abs = `${trimNumber(Math.abs(now - before))}`;
-  if (diff > 0) return { arrow: '▲', text: `+${abs} vs anterior`, up: true, down: false };
-  if (diff < 0) return { arrow: '▼', text: `−${abs} vs anterior`, up: false, down: true };
-  return { arrow: '·', text: 'sem variação', up: false, down: false };
 }
 
 function MeasurementListItem({
@@ -362,73 +253,6 @@ export default function HistoryScreen() {
 
   const sections = groupByDay(measurements);
   const lastMeasurement = measurements[0] ?? null;
-  const previousMeasurement = measurements[1];
-  const statuses = lastMeasurement
-    ? evaluateAllParameters(lastMeasurement, effectiveLimits)
-    : ({} as Record<string, ParameterStatus>);
-  const lastParams = lastMeasurement
-    ? PARAM_KEYS.filter((k) => lastMeasurement[k] !== undefined && lastMeasurement[k] !== null)
-    : [];
-
-  const freqDays = avgGapDays(measurements);
-  const frequencyVariant: BadgeVariant =
-    freqDays === null ? 'neutral' : freqDays <= 7 ? 'success' : 'warning';
-  const frequencyText = freqDays === null ? null : formatFrequency(freqDays);
-
-  const coverageCount = lastMeasurement ? paramCount(lastMeasurement) : 0;
-  const coverageVariant: BadgeVariant =
-    coverageCount === 0
-      ? 'neutral'
-      : coverageCount / PARAM_KEYS.length >= 0.5
-        ? 'success'
-        : 'warning';
-
-  const regularityVariantValue = regularityVariant(measurements);
-  const stabilityVariantValue = stabilityVariant(measurements);
-  const regularityText =
-    regularityVariantValue === 'success'
-      ? 'Regular'
-      : regularityVariantValue === 'warning'
-        ? 'Irregular'
-        : null;
-  const stabilityText =
-    stabilityVariantValue === 'success'
-      ? 'Estável'
-      : stabilityVariantValue === 'warning'
-        ? 'Variando'
-        : null;
-
-  const metrics = [
-    frequencyText
-      ? { key: 'frequencia', label: 'Frequência', value: frequencyText, variant: frequencyVariant }
-      : null,
-    coverageCount > 0
-      ? {
-          key: 'cobertura',
-          label: 'Cobertura',
-          value: `${coverageCount}/${PARAM_KEYS.length}`,
-          variant: coverageVariant,
-        }
-      : null,
-    regularityText
-      ? {
-          key: 'regularidade',
-          label: 'Regularidade',
-          value: regularityText,
-          variant: regularityVariantValue as BadgeVariant,
-        }
-      : null,
-    stabilityText
-      ? {
-          key: 'estabilidade',
-          label: 'Estabilidade',
-          value: stabilityText,
-          variant: stabilityVariantValue as BadgeVariant,
-        }
-      : null,
-  ].filter(
-    (m): m is { key: string; label: string; value: string; variant: BadgeVariant } => m !== null
-  );
 
   const registerTest = () => {
     if (activeId) router.push(`/(app)/aquarium/${activeId}/measurements`);
@@ -542,92 +366,13 @@ export default function HistoryScreen() {
 
   const listHeader = (
     <View>
-      {lastMeasurement ? (
-        <Card style={styles.lastCard}>
-          <View style={styles.lastHeader}>
-            <View style={{ flex: 1 }}>
-              <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
-                Estado atual da água
-              </Text>
-              <Text variant="bodySmall" color={colors.textPrimary} style={styles.lastDate}>
-                {relativeTime(lastMeasurement.measuredAt)}
-                {' · '}
-                {new Date(lastMeasurement.measuredAt).toLocaleDateString('pt-BR', {
-                  day: '2-digit',
-                  month: 'short',
-                })}
-              </Text>
-            </View>
-          </View>
-
-          {lastParams.length === 0 ? (
-            <Text variant="bodySmall" color={colors.textSecondary} style={styles.metricsHint}>
-              Este teste não trouxe parâmetros. Registre uma nova medição para ver a interpretação.
-            </Text>
-          ) : (
-            <View style={styles.currentGrid}>
-              {lastParams.map((key) => {
-                const value = lastMeasurement[key] as number;
-                const status = statuses[key];
-                const delta = deltaText(key, lastMeasurement, previousMeasurement ?? undefined);
-                return (
-                  <View
-                    key={key}
-                    style={[styles.currentParam, { borderColor: colors.borderSubtle }]}
-                  >
-                    <View style={styles.currentParamHead}>
-                      <Text variant="caption" color={colors.textMuted}>
-                        {PARAM_UI[key].label}
-                      </Text>
-                      <StatusBadge status={status} size="sm" />
-                    </View>
-                    <View style={styles.currentValueRow}>
-                      <Text variant="mono" color={colors.textPrimary} style={styles.currentValue}>
-                        {trimNumber(value)}
-                      </Text>
-                      {PARAM_UI[key].unit ? (
-                        <Text variant="caption" color={colors.textMuted}>
-                          {PARAM_UI[key].unit}
-                        </Text>
-                      ) : null}
-                    </View>
-                    <Text variant="caption" color={colors.textMuted} style={styles.currentRange}>
-                      {rangeText(key, effectiveLimits[key])}
-                    </Text>
-                    {delta ? (
-                      <Text
-                        variant="caption"
-                        color={colors.textSecondary}
-                        style={styles.currentDelta}
-                      >
-                        {delta.arrow} {delta.text}
-                      </Text>
-                    ) : null}
-                  </View>
-                );
-              })}
-            </View>
-          )}
-        </Card>
-      ) : null}
-
-      {lastMeasurement && metrics.length > 0 ? (
-        <View style={styles.qualitySection}>
-          <Text variant="bodySmall" color={colors.textPrimary} style={styles.sectionTitle}>
-            Qualidade do acompanhamento
-          </Text>
-          <View style={styles.metricsGrid}>
-            {metrics.map((m) => (
-              <View key={m.key} style={[styles.metricCell, { borderColor: colors.border }]}>
-                <Text variant="caption" color={colors.textMuted}>
-                  {m.label}
-                </Text>
-                <Badge variant={m.variant}>{m.value}</Badge>
-              </View>
-            ))}
-          </View>
-        </View>
-      ) : null}
+      <WaterQualityCard
+        measurement={lastMeasurement}
+        limits={effectiveLimits}
+        aquariumType={activeAquarium?.type ?? 'freshwater'}
+        aquariumName={activeAquarium?.name}
+        aquariumVolume={activeAquarium?.volume}
+      />
 
       <View style={styles.trendSection}>
         <Text variant="bodySmall" color={colors.textPrimary} style={styles.sectionTitle}>
@@ -733,78 +478,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  sectionLabel: {
-    marginBottom: 2,
-  },
-  lastCard: {
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 16,
-    marginBottom: 24,
-  },
-  lastHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  lastDate: {
-    marginTop: 2,
-  },
-  currentGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  currentParam: {
-    flexBasis: '46%',
-    flexGrow: 1,
-    gap: 4,
-    padding: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  currentParamHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 4,
-  },
-  currentValueRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 4,
-  },
-  currentValue: {
-    fontSize: 20,
-    fontWeight: '600',
-  },
-  currentRange: {
-    marginTop: 2,
-  },
-  currentDelta: {
-    marginTop: 2,
-  },
-  metricsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  metricCell: {
-    flexBasis: '46%',
-    flexGrow: 1,
-    gap: 6,
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 12,
-  },
-  metricsHint: {
-    marginTop: 12,
-    lineHeight: 16,
-  },
-  qualitySection: {
-    marginBottom: 24,
   },
   trendSection: {
     marginBottom: 24,
