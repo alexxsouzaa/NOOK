@@ -212,7 +212,7 @@ export default function RotinasScreen() {
         <TopBar title="Rotinas" titleSize="lg" showBack={false} scrolled={scrolled} />
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 100 }}
+          contentContainerStyle={{ paddingTop: 16, paddingBottom: 100 }}
           onScroll={onScroll}
           scrollEventThrottle={32}
         >

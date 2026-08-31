@@ -238,17 +238,12 @@ export default function AquariumsScreen() {
     </View>
   );
 
-  const listLabel = (
-    <RNText style={[styles.listLabel, { color: colors.textMuted }]}>Seus tanques</RNText>
-  );
-
   return (
     <BlurredScreen>
       <Screen padding={false} safeArea={false}>
         {header}
         {isLoading ? (
           <View style={styles.list}>
-            {listLabel}
             <CardSkeleton />
             <CardSkeleton />
           </View>
@@ -265,7 +260,6 @@ export default function AquariumsScreen() {
               />
             )}
             contentContainerStyle={styles.listContent}
-            ListHeaderComponent={listLabel}
             ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
             refreshControl={
               <RefreshControl
@@ -297,16 +291,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     gap: 12,
   },
+
   listContent: {
     paddingHorizontal: 16,
     paddingBottom: 110,
+    paddingTop: 16,
   },
-  listLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-    textTransform: 'none',
-    marginBottom: 8,
-  },
+
   aqCard: {
     borderRadius: 16,
     borderWidth: 1,

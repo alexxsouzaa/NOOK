@@ -11,6 +11,7 @@ import { useAquariums } from '../src/hooks/useAquariums';
 import { useRealAlerts } from '../src/hooks/useRealAlerts';
 import { useRotinas } from '../src/hooks/useRotinas';
 import { useSettings } from '../src/hooks/useSettings';
+import { useTopBarScroll } from '../src/hooks/useTopBarScroll';
 import { routineLabel, frequencyLabel } from '../src/utils/routineMeta';
 import { CheckCircle, AlertTriangle, InfoCircle, BellRing } from 'reicon-react-native';
 
@@ -67,6 +68,7 @@ export default function NotificacoesScreen() {
   const { alerts, done } = useRealAlerts();
   const { data: routines = [] } = useRotinas();
   const { settings } = useSettings();
+  const { scrolled, onScroll } = useTopBarScroll();
   const [filter, setFilter] = useState<Filter>('Todas');
   const [readKeys, setReadKeys] = useState<string[]>([]);
 
@@ -133,7 +135,7 @@ export default function NotificacoesScreen() {
   if (loadingAquariums || !done) {
     return (
       <Screen padding={false} safeArea={false}>
-        <TopBar title="Notificações" />
+        <TopBar title="Notificações" scrolled={scrolled} />
         <NotifSkeleton />
       </Screen>
     );
@@ -143,6 +145,7 @@ export default function NotificacoesScreen() {
     <Screen padding={false} safeArea={false}>
       <TopBar
         title="Notificações"
+        scrolled={scrolled}
         action={
           unreadCount > 0
             ? {
@@ -191,7 +194,12 @@ export default function NotificacoesScreen() {
           message="Você está em dia. Alertas e lembretes aparecem aqui."
         />
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          scrollEventThrottle={32}
+          onScroll={onScroll}
+          contentContainerStyle={styles.list}
+        >
           {visible.map((n) => (
             <TouchableOpacity
               key={n.key}
@@ -260,6 +268,7 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingHorizontal: 16,
+    paddingTop: 16,
     paddingBottom: 32,
     gap: 8,
   },
