@@ -6,6 +6,7 @@ import {
   RefreshControl,
   TouchableOpacity,
   StyleSheet,
+  Image as RNImage,
 } from 'react-native';
 import { router } from 'expo-router';
 
@@ -21,6 +22,7 @@ import { useAquariums } from '~/hooks/useAquariums';
 import { useMeasurements } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
 import { useSettings } from '~/hooks/useSettings';
+import { useTopBarScroll } from '~/hooks/useTopBarScroll';
 import {
   formatTemperature,
   temperatureUnitLabel,
@@ -106,6 +108,9 @@ function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: 
       style={[styles.aqCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
     >
       <View style={[styles.cover, { backgroundColor: colors.surfaceSecondary }]}>
+        {aquarium.photo ? (
+          <RNImage source={{ uri: aquarium.photo }} style={styles.coverImage} resizeMode="cover" />
+        ) : null}
         <View style={styles.coverBadge}>
           <Badge variant={meta.tone}>{meta.label}</Badge>
         </View>
@@ -174,6 +179,7 @@ export default function AquariumsScreen() {
   const onPrimary = isDark ? '#101010' : '#FFFFFF';
   const { data: aquariums, isLoading, isRefetching, refetch } = useAquariums();
   const [refreshing, setRefreshing] = useState(false);
+  const { scrolled, onScroll } = useTopBarScroll();
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -194,16 +200,19 @@ export default function AquariumsScreen() {
       titleSize="lg"
       subtitle={subtitle}
       showBack={false}
-      hasBorder={false}
+      scrolled={scrolled}
       right={
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="Adicionar aquário"
           onPress={() => router.push('/criar-aquario')}
-          style={styles.headerAction}
+          style={[
+            styles.headerAction,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
           hitSlop={8}
         >
-          <PlusCircle size={32} color="#4D4D4D" />
+          <PlusCircle size={24} color={colors.primary} />
         </TouchableOpacity>
       }
     />
@@ -265,6 +274,8 @@ export default function AquariumsScreen() {
                 tintColor={colors.primary}
               />
             }
+            onScroll={onScroll}
+            scrollEventThrottle={32}
             showsVerticalScrollIndicator={false}
           />
         )}
@@ -274,28 +285,13 @@ export default function AquariumsScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerTitle: {
-    fontSize: 32,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
   headerAction: {
-    width: 44,
-    height: 44,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  headerText: {
-    minWidth: 0,
   },
   list: {
     paddingHorizontal: 16,
@@ -322,49 +318,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
+    overflow: 'hidden',
   },
-  typeChip: {
+  coverImage: {
     position: 'absolute',
-    top: 12,
-    left: 12,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 9999,
-  },
-  typeChipText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '500',
-  },
-  coverIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   coverBadge: {
     flexShrink: 0,
-  },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 9999,
-    borderWidth: 1,
-    backgroundColor: 'rgba(15,23,42,0.35)',
-  },
-  badgeDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  badgeText: {
-    fontSize: 11,
-    fontWeight: '600',
   },
   body: {
     padding: 12,
@@ -425,28 +389,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-  },
-  addCard: {
-    marginTop: 12,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderRadius: 16,
-    paddingVertical: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  addIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addText: {
-    fontSize: 14,
-    fontWeight: '600',
   },
   empty: {
     alignItems: 'center',

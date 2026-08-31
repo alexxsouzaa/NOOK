@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
-import { Plus, X } from 'reicon-react-native';
+import {
+  View,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  Image as RNImage,
+  Alert,
+} from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { Plus, X, Camera, Image as ImageIcon } from 'reicon-react-native';
 import { Input } from '../ui/Input';
 import { Select, SelectOption } from '../ui/Select';
 import { Toggle } from '../ui/Toggle';
@@ -41,6 +49,8 @@ interface AquariumFormProps {
   submitLabel: string;
   submitIcon?: React.ReactNode;
   loading?: boolean;
+  /** Chama onScrollChange quando o conteúdo rola para fora do topo. */
+  onScrollChange?: (scrolled: boolean) => void;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -66,11 +76,13 @@ export function AquariumForm({
   submitLabel,
   submitIcon,
   loading,
+  onScrollChange,
 }: AquariumFormProps) {
   const { colors } = useTheme();
   const dim = initial?.dimensions;
 
   const [name, setName] = useState(initial?.name ?? '');
+  const [photo, setPhoto] = useState(initial?.photo ?? '');
   const [type, setType] = useState<AquariumType>(initial?.type ?? 'freshwater');
   const [length, setLength] = useState(dim ? String(dim.length ?? '') : '');
   const [width, setWidth] = useState(dim ? String(dim.width ?? '') : '');
@@ -102,6 +114,47 @@ export function AquariumForm({
   const setFloraEntry = (i: number, patch: Partial<FloraEntry>) =>
     setFlora((cur) => cur.map((e, j) => (j === i ? { ...e, ...patch } : e)));
 
+  const pickFromLibrary = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert('Permissão necessária', 'Habilite o acesso à galeria para escolher uma foto.');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.7,
+    });
+    if (!result.canceled && result.assets[0]?.uri) {
+      setPhoto(result.assets[0].uri);
+    }
+  };
+
+  const takePhoto = async () => {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert('Permissão necessária', 'Habilite a câmera para fotografar o aquário.');
+      return;
+    }
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.7,
+    });
+    if (!result.canceled && result.assets[0]?.uri) {
+      setPhoto(result.assets[0].uri);
+    }
+  };
+
+  const pickPhoto = () =>
+    Alert.alert('Adicionar foto', 'Escolha uma foto da galeria ou tire uma nova.', [
+      { text: 'Galeria', onPress: pickFromLibrary },
+      { text: 'Câmera', onPress: takePhoto },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+
   const handleSubmit = () => {
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = 'Informe o nome do aquário.';
@@ -132,6 +185,7 @@ export function AquariumForm({
       type,
       volume: gross as number,
       usableVolume: usable ?? undefined,
+      photo: photo || undefined,
       dimensions: { length: l, width: w, height: h, substrateHeight: s > 0 ? s : 0 },
       filtration: hasFilter ? filtration || 'Interno' : undefined,
       lighting: hasLight ? lighting || 'LED' : undefined,
@@ -168,7 +222,9 @@ export function AquariumForm({
       style={{ flex: 1 }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ padding: 16, paddingBottom: 110 }}
+      scrollEventThrottle={32}
+      onScroll={({ nativeEvent }) => onScrollChange?.(nativeEvent.contentOffset.y > 0)}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 80 }}
     >
       {formNotice ? (
         <View
@@ -194,6 +250,51 @@ export function AquariumForm({
           options={AQUARIUM_TYPE_OPTIONS}
           onChange={(v) => setType(v as AquariumType)}
         />
+      </Section>
+
+      <Section title="Foto">
+        {photo ? (
+          <View style={styles.photoPreviewWrap}>
+            <RNImage
+              source={{ uri: photo }}
+              style={[styles.photoPreview, { borderColor: colors.border }]}
+              resizeMode="cover"
+            />
+            <View style={styles.photoActions}>
+              <Button
+                variant="ghost"
+                size="md"
+                title="Trocar"
+                icon={<Camera size={16} color={colors.primary} />}
+                onPress={pickPhoto}
+                textStyle={{ color: colors.primary }}
+              />
+              <Button
+                variant="ghost"
+                size="md"
+                title="Remover"
+                icon={<X size={16} color={colors.danger} />}
+                onPress={() => setPhoto('')}
+                textStyle={{ color: colors.danger }}
+              />
+            </View>
+          </View>
+        ) : (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Adicionar foto"
+            onPress={pickPhoto}
+            style={[
+              styles.photoEmpty,
+              { borderColor: colors.cardBorder, backgroundColor: colors.surfaceSecondary },
+            ]}
+          >
+            <ImageIcon size={28} color={colors.textMuted} />
+            <Text variant="bodySmall" color={colors.textSecondary} style={{ marginTop: 8 }}>
+              Adicionar uma foto
+            </Text>
+          </TouchableOpacity>
+        )}
       </Section>
 
       <Section title="Dimensões">
@@ -443,7 +544,7 @@ export function AquariumForm({
         variant="primary"
         size="lg"
         icon={submitIcon}
-        style={{ marginTop: 4 }}
+        style={{ marginTop: 24 }}
       />
     </ScrollView>
   );
@@ -501,13 +602,13 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   removeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 20,
+    marginTop: 16,
     marginLeft: 8,
   },
   chips: {
@@ -546,5 +647,27 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 12,
     marginTop: 12,
+  },
+  photoPreviewWrap: {
+    gap: 12,
+  },
+  photoPreview: {
+    width: '100%',
+    height: 180,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  photoActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  photoEmpty: {
+    minHeight: 120,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderRadius: 12,
+    padding: 12,
   },
 });

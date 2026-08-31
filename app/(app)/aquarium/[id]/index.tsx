@@ -1,39 +1,53 @@
-import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useMemo, useRef } from 'react';
+import {
+  View,
+  ScrollView,
+  StyleSheet,
+  Animated,
+  TouchableOpacity,
+  Image as RNImage,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from '~/components/ui/Screen';
 import { Text } from '~/components/ui/Text';
-import { Heading } from '~/components/ui/Heading';
-import { Button } from '~/components/ui/Button';
+import { TopBar } from '~/components/ui/TopBar';
+import { Fab } from '~/components/ui/Fab';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { Skeleton } from '~/components/ui/Skeleton';
 import { ErrorState } from '~/components/ui/ErrorState';
+import { Badge } from '~/components/ui/Badge';
+import type { BadgeVariant } from '~/components/ui/Badge';
+import { StatusBadge } from '~/components/ui/StatusBadge';
 import { useTheme } from '~/theme/ThemeContext';
+import { radius, spacing } from '~/theme';
 import { useAquarium } from '~/hooks/useAquariums';
 import { useMeasurements } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
-import { useSettings } from '~/hooks/useSettings';
-import {
-  formatTemperature,
-  temperatureUnitLabel,
-} from '~/services/repositories/settingsRepository';
 import { evaluateAllParameters } from '~/utils/parameterRules';
 import { AquariumType } from '~/types/aquarium';
 import { Measurement, ParameterLimits, ParameterStatus } from '~/types/measurement';
 import {
-  ArrowLeft,
   Pen,
+  ArrowLeft2,
   Drops,
-  Plus,
-  Thermometer,
-  Cloud,
-  Filter,
-  Sun,
   Leaf,
   Ruler,
+  Calendar3,
+  Droplet,
+  Layers,
+  Flask,
+  Thermometer,
+  TestTube,
+  Image,
 } from 'reicon-react-native';
 import { formatLiter } from '~/utils/aquariumCapacity';
+
+/** Chaves numéricas da medição exibidas na seção Parâmetros. */
+type NumericMeasurementKey =
+  'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
 const TYPE_LABEL: Record<AquariumType, string> = {
   freshwater: 'Água doce',
@@ -44,33 +58,37 @@ const TYPE_LABEL: Record<AquariumType, string> = {
   vivarium: 'Vivário',
 };
 
-type Tab = 'params' | 'fauna' | 'equip';
+/** Altura máxima da área de foto no topo (cheia, atrás da barra de status). */
+const HERO_HEIGHT = 340;
+/** Altura mínima da foto — o painel nunca cobre totalmente a imagem ao expandir. */
+const COLLAPSED_HERO = 120;
+/** Distância de scroll em que o colapso da foto termina. Quanto
+ *  o painel para de crescer e só o conteúdo interno continua rolando. */
+export const COLLAPSE_EXTENT = HERO_HEIGHT - COLLAPSED_HERO;
+/** Sobreposição do painel sobre a foto (iguais ao raio superior do painel). */
+const HERO_OVERLAP = radius.xl;
+const PANEL_RADIUS = radius.xl;
 
-function formatRelative(date?: Date): string {
-  if (!date) return 'nenhuma';
-  const diffHours = Math.floor((new Date().getTime() - date.getTime()) / 3600000);
-  if (diffHours < 1) return 'agora';
-  if (diffHours < 24) return `há ${diffHours}h`;
-  const days = Math.floor(diffHours / 24);
-  if (days === 1) return 'Ontem';
-  return `há ${days}d`;
+function formatDate(date?: Date): string {
+  if (!date) return '—';
+  const d = date instanceof Date ? date : new Date(date);
+  return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function formatCm(n: number): string {
-  const v = Math.round(n * 10) / 10;
-  return Number.isInteger(v) ? String(v) : String(v);
+  return String(Math.round(n * 10) / 10);
 }
 
-function statusMeta(status: string) {
+function statusMeta(status: string): { label: string; tone: BadgeVariant } {
   switch (status) {
     case 'estavel':
-      return { label: 'Estável', tone: 'success' as const };
+      return { label: 'Estável', tone: 'success' };
     case 'atencao':
-      return { label: 'Atenção', tone: 'warning' as const };
+      return { label: 'Atenção', tone: 'warning' };
     case 'critico':
-      return { label: 'Crítico', tone: 'danger' as const };
+      return { label: 'Crítico', tone: 'danger' };
     default:
-      return { label: 'Sem medições', tone: 'neutral' as const };
+      return { label: 'Sem medições', tone: 'neutral' };
   }
 }
 
@@ -83,349 +101,360 @@ function evaluateOverall(measurement: Measurement | null, limits: Record<string,
   return 'estavel';
 }
 
-function statusLabel(status: ParameterStatus | undefined) {
-  switch (status) {
-    case 'normal':
-      return { label: 'Ideal', color: 'success' as const };
-    case 'warning':
-      return { label: 'Atenção', color: 'warning' as const };
-    case 'critical':
-      return { label: 'Crítico', color: 'danger' as const };
-    default:
-      return { label: '—', color: 'neutral' as const };
-  }
-}
-
-function MetricCard({
-  label,
-  value,
-  unit,
-  status,
-}: {
-  label: string;
-  value?: number;
-  unit: string;
-  status: ParameterStatus | undefined;
-}) {
-  const { colors } = useTheme();
-  const meta = statusLabel(status);
-  const tone =
-    meta.color === 'danger'
-      ? colors.danger
-      : meta.color === 'warning'
-        ? colors.warning
-        : meta.color === 'success'
-          ? colors.success
-          : colors.textMuted;
-
-  return (
-    <View
-      style={[styles.metricCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
-    >
-      <Text variant="caption" color={colors.textMuted}>
-        {label}
-      </Text>
-      <View style={styles.metricValueRow}>
-        <Text variant="h3" color={value === undefined ? colors.textMuted : colors.textPrimary}>
-          {value === undefined ? '—' : String(value)}
-        </Text>
-        {unit ? (
-          <Text variant="caption" color={colors.textMuted} style={{ marginLeft: 2 }}>
-            {unit}
-          </Text>
-        ) : null}
-      </View>
-      <Text variant="caption" color={tone}>
-        {meta.label}
-      </Text>
-    </View>
-  );
-}
-
 function DetailSkeleton() {
   const { colors } = useTheme();
   return (
-    <View style={{ gap: 12 }}>
-      <Skeleton width="60%" height={28} borderRadius={8} />
-      <Skeleton width="40%" height={14} borderRadius={6} />
-      <View style={styles.paramsGrid}>
-        {Array.from({ length: 6 }).map((_, i) => (
-          <View
-            key={i}
-            style={[
-              styles.metricCard,
-              { backgroundColor: colors.surface, borderColor: colors.border, height: 96 },
-            ]}
-          />
-        ))}
-      </View>
-    </View>
+    <Screen padding={false} safeArea={false}>
+      <View style={[styles.hero, { backgroundColor: colors.primarySubtle, height: HERO_HEIGHT }]} />
+      <ScrollView
+        style={styles.skeletonScroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={[styles.panel, { backgroundColor: colors.surface }]}>
+          <Skeleton width="55%" height={22} borderRadius={6} />
+          <Skeleton width="40%" height={14} borderRadius={6} style={{ marginTop: spacing[2] }} />
+          <View style={[styles.divider, { borderTopColor: colors.borderSubtle }]} />
+          <View style={styles.group}>
+            <Skeleton width="35%" height={16} borderRadius={6} />
+            <Skeleton width="100%" height={14} borderRadius={6} style={{ marginTop: spacing[3] }} />
+            <Skeleton width="60%" height={14} borderRadius={6} style={{ marginTop: spacing[2] }} />
+          </View>
+          <View style={styles.group}>
+            <Skeleton width="35%" height={16} borderRadius={6} />
+            <Skeleton height={56} borderRadius={radius.sm} style={{ marginTop: spacing[2] }} />
+            <Skeleton height={56} borderRadius={radius.sm} style={{ marginTop: spacing[2] }} />
+            <Skeleton height={56} borderRadius={radius.sm} style={{ marginTop: spacing[2] }} />
+          </View>
+        </View>
+      </ScrollView>
+      <TopBar title="" style={styles.topBar} />
+    </Screen>
   );
 }
 
 export default function AquariumDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { data: aquarium, isLoading, error, refetch } = useAquarium(id || '');
   const { data: measurements } = useMeasurements(id!, 5);
   const effectiveLimits = useEffectiveLimits(id!);
-  const { settings } = useSettings();
-  const [tab, setTab] = useState<Tab>('params');
+  const scrollY = useMemo(() => new Animated.Value(0), []);
+  const topBarProgress = useMemo(() => new Animated.Value(1), []);
+  const scrollRef = useRef<ScrollView | null>(null);
+  const lastOffset = useRef(0);
+  const topBarHidden = useRef(false);
+
+  const heroHeight = scrollY.interpolate({
+    inputRange: [0, COLLAPSE_EXTENT],
+    outputRange: [HERO_HEIGHT, COLLAPSED_HERO],
+    extrapolate: 'clamp',
+  });
+
+  const topBarTranslate = topBarProgress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-120, 0],
+    extrapolate: 'clamp',
+  });
+
+  const topBarOpacity = topBarProgress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
+
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = e.nativeEvent.contentOffset.y;
+    scrollY.setValue(y);
+    const goingDown = y > lastOffset.current + 2;
+    const goingUp = lastOffset.current - y > 2;
+    lastOffset.current = y;
+    if (goingDown && !topBarHidden.current) {
+      topBarHidden.current = true;
+      Animated.timing(topBarProgress, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: false,
+      }).start();
+    } else if (goingUp && topBarHidden.current) {
+      topBarHidden.current = false;
+      Animated.timing(topBarProgress, {
+        toValue: 1,
+        duration: 200,
+        useNativeDriver: false,
+      }).start();
+    }
+  };
+
+  /** Efeito "ímã": ao soltar o scroll, se estiver na zona de abertura
+   *  (< metade do colapso), gruda de volta no topo (imagem cheia). */
+  const snapPanel = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = e.nativeEvent.contentOffset.y;
+    if (y < COLLAPSE_EXTENT * 0.5) {
+      scrollRef.current?.scrollTo({ y: 0, animated: true });
+    }
+  };
 
   if (isLoading) {
-    return (
-      <Screen>
-        <DetailSkeleton />
-      </Screen>
-    );
+    return <DetailSkeleton />;
   }
   if (!aquarium || error) {
     return <ErrorState message="Erro ao carregar aquário." onRetry={refetch} />;
   }
 
   const latest = measurements?.[0] ?? null;
-  const statuses = latest ? evaluateAllParameters(latest, effectiveLimits) : null;
   const overall = evaluateOverall(latest, effectiveLimits);
   const meta = statusMeta(overall);
-  const tone =
-    meta.tone === 'success'
-      ? colors.success
-      : meta.tone === 'warning'
-        ? colors.warning
-        : meta.tone === 'danger'
-          ? colors.danger
-          : colors.textMuted;
 
-  const heroColors = isDark
-    ? (['rgba(14,165,233,0.45)', 'rgba(99,102,241,0.45)'] as const)
-    : ([colors.primary, colors.accent] as const);
+  const dims = aquarium.dimensions;
+  const volumeTotal = formatLiter(aquarium.volume);
 
-  const paramsData: { key: string; label: string; unit: string }[] = [
-    { key: 'temperature', label: 'Temperatura', unit: '°C' },
-    { key: 'ph', label: 'pH', unit: '' },
-    { key: 'ammonia', label: 'Amônia', unit: 'ppm' },
-    { key: 'nitrite', label: 'Nitrito', unit: 'ppm' },
-    { key: 'nitrate', label: 'Nitrato', unit: 'ppm' },
-    { key: 'kh', label: 'KH', unit: 'dKH' },
-  ];
+  const characteristics: { icon: React.ReactNode; label: string; value: string }[] = [];
+  if (dims)
+    characteristics.push({
+      icon: <Ruler size={16} color={colors.textSecondary} />,
+      label: 'Dimensões',
+      value: `${formatCm(dims.length)} × ${formatCm(dims.width)} × ${formatCm(dims.height)} cm`,
+    });
+  if (aquarium.usableVolume != null)
+    characteristics.push({
+      icon: <Droplet size={16} color={colors.textSecondary} />,
+      label: 'Volume útil',
+      value: `${formatLiter(aquarium.usableVolume)} L`,
+    });
+  if (aquarium.setupDate)
+    characteristics.push({
+      icon: <Calendar3 size={16} color={colors.textSecondary} />,
+      label: 'Montado em',
+      value: formatDate(aquarium.setupDate),
+    });
+  if (aquarium.substrate)
+    characteristics.push({
+      icon: <Layers size={16} color={colors.textSecondary} />,
+      label: 'Substrato',
+      value: aquarium.substrate,
+    });
+  if (aquarium.temperatureTarget != null)
+    characteristics.push({
+      icon: <Thermometer size={16} color={colors.textSecondary} />,
+      label: 'Temperatura alvo',
+      value: `${aquarium.temperatureTarget}°C`,
+    });
+  const targetParams = [
+    aquarium.phTarget != null ? `pH ${aquarium.phTarget}` : null,
+    aquarium.khTarget != null ? `KH ${aquarium.khTarget}` : null,
+    aquarium.ghTarget != null ? `GH ${aquarium.ghTarget}` : null,
+  ].filter((v): v is string => v != null);
+  if (targetParams.length > 0)
+    characteristics.push({
+      icon: <Flask size={16} color={colors.textSecondary} />,
+      label: 'Parâmetros alvo',
+      value: targetParams.join(' · '),
+    });
 
   const equipItems: { name: string; icon: React.ReactNode }[] = [];
   if (aquarium.co2)
-    equipItems.push({ name: 'CO₂', icon: <Cloud size={16} color={colors.primary} /> });
+    equipItems.push({ name: 'CO₂', icon: <Drops size={16} color={colors.primary} /> });
   if (aquarium.heater)
     equipItems.push({ name: 'Aquecedor', icon: <Thermometer size={16} color={colors.primary} /> });
   if (aquarium.filtration)
     equipItems.push({
       name: aquarium.filtration,
-      icon: <Filter size={16} color={colors.primary} />,
+      icon: <Drops size={16} color={colors.primary} />,
     });
   if (aquarium.lighting)
-    equipItems.push({ name: aquarium.lighting, icon: <Sun size={16} color={colors.primary} /> });
+    equipItems.push({ name: aquarium.lighting, icon: <Drops size={16} color={colors.primary} /> });
 
-  const tabs: { key: Tab; label: string }[] = [
-    { key: 'params', label: 'Parâmetros' },
-    { key: 'fauna', label: 'Fauna' },
-    { key: 'equip', label: 'Equipamentos' },
-  ];
+  // Parâmetros — última medição do aquário, mesmos itens de lista das demais seções.
+  const params: {
+    key: string;
+    label: string;
+    value: string;
+    status: ParameterStatus;
+    icon: React.ReactNode;
+  }[] = [];
+  const paramMeta: Record<
+    string,
+    { label: string; unit: string; Icon: typeof Thermometer; key: NumericMeasurementKey }
+  > = {
+    temperature: { key: 'temperature', label: 'Temperatura', unit: '°C', Icon: Thermometer },
+    ph: { key: 'ph', label: 'pH', unit: '', Icon: Flask },
+    ammonia: { key: 'ammonia', label: 'Amônia', unit: 'ppm', Icon: Drops },
+    nitrite: { key: 'nitrite', label: 'Nitrito', unit: 'ppm', Icon: Drops },
+    nitrate: { key: 'nitrate', label: 'Nitrato', unit: 'ppm', Icon: Drops },
+    kh: { key: 'kh', label: 'KH', unit: 'dKH', Icon: TestTube },
+    gh: { key: 'gh', label: 'GH', unit: 'dGH', Icon: TestTube },
+    tds: { key: 'tds', label: 'TDS', unit: 'ppm', Icon: Drops },
+  };
+  if (latest) {
+    const statuses = evaluateAllParameters(latest, effectiveLimits);
+    for (const meta of Object.values(paramMeta)) {
+      const value = latest[meta.key];
+      if (value === undefined || value === null) continue;
+      const k = meta.key;
+      const display =
+        k === 'ph'
+          ? value.toFixed(1)
+          : k === 'ammonia' || k === 'nitrite'
+            ? value.toFixed(2)
+            : k === 'nitrate' || k === 'tds'
+              ? String(Math.round(value))
+              : value.toFixed(1);
+      params.push({
+        key: k,
+        label: meta.label,
+        value: `${display}${meta.unit ? ` ${meta.unit}` : ''}`,
+        status: statuses[k],
+        icon: <meta.Icon size={16} color={colors.primary} />,
+      });
+    }
+  }
+
+  const headerBack = (
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel="Voltar"
+      onPress={() => router.navigate('/(app)/aquariums')}
+      style={[styles.topBarBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+    >
+      <ArrowLeft2 size={20} color={colors.textSecondary} />
+    </TouchableOpacity>
+  );
+
+  const headerRight = (
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel="Editar aquário"
+      onPress={() => router.push(`/aquario/${id}/editar`)}
+      style={[styles.topBarBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+    >
+      <Pen size={20} color={colors.textSecondary} />
+    </TouchableOpacity>
+  );
 
   return (
     <Screen padding={false} safeArea={false}>
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: 96 }}
-        showsVerticalScrollIndicator={false}
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.hero, { backgroundColor: colors.primarySubtle, height: heroHeight }]}
       >
-        <LinearGradient
-          colors={heroColors}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.hero}
-        >
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Voltar"
-            onPress={() => router.navigate('/(app)/aquariums')}
-            style={[styles.heroBtn, { backgroundColor: 'rgba(255,255,255,0.25)', left: 16 }]}
+        {aquarium.photo ? (
+          <RNImage source={{ uri: aquarium.photo }} style={styles.heroImage} resizeMode="cover" />
+        ) : (
+          <View
+            style={[
+              styles.heroBadge,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
           >
-            <ArrowLeft size={22} color="#FFFFFF" />
-          </TouchableOpacity>
+            <Image size={44} color={colors.textMuted} />
+          </View>
+        )}
+      </Animated.View>
 
-          <Drops size={64} color="rgba(255,255,255,0.4)" />
-
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Editar aquário"
-            onPress={() => router.push(`/aquario/${id}/editar`)}
-            style={[styles.heroBtn, { backgroundColor: 'rgba(0,0,0,0.3)', right: 16 }]}
-          >
-            <Pen size={18} color="#FFFFFF" />
-          </TouchableOpacity>
-        </LinearGradient>
-
-        <View style={styles.info}>
-          <View style={styles.infoTop}>
+      <ScrollView
+        ref={scrollRef}
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={onScroll}
+        onScrollEndDrag={snapPanel}
+        onMomentumScrollEnd={snapPanel}
+      >
+        <View style={[styles.panel, { backgroundColor: colors.surface }]}>
+          <View style={styles.panelHeader}>
             <View style={{ flex: 1 }}>
-              <Heading level={2}>{aquarium.name}</Heading>
-            </View>
-            <View
-              style={[
-                styles.statusBadge,
-                {
-                  backgroundColor:
-                    meta.tone === 'success'
-                      ? colors.successBg
-                      : meta.tone === 'warning'
-                        ? colors.warningBg
-                        : meta.tone === 'danger'
-                          ? colors.dangerBg
-                          : colors.surfaceSecondary,
-                },
-              ]}
-            >
-              <View style={[styles.statusDot, { backgroundColor: tone }]} />
-              <Text variant="caption" color={tone} style={{ fontWeight: '600' }}>
-                {meta.label}
+              <Text variant="h2" color={colors.textPrimary} numberOfLines={1}>
+                {aquarium.name}
+              </Text>
+              <Text variant="bodySmall" color={colors.textMuted} style={styles.panelSubtitle}>
+                {TYPE_LABEL[aquarium.type]} · {volumeTotal} L
               </Text>
             </View>
+            <Badge variant={meta.tone}>{meta.label}</Badge>
           </View>
-          <Text variant="bodySmall" color={colors.textSecondary}>
-            {formatLiter(aquarium.volume)} L brutos
-            {aquarium.usableVolume != null
-              ? ` · ${formatLiter(aquarium.usableVolume)} L úteis`
-              : ''}{' '}
-            · {TYPE_LABEL[aquarium.type]} · Última medição:{' '}
-            {latest ? formatRelative(latest.measuredAt) : 'nenhuma'}
-          </Text>
-          {aquarium.dimensions ? (
-            <View style={styles.dimRow}>
-              <Ruler size={13} color={colors.textFaint} />
-              <Text variant="caption" color={colors.textFaint}>
-                {formatCm(aquarium.dimensions.length)} × {formatCm(aquarium.dimensions.width)} ×{' '}
-                {formatCm(aquarium.dimensions.height)} cm · substrato{' '}
-                {formatCm(aquarium.dimensions.substrateHeight)} cm
+
+          <View style={[styles.divider, { borderTopColor: colors.borderSubtle }]} />
+
+          <View style={styles.group}>
+            <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
+              Informações
+            </Text>
+            {characteristics.length === 0 ? (
+              <Text variant="bodySmall" color={colors.textMuted}>
+                Nenhuma característica cadastrada.
               </Text>
-            </View>
-          ) : null}
-        </View>
+            ) : (
+              <View style={[styles.section, { borderColor: colors.cardBorder }]}>
+                {characteristics.map((c, i) => (
+                  <View
+                    key={c.label}
+                    style={[
+                      styles.item,
+                      { borderBottomColor: colors.borderSubtle },
+                      i === characteristics.length - 1 && styles.itemLast,
+                    ]}
+                  >
+                    <View style={[styles.itemIcon, { backgroundColor: colors.surfaceSecondary }]}>
+                      {c.icon}
+                    </View>
+                    <View style={styles.itemText}>
+                      <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '500' }}>
+                        {c.label}
+                      </Text>
+                      <Text variant="caption" color={colors.textMuted} style={styles.itemValue}>
+                        {c.value}
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
 
-        <View style={[styles.tabBar, { borderBottomColor: colors.border }]}>
-          {tabs.map((t) => {
-            const active = tab === t.key;
-            return (
-              <TouchableOpacity
-                key={t.key}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-                onPress={() => setTab(t.key)}
-                style={[styles.tab, active && { borderBottomColor: colors.primary }]}
-              >
-                <Text
-                  variant="bodySmall"
-                  color={active ? colors.primary : colors.textMuted}
-                  style={{ fontWeight: active ? '600' : '500' }}
-                >
-                  {t.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        {tab === 'params' && (
-          <View style={styles.section}>
-            <View style={styles.paramsGrid}>
-              {paramsData.map((p) => {
-                const isTemp = p.key === 'temperature';
-                const value = isTemp
-                  ? latest?.temperature != null
-                    ? Number(formatTemperature(latest.temperature, settings.temperatureUnit))
-                    : undefined
-                  : (latest as unknown as Record<string, number | undefined>)?.[p.key];
-                return (
-                  <MetricCard
+          <View style={styles.group}>
+            <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
+              Parâmetros
+            </Text>
+            {params.length === 0 ? (
+              <Text variant="bodySmall" color={colors.textMuted}>
+                Nenhuma medição registrada.
+              </Text>
+            ) : (
+              <View style={[styles.section, { borderColor: colors.cardBorder }]}>
+                {params.map((p, i) => (
+                  <View
                     key={p.key}
-                    label={p.label}
-                    value={value}
-                    unit={isTemp ? temperatureUnitLabel(settings.temperatureUnit) : p.unit}
-                    status={statuses?.[p.key]}
-                  />
-                );
-              })}
-            </View>
-          </View>
-        )}
-
-        {tab === 'fauna' && (
-          <View style={styles.section}>
-            <Text variant="bodySmall" color={colors.textPrimary} style={styles.sectionLabel}>
-              Fauna
-            </Text>
-            {aquarium.fauna && aquarium.fauna.length > 0 ? (
-              <View style={styles.entryList}>
-                {aquarium.fauna.map((f, i) => (
-                  <View
-                    key={i}
                     style={[
-                      styles.entryItem,
-                      { backgroundColor: colors.surface, borderColor: colors.border },
+                      styles.item,
+                      { borderBottomColor: colors.borderSubtle },
+                      i === params.length - 1 && styles.itemLast,
                     ]}
                   >
-                    <View style={[styles.equipIcon, { backgroundColor: colors.primarySubtle }]}>
-                      <Drops size={16} color={colors.primary} />
+                    <View style={[styles.itemIcon, { backgroundColor: colors.primarySubtle }]}>
+                      {p.icon}
                     </View>
-                    <Text variant="body" color={colors.textPrimary} style={{ flex: 1 }}>
-                      {f.species}
-                    </Text>
-                    <Text variant="caption" color={colors.textSecondary}>
-                      {f.quantity}×
-                    </Text>
+                    <View style={styles.itemText}>
+                      <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '500' }}>
+                        {p.label}
+                      </Text>
+                      <Text variant="caption" color={colors.textMuted} style={styles.itemValue}>
+                        {p.value}
+                      </Text>
+                    </View>
+                    <StatusBadge status={p.status} size="sm" />
                   </View>
                 ))}
               </View>
-            ) : (
-              <Text variant="bodySmall" color={colors.textMuted}>
-                Nenhum animal cadastrado.
-              </Text>
-            )}
-
-            <Text
-              variant="bodySmall"
-              color={colors.textPrimary}
-              style={[styles.sectionLabel, { marginTop: 20 }]}
-            >
-              Flora
-            </Text>
-            {aquarium.flora && aquarium.flora.length > 0 ? (
-              <View style={styles.entryList}>
-                {aquarium.flora.map((f, i) => (
-                  <View
-                    key={i}
-                    style={[
-                      styles.entryItem,
-                      { backgroundColor: colors.surface, borderColor: colors.border },
-                    ]}
-                  >
-                    <View style={[styles.equipIcon, { backgroundColor: colors.successBg }]}>
-                      <Leaf size={16} color={colors.success} />
-                    </View>
-                    <Text variant="body" color={colors.textPrimary} style={{ flex: 1 }}>
-                      {f.plant}
-                    </Text>
-                    <Text variant="caption" color={colors.textSecondary}>
-                      {f.quantity}×
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            ) : (
-              <Text variant="bodySmall" color={colors.textMuted}>
-                Nenhuma planta cadastrada.
-              </Text>
             )}
           </View>
-        )}
 
-        {tab === 'equip' && (
-          <View style={styles.section}>
+          <View style={styles.group}>
+            <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
+              Equipamentos
+            </Text>
             {equipItems.length === 0 ? (
               <EmptyState
                 icon={<Thermometer size={36} color={colors.textMuted} />}
@@ -433,166 +462,245 @@ export default function AquariumDetailScreen() {
                 message="Cadastre os equipamentos deste aquário para acompanhar por aqui."
               />
             ) : (
-              <View style={styles.equipList}>
-                {equipItems.map((e) => (
+              <View style={[styles.section, { borderColor: colors.cardBorder }]}>
+                {equipItems.map((e, i) => (
                   <View
                     key={e.name}
                     style={[
-                      styles.equipItem,
-                      { backgroundColor: colors.surface, borderColor: colors.border },
+                      styles.item,
+                      { borderBottomColor: colors.borderSubtle },
+                      i === equipItems.length - 1 && styles.itemLast,
                     ]}
                   >
-                    <View style={[styles.equipIcon, { backgroundColor: colors.primarySubtle }]}>
+                    <View style={[styles.itemIcon, { backgroundColor: colors.primarySubtle }]}>
                       {e.icon}
                     </View>
-                    <Text variant="body" color={colors.textPrimary} style={{ flex: 1 }}>
-                      {e.name}
-                    </Text>
-                    <Text variant="caption" color={colors.success}>
-                      Ativo
-                    </Text>
+                    <View style={styles.itemText}>
+                      <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '500' }}>
+                        {e.name}
+                      </Text>
+                      <Text variant="caption" color={colors.success} style={styles.itemValue}>
+                        Ativo
+                      </Text>
+                    </View>
                   </View>
                 ))}
               </View>
             )}
           </View>
-        )}
+
+          <View style={styles.group}>
+            <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
+              Fauna
+            </Text>
+            {aquarium.fauna && aquarium.fauna.length > 0 ? (
+              <View style={[styles.section, { borderColor: colors.cardBorder }]}>
+                {aquarium.fauna.map((f, i) => (
+                  <View
+                    key={i}
+                    style={[
+                      styles.item,
+                      { borderBottomColor: colors.borderSubtle },
+                      i === aquarium.fauna!.length - 1 && styles.itemLast,
+                    ]}
+                  >
+                    <View style={[styles.itemIcon, { backgroundColor: colors.primarySubtle }]}>
+                      <Drops size={16} color={colors.primary} />
+                    </View>
+                    <View style={styles.itemText}>
+                      <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '500' }}>
+                        {f.species}
+                      </Text>
+                      <Text variant="caption" color={colors.textMuted} style={styles.itemValue}>
+                        {f.quantity}×
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <EmptyState
+                icon={<Drops size={24} color={colors.textMuted} />}
+                title="Nenhum animal cadastrado"
+              />
+            )}
+          </View>
+
+          <View style={styles.group}>
+            <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
+              Flora
+            </Text>
+            {aquarium.flora && aquarium.flora.length > 0 ? (
+              <View style={[styles.section, { borderColor: colors.cardBorder }]}>
+                {aquarium.flora.map((f, i) => (
+                  <View
+                    key={i}
+                    style={[
+                      styles.item,
+                      { borderBottomColor: colors.borderSubtle },
+                      i === aquarium.flora!.length - 1 && styles.itemLast,
+                    ]}
+                  >
+                    <View style={[styles.itemIcon, { backgroundColor: colors.successBg }]}>
+                      <Leaf size={16} color={colors.success} />
+                    </View>
+                    <View style={styles.itemText}>
+                      <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '500' }}>
+                        {f.plant}
+                      </Text>
+                      <Text variant="caption" color={colors.textMuted} style={styles.itemValue}>
+                        {f.quantity}×
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <EmptyState
+                icon={<Leaf size={24} color={colors.textMuted} />}
+                title="Nenhuma planta cadastrada"
+              />
+            )}
+          </View>
+        </View>
       </ScrollView>
 
-      <View
+      <Animated.View
         style={[
-          styles.actions,
-          { backgroundColor: colors.background, borderTopColor: colors.borderSubtle },
+          styles.topBar,
+          {
+            transform: [{ translateY: topBarTranslate }],
+            opacity: topBarOpacity,
+          },
         ]}
+        pointerEvents="auto"
       >
-        <Button
-          title="Nova medição"
-          onPress={() => router.push(`/(app)/aquarium/${id}/measurements`)}
-          variant="primary"
-          size="lg"
-          icon={<Plus size={18} color="#FFFFFF" />}
-          style={{ flex: 1 }}
+        <TopBar
+          title=""
+          showBack={false}
+          left={headerBack}
+          right={headerRight}
+          style={{ backgroundColor: 'transparent', paddingHorizontal: 0 }}
         />
-      </View>
+      </Animated.View>
+
+      <Fab
+        onPress={() => router.push(`/(app)/aquarium/${id}/measurements`)}
+        accessibilityLabel="Nova medição"
+        bottom={insets.bottom + spacing[4]}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    height: 200,
-    alignItems: 'center',
-    justifyContent: 'center',
+  scroll: {
+    flex: 1,
   },
-  heroBtn: {
+  skeletonScroll: {
+    flex: 1,
+  },
+  content: {
+    paddingTop: HERO_HEIGHT,
+    flexGrow: 1,
+  },
+  topBar: {
     position: 'absolute',
-    top: 16,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'transparent',
+    paddingHorizontal: spacing[4],
+  },
+  hero: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  heroImage: {
+    width: '100%',
+    height: '100%',
+  },
+  heroBadge: {
+    width: 84,
+    height: 84,
+    borderRadius: radius['2xl'],
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  info: {
-    padding: 16,
+  panel: {
+    marginTop: -HERO_OVERLAP,
+    borderTopLeftRadius: PANEL_RADIUS,
+    borderTopRightRadius: PANEL_RADIUS,
+    flexGrow: 1,
+    paddingHorizontal: spacing[4],
+    paddingTop: spacing[4],
+    paddingBottom: 96,
   },
-  infoTop: {
+  panelHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    gap: spacing[4],
   },
-  statusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    borderRadius: 9999,
+  panelSubtitle: {
+    marginTop: 4,
+    fontWeight: '500',
   },
-  statusDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
+  divider: {
+    borderTopWidth: 1,
+    marginTop: spacing[5],
+    marginBottom: spacing[4],
   },
-  tabBar: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    marginHorizontal: 16,
-  },
-  tab: {
-    flex: 1,
-    paddingVertical: 12,
-    alignItems: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
-  },
-  section: {
-    padding: 16,
-  },
-  paramsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  metricCard: {
-    flexBasis: '47%',
-    flexGrow: 1,
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 12,
-    gap: 4,
-  },
-  metricValueRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-  },
-  equipList: {
-    gap: 8,
-  },
-  equipItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-  },
-  equipIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dimRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    marginTop: 2,
+  group: {
+    marginBottom: spacing[5],
   },
   sectionLabel: {
     fontWeight: '600',
-    marginBottom: 10,
+    textTransform: 'none',
+    letterSpacing: 0,
+    marginBottom: spacing[2],
   },
-  entryList: {
-    gap: 8,
+  section: {
+    borderRadius: radius.card,
+    borderWidth: 1,
+    overflow: 'hidden',
   },
-  entryItem: {
+  item: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    padding: 12,
-    borderRadius: 10,
-    borderWidth: 1,
+    gap: spacing[3],
+    padding: spacing[3.5],
+    borderBottomWidth: 1,
   },
-  actions: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderTopWidth: 1,
-    padding: 16,
-    flexDirection: 'row',
+  itemLast: {
+    borderBottomWidth: 0,
+  },
+  itemIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  itemText: {
+    flex: 1,
+  },
+  itemValue: {
+    marginTop: 1,
+  },
+  topBarBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
