@@ -5,7 +5,7 @@ import { Card } from './Card';
 import { ScoreRing } from './ScoreRing';
 import { ProgressBar } from './ProgressBar';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
+import { spacing, radius } from '../../theme';
 import { evaluateAllParameters, getStatusColor } from '../../utils/parameterRules';
 import type { Measurement, ParameterLimits, ParameterStatus } from '../../types/measurement';
 import type { AquariumType } from '../../types/aquarium';
@@ -109,7 +109,7 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
       </View>
 
       <View style={styles.topRow}>
-        <ScoreRing size={128} strokeWidth={14} value={score} color={statusColor}>
+        <ScoreRing size={110} strokeWidth={9} value={score} color={statusColor}>
           <View style={styles.ringCenter}>
             <Text variant="h1" color={colors.textPrimary} style={styles.scoreText}>
               {score}
@@ -121,9 +121,6 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
         </ScoreRing>
 
         <View style={styles.metricsColumn}>
-          <Text variant="body" color={colors.textPrimary} style={styles.metricsTitle}>
-            Parâmetros dentro da faixa
-          </Text>
           {metrics.map((m, i) => {
             const pct = m.max > 0 ? Math.max(0, Math.min(1, m.value / m.max)) : 0;
             return (
@@ -132,11 +129,11 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
                   <Text variant="caption" color={colors.textSecondary}>
                     {m.label}
                   </Text>
-                  <Text variant="caption" color={colors.textPrimary} style={styles.metricValue}>
+                  <Text variant="caption" color={colors.textSecondary} style={styles.metricValue}>
                     {m.value}/{m.max}
                   </Text>
                 </View>
-                <ProgressBar value={pct} height={6} color={m.color} />
+                <ProgressBar value={pct} height={4} color={m.color} />
               </View>
             );
           })}
@@ -148,7 +145,7 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
         </View>
       </View>
 
-      <View style={[styles.footer, { backgroundColor: colors.surfaceSecondary }]}>
+      <View style={[styles.footer, { backgroundColor: colors.background }]}>
         <View style={[styles.infoIcon, { borderColor: colors.textMuted }]}>
           <Text variant="caption" color={colors.textMuted} style={styles.infoIconText}>
             i
@@ -172,7 +169,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing[4],
+    marginBottom: spacing[3],
   },
   title: {
     fontWeight: '600',
@@ -198,17 +195,14 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: spacing[4],
   },
-  metricsTitle: {
-    fontWeight: '600',
-    marginBottom: spacing[2],
-  },
   metricBlock: {
-    marginBottom: spacing[3],
+    marginBottom: spacing[2],
+    gap: spacing[0.5],
   },
   metricLabelRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   metricValue: {
     fontWeight: '600',
@@ -216,10 +210,10 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 12,
-    paddingVertical: spacing[2],
-    paddingHorizontal: spacing[3],
-    marginTop: spacing[4],
+    borderRadius: radius.sm,
+    paddingVertical: spacing[3.5],
+    paddingHorizontal: spacing[4],
+    marginTop: spacing[3],
   },
   infoIcon: {
     width: 18,
