@@ -1,11 +1,20 @@
-import React from 'react';
-import { TouchableOpacity, View, ViewStyle } from 'react-native';
+import React, { useEffect, useMemo } from 'react';
+import { Animated, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
 import { ArrowLeft2 } from 'reicon-react-native';
-import { spacing } from '../../theme';
+import { spacing, motion } from '../../theme';
+
+/** Cor da borda inferior quando o conteúdo é rolado para fora do topo. */
+export const TOPBAR_SCROLL_BORDER_COLOR = '#181818';
+
+/**
+ * Altura da faixa de conteúdo da TopBar (excluindo a área segura superior).
+ * Fixa em todas as páginas e em ambos os modos (md/lg) para uniformidade.
+ */
+export const TOPBAR_HEIGHT = 72;
 
 interface TopBarAction {
   icon: React.ReactNode;
@@ -27,8 +36,14 @@ interface TopBarProps {
   left?: React.ReactNode;
   /** 'md' — título h4 (padrão); 'lg' — título 32px bold + subtítulo. */
   titleSize?: 'md' | 'lg';
-  /** Borda inferior (padrão: true). */
+  /** Borda inferior estática (padrão: false). */
   hasBorder?: boolean;
+  /**
+   * Quando definido, adiciona automaticamente uma borda inferior na cor
+   * TOPBAR_SCROLL_BORDER_COLOR sempre que o conteúdo estiver rolado para fora
+   * do topo. Use com o hook useTopBarScroll para detectar o scroll do container.
+   */
+  scrolled?: boolean;
   style?: ViewStyle;
 }
 
@@ -42,29 +57,43 @@ export function TopBar({
   left,
   titleSize = 'md',
   hasBorder = false,
+  scrolled,
   style,
 }: TopBarProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const large = titleSize === 'lg';
 
+  const scrollBorderOpacity = useMemo(() => new Animated.Value(0), []);
+  useEffect(() => {
+    Animated.timing(scrollBorderOpacity, {
+      toValue: scrolled ? 1 : 0,
+      duration: motion.duration.normal,
+      useNativeDriver: true,
+    }).start();
+  }, [scrolled, scrollBorderOpacity]);
+
   return (
     <View
       style={[
         {
           backgroundColor: colors.background,
-          paddingTop: large ? insets.top + spacing[4] : insets.top + spacing[2],
+          paddingTop: insets.top,
           paddingHorizontal: spacing[3],
-          paddingBottom: large ? spacing[4] : spacing[2],
-          minHeight: large ? undefined : 56,
-          justifyContent: 'center',
           borderBottomWidth: hasBorder ? 1 : 0,
           borderBottomColor: colors.borderSubtle,
         },
         style,
       ]}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing[1],
+          height: TOPBAR_HEIGHT,
+        }}
+      >
         {showBack && (
           <TouchableOpacity
             accessibilityRole="button"
@@ -111,6 +140,7 @@ export function TopBar({
               lineHeight: 22,
               fontWeight: '400',
               color: colors.textPrimary,
+              flex: 1,
               flexShrink: 1,
             }}
           >
@@ -130,6 +160,21 @@ export function TopBar({
             </TouchableOpacity>
           ) : null)}
       </View>
+
+      {typeof scrolled === 'boolean' ? (
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 1,
+            backgroundColor: TOPBAR_SCROLL_BORDER_COLOR,
+            opacity: scrollBorderOpacity,
+          }}
+        />
+      ) : null}
     </View>
   );
 }
