@@ -24,16 +24,17 @@ import { ErrorState } from '../../src/components/ui/ErrorState';
 import { TrendChart } from '../../src/components/ui/TrendChart';
 import { Fab } from '../../src/components/ui/Fab';
 import { WaterQualityCard } from '../../src/components/ui/WaterQualityCard';
+import { ListRow } from '../../src/components/ui/List';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useMeasurements } from '../../src/hooks/useMeasurements';
 import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
 import { useTopBarScroll } from '../../src/hooks/useTopBarScroll';
-import { evaluateAllParameters, getStatusColor } from '../../src/utils/parameterRules';
+import { evaluateAllParameters } from '../../src/utils/parameterRules';
 import { healthScore } from '../../src/utils/healthScore';
 import { Measurement, ParameterStatus } from '../../src/types/measurement';
-import { Plus, ChevronDown, Settings2, Check } from 'reicon-react-native';
+import { Plus, ChevronDown, Settings2, Check, Flask } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -84,20 +85,40 @@ function trendUnit(key: TrendParamKey): string {
 
 type Section = { title: string; data: Measurement[] };
 
-function sectionTitle(date: Date): string {
-  const today = new Date();
-  const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-  const startD = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  const days = Math.floor((startToday - startD) / 86400000);
+function startOfDay(d: Date): number {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+interface PeriodBounds {
+  startToday: number;
+  startWeek: number;
+  startLastWeek: number;
+}
+
+/** Bordas dos períodos usadas no agrupamento. `now` é a data de referência. */
+function periodBounds(now: Date): PeriodBounds {
+  const startToday = startOfDay(now);
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  const startWeek = startOfDay(monday);
+  return { startToday, startWeek, startLastWeek: startWeek - 7 * 86400000 };
+}
+
+/** Rótulo do agrupamento temporal de uma medição. */
+function sectionTitle(date: Date, bounds: PeriodBounds): string {
+  const startD = startOfDay(date);
+  const days = Math.round((bounds.startToday - startD) / 86400000);
   if (days === 0) return 'Hoje';
   if (days === 1) return 'Ontem';
+  if (startD >= bounds.startWeek) return 'Esta semana';
+  if (startD >= bounds.startLastWeek) return 'Semana passada';
   return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
 }
 
-function groupByDay(measurements: Measurement[]): Section[] {
+function groupByPeriod(measurements: Measurement[], bounds: PeriodBounds): Section[] {
   const sections: Section[] = [];
   for (const m of measurements) {
-    const title = sectionTitle(new Date(m.measuredAt));
+    const title = sectionTitle(new Date(m.measuredAt), bounds);
     const last = sections[sections.length - 1];
     if (last && last.title === title) last.data.push(m);
     else sections.push({ title, data: [m] });
@@ -108,19 +129,16 @@ function groupByDay(measurements: Measurement[]): Section[] {
 function MeasurementListItem({
   item,
   statuses,
-  expanded,
-  onToggle,
+  onPress,
 }: {
   item: Measurement;
   statuses: Record<string, ParameterStatus>;
-  expanded: boolean;
-  onToggle: () => void;
+  onPress: () => void;
 }) {
-  const { colors, isDark } = useTheme();
-  const time = new Date(item.measuredAt).toLocaleTimeString('pt-BR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const { colors } = useTheme();
+  const dateLabel = `${sectionTitle(new Date(item.measuredAt), periodBounds(new Date(item.measuredAt)))}, ${new Date(
+    item.measuredAt
+  ).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
   const keys = PARAM_KEYS.filter((k) => item[k] !== undefined && item[k] !== null);
   const worst = keys.reduce<ParameterStatus>((acc, k) => {
     const s = statuses[k];
@@ -128,76 +146,51 @@ function MeasurementListItem({
     if (s === 'warning' && acc !== 'critical') return 'warning';
     return acc;
   }, 'normal');
-  const levelColor = getStatusColor(worst, isDark ? 'dark' : 'light');
+  const levelLabelValue =
+    worst === 'critical'
+      ? 'Crítico'
+      : worst === 'warning'
+        ? 'Atenção'
+        : keys.length > 0
+          ? 'Normal'
+          : 'Sem referência';
 
-  const levelLabel = () => {
-    if (worst === 'critical') return 'Crítico';
-    if (worst === 'warning') return 'Atenção';
-    return 'Ok';
-  };
+  // Parâmetros com valor, formatados como "pH 7.2 · Amônia 0.5".
+  const summary = keys
+    .slice(0, 3)
+    .map((k) => `${PARAM_UI[k].label} ${trimNum(item[k] as number)}`)
+    .join(' · ');
+  const label = keys.length > 0 ? summary : 'Sem parâmetros registrados';
 
   return (
-    <TouchableOpacity
-      accessibilityRole="button"
-      accessibilityLabel={`Medição às ${time}. Nível ${levelLabel()}. Toque para detalhes.`}
-      accessibilityState={{ expanded }}
-      onPress={onToggle}
-      style={[styles.item, { backgroundColor: colors.surface, borderColor: colors.border }]}
-    >
-      <View style={styles.itemHeader}>
-        <Text
-          variant="caption"
-          color={colors.textMuted}
-          style={{ fontFamily: 'monospace', minWidth: 44 }}
-        >
-          {time}
-        </Text>
-        <Text variant="caption" color={levelColor} style={{ fontWeight: '600', flexShrink: 1 }}>
-          Nível {levelLabel()}
-        </Text>
-        <Text variant="caption" color={colors.textMuted}>
-          {keys.length} parâmetros
-        </Text>
-        <View style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
-          <ChevronDown size={16} color={colors.textMuted} />
-        </View>
-      </View>
-
-      {expanded ? (
-        <View style={[styles.expanded, { borderTopColor: colors.border }]}>
-          <View style={styles.expandedGrid}>
-            {keys.map((key) => {
-              const value = item[key] as number;
-              const status = statuses[key];
-              return (
-                <View key={key} style={styles.expandedParam}>
-                  <Text variant="caption" color={colors.textMuted}>
-                    {PARAM_UI[key].label}
-                  </Text>
-                  <View style={styles.expandedValueRow}>
-                    <Text variant="bodySmall" color={colors.textPrimary} style={styles.monoValue}>
-                      {value}
-                    </Text>
-                    {PARAM_UI[key].unit ? (
-                      <Text variant="caption" color={colors.textMuted}>
-                        {PARAM_UI[key].unit}
-                      </Text>
-                    ) : null}
-                    <StatusBadge status={status} size="sm" />
-                  </View>
-                </View>
-              );
-            })}
-          </View>
-          {item.notes ? (
-            <Text variant="caption" color={colors.textSecondary} style={styles.notes}>
-              {item.notes}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-    </TouchableOpacity>
+    <ListRow
+      icon={<Flask size={18} color={colors.textMuted} />}
+      iconBg={colors.surfaceSecondary}
+      title={label}
+      subtitle={dateLabel}
+      trailing={
+        <StatusBadge
+          status={
+            worst === 'normal'
+              ? 'normal'
+              : worst === 'warning'
+                ? 'warning'
+                : worst === 'critical'
+                  ? 'critical'
+                  : 'no_data'
+          }
+          size="sm"
+        />
+      }
+      accessibilityLabel={`Teste às ${dateLabel}. ${levelLabelValue}. Toque para ver detalhes.`}
+      onPress={onPress}
+      style={{ minHeight: 56 }}
+    />
   );
+}
+
+function trimNum(value: number): string {
+  return String(Math.round(value * 100) / 100);
 }
 
 function HistorySkeleton() {
@@ -259,7 +252,6 @@ export default function HistoryScreen() {
   const { colors } = useTheme();
   const { data: aquariums, isLoading: loadingAquariums, isError: aquariumsError } = useAquariums();
   const { selectedId } = useSelectedAquarium();
-  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [trendParam, setTrendParam] = useState<TrendParamKey>('health');
   const [period, setPeriod] = useState<PeriodKey>('30d');
   const [paramModalOpen, setParamModalOpen] = useState(false);
@@ -359,7 +351,14 @@ export default function HistoryScreen() {
   );
   const selectableParams: TrendParamKey[] = ['health', ...measuredParams];
 
-  const sections = groupByDay(measurements);
+  const trendMemo = React.useMemo(() => {
+    const refDate = new Date(measurements[0]?.measuredAt ?? 0);
+    const bounds = periodBounds(refDate);
+    const sections = groupByPeriod(measurements, bounds);
+    return { sections, bounds };
+  }, [measurements]);
+  const { sections } = trendMemo;
+
   const lastMeasurement = measurements[0] ?? null;
 
   const registerTest = () => {
@@ -593,10 +592,10 @@ export default function HistoryScreen() {
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
               <MeasurementListItem
+                key={item.id}
                 item={item}
                 statuses={evaluateAllParameters(item, effectiveLimits)}
-                expanded={expandedId === item.id}
-                onToggle={() => setExpandedId((cur) => (cur === item.id ? null : item.id))}
+                onPress={() => router.push(`/(app)/aquarium/${activeId}/measurement/${item.id}`)}
               />
             )}
             renderSectionHeader={({ section }) => (
@@ -816,45 +815,5 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     textTransform: 'none',
     letterSpacing: 0,
-  },
-  item: {
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 12,
-    marginBottom: 8,
-  },
-  itemHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  expanded: {
-    marginTop: 12,
-    paddingTop: 12,
-    borderTopWidth: 1,
-  },
-  expandedGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  expandedParam: {
-    flexBasis: '46%',
-    flexGrow: 1,
-    gap: 4,
-  },
-  expandedValueRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    flexWrap: 'wrap',
-  },
-  notes: {
-    marginTop: 10,
-    lineHeight: 18,
-  },
-  monoValue: {
-    fontWeight: '600',
-    fontFamily: 'monospace',
   },
 });
