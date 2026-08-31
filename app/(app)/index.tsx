@@ -16,6 +16,7 @@ import { AquariumPicker } from '../../src/components/aquarium/AquariumPicker';
 import { Text } from '../../src/components/ui/Text';
 import { Button } from '../../src/components/ui/Button';
 import { Fab } from '../../src/components/ui/Fab';
+import { SectionHeader } from '../../src/components/ui/SectionHeader';
 import { ScoreRing } from '../../src/components/ui/ScoreRing';
 import { Skeleton } from '../../src/components/ui/Skeleton';
 import { EmptyState } from '../../src/components/ui/EmptyState';
@@ -490,20 +491,20 @@ export default function DashboardScreen() {
           </View>
 
           <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text variant="body" color={colors.textPrimary} style={styles.sectionTitle}>
-                Testes rápidos
-              </Text>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel="Abrir medição"
-                onPress={() => router.push(`/(app)/aquarium/${safeSelectedId}/measurements`)}
-              >
-                <Text variant="bodySmall" color={colors.primary} style={{ fontWeight: '500' }}>
-                  Registrar
-                </Text>
-              </TouchableOpacity>
-            </View>
+            <SectionHeader
+              title="Testes rápidos"
+              trailing={
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Abrir medição"
+                  onPress={() => router.push(`/(app)/aquarium/${safeSelectedId}/measurements`)}
+                >
+                  <Text variant="bodySmall" color={colors.primary} style={{ fontWeight: '500' }}>
+                    Registrar
+                  </Text>
+                </TouchableOpacity>
+              }
+            />
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.quickRow}>
               {paramKeys.map((key) => {
@@ -539,20 +540,20 @@ export default function DashboardScreen() {
           </View>
 
           <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text variant="body" color={colors.textPrimary} style={styles.sectionTitle}>
-                Próximas tarefas
-              </Text>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel="Ver todas as tarefas"
-                onPress={() => router.push('/rotinas')}
-              >
-                <Text variant="bodySmall" color={colors.primary} style={{ fontWeight: '500' }}>
-                  Ver todas
-                </Text>
-              </TouchableOpacity>
-            </View>
+            <SectionHeader
+              title="Próximas tarefas"
+              trailing={
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Ver todas as tarefas"
+                  onPress={() => router.push('/rotinas')}
+                >
+                  <Text variant="bodySmall" color={colors.primary} style={{ fontWeight: '500' }}>
+                    Ver todas
+                  </Text>
+                </TouchableOpacity>
+              }
+            />
 
             {pendingTasks.map((task) => {
               const Icon = routineIcon(task.type);
@@ -625,11 +626,7 @@ export default function DashboardScreen() {
           </View>
 
           <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text variant="body" color={colors.textPrimary} style={styles.sectionTitle}>
-                Últimas atividades
-              </Text>
-            </View>
+            <SectionHeader title="Últimas atividades" />
             {(atividades ?? []).map((activity) => {
               const Icon = ACTIVITY_ICONS[activity.type];
               const { bg, fg } = activityTint(activity.type);
@@ -942,16 +939,6 @@ const styles = StyleSheet.create({
   section: {
     marginTop: 28,
     paddingHorizontal: 16,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontWeight: '600',
-    letterSpacing: -0.01,
   },
   quickRow: {
     marginHorizontal: -16,

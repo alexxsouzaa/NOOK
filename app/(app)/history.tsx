@@ -24,6 +24,7 @@ import { TrendChart } from '../../src/components/ui/TrendChart';
 import { Fab } from '../../src/components/ui/Fab';
 import { WaterQualityCard } from '../../src/components/ui/WaterQualityCard';
 import { List, ListRow } from '../../src/components/ui/List';
+import { SectionHeader } from '../../src/components/ui/SectionHeader';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
@@ -504,25 +505,26 @@ export default function HistoryScreen() {
       />
 
       <View style={styles.trendSection}>
-        <View style={styles.trendHeader}>
-          <Text variant="bodySmall" color={colors.textPrimary} style={styles.sectionTitle}>
-            Tendências
-          </Text>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={`Parâmetro: ${trendLabel(trendParam)}`}
-            onPress={() => setParamModalOpen(true)}
-            style={[
-              styles.paramButton,
-              { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
-            ]}
-          >
-            <Text variant="caption" color={colors.textSecondary} style={styles.paramButtonText}>
-              {trendLabel(trendParam)}
-            </Text>
-            <ChevronDown size={14} color={colors.textSecondary} />
-          </TouchableOpacity>
-        </View>
+        <SectionHeader
+          title="Tendências"
+          variant="bodySmall"
+          trailing={
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={`Parâmetro: ${trendLabel(trendParam)}`}
+              onPress={() => setParamModalOpen(true)}
+              style={[
+                styles.paramButton,
+                { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+              ]}
+            >
+              <Text variant="caption" color={colors.textSecondary} style={styles.paramButtonText}>
+                {trendLabel(trendParam)}
+              </Text>
+              <ChevronDown size={14} color={colors.textSecondary} />
+            </TouchableOpacity>
+          }
+        />
 
         <View style={styles.trendChips}>{renderPeriodPills()}</View>
 
@@ -594,9 +596,7 @@ export default function HistoryScreen() {
         )}
       </View>
 
-      <Text variant="bodySmall" color={colors.textPrimary} style={styles.sectionTitle}>
-        Histórico
-      </Text>
+      <SectionHeader title="Histórico" variant="bodySmall" />
     </View>
   );
 
@@ -760,16 +760,6 @@ const styles = StyleSheet.create({
   trendRow: {
     gap: 8,
     paddingRight: 16,
-  },
-  sectionTitle: {
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  trendHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
   },
   paramButton: {
     flexDirection: 'row',

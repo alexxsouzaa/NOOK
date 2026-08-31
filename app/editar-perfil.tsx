@@ -2,17 +2,19 @@ import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '../src/components/ui/Screen';
+import { SectionHeader } from '../src/components/ui/SectionHeader';
 import { TopBar } from '../src/components/ui/TopBar';
-import { Text } from '../src/components/ui/Text';
 import { Input } from '../src/components/ui/Input';
 import { Button } from '../src/components/ui/Button';
 import { useTheme } from '../src/theme/ThemeContext';
 import { useAuth } from '../src/hooks/useAuth';
+import { useTopBarScroll } from '../src/hooks/useTopBarScroll';
 import { User, Save } from 'reicon-react-native';
 
 export default function EditarPerfilScreen() {
   const { colors } = useTheme();
   const { user } = useAuth();
+  const { scrolled, onScroll } = useTopBarScroll();
 
   const [name, setName] = useState(user?.displayName || '');
   const [email, setEmail] = useState(user?.email || '');
@@ -29,11 +31,13 @@ export default function EditarPerfilScreen() {
 
   return (
     <Screen padding={false} safeArea={false}>
-      <TopBar title="Editar perfil" />
+      <TopBar title="Editar perfil" scrolled={scrolled} />
 
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        scrollEventThrottle={32}
+        onScroll={onScroll}
         contentContainerStyle={styles.content}
       >
         <View style={styles.avatar}>
@@ -43,9 +47,7 @@ export default function EditarPerfilScreen() {
         </View>
 
         <View style={[styles.section, { borderColor: colors.border }]}>
-          <Text variant="bodySmall" color={colors.textPrimary} style={styles.sectionTitle}>
-            Dados pessoais
-          </Text>
+          <SectionHeader title="Dados pessoais" variant="bodySmall" />
           <Input label="Nome" value={name} onChangeText={setName} placeholder="Seu nome" />
           <Input
             label="E-mail"
@@ -58,9 +60,7 @@ export default function EditarPerfilScreen() {
         </View>
 
         <View style={[styles.section, { borderColor: colors.border }]}>
-          <Text variant="bodySmall" color={colors.textPrimary} style={styles.sectionTitle}>
-            Segurança
-          </Text>
+          <SectionHeader title="Segurança" variant="bodySmall" />
           <Input
             label="Senha atual"
             value={currentPassword}
@@ -112,9 +112,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 16,
     marginBottom: 16,
-  },
-  sectionTitle: {
-    fontWeight: '600',
-    marginBottom: 12,
   },
 });

@@ -14,6 +14,7 @@ import { Button } from '~/components/ui/Button';
 import { TextArea } from '~/components/ui/TextArea';
 import { Alert } from '~/components/ui/Alert';
 import { StatusBadge } from '~/components/ui/StatusBadge';
+import { SectionHeader } from '~/components/ui/SectionHeader';
 import { TopBar } from '~/components/ui/TopBar';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { useTheme } from '~/theme/ThemeContext';
@@ -347,11 +348,7 @@ export default function NovaMedicaoScreen() {
             </Text>
           </View>
 
-          <View style={styles.sectionHeader}>
-            <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '600' }}>
-              Parâmetros
-            </Text>
-          </View>
+          <SectionHeader title="Parâmetros" />
 
           {PARAMS.map((param) => (
             <ParamCard
@@ -441,10 +438,6 @@ const styles = StyleSheet.create({
   progressFill: {
     height: '100%',
     borderRadius: 9999,
-  },
-  sectionHeader: {
-    marginTop: 24,
-    marginBottom: 12,
   },
   paramCard: {
     borderRadius: 16,

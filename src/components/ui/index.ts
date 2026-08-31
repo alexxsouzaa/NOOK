@@ -15,6 +15,7 @@ export { ErrorState } from './ErrorState';
 export { Tabs } from './Tabs';
 export { SegmentedControl } from './SegmentedControl';
 export { StatusBadge } from './StatusBadge';
+export { SectionHeader } from './SectionHeader';
 export { RangeBar } from './RangeBar';
 export { ParameterCard } from './ParameterCard';
 export { WaterQualityCard } from './WaterQualityCard';

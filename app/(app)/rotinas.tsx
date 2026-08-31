@@ -5,13 +5,16 @@ import { Sparkles, Pen, Plus, Check, Trash2 } from 'reicon-react-native';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
 import { Text } from '../../src/components/ui/Text';
-import { Heading } from '../../src/components/ui/Heading';
+import { TopBar } from '../../src/components/ui/TopBar';
 import { Badge } from '../../src/components/ui/Badge';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Button } from '../../src/components/ui/Button';
+import { SectionHeader } from '../../src/components/ui/SectionHeader';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useRotinas, useUpdateRoutineStatus, useDeleteRotina } from '../../src/hooks/useRotinas';
 import { useAquariums } from '../../src/hooks/useAquariums';
+import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
+import { useTopBarScroll } from '../../src/hooks/useTopBarScroll';
 import { Routine } from '../../src/types/rotina';
 import { routineIcon, routineLabel, frequencyLabel, formatDate } from '../../src/utils/routineMeta';
 
@@ -22,7 +25,24 @@ export default function RotinasScreen() {
   const updateStatus = useUpdateRoutineStatus();
   const remove = useDeleteRotina();
   const [filter, setFilter] = useState<'todas' | 'diarias' | 'semanais' | 'mensais'>('todas');
+  const { scrolled, onScroll } = useTopBarScroll();
+  const { selectedId, setSelectedId } = useSelectedAquarium();
+  const [showAll, setShowAll] = useState(false);
 
+  const activeAquariumId =
+    showAll || !selectedId || !aquariums.some((a) => a.id === selectedId) ? null : selectedId;
+
+  const selectAquarium = (id: string | null) => {
+    if (id) {
+      setShowAll(false);
+      setSelectedId(id);
+    } else {
+      setShowAll(true);
+    }
+  };
+
+  const matchesAquarium = (r: Routine) =>
+    activeAquariumId === null || r.aquariumId === activeAquariumId;
   const aquariumName = (id: string) =>
     aquariums.find((a) => a.id === id)?.name ?? 'Aquário removido';
 
@@ -36,8 +56,10 @@ export default function RotinasScreen() {
     return true;
   };
 
-  const visiblePending = pending.filter((r) => matchesFrequency(r.frequency));
-  const visibleCompleted = completed.filter((r) => matchesFrequency(r.frequency));
+  const visiblePending = pending.filter((r) => matchesAquarium(r) && matchesFrequency(r.frequency));
+  const visibleCompleted = completed.filter(
+    (r) => matchesAquarium(r) && matchesFrequency(r.frequency)
+  );
 
   const isToday = (dateStr: string) => {
     const d = new Date(dateStr);
@@ -162,10 +184,8 @@ export default function RotinasScreen() {
   if (routines.length === 0) {
     return (
       <BlurredScreen>
-        <Screen padding={false}>
-          <View style={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 12 }}>
-            <Heading level={2}>Rotinas</Heading>
-          </View>
+        <Screen padding={false} safeArea={false}>
+          <TopBar title="Rotinas" titleSize="lg" showBack={false} scrolled={scrolled} />
           <View style={styles.emptyWrap}>
             <EmptyState
               icon={<Sparkles size={40} color={colors.textMuted} />}
@@ -188,15 +208,14 @@ export default function RotinasScreen() {
 
   return (
     <BlurredScreen>
-      <Screen padding={false}>
+      <Screen padding={false} safeArea={false}>
+        <TopBar title="Rotinas" titleSize="lg" showBack={false} scrolled={scrolled} />
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 100 }}
+          onScroll={onScroll}
+          scrollEventThrottle={32}
         >
-          <View style={{ paddingHorizontal: 16 }}>
-            <Heading level={2}>Rotinas</Heading>
-          </View>
-
           <View
             style={[
               styles.summary,
@@ -229,6 +248,54 @@ export default function RotinasScreen() {
             </View>
           </View>
 
+          {aquariums.length > 1 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filters}>
+              <TouchableOpacity
+                key="todas"
+                accessibilityRole="button"
+                accessibilityLabel="Filtrar por todos os aquários"
+                accessibilityState={{ selected: activeAquariumId === null }}
+                style={[
+                  styles.chip,
+                  { borderColor: colors.border, backgroundColor: colors.surface },
+                  activeAquariumId === null && {
+                    backgroundColor: colors.primary,
+                    borderColor: colors.primary,
+                  },
+                ]}
+                onPress={() => selectAquarium(null)}
+              >
+                <Text
+                  variant="caption"
+                  color={activeAquariumId === null ? '#FFFFFF' : colors.textSecondary}
+                >
+                  Todos
+                </Text>
+              </TouchableOpacity>
+              {aquariums.map((aq) => {
+                const active = activeAquariumId === aq.id;
+                return (
+                  <TouchableOpacity
+                    key={aq.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Filtrar por ${aq.name}`}
+                    accessibilityState={{ selected: active }}
+                    style={[
+                      styles.chip,
+                      { borderColor: colors.border, backgroundColor: colors.surface },
+                      active && { backgroundColor: colors.primary, borderColor: colors.primary },
+                    ]}
+                    onPress={() => selectAquarium(aq.id)}
+                  >
+                    <Text variant="caption" color={active ? '#FFFFFF' : colors.textSecondary}>
+                      {aq.name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          )}
+
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filters}>
             {(['todas', 'diarias', 'semanais', 'mensais'] as const).map((f) => (
               <TouchableOpacity
@@ -257,22 +324,20 @@ export default function RotinasScreen() {
           </ScrollView>
 
           <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text variant="bodySmall" color={colors.textPrimary} style={styles.sectionTitle}>
-                Pendentes
-              </Text>
-              <Badge variant="neutral">{visiblePending.length}</Badge>
-            </View>
+            <SectionHeader
+              title="Pendentes"
+              variant="bodySmall"
+              trailing={<Badge variant="neutral">{visiblePending.length}</Badge>}
+            />
             {visiblePending.map((r) => renderRoutine(r, true))}
           </View>
 
           <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text variant="bodySmall" color={colors.textPrimary} style={styles.sectionTitle}>
-                Concluídas
-              </Text>
-              <Badge variant="neutral">{visibleCompleted.length}</Badge>
-            </View>
+            <SectionHeader
+              title="Concluídas"
+              variant="bodySmall"
+              trailing={<Badge variant="neutral">{visibleCompleted.length}</Badge>}
+            />
             {visibleCompleted.map((r) => renderRoutine(r, false))}
           </View>
 
@@ -329,15 +394,6 @@ const styles = StyleSheet.create({
   section: {
     marginTop: 24,
     paddingHorizontal: 16,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontWeight: '600',
   },
   routineCard: {
     flexDirection: 'row',
