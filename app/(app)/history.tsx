@@ -74,6 +74,10 @@ function sectionTitle(date: Date): string {
   return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
 }
 
+function trimNumber(value: number): string {
+  return String(Math.round(value * 100) / 100);
+}
+
 function groupByDay(measurements: Measurement[]): Section[] {
   const sections: Section[] = [];
   for (const m of measurements) {
@@ -251,6 +255,26 @@ export default function HistoryScreen() {
     ? `${selectedParam.label}${PARAM_UI[selectedParam.key].unit ? ` (${PARAM_UI[selectedParam.key].unit})` : ''}`
     : '';
 
+  // Aba "Todos": grade horizontal de mini-tendências, uma por parâmetro medido.
+  const allParamsTrend = PARAM_KEYS.filter((k) =>
+    measurements.some((m) => m[k] !== undefined && m[k] !== null)
+  )
+    .map((k) => {
+      const series = measurements
+        .filter((m) => m[k] !== undefined && m[k] !== null)
+        .map((m) => ({
+          value: m[k] as number,
+          label: new Date(m.measuredAt).toLocaleTimeString('pt-BR', {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        }))
+        .reverse()
+        .slice(-20);
+      return { key: k, label: PARAM_UI[k].label, unit: PARAM_UI[k].unit, series };
+    })
+    .filter((t) => t.series.length >= 2);
+
   const sections = groupByDay(measurements);
   const lastMeasurement = measurements[0] ?? null;
 
@@ -379,7 +403,56 @@ export default function HistoryScreen() {
           Tendência
         </Text>
         <View style={styles.trendChips}>{renderChips()}</View>
-        {showChart ? (
+        {selectedParam?.key === null ? (
+          allParamsTrend.length === 0 ? (
+            <View
+              style={[
+                styles.chart,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
+            >
+              <Text variant="bodySmall" color={colors.textSecondary} style={styles.chartEmpty}>
+                Registre mais testes para comparar a tendência dos parâmetros.
+              </Text>
+            </View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.sparkRow}
+            >
+              {allParamsTrend.map((t) => {
+                const latest = t.series[t.series.length - 1]?.value;
+                return (
+                  <View
+                    key={t.key}
+                    style={[
+                      styles.sparkCard,
+                      { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+                    ]}
+                  >
+                    <View style={styles.sparkHeader}>
+                      <Text variant="caption" color={colors.textMuted}>
+                        {t.label}
+                      </Text>
+                      <Text variant="caption" color={colors.textPrimary} style={styles.sparkValue}>
+                        {latest !== undefined ? trimNumber(latest) : '—'}
+                        {t.unit ? ` ${t.unit}` : ''}
+                      </Text>
+                    </View>
+                    <TrendChart
+                      data={t.series}
+                      width={120}
+                      height={44}
+                      showLabels={false}
+                      accessibilityLabel={`Tendência de ${t.label}`}
+                    />
+                  </View>
+                );
+              })}
+            </ScrollView>
+          )
+        ) : showChart ? (
           <View
             style={[styles.chart, { backgroundColor: colors.surface, borderColor: colors.border }]}
           >
@@ -506,6 +579,26 @@ const styles = StyleSheet.create({
   chartEmpty: {
     paddingVertical: 20,
     textAlign: 'center',
+  },
+  sparkRow: {
+    gap: 10,
+    paddingRight: 16,
+  },
+  sparkCard: {
+    minWidth: 132,
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 10,
+    gap: 6,
+  },
+  sparkHeader: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
+  sparkValue: {
+    fontWeight: '600',
   },
   dateHeader: {
     fontWeight: '600',
