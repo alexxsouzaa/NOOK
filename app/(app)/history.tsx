@@ -10,7 +10,6 @@ import {
 import { router } from 'expo-router';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
-import { AquariumPicker } from '../../src/components/aquarium/AquariumPicker';
 import { Text } from '../../src/components/ui/Text';
 import { TopBar } from '../../src/components/ui/TopBar';
 import { Button } from '../../src/components/ui/Button';
@@ -320,10 +319,9 @@ function HistorySkeleton() {
 export default function HistoryScreen() {
   const { colors } = useTheme();
   const { data: aquariums, isLoading: loadingAquariums, isError: aquariumsError } = useAquariums();
-  const { selectedId, setSelectedId } = useSelectedAquarium();
+  const { selectedId } = useSelectedAquarium();
   const [filterLabel, setFilterLabel] = useState('Todos');
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const { width: windowWidth } = useWindowDimensions();
   const { scrolled, onScroll } = useTopBarScroll();
 
@@ -455,27 +453,6 @@ export default function HistoryScreen() {
 
   const headerRight = (
     <View style={styles.headerRight}>
-      {activeAquarium && (
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={`Trocar aquário (atual: ${activeAquarium.name})`}
-          onPress={() => setPickerOpen(true)}
-          style={[
-            styles.switcherChip,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <Text
-            variant="caption"
-            color={colors.textPrimary}
-            numberOfLines={1}
-            style={styles.switcherName}
-          >
-            {activeAquarium.name}
-          </Text>
-          <ChevronDown size={14} color={colors.textMuted} />
-        </TouchableOpacity>
-      )}
       <TouchableOpacity
         accessibilityRole="button"
         accessibilityLabel="Limites ideais"
@@ -494,6 +471,7 @@ export default function HistoryScreen() {
   const topBar = (
     <TopBar
       title="Testes"
+      subtitle={activeAquarium?.name}
       titleSize="lg"
       showBack={false}
       scrolled={scrolled}
@@ -727,21 +705,6 @@ export default function HistoryScreen() {
 
         <Fab onPress={registerTest} accessibilityLabel="Nova medição" />
       </Screen>
-
-      <AquariumPicker
-        visible={pickerOpen}
-        aquariums={aquariums ?? []}
-        selectedId={activeId}
-        onClose={() => setPickerOpen(false)}
-        onSelect={(id) => {
-          setSelectedId(id);
-          setPickerOpen(false);
-        }}
-        onAddNew={() => {
-          setPickerOpen(false);
-          router.push('/criar-aquario');
-        }}
-      />
     </BlurredScreen>
   );
 }
@@ -762,21 +725,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     flexShrink: 0,
-  },
-  switcherChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 9999,
-    borderWidth: 1,
-    maxWidth: 150,
-    height: 40,
-  },
-  switcherName: {
-    flexShrink: 1,
-    fontWeight: '500',
   },
   headerAction: {
     width: 40,
