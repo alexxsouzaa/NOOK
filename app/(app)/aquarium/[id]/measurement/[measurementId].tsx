@@ -1,20 +1,30 @@
 import React, { useMemo } from 'react';
-import { View, ScrollView, StyleSheet, Alert } from 'react-native';
+import {
+  View,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  Alert,
+  useWindowDimensions,
+} from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '~/components/ui/Screen';
 import { TopBar } from '~/components/ui/TopBar';
 import { Text } from '~/components/ui/Text';
-import { List, ListRow } from '~/components/ui/List';
 import { StatusBadge } from '~/components/ui/StatusBadge';
+import { Badge } from '~/components/ui/Badge';
+import { RangeBar } from '~/components/ui/RangeBar';
+import { TrendChart } from '~/components/ui/TrendChart';
 import { Skeleton } from '~/components/ui/Skeleton';
 import { useTheme } from '~/theme/ThemeContext';
 import { useMeasurements, useDeleteMeasurement } from '~/hooks/useMeasurements';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
 import { useTopBarScroll } from '~/hooks/useTopBarScroll';
-import { evaluateAllParameters } from '~/utils/parameterRules';
+import { evaluateAllParameters, getStatusColor } from '~/utils/parameterRules';
 import type { Measurement, ParameterStatus } from '~/types/measurement';
-import { Flask, Trash2 } from 'reicon-react-native';
+import type { AquariumType } from '~/types/aquarium';
+import { Trash2, ArrowRight2 } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -40,40 +50,62 @@ const PARAM_UI: Record<ParamKey, { label: string; unit: string }> = {
   tds: { label: 'TDS', unit: 'ppm' },
 };
 
+const AQUARIUM_TYPE_LABEL: Record<AquariumType, string> = {
+  freshwater: 'Água doce',
+  saltwater: 'Marinho',
+  brackish: 'Salobra',
+  paludarium: 'Paludário',
+  riparium: 'Ripário',
+  vivarium: 'Vivário',
+};
+
 function trimNum(value: number): string {
   return String(Math.round(value * 100) / 100);
 }
 
-/** Faixa esperada legível a partir dos limites. */
-function rangeLabel(limits: { min: number; max: number }): string {
-  return `${trimNum(limits.min)}–${trimNum(limits.max)}`;
+function rangeLabel(min: number, max: number): string {
+  return `${trimNum(min)}–${trimNum(max)}`;
 }
 
-/** Interpretação didática do resultado (baseada apenas nas regras de domínio). */
-function interpretation(status: ParameterStatus, onIdealSide?: 'high' | 'low'): string {
+/** Feedback textual curto, baseado apenas nas regras de domínio. */
+function feedback(status: ParameterStatus, side?: 'high' | 'low'): string {
   switch (status) {
     case 'normal':
-      return 'Seu resultado está dentro da faixa esperada.';
+      return 'O resultado está dentro da faixa esperada para este aquário.';
     case 'warning':
-      return onIdealSide === 'high'
-        ? 'O resultado está acima da faixa esperada — acompanhe de perto.'
-        : onIdealSide === 'low'
-          ? 'O resultado está abaixo da faixa esperada — acompanhe de perto.'
+      return side === 'high'
+        ? 'O resultado está acima da faixa esperada para este aquário.'
+        : side === 'low'
+          ? 'O resultado está abaixo da faixa esperada para este aquário.'
           : 'O resultado está fora da faixa ideal — acompanhe de perto.';
     case 'critical':
-      return onIdealSide === 'high'
-        ? 'O resultado está muito acima do esperado.'
-        : onIdealSide === 'low'
-          ? 'O resultado está muito abaixo do esperado.'
-          : 'O resultado está bem fora do esperado.';
+      return side === 'high'
+        ? 'O resultado está muito acima do esperado — intervenha em breve.'
+        : side === 'low'
+          ? 'O resultado está muito abaixo do esperado — intervenha em breve.'
+          : 'O resultado está bem fora do esperado — intervenha em breve.';
     default:
       return 'Sem faixa de referência disponível para este parâmetro.';
   }
 }
 
+/** Ordena os parâmetros medidos: mais crítico primeiro, mantendo ordem padrão entre iguais. */
+function sortBySeverity(keys: ParamKey[], statuses: Record<string, ParameterStatus>): ParamKey[] {
+  const rank: Record<ParameterStatus, number> = {
+    critical: 0,
+    warning: 1,
+    normal: 2,
+    no_data: 3,
+  };
+  return [...keys].sort(
+    (a, b) => (rank[statuses[a] ?? 'normal'] ?? 2) - (rank[statuses[b] ?? 'normal'] ?? 2)
+  );
+}
+
 export default function MeasurementDetailScreen() {
   const { id, measurementId } = useLocalSearchParams<{ id: string; measurementId: string }>();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const { width: windowWidth } = useWindowDimensions();
   const { scrolled } = useTopBarScroll();
   const { data: aquariums } = useAquariums();
   const { data: measurements, isLoading } = useMeasurements(id || '');
@@ -92,7 +124,7 @@ export default function MeasurementDetailScreen() {
       <Screen padding={false} safeArea={false}>
         <TopBar title="Detalhes do Teste" scrolled={scrolled} />
         <View style={{ padding: 16, gap: 12 }}>
-          <Skeleton width="100%" height={120} borderRadius={16} />
+          <Skeleton width="100%" height={140} borderRadius={16} />
           <Skeleton width="100%" height={200} borderRadius={16} />
         </View>
       </Screen>
@@ -112,8 +144,9 @@ export default function MeasurementDetailScreen() {
     );
   }
 
-  const measuredKeys = PARAM_KEYS.filter(
-    (k) => measurement[k] !== undefined && measurement[k] !== null
+  const measuredKeys = sortBySeverity(
+    PARAM_KEYS.filter((k) => measurement[k] !== undefined && measurement[k] !== null),
+    statuses
   );
   const dateLabel = new Date(measurement.measuredAt).toLocaleDateString('pt-BR', {
     day: '2-digit',
@@ -145,116 +178,189 @@ export default function MeasurementDetailScreen() {
     onPress: confirmDelete,
   };
 
+  // Série de histórico de um parâmetro (medições ordenadas por data, excluindo a atual).
+  const historyFor = (key: ParamKey): { value: number; label: string }[] =>
+    measurements
+      ? measurements
+          .filter((m) => m.id !== measurementId && m[key] !== undefined && m[key] !== null)
+          .map((m) => ({
+            value: m[key] as number,
+            label: new Date(m.measuredAt).toLocaleTimeString('pt-BR', {
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+          }))
+          .reverse()
+          .slice(-20)
+      : [];
+
   return (
     <Screen padding={false} safeArea={false}>
       <TopBar title="Detalhes do Teste" scrolled={scrolled} action={headerDelete} />
 
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Contexto do aquário */}
-        {aquarium ? (
-          <View style={[styles.contextCard, { backgroundColor: colors.surfaceSecondary }]}>
-            <Text variant="body" color={colors.textPrimary} style={styles.contextName}>
-              {aquarium.name}
-            </Text>
-            <Text variant="caption" color={colors.textMuted}>
-              {dateLabel} · {timeLabel}
-            </Text>
-          </View>
-        ) : null}
-
-        {/* Resultados por parâmetro */}
         {measuredKeys.length === 0 ? (
-          <Text variant="bodySmall" color={colors.textSecondary}>
+          <Text variant="bodySmall" color={colors.textSecondary} style={styles.noData}>
             Este teste não registrou parâmetros.
           </Text>
         ) : (
-          <List>
-            {measuredKeys.map((key, i) => {
-              const value = measurement[key] as number;
-              const limits = effectiveLimits[key];
-              return (
-                <ListRow
-                  key={`${key}-${i}`}
-                  icon={<Flask size={18} color={colors.textMuted} />}
-                  title={PARAM_UI[key].label}
-                  subtitle={
-                    limits
-                      ? `Faixa esperada ${rangeLabel({ min: limits.warningMin ?? limits.min, max: limits.warningMax ?? limits.max })}${PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : ''}`
-                      : 'Sem referência'
-                  }
-                  trailing={
-                    <View style={styles.trailingValue}>
-                      <Text variant="body" color={colors.textPrimary} style={styles.value}>
-                        {trimNum(value)}
-                      </Text>
-                      {PARAM_UI[key].unit ? (
-                        <Text variant="caption" color={colors.textMuted}>
-                          {PARAM_UI[key].unit}
-                        </Text>
-                      ) : null}
-                    </View>
-                  }
-                />
-              );
-            })}
-          </List>
-        )}
+          measuredKeys.map((key, i) => {
+            const value = measurement[key] as number;
+            const status = statuses[key] ?? 'no_data';
+            const limits = effectiveLimits[key];
+            const statusColor = getStatusColor(status, isDark ? 'dark' : 'light');
+            const hasReference = Boolean(limits);
+            const side =
+              value !== undefined && limits
+                ? value > (limits.warningMax ?? limits.max)
+                  ? 'high'
+                  : value < (limits.warningMin ?? limits.min)
+                    ? 'low'
+                    : undefined
+                : undefined;
+            const hist = historyFor(key);
 
-        {/* Interpretação do resultado (por parâmetro) */}
-        {measuredKeys.length > 0 ? (
-          <View style={{ gap: 10, marginTop: 16 }}>
-            {measuredKeys.map((key) => {
-              const status = statuses[key];
-              const value = measurement[key] as number;
-              const limits = effectiveLimits[key];
-              const onIdealSide =
-                value !== undefined && limits
-                  ? value > (limits.warningMax ?? limits.max)
-                    ? 'high'
-                    : value < (limits.warningMin ?? limits.min)
-                      ? 'low'
-                      : undefined
-                  : undefined;
-              return (
-                <View
-                  key={key}
-                  style={[
-                    styles.interpretCard,
-                    { backgroundColor: colors.surface, borderColor: colors.border },
-                  ]}
-                >
-                  <View style={styles.interpretHead}>
-                    <Text variant="body" color={colors.textPrimary} style={styles.interpretName}>
+            return (
+              <View key={key} testID={`param-${key}`}>
+                {/* Bloco contínuo por parâmetro */}
+                <View style={styles.paramBlock}>
+                  <View style={styles.paramHeadRow}>
+                    <Text variant="body" color={colors.textSecondary} style={styles.paramName}>
                       {PARAM_UI[key].label}
                     </Text>
-                    <StatusBadge status={status} size="md" />
+                    <StatusBadge status={status} size="sm" />
                   </View>
+
+                  <View style={styles.valueRow}>
+                    <Text variant="display" color={colors.textPrimary} style={styles.value}>
+                      {trimNum(value)}
+                    </Text>
+                    {PARAM_UI[key].unit ? (
+                      <Text variant="body" color={colors.textMuted} style={styles.unit}>
+                        {PARAM_UI[key].unit}
+                      </Text>
+                    ) : null}
+                  </View>
+
+                  {/* Faixa de referência visual */}
+                  {hasReference ? (
+                    <View style={styles.rangeWrap}>
+                      <RangeBar
+                        value={value}
+                        min={limits!.min}
+                        max={limits!.max}
+                        idealMin={limits!.warningMin ?? limits!.min}
+                        idealMax={limits!.warningMax ?? limits!.max}
+                        statusColor={statusColor}
+                        accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}. Faixa ${rangeLabel(limits!.warningMin ?? limits!.min, limits!.warningMax ?? limits!.max)}`}
+                      />
+                      <Text variant="caption" color={colors.textMuted} style={styles.rangeText}>
+                        Faixa esperada:{' '}
+                        {rangeLabel(
+                          limits!.warningMin ?? limits!.min,
+                          limits!.warningMax ?? limits!.max
+                        )}
+                        {PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : ''}
+                      </Text>
+                    </View>
+                  ) : (
+                    <Badge variant="neutral" size="sm">
+                      Sem faixa de referência disponível
+                    </Badge>
+                  )}
+
+                  {/* Feedback textual */}
                   <Text
                     variant="bodySmall"
-                    color={colors.textSecondary}
-                    style={styles.interpretText}
+                    color={hasReference && status !== 'normal' ? statusColor : colors.textSecondary}
+                    style={styles.feedback}
                   >
-                    {interpretation(status, onIdealSide)}
+                    {hasReference
+                      ? feedback(status, side)
+                      : 'Este parâmetro não possui uma faixa de referência configurada. O valor foi apresentado normalmente.'}
                   </Text>
                 </View>
-              );
-            })}
-          </View>
-        ) : null}
 
-        {/* Observações */}
-        {measurement.notes ? (
-          <View style={[styles.notesCard, { backgroundColor: colors.surfaceSecondary }]}>
-            <Text variant="body" color={colors.textPrimary} style={styles.notesTitle}>
-              Observações
-            </Text>
-            <Text variant="bodySmall" color={colors.textSecondary}>
-              {measurement.notes}
-            </Text>
-          </View>
-        ) : null}
+                {/* Evolução do parâmetro (só se houver dados) */}
+                {hist.length >= 2 ? (
+                  <View style={styles.historyBlock}>
+                    <Text
+                      variant="bodySmall"
+                      color={colors.textPrimary}
+                      style={styles.historyTitle}
+                    >
+                      Histórico do {PARAM_UI[key].label.toLowerCase()}
+                    </Text>
+                    <TrendChart
+                      data={hist}
+                      width={Math.max(windowWidth - 48, 200)}
+                      height={96}
+                      color={statusColor}
+                      accessibilityLabel={`Evolução de ${PARAM_UI[key].label}`}
+                    />
+                  </View>
+                ) : null}
+
+                {i < measuredKeys.length - 1 ? (
+                  <View style={[styles.divider, { backgroundColor: colors.borderSubtle }]} />
+                ) : null}
+              </View>
+            );
+          })
+        )}
+
+        {/* Contexto discreto do teste */}
+        <View style={styles.infoSection}>
+          <Text variant="bodySmall" color={colors.textPrimary} style={styles.infoTitle}>
+            Informações do teste
+          </Text>
+          <InfoRow label="Data" value={dateLabel} />
+          <InfoRow label="Horário" value={timeLabel} />
+          {aquarium ? <InfoRow label="Aquário" value={aquarium.name} /> : null}
+          {aquarium ? (
+            <InfoRow label="Tipo" value={AQUARIUM_TYPE_LABEL[aquarium.type] ?? aquarium.type} />
+          ) : null}
+          {measurement.notes ? (
+            <View style={styles.infoNote}>
+              <Text variant="caption" color={colors.textSecondary} style={styles.infoLabel}>
+                Observação
+              </Text>
+              <Text variant="bodySmall" color={colors.textSecondary}>
+                {measurement.notes}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+
+        {/* Ação para o histórico completo */}
+        <TouchableOpacity
+          style={styles.moreWrap}
+          activeOpacity={0.7}
+          accessibilityRole="link"
+          accessibilityLabel="Ver histórico completo"
+          onPress={() => router.back()}
+        >
+          <Text variant="bodySmall" color={colors.primary} style={styles.moreLink}>
+            Ver histórico completo
+          </Text>
+          <ArrowRight2 size={14} color={colors.primary} />
+        </TouchableOpacity>
       </ScrollView>
     </Screen>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.infoRow}>
+      <Text variant="caption" color={colors.textMuted} style={styles.infoLabel}>
+        {label}
+      </Text>
+      <Text variant="bodySmall" color={colors.textPrimary} style={styles.infoValue}>
+        {value}
+      </Text>
+    </View>
   );
 }
 
@@ -268,47 +374,91 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  contextCard: {
-    borderRadius: 16,
-    padding: 16,
-    gap: 2,
-    marginBottom: 16,
+  noData: {
+    textAlign: 'center',
+    paddingVertical: 40,
   },
-  contextName: {
-    fontWeight: '600',
+  paramBlock: {
+    gap: 8,
+    paddingVertical: 12,
   },
-  trailingValue: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 4,
-  },
-  value: {
-    fontWeight: '700',
-  },
-  interpretCard: {
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 14,
-    gap: 4,
-  },
-  interpretHead: {
+  paramHeadRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  interpretName: {
+  paramName: {
     fontWeight: '600',
   },
-  interpretText: {
+  valueRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 6,
+  },
+  value: {
+    fontWeight: '700',
+    fontSize: 34,
+    lineHeight: 40,
+  },
+  unit: {
+    fontWeight: '500',
+  },
+  rangeWrap: {
+    gap: 4,
+  },
+  rangeText: {
+    textAlign: 'right',
+  },
+  feedback: {
     lineHeight: 18,
   },
-  notesCard: {
-    borderRadius: 16,
-    padding: 16,
-    gap: 4,
-    marginTop: 16,
+  historyBlock: {
+    gap: 8,
+    paddingVertical: 8,
   },
-  notesTitle: {
+  historyTitle: {
+    fontWeight: '600',
+  },
+  divider: {
+    height: 1,
+    marginVertical: 8,
+  },
+  infoSection: {
+    marginTop: 20,
+    gap: 8,
+  },
+  infoTitle: {
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  infoLabel: {
+    flexShrink: 1,
+  },
+  infoValue: {
+    flexShrink: 1,
+    marginLeft: 16,
+    textAlign: 'right',
+  },
+  infoNote: {
+    gap: 2,
+    marginTop: 4,
+  },
+  moreWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 20,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    alignSelf: 'center',
+  },
+  moreLink: {
     fontWeight: '600',
   },
 });
