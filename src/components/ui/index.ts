@@ -16,4 +16,3 @@ export { Tabs } from './Tabs';
 export { SegmentedControl } from './SegmentedControl';
 export { StatusBadge } from './StatusBadge';
 export { ParameterCard } from './ParameterCard';
-export { WaterQualityCard } from './WaterQualityCard';
