@@ -11,7 +11,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '~/components/ui/Screen';
 import { TopBar } from '~/components/ui/TopBar';
 import { Text } from '~/components/ui/Text';
-import { StatusBadge } from '~/components/ui/StatusBadge';
 import { Badge } from '~/components/ui/Badge';
 import { RangeBar } from '~/components/ui/RangeBar';
 import { TrendChart } from '~/components/ui/TrendChart';
@@ -87,6 +86,28 @@ function feedback(status: ParameterStatus, side?: 'high' | 'low'): string {
     default:
       return 'Sem faixa de referência disponível para este parâmetro.';
   }
+}
+
+const BADGE_VARIANT: Record<ParameterStatus, 'success' | 'warning' | 'danger' | 'neutral'> = {
+  normal: 'success',
+  warning: 'warning',
+  critical: 'danger',
+  no_data: 'neutral',
+};
+
+const BADGE_LABEL: Record<ParameterStatus, string> = {
+  normal: 'Normal',
+  warning: 'Atenção',
+  critical: 'Crítico',
+  no_data: 'Sem referência',
+};
+
+function badgeVariantFor(status: ParameterStatus) {
+  return BADGE_VARIANT[status] ?? 'neutral';
+}
+
+function badgeLabelFor(status: ParameterStatus) {
+  return BADGE_LABEL[status] ?? 'Sem referência';
 }
 
 /** Ordena os parâmetros medidos: mais crítico primeiro, mantendo ordem padrão entre iguais. */
@@ -204,7 +225,7 @@ export default function MeasurementDetailScreen() {
             Este teste não registrou parâmetros.
           </Text>
         ) : (
-          measuredKeys.map((key, i) => {
+          measuredKeys.map((key) => {
             const value = measurement[key] as number;
             const status = statuses[key] ?? 'no_data';
             const limits = effectiveLimits[key];
@@ -221,14 +242,20 @@ export default function MeasurementDetailScreen() {
             const hist = historyFor(key);
 
             return (
-              <View key={key} testID={`param-${key}`}>
+              <View
+                key={key}
+                testID={`param-${key}`}
+                style={[styles.paramCard, { borderColor: colors.border }]}
+              >
                 {/* Bloco contínuo por parâmetro */}
                 <View style={styles.paramBlock}>
                   <View style={styles.paramHeadRow}>
                     <Text variant="body" color={colors.textSecondary} style={styles.paramName}>
                       {PARAM_UI[key].label}
                     </Text>
-                    <StatusBadge status={status} size="sm" />
+                    <Badge variant={badgeVariantFor(status)} size="sm">
+                      {badgeLabelFor(status)}
+                    </Badge>
                   </View>
 
                   <View style={styles.valueRow}>
@@ -299,10 +326,6 @@ export default function MeasurementDetailScreen() {
                       accessibilityLabel={`Evolução de ${PARAM_UI[key].label}`}
                     />
                   </View>
-                ) : null}
-
-                {i < measuredKeys.length - 1 ? (
-                  <View style={[styles.divider, { backgroundColor: colors.borderSubtle }]} />
                 ) : null}
               </View>
             );
@@ -378,9 +401,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingVertical: 40,
   },
+  paramCard: {
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 14,
+    gap: 4,
+    marginBottom: 12,
+  },
   paramBlock: {
     gap: 8,
-    paddingVertical: 12,
   },
   paramHeadRow: {
     flexDirection: 'row',
@@ -418,10 +447,6 @@ const styles = StyleSheet.create({
   },
   historyTitle: {
     fontWeight: '600',
-  },
-  divider: {
-    height: 1,
-    marginVertical: 8,
   },
   infoSection: {
     marginTop: 20,
