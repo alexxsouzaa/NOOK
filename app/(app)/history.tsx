@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   TextInput,
   StyleSheet,
-  SectionList,
   Modal,
   useWindowDimensions,
 } from 'react-native';
@@ -24,7 +23,7 @@ import { ErrorState } from '../../src/components/ui/ErrorState';
 import { TrendChart } from '../../src/components/ui/TrendChart';
 import { Fab } from '../../src/components/ui/Fab';
 import { WaterQualityCard } from '../../src/components/ui/WaterQualityCard';
-import { ListRow } from '../../src/components/ui/List';
+import { List, ListRow } from '../../src/components/ui/List';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
@@ -585,30 +584,36 @@ export default function HistoryScreen() {
             />
           </View>
         ) : (
-          <SectionList
+          <ScrollView
             style={styles.list}
             contentContainerStyle={styles.listContent}
-            sections={sections}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <MeasurementListItem
-                key={item.id}
-                item={item}
-                statuses={evaluateAllParameters(item, effectiveLimits)}
-                onPress={() => router.push(`/(app)/aquarium/${activeId}/measurement/${item.id}`)}
-              />
-            )}
-            renderSectionHeader={({ section }) => (
-              <Text variant="bodySmall" color={colors.textPrimary} style={styles.dateHeader}>
-                {section.title}
-              </Text>
-            )}
-            ListHeaderComponent={listHeader}
-            stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
             onScroll={onScroll}
             scrollEventThrottle={32}
-          />
+          >
+            <View style={styles.listInner}>
+              {listHeader}
+              {sections.map((section) => (
+                <View key={section.title} style={styles.sectionGroup}>
+                  <Text variant="bodySmall" color={colors.textPrimary} style={styles.dateHeader}>
+                    {section.title}
+                  </Text>
+                  <List>
+                    {section.data.map((item) => (
+                      <MeasurementListItem
+                        key={item.id}
+                        item={item}
+                        statuses={evaluateAllParameters(item, effectiveLimits)}
+                        onPress={() =>
+                          router.push(`/(app)/aquarium/${activeId}/measurement/${item.id}`)
+                        }
+                      />
+                    ))}
+                  </List>
+                </View>
+              ))}
+            </View>
+          </ScrollView>
         )}
 
         <Fab onPress={registerTest} accessibilityLabel="Nova medição" />
@@ -693,6 +698,12 @@ const styles = StyleSheet.create({
   listContent: {
     padding: 16,
     paddingBottom: 100,
+  },
+  listInner: {
+    gap: 16,
+  },
+  sectionGroup: {
+    gap: 8,
   },
   emptyWrap: {
     flex: 1,
