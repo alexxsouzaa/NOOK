@@ -232,7 +232,7 @@ function HistorySkeleton() {
   );
 }
 
-// Input compacto de data (dd/mm/aaaa) para o período personalizado.
+// Input compacto de data (dd/mm/aaaa) para o período personalizado, com máscara automática.
 function InputCustom({
   value,
   onChangeText,
@@ -249,7 +249,7 @@ function InputCustom({
     <View style={[styles.customInput, { borderColor: invalid ? colors.danger : colors.border }]}>
       <TextInput
         value={value}
-        onChangeText={onChangeText}
+        onChangeText={(raw) => onChangeText(maskDate(raw))}
         placeholder={placeholder}
         placeholderTextColor={colors.textMuted}
         keyboardType="number-pad"
@@ -258,6 +258,14 @@ function InputCustom({
       />
     </View>
   );
+}
+
+/** Máscara automática dd/mm/aaaa a partir de dígitos digitados. */
+function maskDate(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
 }
 
 export default function HistoryScreen() {
@@ -287,11 +295,12 @@ export default function HistoryScreen() {
   const effectiveLimits = useEffectiveLimits(activeId);
 
   // --- Filtro de período + dados da tendência ---
-  const { trendData, customValid, customStartTs, customEndTs } = React.useMemo<{
+  const { trendData, customValid, customStartTs, customEndTs, trendTruncated } = React.useMemo<{
     trendData: { value: number; label: string }[];
     customValid: boolean;
     customStartTs: number | null;
     customEndTs: number | null;
+    trendTruncated: boolean;
   }>(() => {
     const periodMs = PERIODS.find((p) => p.key === period)?.ms;
     // "Personalizado": converte as datas de texto (dd/mm/aaaa) em timestamps.
@@ -326,7 +335,7 @@ export default function HistoryScreen() {
       return true;
     };
 
-    const data = measurements
+    const allFiltered = measurements
       .filter(inRange)
       .filter((m) => valueFor(m, trendParam) !== null)
       .map((m) => ({
@@ -335,9 +344,9 @@ export default function HistoryScreen() {
           hour: '2-digit',
           minute: '2-digit',
         }),
-      }))
-      .reverse()
-      .slice(-100);
+      }));
+
+    const data = allFiltered.reverse().slice(-100);
 
     const valid =
       period !== 'custom' ||
@@ -350,6 +359,7 @@ export default function HistoryScreen() {
       customValid: valid,
       customStartTs: customStartTsValue,
       customEndTs: customEndTsValue,
+      trendTruncated: allFiltered.length > 100,
     };
   }, [measurements, period, customStart, customEnd, trendParam, effectiveLimits]);
   const showChart = customValid && trendData.length >= 2;
@@ -566,6 +576,11 @@ export default function HistoryScreen() {
               height={140}
               accessibilityLabel={`Gráfico de ${chartTitle}`}
             />
+            {trendTruncated ? (
+              <Text variant="caption" color={colors.textMuted} style={styles.chartTruncated}>
+                Exibindo os 100 registros mais recentes do período.
+              </Text>
+            ) : null}
           </View>
         ) : (
           <View
@@ -793,6 +808,10 @@ const styles = StyleSheet.create({
   },
   chartEmpty: {
     paddingVertical: 20,
+    textAlign: 'center',
+  },
+  chartTruncated: {
+    marginTop: 10,
     textAlign: 'center',
   },
   sheetOverlay: {
