@@ -12,8 +12,10 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
+import { AquariumPicker } from '../../src/components/aquarium/AquariumPicker';
 import { Text } from '../../src/components/ui/Text';
 import { Button } from '../../src/components/ui/Button';
+import { Fab } from '../../src/components/ui/Fab';
 import { ScoreRing } from '../../src/components/ui/ScoreRing';
 import { Skeleton } from '../../src/components/ui/Skeleton';
 import { EmptyState } from '../../src/components/ui/EmptyState';
@@ -21,6 +23,7 @@ import { ErrorState } from '../../src/components/ui/ErrorState';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useAuth } from '../../src/hooks/useAuth';
 import { useAquariums } from '../../src/hooks/useAquariums';
+import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useMeasurements } from '../../src/hooks/useMeasurements';
 import { useRotinas } from '../../src/hooks/useRotinas';
 import { useAtividades, useCreateAtividade } from '../../src/hooks/useAtividades';
@@ -34,7 +37,6 @@ import {
   ChevronDown,
   Clock3,
   Plus,
-  Check,
   Drops,
   Thermometer,
   Flask,
@@ -53,15 +55,21 @@ type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh';
 
 const PARAM_KEYS: ParamKey[] = ['temperature', 'ph', 'ammonia', 'nitrite', 'nitrate', 'kh'];
 
+/** Faixa ideal (aviso) a partir dos limites; fallback para os limites críticos. */
+function idealRange(limits: ParameterLimits): { min: number; max: number } {
+  return {
+    min: limits.warningMin ?? limits.min,
+    max: limits.warningMax ?? limits.max,
+  };
+}
+
 function paramIdealRange(
   key: ParamKey,
   limits: Record<string, ParameterLimits>
 ): { min: number; max: number } {
   const l = limits[key];
-  return {
-    min: l?.warningMin !== undefined ? l.warningMin : (l?.min ?? 0),
-    max: l?.warningMax !== undefined ? l.warningMax : (l?.max ?? 1),
-  };
+  if (!l) return { min: 0, max: 1 };
+  return idealRange(l);
 }
 
 const PARAM_UI: Record<ParamKey, { label: string; unit: string }> = {
@@ -103,13 +111,16 @@ export default function DashboardScreen() {
   const onPrimary = isDark ? '#101010' : '#FFFFFF';
   const { user } = useAuth();
   const { data: aquariums, isLoading, isError, refetch } = useAquariums();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { selectedId, setSelectedId } = useSelectedAquarium();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [fabOpen, setFabOpen] = useState(false);
   const createAtividade = useCreateAtividade();
 
-  const safeSelectedId = selectedId ?? aquariums?.[0]?.id ?? null;
+  const safeSelectedId =
+    selectedId && aquariums?.some((a) => a.id === selectedId)
+      ? selectedId
+      : (aquariums?.[0]?.id ?? null);
   const selected = aquariums?.find((a) => a.id === safeSelectedId) ?? aquariums?.[0] ?? null;
   const effectiveLimits = useEffectiveLimits(safeSelectedId ?? '');
 
@@ -646,15 +657,7 @@ export default function DashboardScreen() {
           <View style={{ height: 100 }} />
         </ScrollView>
 
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Ações rápidas"
-          onPress={() => setFabOpen(true)}
-          style={[styles.fab, { backgroundColor: colors.primaryDark }]}
-          activeOpacity={0.85}
-        >
-          <Plus size={22} color={onPrimary} />
-        </TouchableOpacity>
+        <Fab onPress={() => setFabOpen(true)} accessibilityLabel="Ações rápidas" />
 
         <FabActionSheet visible={fabOpen} actions={fabActions} onClose={() => setFabOpen(false)} />
 
@@ -674,88 +677,6 @@ export default function DashboardScreen() {
         />
       </Screen>
     </BlurredScreen>
-  );
-}
-
-function AquariumPicker({
-  visible,
-  aquariums,
-  selectedId,
-  onClose,
-  onSelect,
-  onAddNew,
-}: {
-  visible: boolean;
-  aquariums: { id: string; name: string; volume: number }[];
-  selectedId: string | null;
-  onClose: () => void;
-  onSelect: (id: string) => void;
-  onAddNew: () => void;
-}) {
-  const { colors } = useTheme();
-
-  return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <SafeAreaView style={{ flex: 1 }}>
-        <TouchableOpacity
-          style={styles.sheetOverlay}
-          activeOpacity={1}
-          onPress={onClose}
-          accessibilityLabel="Fechar"
-        />
-        <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
-          <View style={[styles.sheetHandle, { backgroundColor: colors.borderStrong }]} />
-          <Text variant="h3" color={colors.textPrimary} style={styles.sheetTitle}>
-            Trocar aquário
-          </Text>
-          <ScrollView contentContainerStyle={styles.sheetBody}>
-            {aquariums.map((aq) => {
-              const active = aq.id === selectedId;
-              return (
-                <TouchableOpacity
-                  key={aq.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={aq.name}
-                  accessibilityState={{ selected: active }}
-                  onPress={() => onSelect(aq.id)}
-                  style={[
-                    styles.pickItem,
-                    {
-                      backgroundColor: colors.surface,
-                      borderColor: active ? colors.primary : colors.border,
-                    },
-                  ]}
-                >
-                  <View style={[styles.pickIcon, { backgroundColor: colors.surfaceSecondary }]}>
-                    <Drops size={20} color={colors.textMuted} />
-                  </View>
-                  <View style={styles.pickInfoCircle}>
-                    <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '600' }}>
-                      {aq.name}
-                    </Text>
-                    <Text variant="caption" color={colors.textMuted}>
-                      {aq.volume} L
-                    </Text>
-                  </View>
-                  {active && <Check size={20} color={colors.primary} />}
-                </TouchableOpacity>
-              );
-            })}
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Adicionar novo aquário"
-              onPress={onAddNew}
-              style={[styles.addNew, { borderColor: colors.border }]}
-            >
-              <Plus size={18} color={colors.textMuted} />
-              <Text variant="bodySmall" color={colors.textMuted}>
-                Adicionar novo aquário
-              </Text>
-            </TouchableOpacity>
-          </ScrollView>
-        </View>
-      </SafeAreaView>
-    </Modal>
   );
 }
 
@@ -1100,21 +1021,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(15,23,42,0.5)',
   },
-  fab: {
-    position: 'absolute',
-    right: 20,
-    bottom: 96,
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-  },
   sheet: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
@@ -1137,21 +1043,6 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 8,
   },
-  pickItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  pickIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   actionItem: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1167,19 +1058,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-  },
-  pickInfoCircle: {
-    flex: 1,
-  },
-  addNew: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    padding: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    marginTop: 8,
   },
 });
