@@ -1,3 +1,4 @@
+export { Fab } from './Fab';
 export { Button } from './Button';
 export { IconButton } from './IconButton';
 export { Text } from './Text';
@@ -5,6 +6,7 @@ export { Heading } from './Heading';
 export { Input } from './Input';
 export { TextArea } from './TextArea';
 export { Card } from './Card';
+export { List, ListRow } from './List';
 export { Badge } from './Badge';
 export { Alert } from './Alert';
 export { Loading } from './Loading';

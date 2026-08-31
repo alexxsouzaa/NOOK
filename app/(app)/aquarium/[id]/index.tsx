@@ -21,6 +21,7 @@ import { ErrorState } from '~/components/ui/ErrorState';
 import { Badge } from '~/components/ui/Badge';
 import type { BadgeVariant } from '~/components/ui/Badge';
 import { StatusBadge } from '~/components/ui/StatusBadge';
+import { List, ListRow } from '~/components/ui/List';
 import { useTheme } from '~/theme/ThemeContext';
 import { radius, spacing } from '~/theme';
 import { useAquarium } from '~/hooks/useAquariums';
@@ -387,30 +388,17 @@ export default function AquariumDetailScreen() {
                 Nenhuma característica cadastrada.
               </Text>
             ) : (
-              <View style={[styles.section, { borderColor: colors.cardBorder }]}>
-                {characteristics.map((c, i) => (
-                  <View
+              <List>
+                {characteristics.map((c) => (
+                  <ListRow
                     key={c.label}
-                    style={[
-                      styles.item,
-                      { borderBottomColor: colors.borderSubtle },
-                      i === characteristics.length - 1 && styles.itemLast,
-                    ]}
-                  >
-                    <View style={[styles.itemIcon, { backgroundColor: colors.surfaceSecondary }]}>
-                      {c.icon}
-                    </View>
-                    <View style={styles.itemText}>
-                      <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '500' }}>
-                        {c.label}
-                      </Text>
-                      <Text variant="caption" color={colors.textMuted} style={styles.itemValue}>
-                        {c.value}
-                      </Text>
-                    </View>
-                  </View>
+                    icon={c.icon}
+                    iconBg={colors.surfaceSecondary}
+                    title={c.label}
+                    subtitle={c.value}
+                  />
                 ))}
-              </View>
+              </List>
             )}
           </View>
 
@@ -423,31 +411,18 @@ export default function AquariumDetailScreen() {
                 Nenhuma medição registrada.
               </Text>
             ) : (
-              <View style={[styles.section, { borderColor: colors.cardBorder }]}>
-                {params.map((p, i) => (
-                  <View
+              <List>
+                {params.map((p) => (
+                  <ListRow
                     key={p.key}
-                    style={[
-                      styles.item,
-                      { borderBottomColor: colors.borderSubtle },
-                      i === params.length - 1 && styles.itemLast,
-                    ]}
-                  >
-                    <View style={[styles.itemIcon, { backgroundColor: colors.primarySubtle }]}>
-                      {p.icon}
-                    </View>
-                    <View style={styles.itemText}>
-                      <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '500' }}>
-                        {p.label}
-                      </Text>
-                      <Text variant="caption" color={colors.textMuted} style={styles.itemValue}>
-                        {p.value}
-                      </Text>
-                    </View>
-                    <StatusBadge status={p.status} size="sm" />
-                  </View>
+                    icon={p.icon}
+                    iconBg={colors.primarySubtle}
+                    title={p.label}
+                    subtitle={p.value}
+                    trailing={<StatusBadge status={p.status} size="sm" />}
+                  />
                 ))}
-              </View>
+              </List>
             )}
           </View>
 
@@ -462,30 +437,17 @@ export default function AquariumDetailScreen() {
                 message="Cadastre os equipamentos deste aquário para acompanhar por aqui."
               />
             ) : (
-              <View style={[styles.section, { borderColor: colors.cardBorder }]}>
-                {equipItems.map((e, i) => (
-                  <View
+              <List>
+                {equipItems.map((e) => (
+                  <ListRow
                     key={e.name}
-                    style={[
-                      styles.item,
-                      { borderBottomColor: colors.borderSubtle },
-                      i === equipItems.length - 1 && styles.itemLast,
-                    ]}
-                  >
-                    <View style={[styles.itemIcon, { backgroundColor: colors.primarySubtle }]}>
-                      {e.icon}
-                    </View>
-                    <View style={styles.itemText}>
-                      <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '500' }}>
-                        {e.name}
-                      </Text>
-                      <Text variant="caption" color={colors.success} style={styles.itemValue}>
-                        Ativo
-                      </Text>
-                    </View>
-                  </View>
+                    icon={e.icon}
+                    iconBg={colors.primarySubtle}
+                    title={e.name}
+                    subtitle="Ativo"
+                  />
                 ))}
-              </View>
+              </List>
             )}
           </View>
 
@@ -494,30 +456,17 @@ export default function AquariumDetailScreen() {
               Fauna
             </Text>
             {aquarium.fauna && aquarium.fauna.length > 0 ? (
-              <View style={[styles.section, { borderColor: colors.cardBorder }]}>
+              <List>
                 {aquarium.fauna.map((f, i) => (
-                  <View
+                  <ListRow
                     key={i}
-                    style={[
-                      styles.item,
-                      { borderBottomColor: colors.borderSubtle },
-                      i === aquarium.fauna!.length - 1 && styles.itemLast,
-                    ]}
-                  >
-                    <View style={[styles.itemIcon, { backgroundColor: colors.primarySubtle }]}>
-                      <Drops size={16} color={colors.primary} />
-                    </View>
-                    <View style={styles.itemText}>
-                      <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '500' }}>
-                        {f.species}
-                      </Text>
-                      <Text variant="caption" color={colors.textMuted} style={styles.itemValue}>
-                        {f.quantity}×
-                      </Text>
-                    </View>
-                  </View>
+                    icon={<Drops size={16} color={colors.primary} />}
+                    iconBg={colors.primarySubtle}
+                    title={f.species}
+                    subtitle={`${f.quantity}×`}
+                  />
                 ))}
-              </View>
+              </List>
             ) : (
               <EmptyState
                 icon={<Drops size={24} color={colors.textMuted} />}
@@ -531,30 +480,17 @@ export default function AquariumDetailScreen() {
               Flora
             </Text>
             {aquarium.flora && aquarium.flora.length > 0 ? (
-              <View style={[styles.section, { borderColor: colors.cardBorder }]}>
+              <List>
                 {aquarium.flora.map((f, i) => (
-                  <View
+                  <ListRow
                     key={i}
-                    style={[
-                      styles.item,
-                      { borderBottomColor: colors.borderSubtle },
-                      i === aquarium.flora!.length - 1 && styles.itemLast,
-                    ]}
-                  >
-                    <View style={[styles.itemIcon, { backgroundColor: colors.successBg }]}>
-                      <Leaf size={16} color={colors.success} />
-                    </View>
-                    <View style={styles.itemText}>
-                      <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '500' }}>
-                        {f.plant}
-                      </Text>
-                      <Text variant="caption" color={colors.textMuted} style={styles.itemValue}>
-                        {f.quantity}×
-                      </Text>
-                    </View>
-                  </View>
+                    icon={<Leaf size={16} color={colors.success} />}
+                    iconBg={colors.successBg}
+                    title={f.plant}
+                    subtitle={`${f.quantity}×`}
+                  />
                 ))}
-              </View>
+              </List>
             ) : (
               <EmptyState
                 icon={<Leaf size={24} color={colors.textMuted} />}
@@ -665,35 +601,6 @@ const styles = StyleSheet.create({
     textTransform: 'none',
     letterSpacing: 0,
     marginBottom: spacing[2],
-  },
-  section: {
-    borderRadius: radius.card,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    padding: spacing[3.5],
-    borderBottomWidth: 1,
-  },
-  itemLast: {
-    borderBottomWidth: 0,
-  },
-  itemIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  itemText: {
-    flex: 1,
-  },
-  itemValue: {
-    marginTop: 1,
   },
   topBarBtn: {
     width: 40,

@@ -5,8 +5,10 @@ import { Screen } from '../src/components/ui/Screen';
 import { TopBar } from '../src/components/ui/TopBar';
 import { Text } from '../src/components/ui/Text';
 import { Toggle } from '../src/components/ui/Toggle';
+import { List, ListRow } from '../src/components/ui/List';
 import { useTheme } from '../src/theme/ThemeContext';
 import { useSettings } from '../src/hooks/useSettings';
+import { useTopBarScroll } from '../src/hooks/useTopBarScroll';
 import {
   Moon,
   Bell,
@@ -21,35 +23,12 @@ import {
 export default function ConfiguracoesScreen() {
   const { colors, isDark, toggleTheme } = useTheme();
   const { settings, update } = useSettings();
+  const { scrolled, onScroll } = useTopBarScroll();
 
   const renderSectionLabel = (label: string) => (
     <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
       {label}
     </Text>
-  );
-
-  const renderRow = (
-    key: string,
-    icon: React.ReactNode,
-    iconBg: string,
-    label: string,
-    desc: string | undefined,
-    trailing: React.ReactNode
-  ) => (
-    <View key={key} style={[styles.item, { borderBottomColor: colors.borderSubtle }]}>
-      <View style={[styles.itemIcon, { backgroundColor: iconBg }]}>{icon}</View>
-      <View style={styles.itemText}>
-        <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '500' }}>
-          {label}
-        </Text>
-        {desc && (
-          <Text variant="caption" color={colors.textMuted} style={{ marginTop: 1 }}>
-            {desc}
-          </Text>
-        )}
-      </View>
-      {trailing}
-    </View>
   );
 
   const renderNavRow = (
@@ -60,96 +39,95 @@ export default function ConfiguracoesScreen() {
     desc: string | undefined,
     onPress: () => void
   ) => (
-    <TouchableOpacity
+    <ListRow
       key={key}
-      accessibilityRole="button"
-      accessibilityLabel={label}
+      icon={icon}
+      iconBg={iconBg}
+      title={label}
+      subtitle={desc}
       onPress={onPress}
-      style={[styles.item, { borderBottomColor: colors.borderSubtle }]}
-    >
-      <View style={[styles.itemIcon, { backgroundColor: iconBg }]}>{icon}</View>
-      <View style={styles.itemText}>
-        <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '500' }}>
-          {label}
-        </Text>
-        {desc && (
-          <Text variant="caption" color={colors.textMuted} style={{ marginTop: 1 }}>
-            {desc}
-          </Text>
-        )}
-      </View>
-      <ChevronRight size={16} color={colors.textMuted} />
-    </TouchableOpacity>
+      accessibilityLabel={label}
+      trailing={<ChevronRight size={16} color={colors.textMuted} />}
+    />
   );
 
   return (
     <Screen padding={false} safeArea={false}>
-      <TopBar title="Configurações" />
+      <TopBar title="Configurações" scrolled={scrolled} />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={32}
+        onScroll={onScroll}
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.group}>
           {renderSectionLabel('Aparência')}
-          <View style={[styles.section, { borderColor: colors.border }]}>
-            {renderRow(
-              'theme',
-              <Moon size={16} color={isDark ? colors.primary : colors.primaryDark} />,
-              colors.surfaceSecondary,
-              'Modo escuro',
-              'Alternar tema do aplicativo',
-              <Toggle
-                value={isDark}
-                onValueChange={() => toggleTheme()}
-                accessibilityLabel="Alternar tema"
-              />
-            )}
-          </View>
+          <List>
+            <ListRow
+              icon={<Moon size={16} color={isDark ? colors.primary : colors.primaryDark} />}
+              iconBg={colors.surfaceSecondary}
+              title="Modo escuro"
+              subtitle="Alternar tema do aplicativo"
+              trailing={
+                <Toggle
+                  value={isDark}
+                  onValueChange={() => toggleTheme()}
+                  accessibilityLabel="Alternar tema"
+                />
+              }
+            />
+          </List>
         </View>
 
         <View style={styles.group}>
           {renderSectionLabel('Notificações')}
-          <View style={[styles.section, { borderColor: colors.border }]}>
-            {renderRow(
-              'notif-params',
-              <Bell size={16} color={colors.warning} />,
-              colors.warningBg,
-              'Alertas de parâmetros',
-              'Mostrar alertas quando parâmetros saírem da faixa',
-              <Toggle
-                value={settings.alertParams}
-                onValueChange={(v) => update({ alertParams: v })}
-                accessibilityLabel="Alertas de parâmetros"
-              />
-            )}
-            {renderRow(
-              'notif-tasks',
-              <Calendar size={16} color={colors.info} />,
-              colors.infoBg,
-              'Lembretes de tarefas',
-              'Notificar sobre rotinas pendentes',
-              <Toggle
-                value={settings.taskReminders}
-                onValueChange={(v) => update({ taskReminders: v })}
-                accessibilityLabel="Lembretes de tarefas"
-              />
-            )}
-            {renderRow(
-              'notif-measure',
-              <Drops size={16} color={colors.primary} />,
-              colors.primarySubtle,
-              'Lembrete de medição',
-              'Lembrar de registrar medições diárias',
-              <Toggle
-                value={settings.measurementReminder}
-                onValueChange={(v) => update({ measurementReminder: v })}
-                accessibilityLabel="Lembrete de medição"
-              />
-            )}
-          </View>
+          <List>
+            <ListRow
+              icon={<Bell size={16} color={colors.warning} />}
+              iconBg={colors.warningBg}
+              title="Alertas de parâmetros"
+              subtitle="Mostrar alertas quando parâmetros saírem da faixa"
+              trailing={
+                <Toggle
+                  value={settings.alertParams}
+                  onValueChange={(v) => update({ alertParams: v })}
+                  accessibilityLabel="Alertas de parâmetros"
+                />
+              }
+            />
+            <ListRow
+              icon={<Calendar size={16} color={colors.info} />}
+              iconBg={colors.infoBg}
+              title="Lembretes de tarefas"
+              subtitle="Notificar sobre rotinas pendentes"
+              trailing={
+                <Toggle
+                  value={settings.taskReminders}
+                  onValueChange={(v) => update({ taskReminders: v })}
+                  accessibilityLabel="Lembretes de tarefas"
+                />
+              }
+            />
+            <ListRow
+              icon={<Drops size={16} color={colors.primary} />}
+              iconBg={colors.primarySubtle}
+              title="Lembrete de medição"
+              subtitle="Lembrar de registrar medições diárias"
+              trailing={
+                <Toggle
+                  value={settings.measurementReminder}
+                  onValueChange={(v) => update({ measurementReminder: v })}
+                  accessibilityLabel="Lembrete de medição"
+                />
+              }
+            />
+          </List>
         </View>
 
         <View style={styles.group}>
           {renderSectionLabel('Parâmetros')}
-          <View style={[styles.section, { borderColor: colors.border }]}>
+          <List>
             {renderNavRow(
               'limites',
               <Sliders size={16} color={colors.success} />,
@@ -158,52 +136,57 @@ export default function ConfiguracoesScreen() {
               'Configurar faixas ideais para cada parâmetro',
               () => router.push('/parametros')
             )}
-            {renderRow(
-              'unidades',
-              <Ruler size={16} color={colors.textSecondary} />,
-              colors.surfaceSecondary,
-              'Unidade de temperatura',
-              'Como a temperatura é exibida no app',
-              <View style={[styles.segment, { borderColor: colors.border }]}>
-                {(['celsius', 'fahrenheit'] as const).map((u) => {
-                  const active = settings.temperatureUnit === u;
-                  return (
-                    <TouchableOpacity
-                      key={u}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: active }}
-                      onPress={() => update({ temperatureUnit: u })}
-                      style={[styles.segmentBtn, active && { backgroundColor: colors.primaryDark }]}
-                    >
-                      <Text
-                        variant="caption"
-                        color={active ? '#FFFFFF' : colors.textSecondary}
-                        style={{ fontWeight: active ? '600' : '400' }}
+            <ListRow
+              icon={<Ruler size={16} color={colors.textSecondary} />}
+              iconBg={colors.surfaceSecondary}
+              title="Unidade de temperatura"
+              subtitle="Como a temperatura é exibida no app"
+              trailing={
+                <View style={[styles.segment, { borderColor: colors.border }]}>
+                  {(['celsius', 'fahrenheit'] as const).map((u) => {
+                    const active = settings.temperatureUnit === u;
+                    return (
+                      <TouchableOpacity
+                        key={u}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        onPress={() => update({ temperatureUnit: u })}
+                        style={[
+                          styles.segmentBtn,
+                          active && { backgroundColor: colors.primaryDark },
+                        ]}
                       >
-                        {u === 'celsius' ? '°C' : '°F'}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            )}
-          </View>
+                        <Text
+                          variant="caption"
+                          color={active ? '#FFFFFF' : colors.textSecondary}
+                          style={{ fontWeight: active ? '600' : '400' }}
+                        >
+                          {u === 'celsius' ? '°C' : '°F'}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              }
+            />
+          </List>
         </View>
 
         <View style={styles.group}>
           {renderSectionLabel('Conta')}
-          <View style={[styles.section, { borderColor: colors.border }]}>
-            {renderRow(
-              'sobre',
-              <InfoCircle size={16} color={colors.textSecondary} />,
-              colors.surfaceSecondary,
-              'Sobre',
-              'AquaMonitor',
-              <Text variant="bodySmall" color={colors.textMuted}>
-                v1.0.0
-              </Text>
-            )}
-          </View>
+          <List>
+            <ListRow
+              icon={<InfoCircle size={16} color={colors.textSecondary} />}
+              iconBg={colors.surfaceSecondary}
+              title="Sobre"
+              subtitle="AquaMonitor"
+              trailing={
+                <Text variant="bodySmall" color={colors.textMuted}>
+                  v1.0.0
+                </Text>
+              }
+            />
+          </List>
         </View>
       </ScrollView>
     </Screen>
@@ -224,29 +207,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
     paddingHorizontal: 16,
     marginBottom: 8,
-  },
-  section: {
-    borderRadius: 12,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 14,
-    borderBottomWidth: 1,
-  },
-  itemIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  itemText: {
-    flex: 1,
   },
   segment: {
     flexDirection: 'row',
