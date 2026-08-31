@@ -8,6 +8,8 @@ interface ScoreRingProps {
   strokeWidth?: number;
   value: number;
   color?: string;
+  /** Cor do anel de fundo (padrão: surfaceSecondary). */
+  trackColor?: string;
   children?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
@@ -17,9 +19,10 @@ const AnimatedCircle = RNAnimated.createAnimatedComponent(Circle);
 
 export function ScoreRing({
   size = 72,
-  strokeWidth = 5,
+  strokeWidth = 4,
   value,
   color,
+  trackColor,
   children,
   style,
   accessibilityLabel,
@@ -29,6 +32,7 @@ export function ScoreRing({
   const circumference = 2 * Math.PI * radius;
   const progress = useMemo(() => new RNAnimated.Value(0), []);
   const chartColor = color || colors.primary;
+  const bgTrackColor = trackColor || colors.surfaceSecondary;
 
   useEffect(() => {
     progress.setValue(0);
@@ -60,7 +64,7 @@ export function ScoreRing({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke={colors.surfaceSecondary}
+          stroke={bgTrackColor}
           strokeWidth={strokeWidth}
           fill="none"
         />
