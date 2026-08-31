@@ -26,6 +26,7 @@ import { WaterQualityCard } from '../../src/components/ui/WaterQualityCard';
 import { List, ListRow } from '../../src/components/ui/List';
 import { SectionHeader } from '../../src/components/ui/SectionHeader';
 import { useTheme } from '../../src/theme/ThemeContext';
+import { radius } from '../../src/theme';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useMeasurements } from '../../src/hooks/useMeasurements';
@@ -789,7 +790,7 @@ const styles = StyleSheet.create({
   },
   chart: {
     padding: 16,
-    borderRadius: 12,
+    borderRadius: radius.card,
     borderWidth: 1,
   },
   chartHeader: {
