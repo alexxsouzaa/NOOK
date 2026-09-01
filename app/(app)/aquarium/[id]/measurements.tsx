@@ -15,6 +15,7 @@ import { TextArea } from '~/components/ui/TextArea';
 import { Alert } from '~/components/ui/Alert';
 import { StatusBadge } from '~/components/ui/StatusBadge';
 import { SectionHeader } from '~/components/ui/SectionHeader';
+import { ProgressBar } from '~/components/ui/ProgressBar';
 import { TopBar } from '~/components/ui/TopBar';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { useTheme } from '~/theme/ThemeContext';
@@ -328,21 +329,15 @@ export default function NovaMedicaoScreen() {
               <Text variant="h4" color={colors.textPrimary}>
                 {aquarium?.name || 'Aquário'}
               </Text>
-              <Text variant="caption" color={colors.textMuted} style={{ fontFamily: 'monospace' }}>
+              <Text variant="caption" color={colors.textMuted}>
                 {filledCount}/{PARAMS.length} preenchidos
               </Text>
             </View>
-            <View style={[styles.progressTrack, { backgroundColor: colors.borderStrong }]}>
-              <View
-                style={[
-                  styles.progressFill,
-                  {
-                    backgroundColor: progressPct === 100 ? colors.success : colors.primary,
-                    width: `${progressPct}%`,
-                  },
-                ]}
-              />
-            </View>
+            <ProgressBar
+              value={progressPct / 100}
+              height={6}
+              color={progressPct === 100 ? colors.success : colors.primary}
+            />
             <Text variant="caption" color={colors.textMuted} style={{ marginTop: 8 }}>
               Informe os parâmetros medidos. Preencha ao menos um para salvar.
             </Text>
@@ -429,15 +424,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     gap: 10,
-  },
-  progressTrack: {
-    height: 6,
-    borderRadius: 9999,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: 9999,
   },
   paramCard: {
     borderRadius: 16,
