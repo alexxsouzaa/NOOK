@@ -12,9 +12,9 @@ interface FabProps {
 }
 
 export function Fab({ onPress, accessibilityLabel, bottom = 96, style }: FabProps) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const reduced = useReducedMotion();
-  const onPrimary = isDark ? '#101010' : '#FFFFFF';
+  const onPrimary = colors.onPrimary;
   const scale = useMemo(() => new Animated.Value(1), []);
 
   const animateTo = (toValue: number) => {

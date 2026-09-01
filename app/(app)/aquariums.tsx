@@ -175,8 +175,8 @@ function CardSkeleton() {
 }
 
 export default function AquariumsScreen() {
-  const { colors, isDark } = useTheme();
-  const onPrimary = isDark ? '#101010' : '#FFFFFF';
+  const { colors } = useTheme();
+  const onPrimary = colors.onPrimary;
   const { data: aquariums, isLoading, isRefetching, refetch } = useAquariums();
   const [refreshing, setRefreshing] = useState(false);
   const { scrolled, onScroll } = useTopBarScroll();

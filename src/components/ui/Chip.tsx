@@ -11,8 +11,8 @@ interface ChipProps {
 }
 
 export function Chip({ label, selected, onPress, count }: ChipProps) {
-  const { colors, isDark } = useTheme();
-  const onPrimary = isDark ? '#070005' : '#FFFFFF';
+  const { colors } = useTheme();
+  const onPrimary = colors.onPrimary;
 
   return (
     <Pressable

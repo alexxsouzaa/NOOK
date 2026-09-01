@@ -108,7 +108,7 @@ type FabAction = {
 
 export default function DashboardScreen() {
   const { colors, isDark } = useTheme();
-  const onPrimary = isDark ? '#101010' : '#FFFFFF';
+  const onPrimary = colors.onPrimary;
   const { user } = useAuth();
   const { data: aquariums, isLoading, isError, refetch } = useAquariums();
   const { selectedId, setSelectedId } = useSelectedAquarium();

@@ -206,7 +206,7 @@ export default function ProfileScreen() {
           >
             <View style={styles.avatarWrap}>
               <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{initials}</Text>
+                <Text style={[styles.avatarText, { color: colors.primary }]}>{initials}</Text>
               </View>
               <TouchableOpacity
                 accessibilityRole="button"
@@ -214,7 +214,7 @@ export default function ProfileScreen() {
                 onPress={() => router.push('/editar-perfil')}
                 style={[styles.avatarEdit, { backgroundColor: colors.primary }]}
               >
-                <Pen size={13} color="#FFFFFF" />
+                <Pen size={13} color={colors.onPrimary} />
               </TouchableOpacity>
             </View>
 
@@ -426,7 +426,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: {
-    color: '#0369A1',
     fontSize: 26,
     fontWeight: '700',
   },

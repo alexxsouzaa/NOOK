@@ -5,6 +5,8 @@ export const colors = {
     primaryDark: '#050505',
     primaryMuted: 'rgba(7, 0, 5, 0.10)',
     primarySubtle: 'rgba(7, 0, 5, 0.10)',
+    /** Cor de texto/ícone sobre fundo primário (botão primário, chips ativos). */
+    onPrimary: '#FFFFFF',
     accent: '#070005',
     accentLight: '#F9FAFB',
     background: '#FFFFFF',
@@ -45,6 +47,8 @@ export const colors = {
     primaryDark: '#FFFFFF',
     primaryMuted: 'rgba(255, 255, 255, 0.14)',
     primarySubtle: 'rgba(255, 255, 255, 0.14)',
+    /** Cor de texto/ícone sobre fundo primário (botão primário, chips ativos). */
+    onPrimary: '#101010',
     accent: '#FFFFFF',
     accentLight: '#1A1A1A',
     background: '#101010',

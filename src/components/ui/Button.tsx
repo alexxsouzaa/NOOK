@@ -31,10 +31,10 @@ export function Button({
   style,
   textStyle,
 }: ButtonProps) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
 
   const resolved = variant === 'danger' ? 'destructive' : variant;
-  const onPrimary = isDark ? '#101010' : '#FFFFFF';
+  const onPrimary = colors.onPrimary;
   const onDestructive = '#FFFFFF';
   const onSuccess = '#FFFFFF';
 
