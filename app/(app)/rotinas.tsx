@@ -9,7 +9,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { router } from 'expo-router';
-import { Sparkles, Pen, Check, Trash2, Flask } from 'reicon-react-native';
+import { Sparkles, Pen, Check, Trash2, Flask, Checklist } from 'reicon-react-native';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
 import { Text } from '../../src/components/ui/Text';
@@ -22,6 +22,7 @@ import { Chip } from '../../src/components/ui/Chip';
 import { Fab } from '../../src/components/ui/Fab';
 import { List, ListRow } from '../../src/components/ui/List';
 import { Card } from '../../src/components/ui/Card';
+import { ProgressBar } from '../../src/components/ui/ProgressBar';
 import { TrendChart } from '../../src/components/ui/TrendChart';
 import { BottomSheet } from '../../src/components/ui/motion/BottomSheet';
 import { useTheme } from '../../src/theme/ThemeContext';
@@ -257,7 +258,6 @@ export default function RotinasScreen() {
 
   const pending = routines.filter((r) => r.status === 'pendente');
   const completed = routines.filter((r) => r.status === 'concluida');
-  const todayCount = pending.filter((r) => isToday(r.nextDate)).length;
 
   const visiblePending = pending.filter(
     (r) => r.aquariumId === activeAquariumId && matchesFrequency(r.frequency, filter)
@@ -273,10 +273,22 @@ export default function RotinasScreen() {
     today.setHours(0, 0, 0, 0);
     return d.getTime() < today.getTime();
   };
-  /** Nº de rotinas pendentes classificadas como críticas (afetam a qualidade da água). */
-  const criticalCount = visiblePending.filter(
+  const todayPending = visiblePending.filter((r) => isToday(r.nextDate));
+  const totalVisible = visiblePending.length + visibleCompleted.length;
+  const donePct = totalVisible > 0 ? Math.round((visibleCompleted.length / totalVisible) * 100) : 0;
+  // Rotinas críticas atrasadas (nomes) para listar no painel.
+  const overdueCritical = visiblePending.filter(
     (r) => isCriticalRoutine(r.type) && isOverdue(r.nextDate)
-  ).length;
+  );
+  const summaryStatus =
+    overdueCritical.length > 0
+      ? 'Atenção à qualidade da água'
+      : todayPending.length > 0
+        ? 'Você tem tarefas para hoje'
+        : visiblePending.length > 0
+          ? 'Algumas tarefas pendentes'
+          : 'Tudo em dia';
+  const summaryTone = overdueCritical.length > 0 ? colors.danger : colors.primary;
 
   const due = (nextDate: string, critical: boolean): { text: string; color: string } => {
     const today = new Date();
@@ -369,8 +381,10 @@ export default function RotinasScreen() {
                 onPress={() => onCheck(routine)}
                 style={[
                   styles.bigCheck,
-                  { borderColor: checked ? colors.primary : colors.borderStrong },
-                  checked && { backgroundColor: colors.primary },
+                  {
+                    borderColor: checked ? colors.primary : colors.borderStrong,
+                    backgroundColor: checked ? colors.primary : colors.surfaceSecondary,
+                  },
                 ]}
               >
                 {checked && <Check size={22} color="#FFFFFF" />}
@@ -451,48 +465,38 @@ export default function RotinasScreen() {
           scrollEventThrottle={32}
         >
           <Card style={styles.summary}>
-            <View style={styles.summaryItem}>
-              <Text variant="h3" color={colors.primary}>
-                {pending.length}
-              </Text>
-              <Text variant="caption" color={colors.textMuted}>
-                Pendentes
-              </Text>
+            <View style={styles.summaryHead}>
+              <View style={[styles.summaryIconWrap, { backgroundColor: colors.primarySubtle }]}>
+                <Checklist size={26} color={summaryTone} />
+              </View>
+              <View style={styles.summaryTitleWrap}>
+                <Text variant="body" color={summaryTone} style={styles.summaryTitle}>
+                  {summaryStatus}
+                </Text>
+                <Text variant="caption" color={colors.textMuted}>
+                  {donePct}% concluído · {visiblePending.length} pendente
+                  {visiblePending.length !== 1 ? 's' : ''}
+                </Text>
+              </View>
             </View>
-            <View style={[styles.summaryDivider, { backgroundColor: colors.borderSubtle }]} />
-            <View style={styles.summaryItem}>
-              <Text variant="h3" color={colors.primary}>
-                {todayCount}
-              </Text>
-              <Text variant="caption" color={colors.textMuted}>
-                Para hoje
-              </Text>
-            </View>
-            <View style={[styles.summaryDivider, { backgroundColor: colors.borderSubtle }]} />
-            <View style={styles.summaryItem}>
-              <Text variant="h3" color={colors.primary}>
-                {completed.length}
-              </Text>
-              <Text variant="caption" color={colors.textMuted}>
-                Concluídas
-              </Text>
-            </View>
+            <ProgressBar
+              value={totalVisible ? visibleCompleted.length / totalVisible : 0}
+              height={6}
+            />
+            {overdueCritical.length > 0 ? (
+              <View style={styles.summaryCritical}>
+                <Flask size={15} color={colors.danger} />
+                <Text
+                  variant="caption"
+                  color={colors.dangerText}
+                  style={styles.summaryCriticalText}
+                >
+                  {overdueCritical.map((r) => routineLabel(r)).join(', ')} atrasada
+                  {overdueCritical.length > 1 ? 's' : ''}
+                </Text>
+              </View>
+            ) : null}
           </Card>
-
-          {criticalCount > 0 && (
-            <View
-              style={[
-                styles.criticalAlert,
-                { backgroundColor: colors.dangerBg, borderColor: colors.danger },
-              ]}
-            >
-              <Flask size={16} color={colors.danger} />
-              <Text variant="caption" color={colors.dangerText} style={styles.criticalAlertText}>
-                {criticalCount} rotina{criticalCount > 1 ? 's' : ''} de qualidade da água
-                {criticalCount > 1 ? ' estão' : ' está'} atrasada{criticalCount > 1 ? 's' : ''}
-              </Text>
-            </View>
-          )}
 
           <ScrollView
             horizontal
@@ -645,17 +649,37 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   summary: {
+    padding: 14,
+    gap: 10,
+  },
+  summaryHead: {
     flexDirection: 'row',
-    padding: 0,
-  },
-  summaryItem: {
-    flex: 1,
     alignItems: 'center',
-    gap: 2,
-    paddingVertical: 14,
+    gap: 10,
   },
-  summaryDivider: {
-    width: 1,
+  summaryIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  summaryTitleWrap: {
+    flex: 1,
+    gap: 1,
+  },
+  summaryTitle: {
+    fontWeight: '600',
+  },
+  summaryCritical: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 2,
+  },
+  summaryCriticalText: {
+    flex: 1,
+    fontWeight: '600',
   },
   filters: {
     marginTop: 16,
@@ -698,20 +722,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 2,
-  },
-  criticalAlert: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginTop: 14,
-  },
-  criticalAlertText: {
-    flex: 1,
-    fontWeight: '600',
   },
   categoryTrailing: {
     flexDirection: 'row',
