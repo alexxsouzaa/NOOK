@@ -4,6 +4,7 @@ import { Screen } from '../src/components/ui/Screen';
 import { TopBar } from '../src/components/ui/TopBar';
 import { Text } from '../src/components/ui/Text';
 import { Badge } from '../src/components/ui/Badge';
+import { Chip } from '../src/components/ui/Chip';
 import { Skeleton } from '../src/components/ui/Skeleton';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { useTheme } from '../src/theme/ThemeContext';
@@ -159,25 +160,7 @@ export default function NotificacoesScreen() {
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filters}>
         {filters.map((f) => (
-          <TouchableOpacity
-            key={f}
-            accessibilityRole="button"
-            accessibilityLabel={`Filtrar por ${f}`}
-            accessibilityState={{ selected: filter === f }}
-            style={[
-              styles.chip,
-              { borderColor: colors.border, backgroundColor: colors.surface },
-              filter === f && {
-                backgroundColor: colors.primaryDark,
-                borderColor: colors.primaryDark,
-              },
-            ]}
-            onPress={() => setFilter(f)}
-          >
-            <Text variant="caption" color={filter === f ? '#FFFFFF' : colors.textSecondary}>
-              {f}
-            </Text>
-          </TouchableOpacity>
+          <Chip key={f} label={f} selected={filter === f} onPress={() => setFilter(f)} />
         ))}
       </ScrollView>
 
@@ -256,15 +239,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     flexGrow: 0,
-  },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 9999,
-    borderWidth: 1,
-    marginRight: 8,
-    minHeight: 48,
-    justifyContent: 'center',
   },
   list: {
     paddingHorizontal: 16,
