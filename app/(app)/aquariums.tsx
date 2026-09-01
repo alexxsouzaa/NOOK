@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   paramLabel: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '500',
   },
   paramValueRow: {
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   paramUnit: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '500',
   },
   footer: {
