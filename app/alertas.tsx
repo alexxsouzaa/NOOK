@@ -6,6 +6,7 @@ import { TopBar } from '../src/components/ui/TopBar';
 import { Text } from '../src/components/ui/Text';
 import { Badge } from '../src/components/ui/Badge';
 import { Button } from '../src/components/ui/Button';
+import { SectionHeader } from '../src/components/ui/SectionHeader';
 import { Skeleton } from '../src/components/ui/Skeleton';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { useTheme } from '../src/theme/ThemeContext';
@@ -209,9 +210,13 @@ export default function AlertasScreen() {
           contentContainerStyle={styles.content}
         >
           <View style={styles.section}>
-            <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
-              Ativos ({active.length})
-            </Text>
+            <SectionHeader
+              title="Ativos"
+              variant="bodySmall"
+              trailing={
+                <Badge variant={active.length > 0 ? 'danger' : 'neutral'}>{active.length}</Badge>
+              }
+            />
             {active.length === 0 ? (
               <View style={styles.inlineEmpty}>
                 <Text variant="bodySmall" color={colors.textMuted}>
@@ -225,9 +230,11 @@ export default function AlertasScreen() {
 
           {resolved.length > 0 && (
             <View style={styles.section}>
-              <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
-                Reconhecidos ({resolved.length})
-              </Text>
+              <SectionHeader
+                title="Reconhecidos"
+                variant="bodySmall"
+                trailing={<Badge variant="neutral">{resolved.length}</Badge>}
+              />
               {resolved.map(renderAlert)}
             </View>
           )}
@@ -244,12 +251,6 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: 24,
-  },
-  sectionLabel: {
-    fontWeight: '600',
-    textTransform: 'none',
-    letterSpacing: 0,
-    marginBottom: 8,
   },
   card: {
     borderRadius: 12,
