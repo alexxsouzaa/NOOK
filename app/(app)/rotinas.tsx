@@ -25,12 +25,14 @@ import { Card } from '../../src/components/ui/Card';
 import { ProgressBar } from '../../src/components/ui/ProgressBar';
 import { TrendChart } from '../../src/components/ui/TrendChart';
 import { BottomSheet } from '../../src/components/ui/motion/BottomSheet';
+import { RoutineForm } from '../../src/components/routine/RoutineForm';
 import { useTheme } from '../../src/theme/ThemeContext';
 import {
   useRotinas,
   useUpdateRoutineStatus,
   useDeleteRotina,
   useBulkCreateRotinas,
+  useCreateRotina,
 } from '../../src/hooks/useRotinas';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
@@ -179,10 +181,12 @@ export default function RotinasScreen() {
   const updateStatus = useUpdateRoutineStatus();
   const remove = useDeleteRotina();
   const bulkCreate = useBulkCreateRotinas();
+  const createRoutine = useCreateRotina();
   const { data: executions = [] } = useRoutineExecutions();
   const createExecution = useCreateRoutineExecution();
   const [filter, setFilter] = useState<FrequencyFilter>('todas');
   const { scrolled, onScroll } = useTopBarScroll();
+  const [createOpen, setCreateOpen] = useState(false);
   const [valueModal, setValueModal] = useState<Routine | null>(null);
   const [valueInput, setValueInput] = useState('');
   const { width: windowWidth } = useWindowDimensions();
@@ -536,7 +540,7 @@ export default function RotinasScreen() {
                   />
                   <Button
                     title="Criar rotina personalizada"
-                    onPress={() => router.push('/criar-rotina')}
+                    onPress={() => setCreateOpen(true)}
                     variant="outline"
                     style={{ width: '100%' }}
                   />
@@ -582,7 +586,7 @@ export default function RotinasScreen() {
           )}
         </ScrollView>
 
-        <Fab onPress={() => router.push('/criar-rotina')} accessibilityLabel="Nova rotina" />
+        <Fab onPress={() => setCreateOpen(true)} accessibilityLabel="Nova rotina" />
 
         {/* Modal de registro de valor de teste de rotina */}
         <BottomSheet
@@ -636,6 +640,26 @@ export default function RotinasScreen() {
               />
             </View>
           )}
+        </BottomSheet>
+
+        {/* Modal de criação de nova rotina */}
+        <BottomSheet
+          visible={createOpen}
+          onClose={() => setCreateOpen(false)}
+          title="Nova rotina"
+          maxHeight="90%"
+        >
+          <View style={styles.createSheet}>
+            <RoutineForm
+              initial={null}
+              submitLabel="Salvar rotina"
+              submitIcon={<Check size={18} color="#FFFFFF" />}
+              loading={createRoutine.isPending}
+              onSubmit={(data) =>
+                createRoutine.mutate(data, { onSuccess: () => setCreateOpen(false) })
+              }
+            />
+          </View>
         </BottomSheet>
       </Screen>
     </BlurredScreen>
@@ -731,6 +755,9 @@ const styles = StyleSheet.create({
   sheet: {
     padding: 20,
     gap: 12,
+  },
+  createSheet: {
+    flexGrow: 1,
   },
   valueRow: {
     flexDirection: 'row',
