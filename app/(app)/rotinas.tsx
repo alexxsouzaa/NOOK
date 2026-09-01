@@ -302,6 +302,8 @@ export default function RotinasScreen() {
         title={routineLabel(routine)}
         icon={<CatIcon size={18} color={colors.primary} />}
         iconBg={colors.primarySubtle}
+        onPress={() => router.push(`/rotina?id=${routine.id}`)}
+        accessibilityLabel={`Abrir detalhes de ${routineLabel(routine)}`}
         subtitle={
           <View style={styles.rowMeta}>
             <Text variant="caption" color={colors.textSecondary}>

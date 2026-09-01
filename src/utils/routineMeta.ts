@@ -10,6 +10,10 @@ import {
   IconComponent,
 } from 'reicon-react-native';
 
+/** Chaves de parâmetro medíveis (batch com `Measurement`). */
+export type ParamKey =
+  'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
+
 /** Categorias funcionais de rotina (agrupamento da tela). */
 export type RoutineCategory = 'feeding' | 'water' | 'fertilize' | 'clean' | 'flora' | 'other';
 
@@ -167,7 +171,7 @@ export function nextExecutionDate(
 }
 
 /** Chave de parâmetro a que um teste de rotina corresponde (para avaliação de faixa). */
-const TEST_PARAM_KEY: Record<string, string> = {
+const TEST_PARAM_KEY: Record<string, ParamKey> = {
   test_ph: 'ph',
   test_ammonia: 'ammonia',
   test_nitrite: 'nitrite',
@@ -190,7 +194,7 @@ export function isNumericTest(type: RoutineType): boolean {
 }
 
 /** Chave de parâmetro para testes numéricos de rotina (para avaliar contra as faixas). */
-export function testParamKey(type: RoutineType): string | undefined {
+export function testParamKey(type: RoutineType): ParamKey | undefined {
   return TEST_PARAM_KEY[type];
 }
 
