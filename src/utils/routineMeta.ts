@@ -1,5 +1,5 @@
 import { SelectOption } from '../components/ui/Select';
-import { RoutineType, RoutineFrequency } from '../types/rotina';
+import { RoutineType, RoutineFrequency, RoutineInput } from '../types/rotina';
 import {
   Drops,
   Settings2,
@@ -198,3 +198,73 @@ export function testParamKey(type: RoutineType): string | undefined {
 export function routineValueUnit(type: RoutineType): string {
   return TEST_UNIT[type] ?? '';
 }
+
+/** Converte uma sugestão de rotina padrão em RoutineInput para um aquário. */
+export function suggestionToRoutineInput(
+  suggestion: DefaultRoutineSuggestion,
+  aquariumId: string
+): RoutineInput {
+  const start = new Date();
+  const input: RoutineInput = {
+    aquariumId,
+    type: suggestion.type,
+    frequency: suggestion.frequency,
+    startDate: toISODate(start),
+    nextDate: nextExecutionDate(toISODate(start), suggestion.frequency, suggestion.frequencyDays),
+    status: 'pendente',
+  };
+  if (suggestion.frequencyDays) input.frequencyDays = suggestion.frequencyDays;
+  return input;
+}
+
+/** Rotina sugerida como padrão ao criar um aquário novo (diretriz #5). */
+export interface DefaultRoutineSuggestion {
+  /** chave de identificação. */
+  key: string;
+  type: RoutineType;
+  frequency: RoutineFrequency;
+  frequencyDays?: number;
+  /** rótulo exibido na sugestão. */
+  label: string;
+  /** descrição curta (pode exibir frequência). */
+  description?: string;
+}
+
+/** Set de rotinas padrão sugeridas ao cadastrar um aquário (selecionáveis). */
+export const DEFAULT_ROUTINE_SUGGESTIONS: DefaultRoutineSuggestion[] = [
+  {
+    key: 'feeding',
+    type: 'feeding',
+    frequency: 'daily',
+    label: 'Alimentação diária',
+    description: 'Diária',
+  },
+  {
+    key: 'water_change',
+    type: 'water_change',
+    frequency: 'weekly',
+    label: 'Troca parcial de água',
+    description: 'A cada 7 dias',
+  },
+  {
+    key: 'test_params',
+    type: 'test_nitrate',
+    frequency: 'weekly',
+    label: 'Teste de parâmetros (NPK)',
+    description: 'A cada 7 dias — nitrato e demais parâmetros',
+  },
+  {
+    key: 'glass_clean',
+    type: 'glass_clean',
+    frequency: 'weekly',
+    label: 'Limpeza do vidro',
+    description: 'A cada 7 dias',
+  },
+  {
+    key: 'filter_clean',
+    type: 'filter_clean',
+    frequency: 'monthly',
+    label: 'Limpeza do filtro',
+    description: 'Mensal',
+  },
+];

@@ -33,6 +33,22 @@ export function useCreateRotina() {
   });
 }
 
+/** Cria várias rotinas de uma vez (batch, ex.: rotinas padrão de um novo aquário). */
+export function useBulkCreateRotinas() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const create = useCreateRotina();
+
+  return useMutation({
+    mutationFn: async (dataList: RoutineInput[]) => {
+      for (const data of dataList) {
+        await create.mutateAsync(data);
+      }
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['rotinas', user?.uid] }),
+  });
+}
+
 export function useUpdateRotina() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
