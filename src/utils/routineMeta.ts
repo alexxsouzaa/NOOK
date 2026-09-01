@@ -129,6 +129,13 @@ export const ROUTINE_GROUPED_OPTIONS: {
   options: ROUTINE_TYPE_OPTIONS.filter((o) => routineCategory(o.value as RoutineType) === category),
 })).filter((g) => g.options.length > 0);
 
+/** Tipos de rotina agrupados com rótulo de categoria (para o Select com optgroups). */
+export const ROUTINE_TYPE_GROUPS: { label: string; options: SelectOption[] }[] =
+  ROUTINE_GROUPED_OPTIONS.map((g) => ({
+    label: CATEGORY_LABELS[g.category],
+    options: g.options,
+  }));
+
 export const ROUTINE_FREQUENCY_OPTIONS: SelectOption[] = [
   { label: 'Diário', value: 'daily' },
   { label: 'A cada 7 dias', value: 'weekly' },

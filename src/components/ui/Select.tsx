@@ -3,26 +3,32 @@ import {
   View,
   Text,
   Pressable,
-  Modal,
   ScrollView,
   TouchableOpacity,
   ViewStyle,
   StyleSheet,
-  useWindowDimensions,
 } from 'react-native';
 import { ChevronDown, Check } from 'reicon-react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme';
+import { BottomSheet } from './motion/BottomSheet';
 
 export interface SelectOption {
   label: string;
   value: string;
 }
 
+export interface SelectGroup {
+  label: string;
+  options: SelectOption[];
+}
+
 interface SelectProps {
   label?: string;
   value?: string;
   options: SelectOption[];
+  /** Grupos opcionais (optgroups). Quando presente, renderiza cabeçalhos de grupo no menu. */
+  groups?: SelectGroup[];
   onChange: (value: string) => void;
   placeholder?: string;
   error?: string;
@@ -34,6 +40,7 @@ export function Select({
   label,
   value,
   options,
+  groups,
   onChange,
   placeholder = 'Selecione...',
   error,
@@ -41,7 +48,6 @@ export function Select({
   containerStyle,
 }: SelectProps) {
   const { colors, isDark } = useTheme();
-  const { height } = useWindowDimensions();
   const [open, setOpen] = useState(false);
 
   const selected = options.find((o) => o.value === value);
@@ -83,24 +89,46 @@ export function Select({
 
       {error && <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>}
 
-      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)} />
-        <View
-          style={[
-            styles.sheet,
-            {
-              backgroundColor: colors.surface,
-              borderTopColor: colors.border,
-              maxHeight: height * 0.6,
-            },
-          ]}
-        >
-          <View style={[styles.handle, { backgroundColor: colors.borderStrong }]} />
-          <Text style={[styles.sheetTitle, { color: colors.textPrimary }]}>
-            {label || 'Selecione'}
-          </Text>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            {options.map((o) => {
+      <BottomSheet
+        visible={open}
+        onClose={() => setOpen(false)}
+        title={label || 'Selecione'}
+        maxHeight="60%"
+      >
+        <ScrollView contentContainerStyle={styles.sheetBody} showsVerticalScrollIndicator={false}>
+          {(groups ?? []).map((group) => (
+            <View key={group.label}>
+              <Text style={[styles.groupLabel, { color: colors.textMuted }]}>{group.label}</Text>
+              {group.options.map((o) => {
+                const active = o.value === value;
+                return (
+                  <TouchableOpacity
+                    key={o.value}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    accessibilityLabel={o.label}
+                    onPress={() => {
+                      onChange(o.value);
+                      setOpen(false);
+                    }}
+                    style={[styles.option, { borderBottomColor: colors.borderSubtle }]}
+                  >
+                    <Text
+                      style={[
+                        styles.optionLabel,
+                        { color: active ? colors.primary : colors.textPrimary },
+                      ]}
+                    >
+                      {o.label}
+                    </Text>
+                    {active && <Check size={16} color={colors.primary} />}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          ))}
+          {!groups &&
+            options.map((o) => {
               const active = o.value === value;
               return (
                 <TouchableOpacity
@@ -126,9 +154,8 @@ export function Select({
                 </TouchableOpacity>
               );
             })}
-          </ScrollView>
-        </View>
-      </Modal>
+        </ScrollView>
+      </BottomSheet>
     </View>
   );
 }
@@ -157,30 +184,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: spacing[1],
   },
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(15,23,42,0.4)',
-  },
-  sheet: {
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    borderTopWidth: 1,
-    paddingTop: 8,
-    paddingBottom: 20,
+  sheetBody: {
     paddingHorizontal: 16,
   },
-  handle: {
-    alignSelf: 'center',
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    marginBottom: 12,
-    opacity: 0.6,
-  },
-  sheetTitle: {
-    fontSize: 16,
+  groupLabel: {
+    fontSize: 12,
     fontWeight: '600',
-    marginBottom: 8,
+    marginTop: 8,
+    marginBottom: 2,
   },
   option: {
     flexDirection: 'row',

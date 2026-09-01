@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet } from 'react-native';
 import { Drops } from 'reicon-react-native';
 import { Input } from '../ui/Input';
+import { Select } from '../ui/Select';
 import { Button } from '../ui/Button';
 import { Text } from '../ui/Text';
 import { EmptyState } from '../ui/EmptyState';
@@ -9,10 +10,9 @@ import { useTheme } from '../../theme/ThemeContext';
 import { useSelectedAquarium } from '../../hooks/useSelectedAquarium';
 import { Routine, RoutineInput, RoutineType, RoutineFrequency } from '../../types/rotina';
 import {
-  ROUTINE_GROUPED_OPTIONS,
+  ROUTINE_TYPE_OPTIONS,
   ROUTINE_FREQUENCY_OPTIONS,
-  CATEGORY_LABELS,
-  CATEGORY_ICONS,
+  ROUTINE_TYPE_GROUPS,
   frequencyLabel,
   nextExecutionDate,
   toISODate,
@@ -111,51 +111,15 @@ export function RoutineForm({
         </View>
       ) : null}
 
-      <View style={styles.groupLabel}>
-        <Text variant="bodySmall" color={colors.textSecondary}>
-          Tipo de rotina
-        </Text>
-      </View>
-      {ROUTINE_GROUPED_OPTIONS.map((group) => {
-        const CatIcon = CATEGORY_ICONS[group.category];
-        return (
-          <View key={group.category} style={styles.typeGroup}>
-            <View style={styles.typeGroupHeader}>
-              <CatIcon size={14} color={colors.textMuted} />
-              <Text variant="caption" color={colors.textMuted}>
-                {CATEGORY_LABELS[group.category]}
-              </Text>
-            </View>
-            <View style={styles.typeChips}>
-              {group.options.map((o) => {
-                const active = type === o.value;
-                return (
-                  <TouchableOpacity
-                    key={o.value}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: active }}
-                    onPress={() => setType(o.value as RoutineType)}
-                    style={[
-                      styles.typeChip,
-                      {
-                        backgroundColor: active ? colors.primary : colors.surfaceSecondary,
-                        borderColor: active ? colors.primary : colors.border,
-                      },
-                    ]}
-                  >
-                    <Text
-                      variant="caption"
-                      style={{ color: active ? '#FFFFFF' : colors.textPrimary }}
-                    >
-                      {o.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-        );
-      })}
+      <Select
+        label="Tipo de rotina"
+        value={type}
+        options={ROUTINE_TYPE_OPTIONS}
+        groups={ROUTINE_TYPE_GROUPS}
+        onChange={(v) => setType(v as RoutineType)}
+        placeholder="Selecione o tipo"
+        error={errors.type}
+      />
 
       {type === 'custom' ? (
         <>
@@ -173,35 +137,14 @@ export function RoutineForm({
         </>
       ) : null}
 
-      <View style={styles.groupLabel}>
-        <Text variant="bodySmall" color={colors.textSecondary}>
-          Frequência
-        </Text>
-      </View>
-      <View style={styles.typeChips}>
-        {ROUTINE_FREQUENCY_OPTIONS.map((o) => {
-          const active = frequency === o.value;
-          return (
-            <TouchableOpacity
-              key={o.value}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: active }}
-              onPress={() => setFrequency(o.value as RoutineFrequency)}
-              style={[
-                styles.typeChip,
-                {
-                  backgroundColor: active ? colors.primary : colors.surfaceSecondary,
-                  borderColor: active ? colors.primary : colors.border,
-                },
-              ]}
-            >
-              <Text variant="caption" style={{ color: active ? '#FFFFFF' : colors.textPrimary }}>
-                {o.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      <Select
+        label="Frequência"
+        value={frequency}
+        options={ROUTINE_FREQUENCY_OPTIONS}
+        onChange={(v) => setFrequency(v as RoutineFrequency)}
+        placeholder="Selecione a frequência"
+        error={errors.frequency}
+      />
 
       {frequency === 'custom' ? (
         <>
@@ -324,28 +267,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 12,
     marginTop: 12,
-  },
-  groupLabel: {
-    marginTop: 8,
-  },
-  typeGroup: {
-    gap: 6,
-    marginBottom: 6,
-  },
-  typeGroupHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  typeChips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  typeChip: {
-    borderRadius: 9999,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
   },
 });
