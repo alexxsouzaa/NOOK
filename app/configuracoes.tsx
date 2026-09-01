@@ -7,6 +7,7 @@ import { Text } from '../src/components/ui/Text';
 import { Toggle } from '../src/components/ui/Toggle';
 import { List, ListRow } from '../src/components/ui/List';
 import { useTheme } from '../src/theme/ThemeContext';
+import { radius } from '../src/theme';
 import { useSettings } from '../src/hooks/useSettings';
 import { useTopBarScroll } from '../src/hooks/useTopBarScroll';
 import {
@@ -218,7 +219,7 @@ const styles = StyleSheet.create({
   segmentBtn: {
     paddingVertical: 6,
     paddingHorizontal: 14,
-    borderRadius: 6,
+    borderRadius: radius.xs,
     alignItems: 'center',
     minWidth: 44,
   },

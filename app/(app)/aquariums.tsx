@@ -18,6 +18,7 @@ import { Button } from '~/components/ui/Button';
 import { Badge } from '~/components/ui/Badge';
 import { Skeleton } from '~/components/ui/Skeleton';
 import { useTheme } from '~/theme/ThemeContext';
+import { radius } from '~/theme';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useMeasurements } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
@@ -282,7 +283,7 @@ const styles = StyleSheet.create({
   headerAction: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: radius.full,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

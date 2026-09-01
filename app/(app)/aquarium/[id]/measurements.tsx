@@ -19,6 +19,7 @@ import { ProgressBar } from '~/components/ui/ProgressBar';
 import { TopBar } from '~/components/ui/TopBar';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { useTheme } from '~/theme/ThemeContext';
+import { radius } from '~/theme';
 import { useAquarium } from '~/hooks/useAquariums';
 import { useCreateMeasurement } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
@@ -464,7 +465,7 @@ const styles = StyleSheet.create({
   stepBtn: {
     width: 38,
     height: 38,
-    borderRadius: 10,
+    borderRadius: radius.field,
     alignItems: 'center',
     justifyContent: 'center',
   },

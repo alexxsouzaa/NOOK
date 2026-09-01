@@ -15,6 +15,7 @@ import { BlurredScreen } from '../../src/components/navigation/blurTarget';
 import { Text } from '../../src/components/ui/Text';
 import { Skeleton } from '../../src/components/ui/Skeleton';
 import { useTheme } from '../../src/theme/ThemeContext';
+import { radius } from '../../src/theme';
 import {
   User,
   Settings,
@@ -435,7 +436,7 @@ const styles = StyleSheet.create({
     bottom: -2,
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: radius.full,
     borderWidth: 2,
     borderColor: '#FFFFFF',
     alignItems: 'center',

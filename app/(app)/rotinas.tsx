@@ -27,6 +27,7 @@ import { TrendChart } from '../../src/components/ui/TrendChart';
 import { BottomSheet } from '../../src/components/ui/motion/BottomSheet';
 import { RoutineForm } from '../../src/components/routine/RoutineForm';
 import { useTheme } from '../../src/theme/ThemeContext';
+import { radius } from '../../src/theme';
 import {
   useRotinas,
   useUpdateRoutineStatus,
@@ -733,7 +734,7 @@ const styles = StyleSheet.create({
   smallAction: {
     width: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: radius.full,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -741,7 +742,7 @@ const styles = StyleSheet.create({
   bigCheck: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: radius.full,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',

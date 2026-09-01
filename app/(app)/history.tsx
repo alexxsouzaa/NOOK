@@ -727,7 +727,7 @@ const styles = StyleSheet.create({
   headerAction: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: radius.full,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

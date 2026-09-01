@@ -10,6 +10,7 @@ import { Alert } from '~/components/ui/Alert';
 import { Skeleton } from '~/components/ui/Skeleton';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { useTheme } from '~/theme/ThemeContext';
+import { radius } from '~/theme';
 import { defaultParameterLimits } from '~/types/measurement';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useSelectedAquarium } from '~/hooks/useSelectedAquarium';
@@ -441,7 +442,7 @@ const styles = StyleSheet.create({
   icon: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: radius.field,
     alignItems: 'center',
     justifyContent: 'center',
   },

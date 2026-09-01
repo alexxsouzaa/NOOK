@@ -21,6 +21,7 @@ import { EmptyState } from '../../src/components/ui/EmptyState';
 import { ErrorState } from '../../src/components/ui/ErrorState';
 import { BottomSheet } from '../../src/components/ui/motion/BottomSheet';
 import { useTheme } from '../../src/theme/ThemeContext';
+import { radius } from '../../src/theme';
 import { useAuth } from '../../src/hooks/useAuth';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
@@ -740,7 +741,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -758,7 +759,7 @@ const styles = StyleSheet.create({
   notifBtn: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: radius.full,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
