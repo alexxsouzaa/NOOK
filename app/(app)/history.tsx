@@ -5,10 +5,8 @@ import {
   TouchableOpacity,
   TextInput,
   StyleSheet,
-  Modal,
   useWindowDimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
@@ -25,6 +23,7 @@ import { Fab } from '../../src/components/ui/Fab';
 import { WaterQualityCard } from '../../src/components/ui/WaterQualityCard';
 import { List, ListRow } from '../../src/components/ui/List';
 import { SectionHeader } from '../../src/components/ui/SectionHeader';
+import { BottomSheet } from '../../src/components/ui/motion/BottomSheet';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { radius } from '../../src/theme';
 import { useAquariums } from '../../src/hooks/useAquariums';
@@ -649,73 +648,55 @@ export default function HistoryScreen() {
       </Screen>
 
       {/* Modal de seleção de parâmetro da tendência */}
-      <Modal
+      <BottomSheet
         visible={paramModalOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setParamModalOpen(false)}
+        onClose={() => setParamModalOpen(false)}
+        title="Parâmetro da tendência"
+        maxHeight="70%"
       >
-        <SafeAreaView style={{ flex: 1 }}>
-          <TouchableOpacity
-            style={[styles.sheetOverlay, { backgroundColor: colors.overlay }]}
-            activeOpacity={1}
-            onPress={() => setParamModalOpen(false)}
-            accessibilityLabel="Fechar"
-          />
-          <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
-            <View style={[styles.sheetHandle, { backgroundColor: colors.borderStrong }]} />
-            <Text variant="h3" color={colors.textPrimary} style={styles.sheetTitle}>
-              Parâmetro da tendência
+        <ScrollView contentContainerStyle={styles.sheetBody}>
+          {selectableParams.length === 0 ? (
+            <Text variant="bodySmall" color={colors.textMuted}>
+              Registre medições para escolher um parâmetro.
             </Text>
-            <ScrollView contentContainerStyle={styles.sheetBody}>
-              {selectableParams.length === 0 ? (
-                <Text variant="bodySmall" color={colors.textMuted}>
-                  Registre medições para escolher um parâmetro.
-                </Text>
-              ) : (
-                selectableParams.map((key) => {
-                  const active = key === trendParam;
-                  return (
-                    <TouchableOpacity
-                      key={key}
-                      accessibilityRole="button"
-                      accessibilityLabel={trendLabel(key)}
-                      accessibilityState={{ selected: active }}
-                      onPress={() => {
-                        setTrendParam(key);
-                        setParamModalOpen(false);
-                      }}
-                      style={[
-                        styles.paramItem,
-                        {
-                          backgroundColor: colors.surface,
-                          borderColor: active ? colors.primary : colors.border,
-                        },
-                      ]}
-                    >
-                      <View style={styles.paramItemInfo}>
-                        <Text
-                          variant="body"
-                          color={colors.textPrimary}
-                          style={styles.paramItemName}
-                        >
-                          {trendLabel(key)}
-                        </Text>
-                        {key !== 'health' ? (
-                          <Text variant="caption" color={colors.textMuted}>
-                            {trendUnit(key)}
-                          </Text>
-                        ) : null}
-                      </View>
-                      {active && <Check size={20} color={colors.primary} />}
-                    </TouchableOpacity>
-                  );
-                })
-              )}
-            </ScrollView>
-          </View>
-        </SafeAreaView>
-      </Modal>
+          ) : (
+            selectableParams.map((key) => {
+              const active = key === trendParam;
+              return (
+                <TouchableOpacity
+                  key={key}
+                  accessibilityRole="button"
+                  accessibilityLabel={trendLabel(key)}
+                  accessibilityState={{ selected: active }}
+                  onPress={() => {
+                    setTrendParam(key);
+                    setParamModalOpen(false);
+                  }}
+                  style={[
+                    styles.paramItem,
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: active ? colors.primary : colors.border,
+                    },
+                  ]}
+                >
+                  <View style={styles.paramItemInfo}>
+                    <Text variant="body" color={colors.textPrimary} style={styles.paramItemName}>
+                      {trendLabel(key)}
+                    </Text>
+                    {key !== 'health' ? (
+                      <Text variant="caption" color={colors.textMuted}>
+                        {trendUnit(key)}
+                      </Text>
+                    ) : null}
+                  </View>
+                  {active && <Check size={20} color={colors.primary} />}
+                </TouchableOpacity>
+              );
+            })
+          )}
+        </ScrollView>
+      </BottomSheet>
     </BlurredScreen>
   );
 }
@@ -804,27 +785,6 @@ const styles = StyleSheet.create({
   chartTruncated: {
     marginTop: 10,
     textAlign: 'center',
-  },
-  sheetOverlay: {
-    flex: 1,
-  },
-  sheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingBottom: 24,
-    maxHeight: '70%',
-  },
-  sheetHandle: {
-    width: 32,
-    height: 4,
-    borderRadius: 2,
-    alignSelf: 'center',
-    marginTop: 10,
-    marginBottom: 6,
-  },
-  sheetTitle: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
   },
   sheetBody: {
     padding: 20,

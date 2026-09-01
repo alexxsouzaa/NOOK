@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Pressable, ViewStyle } from 'react-native';
+import { View, Pressable, Animated, ViewStyle, StyleSheet } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { Text } from './Text';
+import { useSlidingPill } from './motion/useSlidingPill';
 
 interface TabsProps {
   tabs: string[];
@@ -12,43 +13,67 @@ interface TabsProps {
 
 export function Tabs({ tabs, activeTab, onTabChange, style }: TabsProps) {
   const { colors } = useTheme();
+  const { onContainerLayout, animatedStyle } = useSlidingPill({
+    itemCount: tabs.length,
+    activeIndex: activeTab,
+    padding: 4,
+    gap: 0,
+  });
 
   return (
     <View
-      style={[
-        {
-          flexDirection: 'row',
-          backgroundColor: colors.surfaceSecondary,
-          borderRadius: 8,
-          padding: 4,
-        },
-        style,
-      ]}
+      onLayout={onContainerLayout}
+      style={[styles.container, { backgroundColor: colors.surfaceSecondary }, style]}
     >
-      {tabs.map((tab, index) => (
-        <Pressable
-          key={tab}
-          onPress={() => onTabChange(index)}
-          style={{
-            flex: 1,
-            paddingVertical: 8,
-            paddingHorizontal: 12,
-            borderRadius: 6,
-            backgroundColor: activeTab === index ? colors.surface : 'transparent',
-            alignItems: 'center',
-          }}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: activeTab === index }}
-        >
-          <Text
-            variant="bodySmall"
-            color={activeTab === index ? colors.textPrimary : colors.textMuted}
-            style={{ fontWeight: activeTab === index ? '600' : '400' }}
+      {animatedStyle ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.pill, { backgroundColor: colors.surface }, animatedStyle]}
+        />
+      ) : null}
+
+      {tabs.map((tab, index) => {
+        const active = activeTab === index;
+        return (
+          <Pressable
+            key={tab}
+            onPress={() => onTabChange(index)}
+            style={styles.item}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
           >
-            {tab}
-          </Text>
-        </Pressable>
-      ))}
+            <Text
+              variant="bodySmall"
+              color={active ? colors.textPrimary : colors.textMuted}
+              style={{ fontWeight: active ? '600' : '400' }}
+            >
+              {tab}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    borderRadius: 8,
+    padding: 4,
+  },
+  pill: {
+    position: 'absolute',
+    top: 4,
+    bottom: 4,
+    left: 4,
+    borderRadius: 6,
+  },
+  item: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    alignItems: 'center',
+  },
+});

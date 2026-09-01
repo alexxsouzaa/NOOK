@@ -17,7 +17,7 @@ export function ProgressBar({ value, height = 8, color, style }: ProgressBarProp
     <View
       style={[
         styles.track,
-        { height, borderRadius: height / 2, backgroundColor: colors.surfaceSecondary },
+        { height, borderRadius: height / 2, backgroundColor: colors.borderStrong },
         style,
       ]}
     >

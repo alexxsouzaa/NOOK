@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { View, StyleSheet, ViewStyle, Animated as RNAnimated, Easing } from 'react-native';
+import { View, StyleSheet, ViewStyle, Animated as RNAnimated } from 'react-native';
 import Svg, {
   Path,
   Line,
@@ -10,6 +10,8 @@ import Svg, {
   Text as SvgText,
 } from 'react-native-svg';
 import { useTheme } from '../../theme/ThemeContext';
+import { motion } from '../../theme';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export interface TrendPoint {
   value: number;
@@ -42,6 +44,7 @@ export function TrendChart({
   style,
 }: TrendChartProps) {
   const { colors, isDark } = useTheme();
+  const reduced = useReducedMotion();
   const drawProgress = useMemo(() => new RNAnimated.Value(0), []);
   const fade = useMemo(() => new RNAnimated.Value(0), []);
 
@@ -50,21 +53,26 @@ export function TrendChart({
   useEffect(() => {
     drawProgress.setValue(0);
     fade.setValue(0);
+    if (reduced) {
+      fade.setValue(1);
+      drawProgress.setValue(1);
+      return;
+    }
     RNAnimated.parallel([
       RNAnimated.timing(drawProgress, {
         toValue: 1,
-        duration: 700,
-        easing: Easing.out(Easing.cubic),
+        duration: motion.duration.slower,
+        easing: motion.easing.standard,
         useNativeDriver: true,
       }),
       RNAnimated.timing(fade, {
         toValue: 1,
-        duration: 500,
-        easing: Easing.inOut(Easing.quad),
+        duration: motion.duration.slow,
+        easing: motion.easing.inOut,
         useNativeDriver: true,
       }),
     ]).start();
-  }, [data, drawProgress, fade]);
+  }, [data, drawProgress, fade, reduced]);
 
   const geometry = useMemo(() => {
     if (!data || data.length < 2) return null;

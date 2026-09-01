@@ -1,15 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  Modal,
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
 import { AquariumPicker } from '../../src/components/aquarium/AquariumPicker';
@@ -21,6 +19,7 @@ import { ScoreRing } from '../../src/components/ui/ScoreRing';
 import { Skeleton } from '../../src/components/ui/Skeleton';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { ErrorState } from '../../src/components/ui/ErrorState';
+import { BottomSheet } from '../../src/components/ui/motion/BottomSheet';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useAuth } from '../../src/hooks/useAuth';
 import { useAquariums } from '../../src/hooks/useAquariums';
@@ -124,6 +123,12 @@ export default function DashboardScreen() {
       : (aquariums?.[0]?.id ?? null);
   const selected = aquariums?.find((a) => a.id === safeSelectedId) ?? aquariums?.[0] ?? null;
   const effectiveLimits = useEffectiveLimits(safeSelectedId ?? '');
+
+  // Mantém o contexto global sempre alinhado com o aquário ativo do Dashboard,
+  // para que as demais telas (ex.: Rotinas) herdem o mesmo contexto.
+  useEffect(() => {
+    if (safeSelectedId && safeSelectedId !== selectedId) setSelectedId(safeSelectedId);
+  }, [safeSelectedId, selectedId, setSelectedId]);
 
   const paramTint = (key: ParamKey) => {
     if (key === 'temperature')
@@ -689,49 +694,35 @@ function FabActionSheet({
   const { colors } = useTheme();
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <SafeAreaView style={{ flex: 1 }}>
-        <TouchableOpacity
-          style={styles.sheetOverlay}
-          activeOpacity={1}
-          onPress={onClose}
-          accessibilityLabel="Fechar"
-        />
-        <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
-          <View style={[styles.sheetHandle, { backgroundColor: colors.borderStrong }]} />
-          <Text variant="h3" color={colors.textPrimary} style={styles.sheetTitle}>
-            Ações rápidas
-          </Text>
-          <View style={styles.sheetBody}>
-            {actions.map((action) => {
-              const Icon = action.icon;
-              return (
-                <TouchableOpacity
-                  key={action.key}
-                  accessibilityRole="button"
-                  accessibilityLabel={action.label}
-                  onPress={action.onPress}
-                  style={[styles.actionItem, { borderColor: colors.border }]}
-                >
-                  <View style={[styles.actionIcon, { backgroundColor: action.tint.bg }]}>
-                    <Icon size={20} color={action.tint.fg} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '600' }}>
-                      {action.label}
-                    </Text>
-                    <Text variant="caption" color={colors.textMuted}>
-                      {action.desc}
-                    </Text>
-                  </View>
-                  <ChevronRight size={16} color={colors.textMuted} />
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
-      </SafeAreaView>
-    </Modal>
+    <BottomSheet visible={visible} onClose={onClose} title="Ações rápidas" maxHeight="70%">
+      <View style={styles.sheetBody}>
+        {actions.map((action) => {
+          const Icon = action.icon;
+          return (
+            <TouchableOpacity
+              key={action.key}
+              accessibilityRole="button"
+              accessibilityLabel={action.label}
+              onPress={action.onPress}
+              style={[styles.actionItem, { borderColor: colors.border }]}
+            >
+              <View style={[styles.actionIcon, { backgroundColor: action.tint.bg }]}>
+                <Icon size={20} color={action.tint.fg} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '600' }}>
+                  {action.label}
+                </Text>
+                <Text variant="caption" color={colors.textMuted}>
+                  {action.desc}
+                </Text>
+              </View>
+              <ChevronRight size={16} color={colors.textMuted} />
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </BottomSheet>
   );
 }
 
@@ -1003,28 +994,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-  },
-  sheetOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(15,23,42,0.5)',
-  },
-  sheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingBottom: 24,
-    maxHeight: '70%',
-  },
-  sheetHandle: {
-    width: 32,
-    height: 4,
-    borderRadius: 2,
-    alignSelf: 'center',
-    marginTop: 10,
-    marginBottom: 6,
-  },
-  sheetTitle: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
   },
   sheetBody: {
     padding: 20,

@@ -6,6 +6,7 @@ import {
   PressableProps,
   StyleProp,
 } from 'react-native';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface PressableScaleProps extends Omit<PressableProps, 'style'> {
   scaleTo?: number;
@@ -20,9 +21,11 @@ export function PressableScale({
   onPressOut,
   ...props
 }: PressableScaleProps) {
+  const reduced = useReducedMotion();
   const scale = useMemo(() => new RNAnimated.Value(1), []);
 
-  const animateTo = (toValue: number) =>
+  const animateTo = (toValue: number) => {
+    if (reduced) return;
     RNAnimated.spring(scale, {
       toValue,
       useNativeDriver: true,
@@ -30,6 +33,7 @@ export function PressableScale({
       stiffness: 260,
       mass: 0.6,
     }).start();
+  };
 
   return (
     <RNAnimated.View style={{ transform: [{ scale }] }}>

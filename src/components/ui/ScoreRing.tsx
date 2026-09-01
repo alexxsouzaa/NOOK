@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo } from 'react';
-import { View, StyleProp, ViewStyle, Animated as RNAnimated, Easing } from 'react-native';
+import { View, StyleProp, ViewStyle, Animated as RNAnimated } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useTheme } from '../../theme/ThemeContext';
+import { motion } from '../../theme';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface ScoreRingProps {
   size?: number;
@@ -28,21 +30,26 @@ export function ScoreRing({
   accessibilityLabel,
 }: ScoreRingProps) {
   const { colors } = useTheme();
+  const reduced = useReducedMotion();
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const progress = useMemo(() => new RNAnimated.Value(0), []);
   const chartColor = color || colors.primary;
-  const bgTrackColor = trackColor || colors.surfaceSecondary;
+  const bgTrackColor = trackColor || colors.borderStrong;
 
   useEffect(() => {
     progress.setValue(0);
+    if (reduced) {
+      progress.setValue(Math.min(Math.max(value, 0), 100));
+      return;
+    }
     RNAnimated.timing(progress, {
       toValue: Math.min(Math.max(value, 0), 100),
-      duration: 800,
-      easing: Easing.out(Easing.cubic),
+      duration: motion.duration.slower,
+      easing: motion.easing.standard,
       useNativeDriver: false,
     }).start();
-  }, [value, progress]);
+  }, [value, progress, reduced]);
 
   const dashOffset = progress.interpolate({
     inputRange: [0, 100],

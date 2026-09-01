@@ -10,13 +10,14 @@ const fontFamily = Platform.select({
 export const typography = {
   fontFamily,
   sizes: {
-    xs: 11,
+    '2xs': 10,
+    xs: 12,
     sm: 13,
     md: 14,
     lg: 16,
     xl: 20,
     '2xl': 24,
-    '3xl': 28,
+    '3xl': 30,
     '4xl': 34,
   },
   weights: {
@@ -27,8 +28,9 @@ export const typography = {
   },
   lineHeights: {
     tight: 1.2,
+    snug: 1.35,
     normal: 1.5,
-    relaxed: 1.55,
+    relaxed: 1.6,
   },
   tokens: {
     display: {
@@ -41,13 +43,13 @@ export const typography = {
       fontSize: 24,
       fontWeight: '700' as const,
       lineHeight: 1.2,
-      letterSpacing: -0.24,
+      letterSpacing: -0.48,
     },
     h2: {
       fontSize: 20,
       fontWeight: '600' as const,
       lineHeight: 1.25,
-      letterSpacing: -0.2,
+      letterSpacing: -0.4,
     },
     h3: {
       fontSize: 16,
@@ -92,7 +94,7 @@ export const typography = {
       lineHeight: 1.4,
     },
     mono: {
-      fontSize: 15,
+      fontSize: 13,
       fontWeight: '500' as const,
       lineHeight: 1.4,
       fontVariant: ['tabular-nums'] as const,

@@ -23,7 +23,7 @@ import type { BadgeVariant } from '~/components/ui/Badge';
 import { StatusBadge } from '~/components/ui/StatusBadge';
 import { List, ListRow } from '~/components/ui/List';
 import { useTheme } from '~/theme/ThemeContext';
-import { radius, spacing } from '~/theme';
+import { radius, spacing, motion } from '~/theme';
 import { useAquarium } from '~/hooks/useAquariums';
 import { useMeasurements } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
@@ -175,15 +175,17 @@ export default function AquariumDetailScreen() {
       topBarHidden.current = true;
       Animated.timing(topBarProgress, {
         toValue: 0,
-        duration: 200,
-        useNativeDriver: false,
+        duration: motion.duration.normal,
+        easing: motion.easing.exit,
+        useNativeDriver: true,
       }).start();
     } else if (goingUp && topBarHidden.current) {
       topBarHidden.current = false;
       Animated.timing(topBarProgress, {
         toValue: 1,
-        duration: 200,
-        useNativeDriver: false,
+        duration: motion.duration.normal,
+        easing: motion.easing.standard,
+        useNativeDriver: true,
       }).start();
     }
   };

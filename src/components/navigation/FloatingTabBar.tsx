@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { useTheme } from '../../theme/ThemeContext';
 import { useBlurTarget } from './blurTarget';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { motion } from '../../theme';
 import { Home, Droplet, Chart, CalendarCheck, User } from 'reicon-react-native';
 
 type TabDef = {
@@ -15,7 +17,7 @@ type TabDef = {
 const TABS: TabDef[] = [
   { name: 'index', label: 'Início', icon: Home },
   { name: 'aquariums', label: 'Aquários', icon: Droplet },
-  { name: 'history', label: 'Histórico', icon: Chart },
+  { name: 'history', label: 'Testes', icon: Chart },
   { name: 'rotinas', label: 'Rotinas', icon: CalendarCheck },
   { name: 'profile', label: 'Perfil', icon: User },
 ];
@@ -38,6 +40,7 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const { target } = useBlurTarget();
+  const reduced = useReducedMotion();
 
   const activeName = state.routes[state.index]?.name;
   const activeTabIndex = TABS.findIndex((t) => t.name === activeName);
@@ -49,15 +52,21 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
 
   useEffect(() => {
     if (activeTabIndex < 0) return;
+    if (reduced) {
+      progress.setValue(activeTabIndex);
+      pop.setValue(1);
+      return;
+    }
     Animated.timing(progress, {
       toValue: activeTabIndex,
-      duration: 260,
-      easing: (t) => t * t * (3 - 2 * t), // smoothstep
+      duration: motion.duration.slow,
+      easing: motion.easing.inOut,
+      // Largura/translateX do indicador não são animáveis pelo native driver.
       useNativeDriver: false,
     }).start();
     pop.setValue(0);
     Animated.spring(pop, { toValue: 1, useNativeDriver: true, friction: 7, tension: 60 }).start();
-  }, [activeTabIndex, progress, pop]);
+  }, [activeTabIndex, progress, pop, reduced]);
 
   if (activeTabIndex < 0) return null;
 

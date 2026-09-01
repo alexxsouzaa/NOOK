@@ -52,6 +52,13 @@
             "image": "./assets/splash-icon.png"
           }
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O AquaMonitor usa as suas fotos para ilustrar o aquário.",
+          "cameraPermission": "O AquaMonitor usa a câmera para fotografar o aquário."
+        }
       ]
     ]
   }

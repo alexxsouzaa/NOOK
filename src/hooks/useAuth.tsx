@@ -5,7 +5,6 @@ import {
   localSignOut,
   localResetPassword,
   localGetCurrentUser,
-  localSeedAdminUser,
   LocalUser,
 } from '../services/local/localAuth';
 
@@ -32,14 +31,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    localSeedAdminUser()
-      .catch(() => {})
-      .finally(() => {
-        localGetCurrentUser().then((u) => {
-          setUser(u);
-          setLoading(false);
-        });
-      });
+    localGetCurrentUser().then((u) => {
+      setUser(u);
+      setLoading(false);
+    });
   }, []);
 
   const signIn = async (email: string, password: string) => {

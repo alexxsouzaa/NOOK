@@ -12,7 +12,9 @@ import { EmptyState } from '~/components/ui/EmptyState';
 import { useTheme } from '~/theme/ThemeContext';
 import { defaultParameterLimits } from '~/types/measurement';
 import { useAquariums } from '~/hooks/useAquariums';
+import { useSelectedAquarium } from '~/hooks/useSelectedAquarium';
 import { useAquariumLimits, useSaveAquariumLimits } from '~/hooks/useParameterLimits';
+import { useTopBarScroll } from '~/hooks/useTopBarScroll';
 import { ParameterLimitsOverrides } from '~/services/repositories/parameterLimitsRepository';
 import {
   Thermometer,
@@ -99,9 +101,11 @@ function LimitsSkeleton() {
 function LimitsFormBody({
   saved,
   saveMutation,
+  onScrollChange,
 }: {
   saved: ParameterLimitsOverrides;
   saveMutation: ReturnType<typeof useSaveAquariumLimits>;
+  onScrollChange?: (scrolled: boolean) => void;
 }) {
   const { colors } = useTheme();
   const [form, setForm] = useState<FormState>(() => initWithSaved(saved));
@@ -181,7 +185,12 @@ function LimitsFormBody({
   };
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      scrollEventThrottle={32}
+      onScroll={({ nativeEvent }) => onScrollChange?.(nativeEvent.contentOffset.y > 0)}
+      contentContainerStyle={styles.content}
+    >
       <Text variant="bodySmall" color={colors.textSecondary} style={styles.intro}>
         Ajuste a faixa ideal deste aquário. Medições fora da faixa aparecem como atenção ou críticas
         nas avaliações.
@@ -298,23 +307,40 @@ function LimitsFormBody({
   );
 }
 
-function LimitsForm({ aquariumId }: { aquariumId: string }) {
+function LimitsForm({
+  aquariumId,
+  onScrollChange,
+}: {
+  aquariumId: string;
+  onScrollChange?: (scrolled: boolean) => void;
+}) {
   const { data: saved, isLoading } = useAquariumLimits(aquariumId);
   const saveMutation = useSaveAquariumLimits(aquariumId);
   if (isLoading || saved === undefined) return <LimitsSkeleton />;
-  return <LimitsFormBody key={aquariumId} saved={saved} saveMutation={saveMutation} />;
+  return (
+    <LimitsFormBody
+      key={aquariumId}
+      saved={saved}
+      saveMutation={saveMutation}
+      onScrollChange={onScrollChange}
+    />
+  );
 }
 
 export default function ParametrosScreen() {
   const { colors } = useTheme();
   const { data: aquariums, isLoading: loadingAquariums } = useAquariums();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { selectedId, setSelectedId } = useSelectedAquarium();
+  const { scrolled, setScrolled } = useTopBarScroll();
 
-  const activeId = selectedId ?? aquariums?.[0]?.id ?? '';
+  const activeId =
+    selectedId && aquariums?.some((a) => a.id === selectedId)
+      ? selectedId
+      : (aquariums?.[0]?.id ?? '');
 
   return (
     <Screen padding={false} safeArea={false}>
-      <TopBar title="Limites ideais" />
+      <TopBar title="Limites ideais" scrolled={scrolled} />
 
       {loadingAquariums ? (
         <LimitsSkeleton />
@@ -368,7 +394,7 @@ export default function ParametrosScreen() {
             </ScrollView>
           </View>
 
-          <LimitsForm key={activeId} aquariumId={activeId} />
+          <LimitsForm key={activeId} aquariumId={activeId} onScrollChange={setScrolled} />
         </>
       )}
     </Screen>

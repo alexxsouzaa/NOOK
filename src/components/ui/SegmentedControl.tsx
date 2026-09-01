@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Pressable, ViewStyle } from 'react-native';
+import { View, Pressable, Animated, ViewStyle, StyleSheet } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { Text } from './Text';
 import { radius } from '../../theme';
+import { useSlidingPill } from './motion/useSlidingPill';
 
 interface SegmentedControlProps {
   options: string[];
@@ -18,36 +19,39 @@ export function SegmentedControl({
   style,
 }: SegmentedControlProps) {
   const { colors } = useTheme();
+  const { onContainerLayout, animatedStyle } = useSlidingPill({
+    itemCount: options.length,
+    activeIndex: selectedIndex,
+    padding: 3,
+    gap: 2,
+  });
 
   return (
     <View
+      onLayout={onContainerLayout}
       style={[
+        styles.container,
         {
-          flexDirection: 'row',
           backgroundColor: colors.surface,
-          borderRadius: radius.field,
-          borderWidth: 1,
           borderColor: colors.cardBorder,
-          padding: 3,
-          gap: 2,
         },
         style,
       ]}
     >
+      {animatedStyle ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.pill, { backgroundColor: colors.textPrimary }, animatedStyle]}
+        />
+      ) : null}
+
       {options.map((option, index) => {
         const active = selectedIndex === index;
         return (
           <Pressable
             key={option}
             onPress={() => onChange(index)}
-            style={{
-              flex: 1,
-              paddingVertical: 7,
-              paddingHorizontal: 14,
-              borderRadius: radius.xs,
-              backgroundColor: active ? colors.textPrimary : 'transparent',
-              alignItems: 'center',
-            }}
+            style={styles.item}
             accessibilityRole="radio"
             accessibilityState={{ checked: active }}
           >
@@ -64,3 +68,27 @@ export function SegmentedControl({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    borderRadius: radius.field,
+    borderWidth: 1,
+    padding: 3,
+    gap: 2,
+  },
+  pill: {
+    position: 'absolute',
+    top: 3,
+    bottom: 3,
+    left: 3,
+    borderRadius: radius.xs,
+  },
+  item: {
+    flex: 1,
+    paddingVertical: 7,
+    paddingHorizontal: 14,
+    borderRadius: radius.xs,
+    alignItems: 'center',
+  },
+});

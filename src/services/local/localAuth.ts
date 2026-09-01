@@ -1,22 +1,33 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Crypto from 'expo-crypto';
 
 const USERS_KEY = '@aquamonitor:users';
 const SESSION_KEY = '@aquamonitor:session';
 
+/** Iteraciones de hash (key stretching) aplicadas sobre SHA-256. */
+const HASH_ITERATIONS = 100;
+
 export interface LocalUser {
   uid: string;
   email: string;
-  password: string;
   displayName?: string;
   createdAt: string;
 }
 
-async function getUsers(): Promise<Record<string, LocalUser>> {
-  const raw = await AsyncStorage.getItem(USERS_KEY);
-  return raw ? JSON.parse(raw) : {};
+/** Registro persistido: incluye hash/salt, jamás la contraseña en claro. */
+interface StoredUser extends LocalUser {
+  passwordHash: string;
+  passwordSalt: string;
+  /** Solo usuarios migrados desde la v1 (contraseña en claro) pueden tenerlo. */
+  password?: string;
 }
 
-async function saveUsers(users: Record<string, LocalUser>): Promise<void> {
+async function getUsers(): Promise<Record<string, Partial<StoredUser>>> {
+  const raw = await AsyncStorage.getItem(USERS_KEY);
+  return raw ? (JSON.parse(raw) as Record<string, Partial<StoredUser>>) : {};
+}
+
+async function saveUsers(users: Record<string, Partial<StoredUser>>): Promise<void> {
   await AsyncStorage.setItem(USERS_KEY, JSON.stringify(users));
 }
 
@@ -24,27 +35,44 @@ function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).substring(2, 10);
 }
 
-/**
- * Seeds a test "admin" account (email/password) for development/testing only.
- * Idempotent: does nothing if the email already exists, and does NOT set the
- * active session, so it never logs the user in or overwrites the current one.
- */
-export async function localSeedAdminUser(): Promise<void> {
-  const email = 'admin@aquamonitor.app';
-  const users = await getUsers();
-  const exists = Object.values(users).some((u) => u.email === email);
-  if (exists) return;
+async function generateSalt(): Promise<string> {
+  const bytes = await Crypto.getRandomBytesAsync(16);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
 
-  const admin: LocalUser = {
-    uid: generateId(),
-    email,
-    password: 'admin123',
-    displayName: 'Admin',
-    createdAt: new Date().toISOString(),
+async function hashPassword(password: string, salt: string): Promise<string> {
+  let data = `${salt}:${password}`;
+  for (let i = 0; i < HASH_ITERATIONS; i++) {
+    data = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, data);
+  }
+  return data;
+}
+
+function toPublicUser(record: Partial<StoredUser>): LocalUser {
+  return {
+    uid: record.uid as string,
+    email: record.email as string,
+    displayName: record.displayName,
+    createdAt: record.createdAt as string,
   };
+}
 
-  users[admin.uid] = admin;
-  await saveUsers(users);
+async function verifyPassword(record: Partial<StoredUser>, password: string): Promise<boolean> {
+  if (record.passwordHash && record.passwordSalt) {
+    return (await hashPassword(password, record.passwordSalt)) === record.passwordHash;
+  }
+  if (typeof record.password === 'string') {
+    return record.password === password;
+  }
+  return false;
+}
+
+async function migrateLegacyPassword(record: Partial<StoredUser>, password: string): Promise<void> {
+  if (!record.password) return;
+  const salt = await generateSalt();
+  record.passwordHash = await hashPassword(password, salt);
+  record.passwordSalt = salt;
+  delete record.password;
 }
 
 export async function localSignUp(email: string, password: string): Promise<LocalUser> {
@@ -55,18 +83,21 @@ export async function localSignUp(email: string, password: string): Promise<Loca
     throw new Error('auth/email-already-in-use');
   }
 
-  const user: LocalUser = {
-    uid: generateId(),
+  const salt = await generateSalt();
+  const uid = generateId();
+  const record: StoredUser = {
+    uid,
     email,
-    password,
     createdAt: new Date().toISOString(),
+    passwordHash: await hashPassword(password, salt),
+    passwordSalt: salt,
   };
 
-  users[user.uid] = user;
+  users[uid] = record;
   await saveUsers(users);
-  await AsyncStorage.setItem(SESSION_KEY, JSON.stringify({ uid: user.uid }));
+  await AsyncStorage.setItem(SESSION_KEY, JSON.stringify({ uid }));
 
-  return user;
+  return toPublicUser(record);
 }
 
 export async function localSignIn(email: string, password: string): Promise<LocalUser> {
@@ -74,10 +105,15 @@ export async function localSignIn(email: string, password: string): Promise<Loca
   const user = Object.values(users).find((u) => u.email === email);
 
   if (!user) throw new Error('auth/user-not-found');
-  if (user.password !== password) throw new Error('auth/wrong-password');
+  if (!(await verifyPassword(user, password))) throw new Error('auth/wrong-password');
+
+  if (user.password) {
+    await migrateLegacyPassword(user, password);
+    await saveUsers(users);
+  }
 
   await AsyncStorage.setItem(SESSION_KEY, JSON.stringify({ uid: user.uid }));
-  return user;
+  return toPublicUser(user);
 }
 
 export async function localSignOut(): Promise<void> {
@@ -96,7 +132,8 @@ export async function localGetCurrentUser(): Promise<LocalUser | null> {
 
   const { uid } = JSON.parse(raw);
   const users = await getUsers();
-  return users[uid] || null;
+  const record = users[uid];
+  return record ? toPublicUser(record) : null;
 }
 
 export function onLocalAuthStateChanged(callback: (user: LocalUser | null) => void): () => void {

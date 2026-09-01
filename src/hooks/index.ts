@@ -9,3 +9,5 @@ export {
 export { useMeasurements, useCreateMeasurement, useDeleteMeasurement } from './useMeasurements';
 export { useRotinas, useCreateRotina, useUpdateRoutineStatus, useDeleteRotina } from './useRotinas';
 export { useAtividades, useCreateAtividade } from './useAtividades';
+export { useTopBarScroll } from './useTopBarScroll';
+export { SelectedAquariumProvider, useSelectedAquarium } from './useSelectedAquarium';

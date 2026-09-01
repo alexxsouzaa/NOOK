@@ -2,7 +2,8 @@ import React, { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '../src/hooks/useAuth';
-import { ThemeProvider } from '../src/theme/ThemeContext';
+import { SelectedAquariumProvider } from '../src/hooks/useSelectedAquarium';
+import { ThemeProvider, useTheme } from '../src/theme/ThemeContext';
 import { Loading } from '../src/components/ui/Loading';
 import { ErrorBoundary } from '../src/components/ErrorBoundary';
 
@@ -19,6 +20,7 @@ function RootNavigator() {
   const { user, loading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  const { colors } = useTheme();
 
   useEffect(() => {
     if (loading) return;
@@ -38,7 +40,17 @@ function RootNavigator() {
   if (loading) return <Loading />;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        // Hierarquia: entrada lateral consistente nas duas plataformas;
+        // o retorno usa a transição inversa automaticamente.
+        animation: 'slide_from_right',
+        // Fundo opaco no container da tela: evita o flash branco dos
+        // primeiros frames durante a transição nativa.
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(onboarding)" />
       <Stack.Screen name="(app)" />
@@ -61,7 +73,9 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <ThemeProvider>
-            <RootNavigator />
+            <SelectedAquariumProvider>
+              <RootNavigator />
+            </SelectedAquariumProvider>
           </ThemeProvider>
         </AuthProvider>
       </QueryClientProvider>

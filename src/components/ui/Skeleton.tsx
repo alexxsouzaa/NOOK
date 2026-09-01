@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { View, StyleSheet, Animated as RNAnimated, Easing, ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface SkeletonProps {
   width?: number | `${number}%`;
@@ -13,9 +14,14 @@ const ANS = RNAnimated.createAnimatedComponent(View);
 
 export function Skeleton({ width = '100%', height = 16, borderRadius = 8, style }: SkeletonProps) {
   const { colors } = useTheme();
+  const reduced = useReducedMotion();
   const opacity = useMemo(() => new RNAnimated.Value(0.35), []);
 
   useEffect(() => {
+    if (reduced) {
+      opacity.setValue(0.6);
+      return;
+    }
     const loop = RNAnimated.loop(
       RNAnimated.sequence([
         RNAnimated.timing(opacity, {
@@ -34,7 +40,7 @@ export function Skeleton({ width = '100%', height = 16, borderRadius = 8, style 
     );
     loop.start();
     return () => loop.stop();
-  }, [opacity]);
+  }, [opacity, reduced]);
 
   return (
     <ANS

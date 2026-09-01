@@ -30,6 +30,7 @@ export interface Aquarium {
   volume: number;
   /** capacidade útil estimada (L) — descontando substrato */
   usableVolume?: number;
+  photo?: string;
   dimensions?: AquariumDimensions;
   type: AquariumType;
   setupDate?: Date;
@@ -52,6 +53,7 @@ export interface AquariumInput {
   name: string;
   volume: number;
   usableVolume?: number;
+  photo?: string;
   dimensions?: AquariumDimensions;
   type: AquariumType;
   setupDate?: Date;

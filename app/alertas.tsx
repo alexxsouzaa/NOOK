@@ -12,6 +12,7 @@ import { useTheme } from '../src/theme/ThemeContext';
 import { useAquariums } from '../src/hooks/useAquariums';
 import { useRealAlerts, RealAlert } from '../src/hooks/useRealAlerts';
 import { useSettings } from '../src/hooks/useSettings';
+import { useTopBarScroll } from '../src/hooks/useTopBarScroll';
 import { AlertTriangle, XCircle, CheckCircle, BellRing, Plus } from 'reicon-react-native';
 
 function formatRelative(dateStr: string): string {
@@ -57,6 +58,7 @@ export default function AlertasScreen() {
   const { data: aquariums, isLoading: loadingAquariums } = useAquariums();
   const { alerts, done } = useRealAlerts();
   const { settings } = useSettings();
+  const { scrolled, onScroll } = useTopBarScroll();
   const [ackKeys, setAckKeys] = useState<string[]>([]);
 
   const isAcked = (a: RealAlert) => ackKeys.includes(alertKey(a));
@@ -140,7 +142,7 @@ export default function AlertasScreen() {
   if (loadingAquariums) {
     return (
       <Screen padding={false} safeArea={false}>
-        <TopBar title="Alertas" />
+        <TopBar title="Alertas" scrolled={scrolled} />
         <AlertsSkeleton />
       </Screen>
     );
@@ -149,7 +151,7 @@ export default function AlertasScreen() {
   if (!aquariums || aquariums.length === 0) {
     return (
       <Screen padding={false} safeArea={false}>
-        <TopBar title="Alertas" />
+        <TopBar title="Alertas" scrolled={scrolled} />
         <EmptyState
           icon={<BellRing size={40} color={colors.textMuted} />}
           title="Nenhum aquário cadastrado"
@@ -170,7 +172,7 @@ export default function AlertasScreen() {
   if (!done) {
     return (
       <Screen padding={false} safeArea={false}>
-        <TopBar title="Alertas" />
+        <TopBar title="Alertas" scrolled={scrolled} />
         <AlertsSkeleton />
       </Screen>
     );
@@ -179,7 +181,7 @@ export default function AlertasScreen() {
   if (!settings.alertParams) {
     return (
       <Screen padding={false} safeArea={false}>
-        <TopBar title="Alertas" />
+        <TopBar title="Alertas" scrolled={scrolled} />
         <EmptyState
           icon={<BellRing size={40} color={colors.textMuted} />}
           title="Alertas desativados"
@@ -191,7 +193,7 @@ export default function AlertasScreen() {
 
   return (
     <Screen padding={false} safeArea={false}>
-      <TopBar title="Alertas" />
+      <TopBar title="Alertas" scrolled={scrolled} />
 
       {alerts.length === 0 ? (
         <EmptyState
@@ -200,7 +202,12 @@ export default function AlertasScreen() {
           message="Todos os parâmetros estão dentro da faixa ideal. Continue acompanhando!"
         />
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          scrollEventThrottle={32}
+          onScroll={onScroll}
+          contentContainerStyle={styles.content}
+        >
           <View style={styles.section}>
             <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
               Ativos ({active.length})
