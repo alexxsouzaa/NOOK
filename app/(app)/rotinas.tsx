@@ -5,11 +5,9 @@ import {
   TouchableOpacity,
   TextInput,
   Alert,
-  Modal,
   useWindowDimensions,
   StyleSheet,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Sparkles, Pen, Check, Trash2, Flask } from 'reicon-react-native';
 import { Screen } from '../../src/components/ui/Screen';
@@ -25,6 +23,7 @@ import { Fab } from '../../src/components/ui/Fab';
 import { List, ListRow } from '../../src/components/ui/List';
 import { Card } from '../../src/components/ui/Card';
 import { TrendChart } from '../../src/components/ui/TrendChart';
+import { BottomSheet } from '../../src/components/ui/motion/BottomSheet';
 import { useTheme } from '../../src/theme/ThemeContext';
 import {
   useRotinas,
@@ -279,12 +278,16 @@ export default function RotinasScreen() {
     (r) => isCriticalRoutine(r.type) && isOverdue(r.nextDate)
   ).length;
 
-  const due = (nextDate: string): { text: string; color: string } => {
+  const due = (nextDate: string, critical: boolean): { text: string; color: string } => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const d = new Date(nextDate);
     const diffDays = Math.ceil((d.getTime() - today.getTime()) / 86400000);
-    if (diffDays <= 0) return { text: 'Hoje', color: colors.warning };
+    if (diffDays < 0)
+      return critical
+        ? { text: `${Math.abs(diffDays)}d atrasado`, color: colors.danger }
+        : { text: `${Math.abs(diffDays)}d atrasado`, color: colors.warning };
+    if (diffDays === 0) return { text: 'Hoje', color: colors.warning };
     if (diffDays === 1) return { text: 'Amanhã', color: colors.textSecondary };
     return { text: `Em ${diffDays}d`, color: colors.textMuted };
   };
@@ -298,7 +301,7 @@ export default function RotinasScreen() {
   const renderRow = (routine: Routine, showCheck: boolean) => {
     const cat = routineCategory(routine.type);
     const CatIcon = CATEGORY_ICONS[cat];
-    const dueInfo = due(routine.nextDate);
+    const dueInfo = due(routine.nextDate, isCriticalRoutine(routine.type));
     const checked = routine.status === 'concluida';
     const execs = executions.filter((e) => e.routineId === routine.id);
     const lastExec = execs[0];
@@ -334,7 +337,10 @@ export default function RotinasScreen() {
               accessibilityRole="button"
               accessibilityLabel="Editar rotina"
               onPress={() => router.push(`/editar-rotina?id=${routine.id}`)}
-              style={[styles.smallAction, { backgroundColor: colors.surfaceSecondary }]}
+              style={[
+                styles.smallAction,
+                { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+              ]}
             >
               <Pen size={15} color={colors.textMuted} />
             </TouchableOpacity>
@@ -342,7 +348,10 @@ export default function RotinasScreen() {
               accessibilityRole="button"
               accessibilityLabel="Excluir rotina"
               onPress={() => confirmDelete(routine)}
-              style={[styles.smallAction, { backgroundColor: colors.surfaceSecondary }]}
+              style={[
+                styles.smallAction,
+                { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+              ]}
             >
               <Trash2 size={15} color={colors.danger} />
             </TouchableOpacity>
@@ -450,7 +459,7 @@ export default function RotinasScreen() {
                 Pendentes
               </Text>
             </View>
-            <View style={styles.summaryDivider} />
+            <View style={[styles.summaryDivider, { backgroundColor: colors.borderSubtle }]} />
             <View style={styles.summaryItem}>
               <Text variant="h3" color={colors.primary}>
                 {todayCount}
@@ -459,7 +468,7 @@ export default function RotinasScreen() {
                 Para hoje
               </Text>
             </View>
-            <View style={styles.summaryDivider} />
+            <View style={[styles.summaryDivider, { backgroundColor: colors.borderSubtle }]} />
             <View style={styles.summaryItem}>
               <Text variant="h3" color={colors.primary}>
                 {completed.length}
@@ -572,75 +581,58 @@ export default function RotinasScreen() {
         <Fab onPress={() => router.push('/criar-rotina')} accessibilityLabel="Nova rotina" />
 
         {/* Modal de registro de valor de teste de rotina */}
-        <Modal
+        <BottomSheet
           visible={!!valueModal}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setValueModal(null)}
+          onClose={() => setValueModal(null)}
+          title={valueModal ? routineLabel(valueModal) : undefined}
+          maxHeight="85%"
         >
-          <SafeAreaView style={{ flex: 1 }}>
-            <TouchableOpacity
-              style={[styles.sheetOverlay, { backgroundColor: colors.overlay }]}
-              activeOpacity={1}
-              onPress={() => setValueModal(null)}
-              accessibilityLabel="Fechar"
-            />
-            {valueModal && (
-              <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
-                <View style={[styles.sheetHandle, { backgroundColor: colors.borderStrong }]} />
-                <Text variant="h3" color={colors.textPrimary} style={styles.sheetTitle}>
-                  {routineLabel(valueModal)}
-                </Text>
+          {valueModal && (
+            <View style={styles.sheet}>
+              {/* Feedback de faixa do valor digitado */}
+              <ValueFeedback routine={valueModal} input={valueInput} limits={effectiveLimits} />
 
-                {/* Feedback de faixa do valor digitado */}
-                <ValueFeedback routine={valueModal} input={valueInput} limits={effectiveLimits} />
-
-                <View style={styles.valueRow}>
-                  <TextInput
-                    value={valueInput}
-                    onChangeText={setValueInput}
-                    keyboardType="decimal-pad"
-                    placeholder={routineValueUnit(valueModal.type) || '0'}
-                    placeholderTextColor={colors.textMuted}
-                    style={[
-                      styles.valueInput,
-                      { color: colors.textPrimary, borderColor: colors.border },
-                    ]}
-                    accessibilityLabel={routineLabel(valueModal)}
-                  />
-                  {routineValueUnit(valueModal.type) ? (
-                    <Text variant="bodySmall" color={colors.textMuted}>
-                      {routineValueUnit(valueModal.type)}
-                    </Text>
-                  ) : null}
-                </View>
-
-                {/* Mini-tendência quando houver ≥2 valores anteriores */}
-                <ValueHistory
-                  routine={valueModal}
-                  executions={executions}
-                  width={windowWidth - 64}
+              <View style={styles.valueRow}>
+                <TextInput
+                  value={valueInput}
+                  onChangeText={setValueInput}
+                  keyboardType="decimal-pad"
+                  placeholder={routineValueUnit(valueModal.type) || '0'}
+                  placeholderTextColor={colors.textMuted}
+                  style={[
+                    styles.valueInput,
+                    { color: colors.textPrimary, borderColor: colors.border },
+                  ]}
+                  accessibilityLabel={routineLabel(valueModal)}
                 />
-
-                <Button
-                  title="Concluir e salvar"
-                  size="lg"
-                  variant="primary"
-                  style={{ width: '100%', marginTop: 8 }}
-                  onPress={() => {
-                    const parsed = parseFloat(valueInput.replace(',', '.'));
-                    if (valueInput.trim() === '' || isNaN(parsed)) {
-                      Alert.alert('Valor inválido', 'Informe um valor para o teste.');
-                      return;
-                    }
-                    registerExecution(valueModal, parsed);
-                    setValueModal(null);
-                  }}
-                />
+                {routineValueUnit(valueModal.type) ? (
+                  <Text variant="bodySmall" color={colors.textMuted}>
+                    {routineValueUnit(valueModal.type)}
+                  </Text>
+                ) : null}
               </View>
-            )}
-          </SafeAreaView>
-        </Modal>
+
+              {/* Mini-tendência quando houver ≥2 valores anteriores */}
+              <ValueHistory routine={valueModal} executions={executions} width={windowWidth - 64} />
+
+              <Button
+                title="Concluir e salvar"
+                size="lg"
+                variant="primary"
+                style={{ width: '100%', marginTop: 8 }}
+                onPress={() => {
+                  const parsed = parseFloat(valueInput.replace(',', '.'));
+                  if (valueInput.trim() === '' || isNaN(parsed)) {
+                    Alert.alert('Valor inválido', 'Informe um valor para o teste.');
+                    return;
+                  }
+                  registerExecution(valueModal, parsed);
+                  setValueModal(null);
+                }}
+              />
+            </View>
+          )}
+        </BottomSheet>
       </Screen>
     </BlurredScreen>
   );
@@ -664,7 +656,6 @@ const styles = StyleSheet.create({
   },
   summaryDivider: {
     width: 1,
-    backgroundColor: 'transparent',
   },
   filters: {
     marginTop: 16,
@@ -695,6 +686,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -726,23 +718,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  sheetOverlay: {
-    flex: 1,
-  },
   sheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
     padding: 20,
     gap: 12,
-  },
-  sheetHandle: {
-    width: 32,
-    height: 4,
-    borderRadius: 2,
-    alignSelf: 'center',
-  },
-  sheetTitle: {
-    textAlign: 'center',
   },
   valueRow: {
     flexDirection: 'row',
