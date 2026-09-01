@@ -22,6 +22,7 @@ import { Badge } from '~/components/ui/Badge';
 import type { BadgeVariant } from '~/components/ui/Badge';
 import { StatusBadge } from '~/components/ui/StatusBadge';
 import { List, ListRow } from '~/components/ui/List';
+import { SectionHeader } from '~/components/ui/SectionHeader';
 import { useTheme } from '~/theme/ThemeContext';
 import { radius, spacing, motion } from '~/theme';
 import { useAquarium } from '~/hooks/useAquariums';
@@ -382,9 +383,7 @@ export default function AquariumDetailScreen() {
           <View style={[styles.divider, { borderTopColor: colors.borderSubtle }]} />
 
           <View style={styles.group}>
-            <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
-              Informações
-            </Text>
+            <SectionHeader title="Informações" variant="bodySmall" />
             {characteristics.length === 0 ? (
               <Text variant="bodySmall" color={colors.textMuted}>
                 Nenhuma característica cadastrada.
@@ -405,9 +404,7 @@ export default function AquariumDetailScreen() {
           </View>
 
           <View style={styles.group}>
-            <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
-              Parâmetros
-            </Text>
+            <SectionHeader title="Parâmetros" variant="bodySmall" />
             {params.length === 0 ? (
               <Text variant="bodySmall" color={colors.textMuted}>
                 Nenhuma medição registrada.
@@ -429,9 +426,7 @@ export default function AquariumDetailScreen() {
           </View>
 
           <View style={styles.group}>
-            <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
-              Equipamentos
-            </Text>
+            <SectionHeader title="Equipamentos" variant="bodySmall" />
             {equipItems.length === 0 ? (
               <EmptyState
                 icon={<Thermometer size={36} color={colors.textMuted} />}
@@ -454,9 +449,7 @@ export default function AquariumDetailScreen() {
           </View>
 
           <View style={styles.group}>
-            <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
-              Fauna
-            </Text>
+            <SectionHeader title="Fauna" variant="bodySmall" />
             {aquarium.fauna && aquarium.fauna.length > 0 ? (
               <List>
                 {aquarium.fauna.map((f, i) => (
@@ -478,9 +471,7 @@ export default function AquariumDetailScreen() {
           </View>
 
           <View style={styles.group}>
-            <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
-              Flora
-            </Text>
+            <SectionHeader title="Flora" variant="bodySmall" />
             {aquarium.flora && aquarium.flora.length > 0 ? (
               <List>
                 {aquarium.flora.map((f, i) => (
@@ -597,12 +588,6 @@ const styles = StyleSheet.create({
   },
   group: {
     marginBottom: spacing[5],
-  },
-  sectionLabel: {
-    fontWeight: '600',
-    textTransform: 'none',
-    letterSpacing: 0,
-    marginBottom: spacing[2],
   },
   topBarBtn: {
     width: 40,
