@@ -284,7 +284,7 @@ function LimitsFormBody({
           loading={saveMutation.isPending}
           variant="primary"
           size="lg"
-          icon={<Save size={18} color="#FFFFFF" />}
+          icon={<Save size={18} color={colors.onPrimary} />}
           style={{ width: '100%' }}
         />
         <Button
@@ -384,7 +384,7 @@ export default function ParametrosScreen() {
                   >
                     <Text
                       variant="bodySmall"
-                      color={active ? '#FFFFFF' : colors.textSecondary}
+                      color={active ? colors.onPrimary : colors.textSecondary}
                       style={{ fontWeight: active ? '600' : '500' }}
                     >
                       {aq.name}

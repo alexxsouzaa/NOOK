@@ -42,7 +42,7 @@ export default function EditarPerfilScreen() {
       >
         <View style={styles.avatar}>
           <View style={[styles.avatarCircle, { backgroundColor: colors.primary }]}>
-            <User size={36} color="#FFFFFF" />
+            <User size={36} color={colors.onPrimary} />
           </View>
         </View>
 
@@ -83,7 +83,7 @@ export default function EditarPerfilScreen() {
           loading={saving}
           variant="primary"
           size="lg"
-          icon={<Save size={18} color="#FFFFFF" />}
+          icon={<Save size={18} color={colors.onPrimary} />}
           style={{ marginTop: 8, width: '100%' }}
         />
       </ScrollView>

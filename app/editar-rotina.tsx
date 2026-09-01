@@ -31,7 +31,7 @@ export default function EditarRotinaScreen() {
       <RoutineForm
         initial={rotina ?? null}
         submitLabel="Salvar alterações"
-        submitIcon={<Save size={18} color="#FFFFFF" />}
+        submitIcon={<Save size={18} color={colors.onPrimary} />}
         loading={update.isPending}
         onSubmit={(data) =>
           update.mutate({ rotinaId: id!, data }, { onSuccess: () => router.back() })

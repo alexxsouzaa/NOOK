@@ -392,7 +392,7 @@ export default function RotinasScreen() {
                   },
                 ]}
               >
-                {checked && <Check size={22} color="#FFFFFF" />}
+                {checked && <Check size={22} color={colors.onPrimary} />}
               </TouchableOpacity>
             )}
           </View>
@@ -654,7 +654,7 @@ export default function RotinasScreen() {
             <RoutineForm
               initial={null}
               submitLabel="Salvar rotina"
-              submitIcon={<Check size={18} color="#FFFFFF" />}
+              submitIcon={<Check size={18} color={colors.onPrimary} />}
               loading={createRoutine.isPending}
               onSubmit={(data) =>
                 createRoutine.mutate(data, { onSuccess: () => setCreateOpen(false) })

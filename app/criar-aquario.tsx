@@ -71,7 +71,7 @@ export default function CriarAquarioScreen() {
       <AquariumForm
         initial={null}
         submitLabel="Criar aquário"
-        submitIcon={<Plus size={18} color="#FFFFFF" />}
+        submitIcon={<Plus size={18} color={colors.onPrimary} />}
         loading={create.isPending}
         onScrollChange={setScrolled}
         onSubmit={(data) =>
@@ -113,7 +113,7 @@ export default function CriarAquarioScreen() {
                         active && { backgroundColor: colors.primary },
                       ]}
                     >
-                      {active && <Check size={14} color="#FFFFFF" />}
+                      {active && <Check size={14} color={colors.onPrimary} />}
                     </View>
                     <View style={styles.optionInfo}>
                       <Text variant="body" color={colors.textPrimary} style={styles.optionLabel}>

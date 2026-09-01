@@ -388,7 +388,7 @@ export default function NovaMedicaoScreen() {
             disabled={filledCount === 0}
             variant="primary"
             size="lg"
-            icon={<CheckCircle size={18} color="#FFFFFF" />}
+            icon={<CheckCircle size={18} color={colors.onPrimary} />}
             style={{ width: '100%' }}
           />
         </View>

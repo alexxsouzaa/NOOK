@@ -53,7 +53,7 @@ export default function EditarAquarioScreen() {
       <AquariumForm
         initial={aquarium ?? null}
         submitLabel="Salvar alterações"
-        submitIcon={<Save size={18} color="#FFFFFF" />}
+        submitIcon={<Save size={18} color={colors.onPrimary} />}
         loading={update.isPending}
         onScrollChange={setScrolled}
         onSubmit={(data) =>

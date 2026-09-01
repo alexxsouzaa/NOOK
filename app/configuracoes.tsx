@@ -159,7 +159,7 @@ export default function ConfiguracoesScreen() {
                       >
                         <Text
                           variant="caption"
-                          color={active ? '#FFFFFF' : colors.textSecondary}
+                          color={active ? colors.onPrimary : colors.textSecondary}
                           style={{ fontWeight: active ? '600' : '400' }}
                         >
                           {u === 'celsius' ? '°C' : '°F'}

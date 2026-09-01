@@ -163,7 +163,7 @@ export default function AlertasScreen() {
               title="Criar aquário"
               onPress={() => router.push('/criar-aquario')}
               variant="primary"
-              icon={<Plus size={18} color="#FFFFFF" />}
+              icon={<Plus size={18} color={colors.onPrimary} />}
             />
           }
         />
