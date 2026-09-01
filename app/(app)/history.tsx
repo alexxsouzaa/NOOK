@@ -33,8 +33,18 @@ import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
 import { useTopBarScroll } from '../../src/hooks/useTopBarScroll';
 import { evaluateAllParameters } from '../../src/utils/parameterRules';
 import { healthScore } from '../../src/utils/healthScore';
-import { Measurement, ParameterStatus } from '../../src/types/measurement';
-import { Plus, ChevronDown, Settings2, Check, Flask, ArrowRight2 } from 'reicon-react-native';
+import { Measurement, ParameterLimits, ParameterStatus } from '../../src/types/measurement';
+import {
+  Plus,
+  ChevronDown,
+  Settings2,
+  Check,
+  Flask,
+  ArrowRight2,
+  ArrowUp,
+  ArrowDown,
+  Minus,
+} from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -206,6 +216,153 @@ function trimNum(value: number): string {
   return String(Math.round(value * 100) / 100);
 }
 
+/** Direção da tendência a partir dos pontos do período. Classifica melhorando/piorando/estável,
+ *  considerando que subir é bom para a saúde, cair é bom para tóxicos (amônia/nitrito/nitrato),
+ *  e para pH/temperatura a bondade depende da aproximação da faixa ideal. */
+type TrendVerdict = 'melhorando' | 'piorando' | 'estavel';
+interface TrendInterpretation {
+  verdict: TrendVerdict;
+  tone: 'success' | 'danger' | 'neutral';
+  icon: 'up' | 'down' | 'flat';
+  title: string;
+  detail: string;
+}
+
+/** Tolerância (em unidades do parâmetro) abaixo da qual a variação é tratada como estável. */
+const TREND_TOLERANCE: Partial<Record<TrendParamKey, number>> = {
+  health: 3,
+  temperature: 0.4,
+  ph: 0.05,
+  ammonia: 0.02,
+  nitrite: 0.02,
+  nitrate: 1,
+  kh: 0.3,
+  gh: 0.3,
+  tds: 5,
+};
+
+function trendInterpretation(
+  key: TrendParamKey,
+  data: { value: number }[],
+  limits: Record<string, ParameterLimits>
+): TrendInterpretation | null {
+  if (data.length < 2) return null;
+  // Média da primeira metade vs. da segunda metade (robusto a picos isolados).
+  const half = Math.floor(data.length / 2);
+  const first = data.slice(0, half).reduce((a, p) => a + p.value, 0) / half;
+  const last = data.slice(-half).reduce((a, p) => a + p.value, 0) / half;
+  const delta = last - first;
+  const tol = TREND_TOLERANCE[key] ?? Math.max(Math.abs(first) * 0.02, 0.01);
+  if (Math.abs(delta) <= tol) {
+    return {
+      verdict: 'estavel',
+      tone: 'neutral',
+      icon: 'flat',
+      title: 'Estável',
+      detail: 'Sem variação relevante no período.',
+    };
+  }
+
+  // Em qual direção é "melhorar"? health: subir=melhor; tóxicos: cair=melhor.
+  const upMeansBetter = key === 'health';
+  const toxic = key === 'ammonia' || key === 'nitrite' || key === 'nitrate';
+  const improving = upMeansBetter ? delta > 0 : toxic ? delta < 0 : null;
+
+  if (improving !== null) {
+    return improving
+      ? {
+          verdict: 'melhorando',
+          tone: 'success',
+          icon: 'down',
+          title: 'Melhorando',
+          detail: detailForRootCause(key, delta, toxic, 'melhorando'),
+        }
+      : {
+          verdict: 'piorando',
+          tone: 'danger',
+          icon: 'up',
+          title: 'Piorando',
+          detail: detailForRootCause(key, delta, toxic, 'piorando'),
+        };
+  }
+
+  // Parâmetros de faixa (pH, temperatura, KH/GH/TDS): importa a distância ao ideal.
+  const range = limits[key];
+  if (!range || range.warningMin === undefined || range.warningMax === undefined) {
+    const dir = delta > 0 ? 'subiu' : 'caiu';
+    return {
+      verdict: 'estavel',
+      tone: 'neutral',
+      icon: delta > 0 ? 'up' : 'down',
+      title: `Variação (${dir})`,
+      detail: `Movimento de ${Math.abs(delta).toFixed(2)} no período.`,
+    };
+  }
+  const lastValue = data[data.length - 1].value;
+  const outsideAbove = lastValue > range.warningMax;
+  const outsideBelow = lastValue < range.warningMin;
+  const towardIdeal = (outsideAbove && delta < 0) || (outsideBelow && delta > 0);
+  const bandImproving = outsideAbove || outsideBelow ? towardIdeal : true; // dentro da faixa => ok
+  return bandImproving
+    ? {
+        verdict: 'melhorando',
+        tone: 'success',
+        icon: outsideBelow ? 'up' : 'down',
+        title: 'Melhorando',
+        detail: detailForBand(key, lastValue, range, towardIdeal),
+      }
+    : {
+        verdict: 'piorando',
+        tone: 'danger',
+        icon: outsideBelow ? 'down' : 'up',
+        title: 'Piorando',
+        detail: detailForBand(key, lastValue, range, towardIdeal),
+      };
+}
+
+/** Texto da tendência para tóxicos/saúde (subir/cair = mais/menos do problema). */
+function detailForRootCause(
+  key: TrendParamKey,
+  delta: number,
+  toxic: boolean,
+  verdict: 'melhorando' | 'piorando'
+): string {
+  const name = trendLabel(key);
+  const magnitude = Math.round(Math.abs(delta) * 100) / 100;
+  if (key === 'health')
+    return `Saúde ${verdict === 'melhorando' ? 'aumentou' : 'diminuiu'} ${magnitude} pts no período.`;
+  const dirWord = toxic ? (delta < 0 ? 'caiu' : 'subiu') : delta > 0 ? 'subiu' : 'caiu';
+  return `${name} ${dirWord} ${magnitude} ${trendUnit(key)}. ${verdict === 'melhorando' ? 'Seguindo na direção correta.' : 'Requer atenção.'}`;
+}
+
+/** Texto da tendência para parâmetros com faixa ideal (pH, temperatura, dureza, TDS). */
+function detailForBand(
+  key: TrendParamKey,
+  lastValue: number,
+  range: ParameterLimits,
+  towardIdeal: boolean
+): string {
+  const name = trendLabel(key);
+  const high = lastValue > (range.warningMax ?? 0);
+  const zone = high ? 'acima' : 'abaixo';
+  return `${name} segue ${zone} da faixa ideal e ${towardIdeal ? 'se aproximando dela' : 'se afastando dela'}.`;
+}
+
+/** Cor do tom de um veredito de tendência. */
+function trendToneColor(
+  tone: 'success' | 'danger' | 'neutral',
+  colors: ReturnType<typeof useTheme>['colors']
+) {
+  return tone === 'success' ? colors.success : tone === 'danger' ? colors.danger : colors.textMuted;
+}
+
+/** Setinha de direção da tendência. */
+function IconTrend({ icon, color }: { icon: 'up' | 'down' | 'flat'; color?: string }) {
+  if (icon === 'up') return <ArrowUp size={16} color={color} />;
+  if (icon === 'down') return <ArrowDown size={16} color={color} />;
+  return <Minus size={16} color={color} />;
+}
+
 function HistorySkeleton() {
   const { colors } = useTheme();
   return (
@@ -364,6 +521,9 @@ export default function HistoryScreen() {
     };
   }, [measurements, period, customStart, customEnd, trendParam, effectiveLimits]);
   const showChart = customValid && trendData.length >= 2;
+  const interpretation = showChart
+    ? trendInterpretation(trendParam, trendData, effectiveLimits)
+    : null;
   const chartTitle = trendParam
     ? `${trendLabel(trendParam)}${trendUnit(trendParam) ? ` (${trendUnit(trendParam)})` : ''} · ${PERIODS.find((p) => p.key === period)?.label ?? ''}`
     : '';
@@ -578,6 +738,33 @@ export default function HistoryScreen() {
               height={140}
               accessibilityLabel={`Gráfico de ${chartTitle}`}
             />
+            {interpretation ? (
+              <View
+                style={[
+                  styles.trendInterpret,
+                  { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+                ]}
+              >
+                <IconTrend
+                  icon={interpretation.icon}
+                  color={trendToneColor(interpretation.tone, colors)}
+                />
+                <View style={styles.trendInterpretBody}>
+                  <View style={styles.trendInterpretHead}>
+                    <Text
+                      variant="bodySmall"
+                      color={trendToneColor(interpretation.tone, colors)}
+                      style={{ fontWeight: '600' }}
+                    >
+                      {interpretation.title}
+                    </Text>
+                  </View>
+                  <Text variant="caption" color={colors.textSecondary}>
+                    {interpretation.detail}
+                  </Text>
+                </View>
+              </View>
+            ) : null}
             {trendTruncated ? (
               <Text variant="caption" color={colors.textMuted} style={styles.chartTruncated}>
                 Exibindo os 100 registros mais recentes do período.
@@ -785,6 +972,24 @@ const styles = StyleSheet.create({
   chartTruncated: {
     marginTop: 10,
     textAlign: 'center',
+  },
+  trendInterpret: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginTop: 12,
+    padding: 10,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+  },
+  trendInterpretBody: {
+    flex: 1,
+    gap: 2,
+  },
+  trendInterpretHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   sheetBody: {
     padding: 20,
