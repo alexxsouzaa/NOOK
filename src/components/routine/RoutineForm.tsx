@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
-import { View, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
+import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { Drops } from 'reicon-react-native';
 import { Input } from '../ui/Input';
-import { Select, SelectOption } from '../ui/Select';
 import { Button } from '../ui/Button';
 import { Text } from '../ui/Text';
 import { EmptyState } from '../ui/EmptyState';
 import { useTheme } from '../../theme/ThemeContext';
-import { useAquariums } from '../../hooks/useAquariums';
+import { useSelectedAquarium } from '../../hooks/useSelectedAquarium';
 import { Routine, RoutineInput, RoutineType, RoutineFrequency } from '../../types/rotina';
 import {
-  ROUTINE_TYPE_OPTIONS,
+  ROUTINE_GROUPED_OPTIONS,
   ROUTINE_FREQUENCY_OPTIONS,
+  CATEGORY_LABELS,
+  CATEGORY_ICONS,
+  frequencyLabel,
   nextExecutionDate,
   toISODate,
   formatDate,
@@ -34,10 +35,9 @@ export function RoutineForm({
   loading,
 }: RoutineFormProps) {
   const { colors } = useTheme();
-  const { data: aquariums, isLoading } = useAquariums();
+  const { selectedId } = useSelectedAquarium();
 
   const todayISO = toISODate(new Date());
-  const [aquariumId, setAquariumId] = useState(initial?.aquariumId ?? '');
   const [type, setType] = useState<RoutineType>(initial?.type ?? 'water_change');
   const [customName, setCustomName] = useState(initial?.customTypeName ?? '');
   const [frequency, setFrequency] = useState<RoutineFrequency>(initial?.frequency ?? 'weekly');
@@ -48,41 +48,24 @@ export function RoutineForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<string | null>(null);
 
-  if (isLoading) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={colors.primary} size="large" />
-      </View>
-    );
-  }
+  // O aquário vem do contexto global: na edição mantém-se o vínculo original da
+  // rotina; na criação usa-se o aquário atualmente ativo no Dashboard.
+  const aquariumId = initial?.aquariumId ?? selectedId ?? '';
 
-  if (aquariums && aquariums.length === 0) {
+  if (!aquariumId) {
     return (
       <ScrollView contentContainerStyle={styles.emptyWrap}>
         <EmptyState
           icon={<Drops size={40} color={colors.textMuted} />}
-          title="Nenhum aquário cadastrado"
-          message="Cadastre um aquário para começar a criar rotinas de manutenção."
-        />
-        <Button
-          title="Criar aquário"
-          onPress={() => router.push('/criar-aquario')}
-          variant="primary"
-          size="lg"
-          style={{ width: '100%' }}
+          title="Selecione um aquário"
+          message="Selecione um aquário no Dashboard para criar ou editar uma rotina."
         />
       </ScrollView>
     );
   }
 
-  const aquariumOptions: SelectOption[] = (aquariums ?? []).map((a) => ({
-    label: a.name,
-    value: a.id,
-  }));
-
   const handleSubmit = () => {
     const e: Record<string, string> = {};
-    if (!aquariumId) e.aquarium = 'Selecione o aquário.';
     if (type === 'custom' && !customName.trim())
       e.customName = 'Informe o nome da rotina personalizada.';
     if (frequency === 'custom') {
@@ -128,23 +111,51 @@ export function RoutineForm({
         </View>
       ) : null}
 
-      <Select
-        label="Aquário"
-        value={aquariumId}
-        options={aquariumOptions}
-        onChange={setAquariumId}
-        placeholder="Selecione o aquário"
-        error={errors.aquarium}
-      />
-
-      <Select
-        label="Tipo de rotina"
-        value={type}
-        options={ROUTINE_TYPE_OPTIONS}
-        onChange={(v) => setType(v as RoutineType)}
-        placeholder="Selecione o tipo"
-        error={errors.type}
-      />
+      <View style={styles.groupLabel}>
+        <Text variant="bodySmall" color={colors.textSecondary}>
+          Tipo de rotina
+        </Text>
+      </View>
+      {ROUTINE_GROUPED_OPTIONS.map((group) => {
+        const CatIcon = CATEGORY_ICONS[group.category];
+        return (
+          <View key={group.category} style={styles.typeGroup}>
+            <View style={styles.typeGroupHeader}>
+              <CatIcon size={14} color={colors.textMuted} />
+              <Text variant="caption" color={colors.textMuted}>
+                {CATEGORY_LABELS[group.category]}
+              </Text>
+            </View>
+            <View style={styles.typeChips}>
+              {group.options.map((o) => {
+                const active = type === o.value;
+                return (
+                  <TouchableOpacity
+                    key={o.value}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: active }}
+                    onPress={() => setType(o.value as RoutineType)}
+                    style={[
+                      styles.typeChip,
+                      {
+                        backgroundColor: active ? colors.primary : colors.surfaceSecondary,
+                        borderColor: active ? colors.primary : colors.border,
+                      },
+                    ]}
+                  >
+                    <Text
+                      variant="caption"
+                      style={{ color: active ? '#FFFFFF' : colors.textPrimary }}
+                    >
+                      {o.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        );
+      })}
 
       {type === 'custom' ? (
         <>
@@ -162,14 +173,35 @@ export function RoutineForm({
         </>
       ) : null}
 
-      <Select
-        label="Frequência"
-        value={frequency}
-        options={ROUTINE_FREQUENCY_OPTIONS}
-        onChange={(v) => setFrequency(v as RoutineFrequency)}
-        placeholder="Selecione a frequência"
-        error={errors.frequency}
-      />
+      <View style={styles.groupLabel}>
+        <Text variant="bodySmall" color={colors.textSecondary}>
+          Frequência
+        </Text>
+      </View>
+      <View style={styles.typeChips}>
+        {ROUTINE_FREQUENCY_OPTIONS.map((o) => {
+          const active = frequency === o.value;
+          return (
+            <TouchableOpacity
+              key={o.value}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: active }}
+              onPress={() => setFrequency(o.value as RoutineFrequency)}
+              style={[
+                styles.typeChip,
+                {
+                  backgroundColor: active ? colors.primary : colors.surfaceSecondary,
+                  borderColor: active ? colors.primary : colors.border,
+                },
+              ]}
+            >
+              <Text variant="caption" style={{ color: active ? '#FFFFFF' : colors.textPrimary }}>
+                {o.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
 
       {frequency === 'custom' ? (
         <>
@@ -202,10 +234,25 @@ export function RoutineForm({
           { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
         ]}
       >
-        <Text variant="bodySmall" color={colors.textSecondary}>
-          Próxima execução
-        </Text>
-        <Text variant="h4" color={colors.textPrimary}>
+        <View style={styles.nextTop}>
+          <Text variant="bodySmall" color={colors.textSecondary}>
+            Próxima execução
+          </Text>
+          <View
+            style={[
+              styles.freqBadge,
+              { backgroundColor: colors.primary, borderColor: colors.primary },
+            ]}
+          >
+            <Text variant="caption" style={styles.freqBadgeText}>
+              {frequencyLabel(
+                frequency,
+                frequency === 'custom' ? Number(frequencyDays) : undefined
+              )}
+            </Text>
+          </View>
+        </View>
+        <Text variant="h4" color={colors.textPrimary} style={styles.nextDate}>
           {formatDate(
             nextExecutionDate(
               startDate,
@@ -250,13 +297,55 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     padding: 12,
-    gap: 2,
+    gap: 4,
     marginTop: 12,
+  },
+  nextTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  nextDate: {
+    marginTop: 2,
+  },
+  freqBadge: {
+    borderRadius: 9999,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  freqBadgeText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
   },
   notice: {
     borderRadius: 12,
     borderWidth: 1,
     padding: 12,
     marginTop: 12,
+  },
+  groupLabel: {
+    marginTop: 8,
+  },
+  typeGroup: {
+    gap: 6,
+    marginBottom: 6,
+  },
+  typeGroupHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  typeChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  typeChip: {
+    borderRadius: 9999,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
   },
 });

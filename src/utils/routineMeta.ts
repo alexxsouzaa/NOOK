@@ -110,6 +110,25 @@ export function routineLabel(r: { type: RoutineType; customTypeName?: string }):
   return ROUTINE_TYPE_OPTIONS.find((o) => o.value === r.type)?.label ?? 'Rotina';
 }
 
+/** Ordem de exibição das categorias no formulário. */
+export const ROUTINE_CATEGORY_ORDER: RoutineCategory[] = [
+  'water',
+  'feeding',
+  'fertilize',
+  'clean',
+  'flora',
+  'other',
+];
+
+/** Tipos de rotina agrupados por categoria (para seleção visual por grupo). */
+export const ROUTINE_GROUPED_OPTIONS: {
+  category: RoutineCategory;
+  options: SelectOption[];
+}[] = ROUTINE_CATEGORY_ORDER.map((category) => ({
+  category,
+  options: ROUTINE_TYPE_OPTIONS.filter((o) => routineCategory(o.value as RoutineType) === category),
+})).filter((g) => g.options.length > 0);
+
 export const ROUTINE_FREQUENCY_OPTIONS: SelectOption[] = [
   { label: 'Diário', value: 'daily' },
   { label: 'A cada 7 dias', value: 'weekly' },

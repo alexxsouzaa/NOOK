@@ -757,7 +757,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   createSheet: {
-    height: 480,
+    height: 560,
   },
   valueRow: {
     flexDirection: 'row',
