@@ -165,3 +165,36 @@ export function nextExecutionDate(
 
   return toISODate(base);
 }
+
+/** Chave de parâmetro a que um teste de rotina corresponde (para avaliação de faixa). */
+const TEST_PARAM_KEY: Record<string, string> = {
+  test_ph: 'ph',
+  test_ammonia: 'ammonia',
+  test_nitrite: 'nitrite',
+  test_nitrate: 'nitrate',
+  test_temperature: 'temperature',
+};
+
+/** Unidade exibida para o valor de uma rotina (teste). */
+const TEST_UNIT: Record<string, string> = {
+  test_ph: '',
+  test_ammonia: 'ppm',
+  test_nitrite: 'ppm',
+  test_nitrate: 'ppm',
+  test_temperature: '°C',
+};
+
+/** Retorna true se a rotina é um teste de parâmetro que aceita valor numérico. */
+export function isNumericTest(type: RoutineType): boolean {
+  return type in TEST_PARAM_KEY;
+}
+
+/** Chave de parâmetro para testes numéricos de rotina (para avaliar contra as faixas). */
+export function testParamKey(type: RoutineType): string | undefined {
+  return TEST_PARAM_KEY[type];
+}
+
+/** Unidade do valor de uma rotina (teste). */
+export function routineValueUnit(type: RoutineType): string {
+  return TEST_UNIT[type] ?? '';
+}

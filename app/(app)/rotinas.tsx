@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import {
+  View,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  Alert,
+  Modal,
+  useWindowDimensions,
+  StyleSheet,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Sparkles, Pen, Check, Trash2, Flask } from 'reicon-react-native';
 import { Screen } from '../../src/components/ui/Screen';
@@ -14,17 +24,28 @@ import { Chip } from '../../src/components/ui/Chip';
 import { Fab } from '../../src/components/ui/Fab';
 import { List, ListRow } from '../../src/components/ui/List';
 import { Card } from '../../src/components/ui/Card';
+import { TrendChart } from '../../src/components/ui/TrendChart';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useRotinas, useUpdateRoutineStatus, useDeleteRotina } from '../../src/hooks/useRotinas';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useTopBarScroll } from '../../src/hooks/useTopBarScroll';
-import { Routine } from '../../src/types/rotina';
+import {
+  useRoutineExecutions,
+  useCreateRoutineExecution,
+} from '../../src/hooks/useRoutineExecutions';
+import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
+import { evaluateParameter, getStatusColor } from '../../src/utils/parameterRules';
+import { Routine, RoutineExecution } from '../../src/types/rotina';
+import type { ParameterLimits } from '../../src/types/measurement';
 import {
   routineCategory,
   CATEGORY_LABELS,
   CATEGORY_ICONS,
   isCriticalRoutine,
+  isNumericTest,
+  testParamKey,
+  routineValueUnit,
   routineLabel,
   frequencyLabel,
   formatDate,
@@ -50,6 +71,99 @@ const CATEGORY_ORDER: RoutineCategory[] = [
   'other',
 ];
 
+/** Dias (relativos) desde uma data ISO até agora. */
+function relativeDays(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const days = Math.floor(diff / 86400000);
+  if (days <= 0) return 'hoje';
+  if (days === 1) return 'ontem';
+  return `${days} dias`;
+}
+
+/** Feedback de faixa (verde/âmbar/vermelho) ao digitar o valor de um teste. */
+function ValueFeedback({
+  routine,
+  input,
+  limits,
+}: {
+  routine: Routine;
+  input: string;
+  limits: Record<string, ParameterLimits>;
+}) {
+  const { colors, isDark } = useTheme();
+  const key = testParamKey(routine.type);
+  const paramLimits = key ? limits[key] : undefined;
+  const parsed = parseFloat(input.replace(',', '.'));
+  let feedback: React.ReactNode = null;
+
+  if (key && paramLimits && !isNaN(parsed)) {
+    const status = evaluateParameter(parsed, paramLimits);
+    const color = getStatusColor(status, isDark ? 'dark' : 'light');
+    const label =
+      status === 'normal'
+        ? 'Dentro do esperado'
+        : status === 'warning'
+          ? 'Atenção — desvio leve'
+          : status === 'critical'
+            ? 'Fora do esperado'
+            : '—';
+    feedback = (
+      <View
+        style={[styles.feedbackPill, { backgroundColor: color, opacity: 0.12, borderColor: color }]}
+      >
+        <Text variant="caption" style={[styles.feedbackText, { color }]}>
+          {label}
+        </Text>
+      </View>
+    );
+  } else if (key && !paramLimits) {
+    feedback = (
+      <Text variant="caption" color={colors.textMuted}>
+        Sem faixa de referência para este parâmetro.
+      </Text>
+    );
+  }
+
+  return feedback ? <View style={styles.feedbackWrap}>{feedback}</View> : null;
+}
+
+/** Mini-tendência do valor de uma rotina quando há ≥2 execuções anteriores. */
+function ValueHistory({
+  routine,
+  executions,
+  width,
+}: {
+  routine: Routine;
+  executions: RoutineExecution[];
+  width: number;
+}) {
+  const { colors } = useTheme();
+  const data = executions
+    .filter((e) => e.routineId === routine.id && e.value !== undefined)
+    .map((e) => ({
+      value: e.value as number,
+      label: new Date(e.executedAt).toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+      }),
+    }))
+    .reverse()
+    .slice(0, 20);
+
+  if (data.length < 2) return null;
+
+  const color = colors.primary;
+
+  return (
+    <View style={styles.historyWrap}>
+      <Text variant="bodySmall" color={colors.textPrimary} style={styles.historyTitle}>
+        Evolução do {routineLabel(routine).toLowerCase()}
+      </Text>
+      <TrendChart data={data} width={width} height={80} color={color} showLabels={false} />
+    </View>
+  );
+}
+
 export default function RotinasScreen() {
   const { colors } = useTheme();
   const { data: routines = [] } = useRotinas();
@@ -57,18 +171,53 @@ export default function RotinasScreen() {
   const { selectedId } = useSelectedAquarium();
   const updateStatus = useUpdateRoutineStatus();
   const remove = useDeleteRotina();
+  const { data: executions = [] } = useRoutineExecutions();
+  const createExecution = useCreateRoutineExecution();
   const [filter, setFilter] = useState<FrequencyFilter>('todas');
   const { scrolled, onScroll } = useTopBarScroll();
+  const [valueModal, setValueModal] = useState<Routine | null>(null);
+  const [valueInput, setValueInput] = useState('');
+  const { width: windowWidth } = useWindowDimensions();
 
   const activeAquariumId =
     selectedId && aquariums.some((a) => a.id === selectedId) ? selectedId : null;
   const activeAquarium = aquariums.find((a) => a.id === activeAquariumId);
+  const effectiveLimits = useEffectiveLimits(activeAquariumId ?? '');
 
-  const toggleCheck = (routine: Routine) => {
+  /** Reabre uma rotina concluída (volta a pendente). */
+  const reopenRoutine = (routine: Routine) => {
+    updateStatus.mutate({ id: routine.id, status: 'pendente' });
+  };
+
+  /** Registra uma execução e marca a rotina como concluída. */
+  const registerExecution = (routine: Routine, value?: number) => {
+    createExecution.mutate({
+      routineId: routine.id,
+      aquariumId: routine.aquariumId,
+      type: routine.type,
+      executedAt: new Date().toISOString(),
+      value,
+      unit: routineValueUnit(routine.type) || undefined,
+    });
+    // Avança a próxima execução e marca como concluída.
     updateStatus.mutate({
       id: routine.id,
-      status: routine.status === 'pendente' ? 'concluida' : 'pendente',
+      status: 'concluida',
     });
+  };
+
+  /** Clique no check: teste numérico abre o modal de valor; demais concluem direto. */
+  const onCheck = (routine: Routine) => {
+    if (routine.status === 'concluida') {
+      reopenRoutine(routine);
+      return;
+    }
+    if (isNumericTest(routine.type)) {
+      setValueInput('');
+      setValueModal(routine);
+      return;
+    }
+    registerExecution(routine);
   };
 
   const confirmDelete = (routine: Routine) => {
@@ -143,6 +292,9 @@ export default function RotinasScreen() {
     const CatIcon = CATEGORY_ICONS[cat];
     const dueInfo = due(routine.nextDate);
     const checked = routine.status === 'concluida';
+    const execs = executions.filter((e) => e.routineId === routine.id);
+    const lastExec = execs[0];
+    const numericTest = isNumericTest(routine.type);
 
     return (
       <ListRow
@@ -158,6 +310,12 @@ export default function RotinasScreen() {
             <Text variant="caption" color={dueInfo.color} style={styles.rowDue}>
               {formatDate(routine.nextDate)} · {dueInfo.text}
             </Text>
+            {lastExec ? (
+              <Text variant="caption" color={colors.textMuted}>
+                última: há {relativeDays(lastExec.executedAt)}
+                {lastExec.value !== undefined ? ` · ${lastExec.value}${lastExec.unit || ''}` : ''}
+              </Text>
+            ) : null}
           </View>
         }
         trailing={
@@ -182,8 +340,14 @@ export default function RotinasScreen() {
               <TouchableOpacity
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked }}
-                accessibilityLabel={checked ? 'Reabrir rotina' : 'Marcar como concluída'}
-                onPress={() => toggleCheck(routine)}
+                accessibilityLabel={
+                  checked
+                    ? 'Reabrir rotina'
+                    : numericTest
+                      ? `Marcar como concluída e registrar ${routineLabel(routine)}`
+                      : 'Marcar como concluída'
+                }
+                onPress={() => onCheck(routine)}
                 style={[
                   styles.bigCheck,
                   { borderColor: checked ? colors.primary : colors.borderStrong },
@@ -373,6 +537,77 @@ export default function RotinasScreen() {
         </ScrollView>
 
         <Fab onPress={() => router.push('/criar-rotina')} accessibilityLabel="Nova rotina" />
+
+        {/* Modal de registro de valor de teste de rotina */}
+        <Modal
+          visible={!!valueModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setValueModal(null)}
+        >
+          <SafeAreaView style={{ flex: 1 }}>
+            <TouchableOpacity
+              style={[styles.sheetOverlay, { backgroundColor: colors.overlay }]}
+              activeOpacity={1}
+              onPress={() => setValueModal(null)}
+              accessibilityLabel="Fechar"
+            />
+            {valueModal && (
+              <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
+                <View style={[styles.sheetHandle, { backgroundColor: colors.borderStrong }]} />
+                <Text variant="h3" color={colors.textPrimary} style={styles.sheetTitle}>
+                  {routineLabel(valueModal)}
+                </Text>
+
+                {/* Feedback de faixa do valor digitado */}
+                <ValueFeedback routine={valueModal} input={valueInput} limits={effectiveLimits} />
+
+                <View style={styles.valueRow}>
+                  <TextInput
+                    value={valueInput}
+                    onChangeText={setValueInput}
+                    keyboardType="decimal-pad"
+                    placeholder={routineValueUnit(valueModal.type) || '0'}
+                    placeholderTextColor={colors.textMuted}
+                    style={[
+                      styles.valueInput,
+                      { color: colors.textPrimary, borderColor: colors.border },
+                    ]}
+                    accessibilityLabel={routineLabel(valueModal)}
+                  />
+                  {routineValueUnit(valueModal.type) ? (
+                    <Text variant="bodySmall" color={colors.textMuted}>
+                      {routineValueUnit(valueModal.type)}
+                    </Text>
+                  ) : null}
+                </View>
+
+                {/* Mini-tendência quando houver ≥2 valores anteriores */}
+                <ValueHistory
+                  routine={valueModal}
+                  executions={executions}
+                  width={windowWidth - 64}
+                />
+
+                <Button
+                  title="Concluir e salvar"
+                  size="lg"
+                  variant="primary"
+                  style={{ width: '100%', marginTop: 8 }}
+                  onPress={() => {
+                    const parsed = parseFloat(valueInput.replace(',', '.'));
+                    if (valueInput.trim() === '' || isNaN(parsed)) {
+                      Alert.alert('Valor inválido', 'Informe um valor para o teste.');
+                      return;
+                    }
+                    registerExecution(valueModal, parsed);
+                    setValueModal(null);
+                  }}
+                />
+              </View>
+            )}
+          </SafeAreaView>
+        </Modal>
       </Screen>
     </BlurredScreen>
   );
@@ -457,5 +692,57 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+  },
+  sheetOverlay: {
+    flex: 1,
+  },
+  sheet: {
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 20,
+    gap: 12,
+  },
+  sheetHandle: {
+    width: 32,
+    height: 4,
+    borderRadius: 2,
+    alignSelf: 'center',
+  },
+  sheetTitle: {
+    textAlign: 'center',
+  },
+  valueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  valueInput: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    minWidth: 120,
+    textAlign: 'center',
+    fontSize: 24,
+    fontWeight: '600',
+  },
+  feedbackWrap: {
+    alignItems: 'center',
+  },
+  feedbackPill: {
+    borderRadius: 9999,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+  },
+  feedbackText: {
+    fontWeight: '600',
+  },
+  historyWrap: {
+    gap: 6,
+  },
+  historyTitle: {
+    fontWeight: '600',
   },
 });

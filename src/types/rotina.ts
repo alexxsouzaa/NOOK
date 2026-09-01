@@ -54,3 +54,29 @@ export interface Routine {
 }
 
 export type RoutineInput = Omit<Routine, 'id' | 'createdAt' | 'updatedAt'>;
+
+/**
+ * Execução de uma rotina (histórico). Uma rotina pendente concluída gera uma
+ * execução, opcionalmente com um valor medido (testes) e uma observação.
+ */
+export interface RoutineExecution {
+  id: string;
+  /** id da rotina executada (referência real). */
+  routineId: string;
+  /** id do aquário (denormalizado para filtro rápido). */
+  aquariumId: string;
+  /** tipo da rotina executada (snapshot, independe do join). */
+  type: RoutineType;
+  /** quando foi executada (ISO). */
+  executedAt: string;
+  /** valor medido (ex.: nitrato 15, pH 7.2) — quando a rotina for de teste. */
+  value?: number;
+  /** unidade do valor (ex.: 'ppm', 'dKH'). */
+  unit?: string;
+  /** observação opcional da execução. */
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type RoutineExecutionInput = Omit<RoutineExecution, 'id' | 'createdAt' | 'updatedAt'>;
