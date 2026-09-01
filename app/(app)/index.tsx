@@ -407,7 +407,9 @@ export default function DashboardScreen() {
                 <Text variant="h3" color={colors.textPrimary} style={styles.evalScore}>
                   {noData ? '--' : score}
                 </Text>
-                <Text style={[styles.evalUnit, { color: colors.textMuted }]}>pontos</Text>
+                <Text variant="caption" color={colors.textMuted} style={styles.evalUnit}>
+                  pontos
+                </Text>
               </ScoreRing>
               <View style={styles.evalInfoCircle}>
                 <View style={styles.evalNameRow}>
@@ -846,14 +848,10 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   evalScore: {
-    fontFamily: 'monospace',
     lineHeight: 22,
   },
   evalUnit: {
-    fontSize: 8,
     fontWeight: '500',
-    textTransform: 'uppercase',
-    letterSpacing: 0.06,
     marginTop: 1,
   },
   evalInfoCircle: {
@@ -872,8 +870,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   evalVolume: {
-    fontSize: 11,
-    fontFamily: 'monospace',
+    fontSize: 12,
   },
   evalDesc: {
     marginTop: 6,
