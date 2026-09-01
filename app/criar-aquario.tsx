@@ -7,12 +7,19 @@ import { Screen } from '../src/components/ui/Screen';
 import { TopBar } from '../src/components/ui/TopBar';
 import { Text } from '../src/components/ui/Text';
 import { Button } from '../src/components/ui/Button';
+import { Select } from '../src/components/ui/Select';
 import { AquariumForm } from '../src/components/aquarium/AquariumForm';
 import { useCreateAquarium } from '../src/hooks/useAquariums';
 import { useBulkCreateRotinas } from '../src/hooks/useRotinas';
 import { useTopBarScroll } from '../src/hooks/useTopBarScroll';
 import { useTheme } from '../src/theme/ThemeContext';
-import { DEFAULT_ROUTINE_SUGGESTIONS, suggestionToRoutineInput } from '../src/utils/routineMeta';
+import type { RoutineFrequency } from '../src/types/rotina';
+import {
+  DEFAULT_ROUTINE_SUGGESTIONS,
+  ROUTINE_FREQUENCY_OPTIONS,
+  frequencyLabel,
+  suggestionToRoutineInput,
+} from '../src/utils/routineMeta';
 
 export default function CriarAquarioScreen() {
   const { colors } = useTheme();
@@ -24,11 +31,13 @@ export default function CriarAquarioScreen() {
   const [selected, setSelected] = useState<Set<string>>(
     () => new Set(DEFAULT_ROUTINE_SUGGESTIONS.map((s) => s.key))
   );
+  // Frequência sobrescrita por sugestão (chave -> RoutineFrequency); fallback = a padrão da sugestão.
+  const [freqOverrides, setFreqOverrides] = useState<Record<string, RoutineFrequency>>({});
 
   const onCreated = (aquariumId: string) => {
-    // Oferece a configuração das rotinas padrão antes de seguir.
     setPendingAquariumId(aquariumId);
     setSelected(new Set(DEFAULT_ROUTINE_SUGGESTIONS.map((s) => s.key)));
+    setFreqOverrides({});
     setShowSuggestions(true);
   };
 
@@ -41,12 +50,15 @@ export default function CriarAquarioScreen() {
     });
   };
 
+  const frequencyFor = (key: string, fallback?: RoutineFrequency): RoutineFrequency =>
+    freqOverrides[key] ?? fallback ?? 'weekly';
+
   const finish = async (apply: boolean) => {
     const aquariumId = pendingAquariumId;
     setShowSuggestions(false);
     if (apply && aquariumId) {
       const chosens = DEFAULT_ROUTINE_SUGGESTIONS.filter((s) => selected.has(s.key)).map((s) =>
-        suggestionToRoutineInput(s, aquariumId)
+        suggestionToRoutineInput(s, aquariumId, frequencyFor(s.key, s.frequency))
       );
       if (chosens.length > 0) bulkCreate.mutate(chosens);
     }
@@ -88,42 +100,55 @@ export default function CriarAquarioScreen() {
               Configurar rotinas padrão?
             </Text>
             <Text variant="bodySmall" color={colors.textSecondary} style={styles.subtitle}>
-              Sugerimos um conjunto de rotinas para começar. Desmarque as que não desejar.
+              Marque as rotinas e ajuste a frequência de cada uma.
             </Text>
             <ScrollView contentContainerStyle={styles.list}>
               {DEFAULT_ROUTINE_SUGGESTIONS.map((s) => {
                 const active = selected.has(s.key);
+                const freq = frequencyFor(s.key, s.frequency);
                 return (
-                  <TouchableOpacity
+                  <View
                     key={s.key}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: active }}
-                    onPress={() => toggle(s.key)}
                     style={[
                       styles.option,
                       { borderColor: active ? colors.primary : colors.border },
                     ]}
                   >
-                    <View style={styles.optionInfo}>
-                      <Text variant="body" color={colors.textPrimary} style={styles.optionLabel}>
-                        {s.label}
-                      </Text>
-                      {s.description ? (
-                        <Text variant="caption" color={colors.textMuted}>
-                          {s.description}
-                        </Text>
-                      ) : null}
-                    </View>
-                    <View
-                      style={[
-                        styles.check,
-                        { borderColor: active ? colors.primary : colors.borderStrong },
-                        active && { backgroundColor: colors.primary },
-                      ]}
+                    <TouchableOpacity
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: active }}
+                      onPress={() => toggle(s.key)}
+                      style={styles.optionMain}
                     >
-                      {active && <Check size={14} color="#FFFFFF" />}
-                    </View>
-                  </TouchableOpacity>
+                      <View
+                        style={[
+                          styles.check,
+                          { borderColor: active ? colors.primary : colors.borderStrong },
+                          active && { backgroundColor: colors.primary },
+                        ]}
+                      >
+                        {active && <Check size={14} color="#FFFFFF" />}
+                      </View>
+                      <View style={styles.optionInfo}>
+                        <Text variant="body" color={colors.textPrimary} style={styles.optionLabel}>
+                          {s.label}
+                        </Text>
+                        <Text variant="caption" color={colors.textMuted}>
+                          {frequencyLabel(freq)}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                    {active && (
+                      <Select
+                        value={freq}
+                        options={ROUTINE_FREQUENCY_OPTIONS}
+                        onChange={(v) =>
+                          setFreqOverrides((prev) => ({ ...prev, [s.key]: v as RoutineFrequency }))
+                        }
+                        containerStyle={styles.freqSelect}
+                      />
+                    )}
+                  </View>
                 );
               })}
             </ScrollView>
@@ -160,7 +185,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     padding: 20,
     paddingBottom: 28,
-    maxHeight: '75%',
+    maxHeight: '80%',
   },
   handle: {
     width: 32,
@@ -182,12 +207,15 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
     borderWidth: 1,
     borderRadius: 14,
     padding: 12,
+    gap: 8,
+  },
+  optionMain: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
   optionInfo: {
     flex: 1,
@@ -203,6 +231,9 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  freqSelect: {
+    alignSelf: 'stretch',
   },
   skip: {
     alignSelf: 'center',

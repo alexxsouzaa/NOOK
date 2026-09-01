@@ -206,18 +206,25 @@ export function routineValueUnit(type: RoutineType): string {
 /** Converte uma sugestão de rotina padrão em RoutineInput para um aquário. */
 export function suggestionToRoutineInput(
   suggestion: DefaultRoutineSuggestion,
-  aquariumId: string
+  aquariumId: string,
+  frequencyOverride?: RoutineFrequency
 ): RoutineInput {
   const start = new Date();
+  const frequency = frequencyOverride ?? suggestion.frequency;
   const input: RoutineInput = {
     aquariumId,
     type: suggestion.type,
-    frequency: suggestion.frequency,
+    frequency,
     startDate: toISODate(start),
-    nextDate: nextExecutionDate(toISODate(start), suggestion.frequency, suggestion.frequencyDays),
+    nextDate: nextExecutionDate(
+      toISODate(start),
+      frequency,
+      frequency === 'custom' ? suggestion.frequencyDays : undefined
+    ),
     status: 'pendente',
   };
-  if (suggestion.frequencyDays) input.frequencyDays = suggestion.frequencyDays;
+  const days = frequency === 'custom' ? suggestion.frequencyDays : undefined;
+  if (days) input.frequencyDays = days;
   return input;
 }
 
