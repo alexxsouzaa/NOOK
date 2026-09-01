@@ -96,8 +96,8 @@ export function Select({
         maxHeight="60%"
       >
         <ScrollView contentContainerStyle={styles.sheetBody} showsVerticalScrollIndicator={false}>
-          {(groups ?? []).map((group) => (
-            <View key={group.label}>
+          {(groups ?? []).map((group, gi) => (
+            <View key={group.label} style={gi > 0 && styles.groupBlock}>
               <Text style={[styles.groupLabel, { color: colors.textMuted }]}>{group.label}</Text>
               {group.options.map((o) => {
                 const active = o.value === value;
@@ -111,7 +111,13 @@ export function Select({
                       onChange(o.value);
                       setOpen(false);
                     }}
-                    style={[styles.option, { borderBottomColor: colors.borderSubtle }]}
+                    style={[
+                      styles.option,
+                      active && {
+                        backgroundColor: colors.surfaceSecondary,
+                        borderColor: colors.borderSubtle,
+                      },
+                    ]}
                   >
                     <Text
                       style={[
@@ -140,7 +146,13 @@ export function Select({
                     onChange(o.value);
                     setOpen(false);
                   }}
-                  style={[styles.option, { borderBottomColor: colors.borderSubtle }]}
+                  style={[
+                    styles.option,
+                    active && {
+                      backgroundColor: colors.surfaceSecondary,
+                      borderColor: colors.borderSubtle,
+                    },
+                  ]}
                 >
                   <Text
                     style={[
@@ -191,14 +203,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     marginTop: 8,
-    marginBottom: 2,
+    marginBottom: 6,
+  },
+  groupBlock: {
+    marginTop: 14,
   },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 14,
-    borderBottomWidth: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    marginBottom: 4,
   },
   optionLabel: {
     fontSize: 14,

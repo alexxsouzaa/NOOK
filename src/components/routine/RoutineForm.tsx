@@ -99,7 +99,7 @@ export function RoutineForm({
       style={{ flex: 1 }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ padding: 16, paddingBottom: 120 }}
+      contentContainerStyle={styles.formBody}
     >
       {notice ? (
         <View
@@ -227,6 +227,10 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: 16,
     gap: 12,
+  },
+  formBody: {
+    padding: 16,
+    paddingBottom: 28,
   },
   freqRow: {
     flexDirection: 'row',
