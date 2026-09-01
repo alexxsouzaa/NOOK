@@ -499,55 +499,6 @@ export default function DashboardScreen() {
 
           <View style={styles.section}>
             <SectionHeader
-              title="Testes rápidos"
-              trailing={
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  accessibilityLabel="Abrir medição"
-                  onPress={() => router.push(`/(app)/aquarium/${safeSelectedId}/measurements`)}
-                >
-                  <Text variant="bodySmall" color={colors.primary} style={{ fontWeight: '500' }}>
-                    Registrar
-                  </Text>
-                </TouchableOpacity>
-              }
-            />
-
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.quickRow}>
-              {paramKeys.map((key) => {
-                const ui = PARAM_UI[key];
-                const PIcon = paramIconFor[key];
-                const { bg, fg } = paramTint(key);
-                return (
-                  <TouchableOpacity
-                    key={key}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Testar ${ui.label}`}
-                    onPress={() => router.push(`/(app)/aquarium/${safeSelectedId}/measurements`)}
-                    style={[
-                      styles.quickCard,
-                      { backgroundColor: colors.surface, borderColor: colors.border },
-                    ]}
-                  >
-                    <View style={[styles.quickIcon, { backgroundColor: bg }]}>
-                      <PIcon size={18} color={fg} />
-                    </View>
-                    <Text
-                      variant="bodySmall"
-                      color={colors.textPrimary}
-                      style={{ fontWeight: '600' }}
-                    >
-                      {ui.label}
-                    </Text>
-                    <ChevronRight size={14} color={colors.textMuted} />
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </View>
-
-          <View style={styles.section}>
-            <SectionHeader
               title="Próximas tarefas"
               trailing={
                 <TouchableOpacity
@@ -927,28 +878,6 @@ const styles = StyleSheet.create({
   section: {
     marginTop: 28,
     paddingHorizontal: 16,
-  },
-  quickRow: {
-    marginHorizontal: -16,
-    paddingHorizontal: 16,
-    flexGrow: 0,
-  },
-  quickCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 9999,
-    borderWidth: 1,
-    marginRight: 8,
-  },
-  quickIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   taskItem: {
     flexDirection: 'row',
