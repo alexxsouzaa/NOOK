@@ -26,7 +26,12 @@ import { List, ListRow } from '../../src/components/ui/List';
 import { Card } from '../../src/components/ui/Card';
 import { TrendChart } from '../../src/components/ui/TrendChart';
 import { useTheme } from '../../src/theme/ThemeContext';
-import { useRotinas, useUpdateRoutineStatus, useDeleteRotina } from '../../src/hooks/useRotinas';
+import {
+  useRotinas,
+  useUpdateRoutineStatus,
+  useDeleteRotina,
+  useBulkCreateRotinas,
+} from '../../src/hooks/useRotinas';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useTopBarScroll } from '../../src/hooks/useTopBarScroll';
@@ -49,6 +54,8 @@ import {
   routineLabel,
   frequencyLabel,
   formatDate,
+  DEFAULT_ROUTINE_SUGGESTIONS,
+  suggestionToRoutineInput,
 } from '../../src/utils/routineMeta';
 import type { RoutineCategory } from '../../src/utils/routineMeta';
 
@@ -171,6 +178,7 @@ export default function RotinasScreen() {
   const { selectedId } = useSelectedAquarium();
   const updateStatus = useUpdateRoutineStatus();
   const remove = useDeleteRotina();
+  const bulkCreate = useBulkCreateRotinas();
   const { data: executions = [] } = useRoutineExecutions();
   const createExecution = useCreateRoutineExecution();
   const [filter, setFilter] = useState<FrequencyFilter>('todas');
@@ -497,7 +505,30 @@ export default function RotinasScreen() {
             <EmptyState
               icon={<Sparkles size={40} color={colors.textMuted} />}
               title="Nenhuma rotina neste aquário"
-              message={`Crie uma rotina para acompanhar a manutenção de ${activeAquarium.name}.`}
+              message={`Comece com um conjunto de rotinas padrão ou crie uma do zero para ${activeAquarium.name}.`}
+              action={
+                <>
+                  <Button
+                    title="Adicionar rotinas padrão"
+                    onPress={() =>
+                      bulkCreate.mutate(
+                        DEFAULT_ROUTINE_SUGGESTIONS.map((s) =>
+                          suggestionToRoutineInput(s, activeAquariumId!)
+                        )
+                      )
+                    }
+                    loading={bulkCreate.isPending}
+                    variant="primary"
+                    style={{ width: '100%' }}
+                  />
+                  <Button
+                    title="Criar rotina personalizada"
+                    onPress={() => router.push('/criar-rotina')}
+                    variant="outline"
+                    style={{ width: '100%' }}
+                  />
+                </>
+              }
             />
           ) : (
             <>
