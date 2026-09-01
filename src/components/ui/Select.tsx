@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     fontWeight: '500',
-    marginBottom: 6,
+    marginBottom: spacing[1.5],
   },
   field: {
     flexDirection: 'row',
@@ -190,34 +190,34 @@ const styles = StyleSheet.create({
   value: {
     fontSize: 14,
     flex: 1,
-    marginRight: 8,
+    marginRight: spacing[2],
   },
   error: {
     fontSize: 12,
     marginTop: spacing[1],
   },
   sheetBody: {
-    paddingHorizontal: 16,
+    paddingHorizontal: spacing[4],
   },
   groupLabel: {
     fontSize: 12,
     fontWeight: '600',
-    marginTop: 8,
-    marginBottom: 6,
+    marginTop: spacing[2],
+    marginBottom: spacing[1.5],
   },
   groupBlock: {
-    marginTop: 14,
+    marginTop: spacing[3.5],
   },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 12,
+    paddingVertical: spacing[3],
+    paddingHorizontal: spacing[3],
     borderRadius: 10,
     borderWidth: 1,
     borderColor: 'transparent',
-    marginBottom: 4,
+    marginBottom: spacing[1],
   },
   optionLabel: {
     fontSize: 14,

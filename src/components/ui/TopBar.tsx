@@ -127,7 +127,7 @@ export function TopBar({
               {title}
             </Text>
             {subtitle ? (
-              <Text variant="caption" color={colors.textMuted} style={{ marginTop: 4 }}>
+              <Text variant="caption" color={colors.textMuted} style={{ marginTop: spacing[1] }}>
                 {subtitle}
               </Text>
             ) : null}

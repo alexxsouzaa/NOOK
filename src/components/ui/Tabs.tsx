@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Pressable, Animated, ViewStyle, StyleSheet } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
+import { spacing } from '../../theme';
 import { Text } from './Text';
 import { useSlidingPill } from './motion/useSlidingPill';
 
@@ -16,7 +17,7 @@ export function Tabs({ tabs, activeTab, onTabChange, style }: TabsProps) {
   const { onContainerLayout, animatedStyle } = useSlidingPill({
     itemCount: tabs.length,
     activeIndex: activeTab,
-    padding: 4,
+    padding: spacing[1],
     gap: 0,
   });
 
@@ -60,7 +61,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     borderRadius: 8,
-    padding: 4,
+    padding: spacing[1],
   },
   pill: {
     position: 'absolute',
@@ -71,8 +72,8 @@ const styles = StyleSheet.create({
   },
   item: {
     flex: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingVertical: spacing[2],
+    paddingHorizontal: spacing[3],
     borderRadius: 6,
     alignItems: 'center',
   },

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
+import { spacing } from '../../theme';
 import { radius } from '../../theme';
 
 interface ChipProps {
@@ -51,12 +52,12 @@ export function Chip({ label, selected, onPress, count }: ChipProps) {
 const styles = StyleSheet.create({
   chip: {
     height: 32,
-    paddingHorizontal: 14,
+    paddingHorizontal: spacing[3.5],
     borderRadius: radius.full,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: spacing[1.5],
   },
 });

@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   trackOuter: {
-    paddingVertical: 4,
+    paddingVertical: spacing[1],
   },
   track: {
     height: 6,

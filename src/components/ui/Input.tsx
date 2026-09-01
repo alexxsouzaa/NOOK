@@ -33,7 +33,7 @@ export function Input({
         <Text
           variant="bodySmall"
           color={colors.textSecondary}
-          style={{ marginBottom: 6, fontWeight: '500' }}
+          style={{ marginBottom: spacing[1.5], fontWeight: '500' }}
         >
           {label}
         </Text>
@@ -71,12 +71,12 @@ export function Input({
         {rightIcon && <View style={{ marginLeft: spacing[2] }}>{rightIcon}</View>}
       </View>
       {hint && (
-        <Text variant="caption" color={colors.textMuted} style={{ marginTop: 6 }}>
+        <Text variant="caption" color={colors.textMuted} style={{ marginTop: spacing[1.5] }}>
           {hint}
         </Text>
       )}
       {error && (
-        <Text variant="caption" color={colors.danger} style={{ marginTop: 6 }}>
+        <Text variant="caption" color={colors.danger} style={{ marginTop: spacing[1.5] }}>
           {error}
         </Text>
       )}

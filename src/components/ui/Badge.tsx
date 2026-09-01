@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TextStyle, ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
+import { spacing } from '../../theme';
 import { radius } from '../../theme';
 
 export type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
@@ -39,13 +40,13 @@ export function Badge({ label, variant = 'default', children }: BadgeProps) {
     backgroundColor: styles.bg,
     borderRadius: radius.full,
     height: 24,
-    paddingHorizontal: 10,
+    paddingHorizontal: spacing[2.5],
     paddingVertical: 0,
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: spacing[1.5],
   };
 
   const textStyle: TextStyle = {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
+import { spacing } from '../../theme';
 import { Text } from './Text';
 import { Inbox } from 'reicon-react-native';
 
@@ -15,7 +16,7 @@ export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
   const { colors } = useTheme();
 
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing[7] }}>
       <View
         style={{
           width: 48,
@@ -30,19 +31,23 @@ export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
       >
         {icon || <Inbox size={24} color={colors.textMuted} />}
       </View>
-      <Text variant="h3" color={colors.textPrimary} style={{ marginTop: 12, textAlign: 'center' }}>
+      <Text
+        variant="h3"
+        color={colors.textPrimary}
+        style={{ marginTop: spacing[3], textAlign: 'center' }}
+      >
         {title}
       </Text>
       {message && (
         <Text
           variant="bodySmall"
           color={colors.textMuted}
-          style={{ marginTop: 8, textAlign: 'center', maxWidth: 260 }}
+          style={{ marginTop: spacing[2], textAlign: 'center', maxWidth: 260 }}
         >
           {message}
         </Text>
       )}
-      {action && <View style={{ marginTop: 16 }}>{action}</View>}
+      {action && <View style={{ marginTop: spacing[4] }}>{action}</View>}
     </View>
   );
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, ViewStyle, TextStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
+import { spacing } from '../../theme';
 import { InfoCircle, AlertTriangle, XCircle, CheckCircle } from 'reicon-react-native';
 
 type AlertVariant = 'info' | 'warning' | 'danger' | 'success';
@@ -43,7 +44,7 @@ export function Alert({ variant = 'info', title, message, style }: AlertProps) {
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 8,
-    padding: 12,
+    padding: spacing[3],
     flexDirection: 'row',
     alignItems: 'flex-start',
   };
@@ -52,10 +53,12 @@ export function Alert({ variant = 'info', title, message, style }: AlertProps) {
 
   return (
     <View style={[containerStyle, style]}>
-      <Icon size={20} color={color.icon} style={{ marginRight: 12, marginTop: 1 }} />
+      <Icon size={20} color={color.icon} style={{ marginRight: spacing[3], marginTop: 1 }} />
       <View style={{ flex: 1 }}>
         {title && (
-          <Text style={{ fontWeight: '600', color: color.text, marginBottom: 2 }}>{title}</Text>
+          <Text style={{ fontWeight: '600', color: color.text, marginBottom: spacing[0.5] }}>
+            {title}
+          </Text>
         )}
         <Text style={textStyle}>{message}</Text>
       </View>

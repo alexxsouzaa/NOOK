@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, Animated } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
+import { spacing } from '../../theme';
 import { motion } from '../../theme';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
@@ -40,7 +41,7 @@ export function Toggle({ value, onValueChange, accessibilityLabel }: ToggleProps
         height: 22,
         borderRadius: 9999,
         backgroundColor: value ? colors.primary : colors.borderStrong,
-        padding: 2,
+        padding: spacing[0.5],
         justifyContent: 'center',
       }}
     >

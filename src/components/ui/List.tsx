@@ -158,12 +158,12 @@ const styles = {
     justifyContent: 'center',
   } as ViewStyle,
   subtitle: {
-    marginTop: 2,
+    marginTop: spacing[0.5],
   },
   trailing: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: spacing[2],
     flexShrink: 0,
   } as ViewStyle,
 };

@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontWeight: '600',
-    marginTop: 2,
+    marginTop: spacing[0.5],
   },
   metricsColumn: {
     flex: 1,
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   metricLabelRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 2,
+    marginBottom: spacing[0.5],
   },
   metricValue: {
     fontWeight: '600',

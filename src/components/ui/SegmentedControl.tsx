@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Pressable, Animated, ViewStyle, StyleSheet } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
+import { spacing } from '../../theme';
 import { Text } from './Text';
 import { radius } from '../../theme';
 import { useSlidingPill } from './motion/useSlidingPill';
@@ -23,7 +24,7 @@ export function SegmentedControl({
     itemCount: options.length,
     activeIndex: selectedIndex,
     padding: 3,
-    gap: 2,
+    gap: spacing[0.5],
   });
 
   return (
@@ -75,7 +76,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.field,
     borderWidth: 1,
     padding: 3,
-    gap: 2,
+    gap: spacing[0.5],
   },
   pill: {
     position: 'absolute',
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
   item: {
     flex: 1,
     paddingVertical: 7,
-    paddingHorizontal: 14,
+    paddingHorizontal: spacing[3.5],
     borderRadius: radius.xs,
     alignItems: 'center',
   },

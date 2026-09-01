@@ -24,7 +24,12 @@ export function TextArea({
     <View style={[{ marginBottom: spacing[4] }, containerStyle]}>
       {label && (
         <Text
-          style={{ fontSize: 14, fontWeight: '500', color: colors.textSecondary, marginBottom: 6 }}
+          style={{
+            fontSize: 14,
+            fontWeight: '500',
+            color: colors.textSecondary,
+            marginBottom: spacing[1.5],
+          }}
         >
           {label}
         </Text>

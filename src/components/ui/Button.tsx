@@ -2,6 +2,7 @@ import React from 'react';
 import { TouchableOpacity, ActivityIndicator, ViewStyle, TextStyle } from 'react-native';
 import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
+import { spacing } from '../../theme';
 import { radius } from '../../theme';
 
 type ButtonVariant =
@@ -48,9 +49,9 @@ export function Button({
     };
 
     const sizes: Record<ButtonSize, ViewStyle> = {
-      sm: { paddingVertical: 6, paddingHorizontal: 12, minHeight: 32 },
-      md: { paddingVertical: 9, paddingHorizontal: 16, minHeight: 40 },
-      lg: { paddingVertical: 13, paddingHorizontal: 20, minHeight: 48 },
+      sm: { paddingVertical: spacing[1.5], paddingHorizontal: spacing[3], minHeight: 32 },
+      md: { paddingVertical: 9, paddingHorizontal: spacing[4], minHeight: 40 },
+      lg: { paddingVertical: 13, paddingHorizontal: spacing[5], minHeight: 48 },
     };
 
     const variants: Record<ButtonVariant, ViewStyle> = {
@@ -108,7 +109,7 @@ export function Button({
       ) : (
         <>
           {icon}
-          <Text style={[getTextStyle(), icon ? { marginLeft: 8 } : undefined, textStyle]}>
+          <Text style={[getTextStyle(), icon ? { marginLeft: spacing[2] } : undefined, textStyle]}>
             {title}
           </Text>
         </>

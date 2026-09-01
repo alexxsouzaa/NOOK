@@ -16,7 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '../Text';
 import { useTheme } from '../../../theme/ThemeContext';
-import { motion } from '../../../theme';
+import { motion, spacing } from '../../../theme';
 import { useReducedMotion } from '../../../hooks/useReducedMotion';
 
 interface BottomSheetProps {
@@ -279,25 +279,25 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderTopWidth: 1,
-    paddingBottom: 24,
+    paddingBottom: spacing[6],
   },
   handle: {
     width: 32,
     height: 4,
     borderRadius: 2,
     alignSelf: 'center',
-    marginTop: 10,
-    marginBottom: 6,
+    marginTop: spacing[2.5],
+    marginBottom: spacing[1.5],
   },
   dragZone: {
     alignSelf: 'center',
     width: '100%',
-    paddingVertical: 4,
+    paddingVertical: spacing[1],
     // Área de toque confortável para o arraste, sem destacar visualmente.
     minHeight: 24,
   },
   title: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[2.5],
   },
 });
