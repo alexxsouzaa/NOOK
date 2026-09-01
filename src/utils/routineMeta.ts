@@ -1,23 +1,70 @@
 import { SelectOption } from '../components/ui/Select';
 import { RoutineType, RoutineFrequency } from '../types/rotina';
-import { Drops, Settings2, Flask, Leaf, Sparkles, IconComponent } from 'reicon-react-native';
+import {
+  Drops,
+  Settings2,
+  Flask,
+  Leaf,
+  Filter,
+  Scissors,
+  IconComponent,
+} from 'reicon-react-native';
 
-/** Ícone por categoria de rotina. */
-export function routineIcon(type: RoutineType): IconComponent {
-  if (type === 'custom') return Sparkles;
-  if (type.startsWith('test_')) return Flask;
-  if (type === 'feeding' || type.startsWith('fauna_')) return Drops;
-  if (type === 'pruning' || type === 'replant' || type === 'fertilize' || type.startsWith('plant_'))
-    return Leaf;
+/** Categorias funcionais de rotina (agrupamento da tela). */
+export type RoutineCategory = 'feeding' | 'water' | 'fertilize' | 'clean' | 'flora' | 'other';
+
+/** Rótulos das categorias. */
+export const CATEGORY_LABELS: Record<RoutineCategory, string> = {
+  feeding: 'Alimentação',
+  water: 'Água e testes',
+  fertilize: 'Fertilização',
+  clean: 'Limpeza',
+  flora: 'Plantas',
+  other: 'Outros',
+};
+
+/** Ícone por categoria. */
+export const CATEGORY_ICONS: Record<RoutineCategory, IconComponent> = {
+  feeding: Drops,
+  water: Flask,
+  fertilize: Leaf,
+  clean: Filter,
+  flora: Scissors,
+  other: Settings2,
+};
+
+/** Categoria de um tipo de rotina. */
+export function routineCategory(type: RoutineType): RoutineCategory {
+  if (type.startsWith('test_') || type === 'water_change') return 'water';
+  if (type === 'feeding' || type.startsWith('fauna_')) return 'feeding';
+  if (type === 'fertilize' || type === 'co2_maintenance' || type === 'plant_maintenance')
+    return 'fertilize';
   if (
-    type.startsWith('water_') ||
     type.startsWith('tank_') ||
     type.startsWith('glass_') ||
     type.startsWith('substrate_') ||
-    type.startsWith('equipment_')
+    type.startsWith('equipment_') ||
+    type === 'filter_clean' ||
+    type === 'media_replace' ||
+    type === 'pump_maintenance' ||
+    type === 'light_maintenance'
   )
-    return Drops;
-  return Settings2;
+    return 'clean';
+  if (type === 'pruning' || type === 'replant') return 'flora';
+  return 'other';
+}
+
+/**
+ * Rotinas críticas quando atrasadas: as que impactam a qualidade da água
+ * (testes de parâmetros e troca parcial). Manutenção leve (poda, vidro) não.
+ */
+export function isCriticalRoutine(type: RoutineType): boolean {
+  return type.startsWith('test_') || type === 'water_change';
+}
+
+/** Ícone por categoria de rotina (consistente com o agrupamento). */
+export function routineIcon(type: RoutineType): IconComponent {
+  return CATEGORY_ICONS[routineCategory(type)];
 }
 
 /** Tipos de rotina organizados por categoria (lista achatada para o Select). */

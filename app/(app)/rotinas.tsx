@@ -1,76 +1,68 @@
 import React, { useState } from 'react';
 import { View, ScrollView, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { Sparkles, Pen, Plus, Check, Trash2 } from 'reicon-react-native';
+import { Sparkles, Pen, Check, Trash2, Flask } from 'reicon-react-native';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
 import { Text } from '../../src/components/ui/Text';
 import { TopBar } from '../../src/components/ui/TopBar';
 import { Badge } from '../../src/components/ui/Badge';
-import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Button } from '../../src/components/ui/Button';
+import { EmptyState } from '../../src/components/ui/EmptyState';
 import { SectionHeader } from '../../src/components/ui/SectionHeader';
+import { Chip } from '../../src/components/ui/Chip';
+import { Fab } from '../../src/components/ui/Fab';
+import { List, ListRow } from '../../src/components/ui/List';
+import { Card } from '../../src/components/ui/Card';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useRotinas, useUpdateRoutineStatus, useDeleteRotina } from '../../src/hooks/useRotinas';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useTopBarScroll } from '../../src/hooks/useTopBarScroll';
 import { Routine } from '../../src/types/rotina';
-import { routineIcon, routineLabel, frequencyLabel, formatDate } from '../../src/utils/routineMeta';
+import {
+  routineCategory,
+  CATEGORY_LABELS,
+  CATEGORY_ICONS,
+  isCriticalRoutine,
+  routineLabel,
+  frequencyLabel,
+  formatDate,
+} from '../../src/utils/routineMeta';
+import type { RoutineCategory } from '../../src/utils/routineMeta';
+
+type FrequencyFilter = 'todas' | 'diarias' | 'semanais' | 'mensais';
+
+const FREQUENCY_FILTERS: { key: FrequencyFilter; label: string }[] = [
+  { key: 'todas', label: 'Todas' },
+  { key: 'diarias', label: 'Diárias' },
+  { key: 'semanais', label: 'Semanais' },
+  { key: 'mensais', label: 'Mensais' },
+];
+
+/** Ordem de exibição das categorias na tela (mais crítica/menos frequente primeiro). */
+const CATEGORY_ORDER: RoutineCategory[] = [
+  'water',
+  'feeding',
+  'fertilize',
+  'clean',
+  'flora',
+  'other',
+];
 
 export default function RotinasScreen() {
   const { colors } = useTheme();
   const { data: routines = [] } = useRotinas();
   const { data: aquariums = [] } = useAquariums();
+  const { selectedId } = useSelectedAquarium();
   const updateStatus = useUpdateRoutineStatus();
   const remove = useDeleteRotina();
-  const [filter, setFilter] = useState<'todas' | 'diarias' | 'semanais' | 'mensais'>('todas');
+  const [filter, setFilter] = useState<FrequencyFilter>('todas');
   const { scrolled, onScroll } = useTopBarScroll();
-  const { selectedId, setSelectedId } = useSelectedAquarium();
-  const [showAll, setShowAll] = useState(false);
 
   const activeAquariumId =
-    showAll || !selectedId || !aquariums.some((a) => a.id === selectedId) ? null : selectedId;
-
-  const selectAquarium = (id: string | null) => {
-    if (id) {
-      setShowAll(false);
-      setSelectedId(id);
-    } else {
-      setShowAll(true);
-    }
-  };
-
-  const matchesAquarium = (r: Routine) =>
-    activeAquariumId === null || r.aquariumId === activeAquariumId;
-  const aquariumName = (id: string) =>
-    aquariums.find((a) => a.id === id)?.name ?? 'Aquário removido';
-
-  const pending = routines.filter((r) => r.status === 'pendente');
-  const completed = routines.filter((r) => r.status === 'concluida');
-
-  const matchesFrequency = (freq: Routine['frequency']) => {
-    if (filter === 'diarias') return freq === 'daily';
-    if (filter === 'semanais') return freq === 'weekly';
-    if (filter === 'mensais') return freq === 'monthly';
-    return true;
-  };
-
-  const visiblePending = pending.filter((r) => matchesAquarium(r) && matchesFrequency(r.frequency));
-  const visibleCompleted = completed.filter(
-    (r) => matchesAquarium(r) && matchesFrequency(r.frequency)
-  );
-
-  const isToday = (dateStr: string) => {
-    const d = new Date(dateStr);
-    const t = new Date();
-    return (
-      d.getFullYear() === t.getFullYear() &&
-      d.getMonth() === t.getMonth() &&
-      d.getDate() === t.getDate()
-    );
-  };
-  const todayCount = pending.filter((r) => isToday(r.nextDate)).length;
+    selectedId && aquariums.some((a) => a.id === selectedId) ? selectedId : null;
+  const activeAquarium = aquariums.find((a) => a.id === activeAquariumId);
 
   const toggleCheck = (routine: Routine) => {
     updateStatus.mutate({
@@ -90,138 +82,192 @@ export default function RotinasScreen() {
     ]);
   };
 
-  const getDueText = (nextDate: string) => {
+  const matchesFrequency = (freq: Routine['frequency'], f: FrequencyFilter) => {
+    if (f === 'diarias') return freq === 'daily';
+    if (f === 'semanais') return freq === 'weekly';
+    if (f === 'mensais') return freq === 'monthly';
+    return true;
+  };
+
+  const isToday = (dateStr: string) => {
+    const d = new Date(dateStr);
+    const t = new Date();
+    return (
+      d.getFullYear() === t.getFullYear() &&
+      d.getMonth() === t.getMonth() &&
+      d.getDate() === t.getDate()
+    );
+  };
+
+  const pending = routines.filter((r) => r.status === 'pendente');
+  const completed = routines.filter((r) => r.status === 'concluida');
+  const todayCount = pending.filter((r) => isToday(r.nextDate)).length;
+
+  const visiblePending = pending.filter(
+    (r) => r.aquariumId === activeAquariumId && matchesFrequency(r.frequency, filter)
+  );
+  const visibleCompleted = completed.filter(
+    (r) => r.aquariumId === activeAquariumId && matchesFrequency(r.frequency, filter)
+  );
+
+  /** Rotinas pendentes e atrasadas (vencidas antes de hoje). */
+  const isOverdue = (nextDate: string) => {
+    const d = new Date(nextDate);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const due = new Date(nextDate);
-    const diffDays = Math.ceil((due.getTime() - today.getTime()) / 86400000);
+    return d.getTime() < today.getTime();
+  };
+  /** Nº de rotinas pendentes classificadas como críticas (afetam a qualidade da água). */
+  const criticalCount = visiblePending.filter(
+    (r) => isCriticalRoutine(r.type) && isOverdue(r.nextDate)
+  ).length;
+
+  const due = (nextDate: string): { text: string; color: string } => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const d = new Date(nextDate);
+    const diffDays = Math.ceil((d.getTime() - today.getTime()) / 86400000);
     if (diffDays <= 0) return { text: 'Hoje', color: colors.warning };
     if (diffDays === 1) return { text: 'Amanhã', color: colors.textSecondary };
     return { text: `Em ${diffDays}d`, color: colors.textMuted };
   };
 
-  const renderRoutine = (routine: Routine, showCheck: boolean) => {
-    const Icon = routineIcon(routine.type);
-    const due = getDueText(routine.nextDate);
+  // Agrupa as rotinas pendentes por categoria (ordem definida).
+  const pendingByCategory = CATEGORY_ORDER.map((cat) => ({
+    category: cat,
+    items: visiblePending.filter((r) => routineCategory(r.type) === cat),
+  })).filter((g) => g.items.length > 0);
+
+  const renderRow = (routine: Routine, showCheck: boolean) => {
+    const cat = routineCategory(routine.type);
+    const CatIcon = CATEGORY_ICONS[cat];
+    const dueInfo = due(routine.nextDate);
+    const checked = routine.status === 'concluida';
 
     return (
-      <View
+      <ListRow
         key={routine.id}
-        style={[
-          styles.routineCard,
-          { backgroundColor: colors.surface, borderColor: colors.border },
-        ]}
-      >
-        <View style={[styles.routineIcon, { backgroundColor: colors.primarySubtle }]}>
-          <Icon size={18} color={colors.primary} />
-        </View>
-        <View style={styles.routineContent}>
-          <Text variant="bodySmall" color={colors.textPrimary} style={styles.routineName}>
-            {routineLabel(routine)}
-          </Text>
-          <Text variant="caption" color={colors.textMuted}>
-            {aquariumName(routine.aquariumId)}
-          </Text>
-          <Text variant="caption" color={colors.textSecondary}>
-            {frequencyLabel(routine.frequency, routine.frequencyDays)}
-          </Text>
-          <Text variant="caption" color={due.color}>
-            Próxima: {formatDate(routine.nextDate)}
-          </Text>
-        </View>
-        <View style={styles.routineRight}>
-          <Text variant="caption" color={due.color}>
-            {due.text}
-          </Text>
-          <View style={styles.actionsRow}>
+        title={routineLabel(routine)}
+        icon={<CatIcon size={18} color={colors.primary} />}
+        iconBg={colors.primarySubtle}
+        subtitle={
+          <View style={styles.rowMeta}>
+            <Text variant="caption" color={colors.textSecondary}>
+              {frequencyLabel(routine.frequency, routine.frequencyDays)}
+            </Text>
+            <Text variant="caption" color={dueInfo.color} style={styles.rowDue}>
+              {formatDate(routine.nextDate)} · {dueInfo.text}
+            </Text>
+          </View>
+        }
+        trailing={
+          <View style={styles.rowActions}>
             <TouchableOpacity
               accessibilityRole="button"
               accessibilityLabel="Editar rotina"
-              style={styles.iconBtn}
               onPress={() => router.push(`/editar-rotina?id=${routine.id}`)}
+              style={[styles.smallAction, { backgroundColor: colors.surfaceSecondary }]}
             >
               <Pen size={15} color={colors.textMuted} />
             </TouchableOpacity>
             <TouchableOpacity
               accessibilityRole="button"
               accessibilityLabel="Excluir rotina"
-              style={styles.iconBtn}
               onPress={() => confirmDelete(routine)}
+              style={[styles.smallAction, { backgroundColor: colors.surfaceSecondary }]}
             >
               <Trash2 size={15} color={colors.danger} />
             </TouchableOpacity>
             {showCheck && (
               <TouchableOpacity
                 accessibilityRole="checkbox"
-                accessibilityLabel="Marcar como concluída"
-                accessibilityState={{ checked: routine.status === 'concluida' }}
-                style={styles.checkHitbox}
+                accessibilityState={{ checked }}
+                accessibilityLabel={checked ? 'Reabrir rotina' : 'Marcar como concluída'}
                 onPress={() => toggleCheck(routine)}
+                style={[
+                  styles.bigCheck,
+                  { borderColor: checked ? colors.primary : colors.borderStrong },
+                  checked && { backgroundColor: colors.primary },
+                ]}
               >
-                <View
-                  style={[
-                    styles.checkButton,
-                    { borderColor: colors.border },
-                    routine.status === 'concluida' && {
-                      backgroundColor: colors.primary,
-                      borderColor: colors.primary,
-                    },
-                  ]}
-                >
-                  <Check
-                    size={12}
-                    color={routine.status === 'concluida' ? '#FFFFFF' : 'transparent'}
-                  />
-                </View>
+                {checked && <Check size={22} color="#FFFFFF" />}
               </TouchableOpacity>
             )}
           </View>
-        </View>
-      </View>
+        }
+      />
     );
   };
 
-  if (routines.length === 0) {
+  // Estado: nenhum aquário cadastrado.
+  if (aquariums.length === 0) {
     return (
       <BlurredScreen>
         <Screen padding={false} safeArea={false}>
-          <TopBar title="Rotinas" titleSize="lg" showBack={false} scrolled={scrolled} />
-          <View style={styles.emptyWrap}>
-            <EmptyState
-              icon={<Sparkles size={40} color={colors.textMuted} />}
-              title="Nenhuma rotina cadastrada"
-              message="Crie uma rotina para acompanhar a manutenção do seu aquário."
-            />
-            <Button
-              title="Criar rotina"
-              onPress={() => router.push('/criar-rotina')}
-              variant="primary"
-              size="lg"
-              icon={<Plus size={18} color="#FFFFFF" />}
-              style={{ width: '100%' }}
-            />
-          </View>
+          <TopBar title="Rotinas" titleSize="lg" showBack={false} />
+          <EmptyState
+            icon={<Sparkles size={40} color={colors.textMuted} />}
+            title="Nenhum aquário cadastrado"
+            message="Crie um aquário para começar a gerenciar suas rotinas de manutenção."
+            action={
+              <Button
+                title="Criar aquário"
+                onPress={() => router.push('/criar-aquario')}
+                variant="primary"
+                size="lg"
+                style={{ width: '100%' }}
+              />
+            }
+          />
         </Screen>
       </BlurredScreen>
     );
   }
 
+  // Estado: nenhum aquário selecionado (contexto ausente).
+  if (!activeAquariumId || !activeAquarium) {
+    return (
+      <BlurredScreen>
+        <Screen padding={false} safeArea={false}>
+          <TopBar title="Rotinas" titleSize="lg" showBack={false} />
+          <EmptyState
+            icon={<Sparkles size={40} color={colors.textMuted} />}
+            title="Selecione um aquário"
+            message="Selecione um aquário no Dashboard para ver e gerenciar as rotinas dele."
+            action={
+              <Button
+                title="Ir para o Dashboard"
+                onPress={() => router.push('/')}
+                variant="primary"
+                size="lg"
+                style={{ width: '100%' }}
+              />
+            }
+          />
+        </Screen>
+      </BlurredScreen>
+    );
+  }
+
+  const noRoutines = visiblePending.length === 0 && visibleCompleted.length === 0;
+
   return (
     <BlurredScreen>
       <Screen padding={false} safeArea={false}>
-        <TopBar title="Rotinas" titleSize="lg" showBack={false} scrolled={scrolled} />
+        <TopBar
+          title="Rotinas"
+          titleSize="lg"
+          showBack={false}
+          scrolled={scrolled}
+          subtitle={activeAquarium.name}
+        />
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingTop: 16, paddingBottom: 100 }}
+          contentContainerStyle={styles.content}
           onScroll={onScroll}
           scrollEventThrottle={32}
         >
-          <View
-            style={[
-              styles.summary,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-            ]}
-          >
+          <Card style={styles.summary}>
             <View style={styles.summaryItem}>
               <Text variant="h3" color={colors.primary}>
                 {pending.length}
@@ -230,6 +276,7 @@ export default function RotinasScreen() {
                 Pendentes
               </Text>
             </View>
+            <View style={styles.summaryDivider} />
             <View style={styles.summaryItem}>
               <Text variant="h3" color={colors.primary}>
                 {todayCount}
@@ -238,6 +285,7 @@ export default function RotinasScreen() {
                 Para hoje
               </Text>
             </View>
+            <View style={styles.summaryDivider} />
             <View style={styles.summaryItem}>
               <Text variant="h3" color={colors.primary}>
                 {completed.length}
@@ -246,217 +294,168 @@ export default function RotinasScreen() {
                 Concluídas
               </Text>
             </View>
-          </View>
+          </Card>
 
-          {aquariums.length > 1 && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filters}>
-              <TouchableOpacity
-                key="todas"
-                accessibilityRole="button"
-                accessibilityLabel="Filtrar por todos os aquários"
-                accessibilityState={{ selected: activeAquariumId === null }}
-                style={[
-                  styles.chip,
-                  { borderColor: colors.border, backgroundColor: colors.surface },
-                  activeAquariumId === null && {
-                    backgroundColor: colors.primary,
-                    borderColor: colors.primary,
-                  },
-                ]}
-                onPress={() => selectAquarium(null)}
-              >
-                <Text
-                  variant="caption"
-                  color={activeAquariumId === null ? '#FFFFFF' : colors.textSecondary}
-                >
-                  Todos
-                </Text>
-              </TouchableOpacity>
-              {aquariums.map((aq) => {
-                const active = activeAquariumId === aq.id;
-                return (
-                  <TouchableOpacity
-                    key={aq.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Filtrar por ${aq.name}`}
-                    accessibilityState={{ selected: active }}
-                    style={[
-                      styles.chip,
-                      { borderColor: colors.border, backgroundColor: colors.surface },
-                      active && { backgroundColor: colors.primary, borderColor: colors.primary },
-                    ]}
-                    onPress={() => selectAquarium(aq.id)}
-                  >
-                    <Text variant="caption" color={active ? '#FFFFFF' : colors.textSecondary}>
-                      {aq.name}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
+          {criticalCount > 0 && (
+            <View
+              style={[
+                styles.criticalAlert,
+                { backgroundColor: colors.dangerBg, borderColor: colors.danger },
+              ]}
+            >
+              <Flask size={16} color={colors.danger} />
+              <Text variant="caption" color={colors.dangerText} style={styles.criticalAlertText}>
+                {criticalCount} rotina{criticalCount > 1 ? 's' : ''} de qualidade da água
+                {criticalCount > 1 ? ' estão' : ' está'} atrasada{criticalCount > 1 ? 's' : ''}
+              </Text>
+            </View>
           )}
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filters}>
-            {(['todas', 'diarias', 'semanais', 'mensais'] as const).map((f) => (
-              <TouchableOpacity
-                key={f}
-                accessibilityRole="button"
-                accessibilityLabel={`Filtrar rotinas por ${f}`}
-                accessibilityState={{ selected: filter === f }}
-                style={[
-                  styles.chip,
-                  { borderColor: colors.border, backgroundColor: colors.surface },
-                  filter === f && { backgroundColor: colors.primary, borderColor: colors.primary },
-                ]}
-                onPress={() => setFilter(f)}
-              >
-                <Text variant="caption" color={filter === f ? '#FFFFFF' : colors.textSecondary}>
-                  {f === 'todas'
-                    ? 'Todas'
-                    : f === 'diarias'
-                      ? 'Diárias'
-                      : f === 'semanais'
-                        ? 'Semanais'
-                        : 'Mensais'}
-                </Text>
-              </TouchableOpacity>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.filters}
+            contentContainerStyle={styles.filtersContent}
+          >
+            {FREQUENCY_FILTERS.map((f) => (
+              <Chip
+                key={f.key}
+                label={f.label}
+                selected={filter === f.key}
+                onPress={() => setFilter(f.key)}
+              />
             ))}
           </ScrollView>
 
-          <View style={styles.section}>
-            <SectionHeader
-              title="Pendentes"
-              variant="bodySmall"
-              trailing={<Badge variant="neutral">{visiblePending.length}</Badge>}
+          {noRoutines ? (
+            <EmptyState
+              icon={<Sparkles size={40} color={colors.textMuted} />}
+              title="Nenhuma rotina neste aquário"
+              message={`Crie uma rotina para acompanhar a manutenção de ${activeAquarium.name}.`}
             />
-            {visiblePending.map((r) => renderRoutine(r, true))}
-          </View>
+          ) : (
+            <>
+              {pendingByCategory.map(({ category, items }) => {
+                const CatIcon = CATEGORY_ICONS[category];
+                return (
+                  <View key={category} style={styles.section}>
+                    <SectionHeader
+                      title={CATEGORY_LABELS[category]}
+                      variant="bodySmall"
+                      trailing={
+                        <View style={styles.categoryTrailing}>
+                          <CatIcon size={14} color={colors.textMuted} />
+                          <Badge variant="neutral">{items.length}</Badge>
+                        </View>
+                      }
+                    />
+                    <List>{items.map((r) => renderRow(r, true))}</List>
+                  </View>
+                );
+              })}
 
-          <View style={styles.section}>
-            <SectionHeader
-              title="Concluídas"
-              variant="bodySmall"
-              trailing={<Badge variant="neutral">{visibleCompleted.length}</Badge>}
-            />
-            {visibleCompleted.map((r) => renderRoutine(r, false))}
-          </View>
-
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Nova rotina"
-            style={[styles.addButton, { borderColor: colors.border }]}
-            onPress={() => router.push('/criar-rotina')}
-          >
-            <Plus size={16} color={colors.textMuted} />
-            <Text variant="bodySmall" color={colors.textMuted}>
-              Nova rotina
-            </Text>
-          </TouchableOpacity>
+              <View style={styles.section}>
+                <SectionHeader
+                  title="Concluídas"
+                  variant="bodySmall"
+                  trailing={<Badge variant="neutral">{visibleCompleted.length}</Badge>}
+                />
+                {visibleCompleted.length > 0 ? (
+                  <List>{visibleCompleted.map((r) => renderRow(r, false))}</List>
+                ) : (
+                  <Text variant="caption" color={colors.textMuted} style={styles.sectionEmpty}>
+                    Nenhuma tarefa concluída ainda.
+                  </Text>
+                )}
+              </View>
+            </>
+          )}
         </ScrollView>
+
+        <Fab onPress={() => router.push('/criar-rotina')} accessibilityLabel="Nova rotina" />
       </Screen>
     </BlurredScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  emptyWrap: {
+  content: {
+    paddingTop: 16,
+    paddingBottom: 120,
     paddingHorizontal: 16,
-    marginTop: 24,
-    gap: 12,
   },
   summary: {
     flexDirection: 'row',
-    borderRadius: 12,
-    borderWidth: 1,
-    marginTop: 16,
-    marginHorizontal: 16,
-    overflow: 'hidden',
+    padding: 0,
   },
   summaryItem: {
     flex: 1,
     alignItems: 'center',
-    padding: 14,
+    gap: 2,
+    paddingVertical: 14,
+  },
+  summaryDivider: {
+    width: 1,
+    backgroundColor: 'transparent',
   },
   filters: {
-    paddingHorizontal: 16,
     marginTop: 16,
+    marginHorizontal: -16,
   },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 9999,
-    borderWidth: 1,
-    marginRight: 8,
-    minHeight: 48,
-    minWidth: 40,
-    justifyContent: 'center',
+  filtersContent: {
+    gap: 8,
+    paddingHorizontal: 16,
   },
   section: {
     marginTop: 24,
-    paddingHorizontal: 16,
   },
-  routineCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    marginBottom: 8,
+  sectionEmpty: {
+    paddingVertical: 8,
   },
-  routineIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  routineContent: {
-    flex: 1,
+  rowMeta: {
     gap: 1,
   },
-  routineName: {
-    fontWeight: '500',
+  rowDue: {
+    fontWeight: '600',
   },
-  routineRight: {
-    alignItems: 'flex-end',
+  rowActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
   },
-  actionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  iconBtn: {
-    width: 36,
-    height: 36,
+  smallAction: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkHitbox: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkButton: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    padding: 13,
-    borderRadius: 12,
+  bigCheck: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     borderWidth: 2,
-    borderStyle: 'dashed',
-    marginTop: 24,
-    marginBottom: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 2,
+  },
+  criticalAlert: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    marginTop: 14,
+  },
+  criticalAlertText: {
+    flex: 1,
+    fontWeight: '600',
+  },
+  categoryTrailing: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
 });
