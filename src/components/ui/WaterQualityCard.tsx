@@ -5,7 +5,7 @@ import { Card } from './Card';
 import { ScoreRing } from './ScoreRing';
 import { ProgressBar } from './ProgressBar';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
+import { spacing } from '../../theme';
 import { evaluateAllParameters, getStatusColor } from '../../utils/parameterRules';
 import { healthScore } from '../../utils/healthScore';
 import type { Measurement, ParameterLimits, ParameterStatus } from '../../types/measurement';
@@ -50,14 +50,13 @@ export interface WaterQualityCardProps {
 export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQualityCardProps) {
   const { colors, isDark } = useTheme();
 
-  const { score, status, metrics, count, filled } = useMemo(() => {
+  const { score, status, metrics, count } = useMemo(() => {
     if (!measurement)
-      return { score: 0, status: 'Sem dados', metrics: [] as WaterMetric[], count: 0, filled: 0 };
+      return { score: 0, status: 'Sem dados', metrics: [] as WaterMetric[], count: 0 };
     const statuses = evaluateAllParameters(measurement, limits);
     const has = (k: ParamKey) => measurement[k] !== undefined && measurement[k] !== null;
     const present = PARAM_KEYS.filter(has);
     const count = present.length;
-    const filled = count / PARAM_KEYS.length;
     const score = healthScore(measurement, limits) ?? 0;
     const status =
       count === 0 ? 'Sem dados' : score >= 80 ? 'Estável' : score >= 50 ? 'Atenção' : 'Crítico';
@@ -77,10 +76,10 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
       { ...group(['tds'], statusColor('critical')), label: 'TDS' },
     ].filter((m) => m.max > 0);
 
-    return { score, status, metrics, count, filled };
+    return { score, status, metrics, count };
   }, [measurement, limits, isDark]);
 
-  const displayTitle = aquariumName ? `Estado · ${aquariumName}` : 'Estado da água';
+  const displayTitle = aquariumName ? `${aquariumName} · Estado` : 'Estado da água';
 
   if (!measurement) {
     return (
@@ -104,12 +103,12 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
           {displayTitle}
         </Text>
         <Text variant="caption" color={colors.textMuted}>
-          {count}/{PARAM_KEYS.length} parâmetros
+          {count}/{PARAM_KEYS.length}
         </Text>
       </View>
 
       <View style={styles.topRow}>
-        <ScoreRing size={110} strokeWidth={9} value={score} color={statusColor}>
+        <ScoreRing size={104} strokeWidth={9} value={score} color={statusColor}>
           <View style={styles.ringCenter}>
             <Text variant="h1" color={colors.textPrimary} style={styles.scoreText}>
               {score}
@@ -133,7 +132,7 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
                     {m.value}/{m.max}
                   </Text>
                 </View>
-                <ProgressBar value={pct} height={4} color={colors.primary} />
+                <ProgressBar value={pct} height={3} color={colors.primary} />
               </View>
             );
           })}
@@ -143,19 +142,6 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
             </Text>
           ) : null}
         </View>
-      </View>
-
-      <View style={[styles.footer, { backgroundColor: colors.background }]}>
-        <View style={[styles.infoIcon, { borderColor: colors.textMuted }]}>
-          <Text variant="caption" color={colors.textMuted} style={styles.infoIconText}>
-            i
-          </Text>
-        </View>
-        <Text variant="caption" color={colors.textMuted} style={styles.footerText}>
-          {filled < 0.5
-            ? 'Registre mais parâmetros para uma leitura mais precisa.'
-            : `Indicador baseado nos ${count} parâmetros desta medição.`}
-        </Text>
       </View>
     </Card>
   );
@@ -206,29 +192,5 @@ const styles = StyleSheet.create({
   },
   metricValue: {
     fontWeight: '600',
-  },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: radius.sm,
-    paddingVertical: spacing[3.5],
-    paddingHorizontal: spacing[4],
-    marginTop: spacing[3],
-  },
-  infoIcon: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing[2],
-  },
-  infoIconText: {
-    fontWeight: '700',
-    lineHeight: 14,
-  },
-  footerText: {
-    flex: 1,
   },
 });
