@@ -12,6 +12,7 @@ import { Screen } from '~/components/ui/Screen';
 import { TopBar } from '~/components/ui/TopBar';
 import { Text } from '~/components/ui/Text';
 import { Badge } from '~/components/ui/Badge';
+import { SectionHeader } from '~/components/ui/SectionHeader';
 import { RangeBar } from '~/components/ui/RangeBar';
 import { TrendChart } from '~/components/ui/TrendChart';
 import { Skeleton } from '~/components/ui/Skeleton';
@@ -369,9 +370,7 @@ export default function MeasurementDetailScreen() {
 
         {/* Contexto discreto do teste */}
         <View style={styles.infoSection}>
-          <Text variant="bodySmall" color={colors.textPrimary} style={styles.infoTitle}>
-            Informações do teste
-          </Text>
+          <SectionHeader title="Informações do teste" variant="bodySmall" />
           <InfoRow label="Data" value={dateLabel} />
           <InfoRow label="Horário" value={timeLabel} />
           {aquarium ? <InfoRow label="Aquário" value={aquarium.name} /> : null}
@@ -494,10 +493,6 @@ const styles = StyleSheet.create({
   infoSection: {
     marginTop: 20,
     gap: 8,
-  },
-  infoTitle: {
-    fontWeight: '600',
-    marginBottom: 4,
   },
   infoRow: {
     flexDirection: 'row',
