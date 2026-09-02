@@ -51,6 +51,9 @@ type TrendParamKey = ParamKey | 'health';
 
 type PeriodKey = '24h' | '7d' | '30d' | '1y' | 'custom' | 'all';
 
+/** Quantidade máxima de medições exibida na seção de histórico (o restante fica em "Ver completo"). */
+const HISTORY_LIMIT = 20;
+
 /** Valores de exibição e duração (ms) dos períodos fixos. */
 const PERIODS: { key: PeriodKey; label: string; ms?: number }[] = [
   { key: '24h', label: '24h', ms: 24 * 3600 * 1000 },
@@ -407,7 +410,8 @@ export default function HistoryScreen() {
   const trendMemo = React.useMemo(() => {
     const refDate = new Date(measurements[0]?.measuredAt ?? 0);
     const bounds = periodBounds(refDate);
-    const sections = groupByPeriod(measurements, bounds);
+    // Limita a seção de histórico às medições mais recentes (o restante fica em "Ver completo").
+    const sections = groupByPeriod(measurements.slice(0, HISTORY_LIMIT), bounds);
     return { sections, bounds };
   }, [measurements]);
   const { sections } = trendMemo;
@@ -661,7 +665,7 @@ export default function HistoryScreen() {
       </View>
 
       <SectionHeader
-        title="Histórico"
+        title={`Histórico${measurements.length > HISTORY_LIMIT ? ` · ${HISTORY_LIMIT}` : ''}`}
         variant="bodySmall"
         trailing={
           <TouchableOpacity
