@@ -115,7 +115,7 @@ export function List({ children, style }: ListProps) {
   );
 
   return (
-    <View style={style}>
+    <View style={[styles.list, style]}>
       {items.map((child, i) => {
         const isLast = i === items.length - 1;
         if (!isLast) return child;
@@ -128,6 +128,9 @@ export function List({ children, style }: ListProps) {
 }
 
 const styles = {
+  list: {
+    gap: spacing[1],
+  } as ViewStyle,
   row: {
     flexDirection: 'row',
     alignItems: 'center',
