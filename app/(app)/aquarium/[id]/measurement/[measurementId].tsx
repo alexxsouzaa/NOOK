@@ -21,9 +21,10 @@ import { useAquariums } from '~/hooks/useAquariums';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
 import { useTopBarScroll } from '~/hooks/useTopBarScroll';
 import { evaluateAllParameters, getStatusColor } from '~/utils/parameterRules';
+import { trendInterpretation } from '~/utils/trendInterpretation';
 import type { Measurement, ParameterStatus } from '~/types/measurement';
 import type { AquariumType } from '~/types/aquarium';
-import { Trash2, ArrowRight2 } from 'reicon-react-native';
+import { Trash2, ArrowRight2, ArrowUp, ArrowDown, Minus } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -240,6 +241,20 @@ export default function MeasurementDetailScreen() {
                     : undefined
                 : undefined;
             const hist = historyFor(key);
+            const trend = trendInterpretation(
+              key,
+              hist,
+              effectiveLimits,
+              key === 'ammonia' || key === 'nitrite' || key === 'nitrate'
+                ? { downIsGood: true, label: PARAM_UI[key].label, unit: PARAM_UI[key].unit }
+                : { label: PARAM_UI[key].label, unit: PARAM_UI[key].unit }
+            );
+            const trendColor =
+              trend?.tone === 'success'
+                ? colors.success
+                : trend?.tone === 'danger'
+                  ? colors.danger
+                  : colors.textMuted;
 
             return (
               <View
@@ -325,6 +340,24 @@ export default function MeasurementDetailScreen() {
                       color={statusColor}
                       accessibilityLabel={`Evolução de ${PARAM_UI[key].label}`}
                     />
+                    {trend ? (
+                      <View style={styles.historyInterpret}>
+                        {trend.icon === 'up' ? (
+                          <ArrowUp size={13} color={trendColor} />
+                        ) : trend.icon === 'down' ? (
+                          <ArrowDown size={13} color={trendColor} />
+                        ) : (
+                          <Minus size={13} color={trendColor} />
+                        )}
+                        <Text
+                          variant="caption"
+                          color={trendColor}
+                          style={styles.historyInterpretText}
+                        >
+                          {trend.detail}
+                        </Text>
+                      </View>
+                    ) : null}
                   </View>
                 ) : null}
               </View>
@@ -447,6 +480,14 @@ const styles = StyleSheet.create({
   },
   historyTitle: {
     fontWeight: '600',
+  },
+  historyInterpret: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  historyInterpretText: {
+    flex: 1,
   },
   infoSection: {
     marginTop: 20,
