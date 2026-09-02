@@ -16,7 +16,7 @@ interface RowIconProps {
 
 function RowIcon({ icon, iconBg }: RowIconProps) {
   if (!icon) return null;
-  if (!iconBg) return <View style={styles.iconPlain}>{icon}</View>;
+  if (!iconBg) return <View style={styles.iconCol}>{icon}</View>;
   return <View style={[styles.iconBubble, { backgroundColor: iconBg }]}>{icon}</View>;
 }
 
@@ -57,18 +57,13 @@ export function ListRow({
       <RowIcon icon={icon} iconBg={iconBg} />
       <View style={styles.main}>
         {title === '' ? null : (
-          <Text
-            variant="body"
-            color={colors.textPrimary}
-            style={{ fontWeight: '500' }}
-            numberOfLines={1}
-          >
+          <Text variant="body" color={colors.textPrimary} style={styles.title} numberOfLines={1}>
             {title}
           </Text>
         )}
         {subtitle ? (
           typeof subtitle === 'string' ? (
-            <Text variant="caption" color={colors.textMuted} style={styles.subtitle}>
+            <Text variant="caption" color={colors.textSecondary} style={styles.subtitle}>
               {subtitle}
             </Text>
           ) : (
@@ -141,10 +136,11 @@ const styles = {
     paddingHorizontal: spacing[2],
     borderBottomWidth: 1,
   } as ViewStyle,
-  iconPlain: {
-    flexShrink: 0,
+  iconCol: {
+    width: 28,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   } as ViewStyle,
   iconBubble: {
     width: 32,
@@ -158,6 +154,9 @@ const styles = {
     flex: 1,
     minWidth: 0,
     justifyContent: 'center',
+  } as ViewStyle,
+  title: {
+    fontWeight: '600',
   } as ViewStyle,
   subtitle: {
     marginTop: spacing[0.5],
