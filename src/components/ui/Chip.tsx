@@ -40,7 +40,7 @@ export function Chip({ label, selected, onPress, count }: ChipProps) {
       </Text>
       {count !== undefined && count !== null && (
         <Text
-          style={{ fontSize: 10, color: selected ? onPrimary : colors.textMuted, opacity: 0.7 }}
+          style={{ fontSize: 12, color: selected ? onPrimary : colors.textMuted, opacity: 0.7 }}
         >
           {count}
         </Text>
