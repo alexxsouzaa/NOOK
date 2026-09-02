@@ -660,7 +660,21 @@ export default function HistoryScreen() {
         )}
       </View>
 
-      <SectionHeader title="Histórico" variant="bodySmall" />
+      <SectionHeader
+        title="Histórico"
+        variant="bodySmall"
+        trailing={
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Ver histórico completo"
+            onPress={() => router.push('/(app)/historico')}
+          >
+            <Text variant="bodySmall" color={colors.primary} style={{ fontWeight: '500' }}>
+              Ver completo
+            </Text>
+          </TouchableOpacity>
+        }
+      />
     </View>
   );
 
