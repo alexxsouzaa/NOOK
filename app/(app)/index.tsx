@@ -476,18 +476,24 @@ export default function DashboardScreen() {
                 <TouchableOpacity
                   key={ps.key}
                   accessibilityRole="button"
-                  accessibilityLabel={`${ui.label}: ${ps.value ?? 'sem dado'} ${ui.unit}`}
+                  accessibilityLabel={`${ui.label}: ${ps.value ?? 'sem dado'} ${ui.unit}${ps.status === 'bad' ? ' (fora do ideal)' : ''}`}
                   onPress={() => router.push(`/parametros?param=${ps.key}`)}
                   style={[
                     styles.paramCard,
-                    { backgroundColor: colors.surface, borderColor: colors.border },
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: ps.status === 'bad' ? colors.danger : colors.border,
+                    },
                   ]}
                 >
                   <View style={[styles.paramIcon, { backgroundColor: bg }]}>
                     <PIcon size={14} color={fg} />
                   </View>
                   <Text style={[styles.paramName, { color: colors.textMuted }]}>{ui.label}</Text>
-                  <Text variant="h4" color={colors.textPrimary}>
+                  <Text
+                    variant="h4"
+                    color={ps.status === 'bad' ? colors.danger : colors.textPrimary}
+                  >
                     {hasValue ? ps.value : '--'}
                     {ui.unit ? (
                       <Text style={[styles.paramUnit, { color: colors.textMuted }]}>{ui.unit}</Text>
