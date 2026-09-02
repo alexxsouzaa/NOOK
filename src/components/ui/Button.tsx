@@ -50,8 +50,8 @@ export function Button({
 
     const sizes: Record<ButtonSize, ViewStyle> = {
       sm: { paddingVertical: spacing[1.5], paddingHorizontal: spacing[3], minHeight: 32 },
-      md: { paddingVertical: 9, paddingHorizontal: spacing[4], minHeight: 40 },
-      lg: { paddingVertical: 13, paddingHorizontal: spacing[5], minHeight: 48 },
+      md: { paddingVertical: spacing[2.5], paddingHorizontal: spacing[4], minHeight: 40 },
+      lg: { paddingVertical: spacing[3.5], paddingHorizontal: spacing[5], minHeight: 48 },
     };
 
     const variants: Record<ButtonVariant, ViewStyle> = {

@@ -140,7 +140,7 @@ const styles = {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[3],
-    paddingVertical: 13,
+    paddingVertical: spacing[3.5],
     paddingHorizontal: spacing[3.5],
     borderBottomWidth: 1,
   } as ViewStyle,
