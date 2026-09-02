@@ -159,14 +159,14 @@ function MeasurementListItem({ item, onPress }: { item: Measurement; onPress: ()
     <ListRow
       icon={<Flask size={18} color={colors.textMuted} />}
       iconBg={colors.surfaceSecondary}
-      title={dateLabel}
+      title={`${fullDate} · ${dateLabel}`}
       subtitle={
         <Text variant="caption" color={colors.textSecondary}>
-          {fullDate} · {subtitle}
+          {subtitle}
         </Text>
       }
       trailing={<ArrowRight2 size={18} color={colors.textMuted} aria-hidden />}
-      accessibilityLabel={`Teste às ${dateLabel}, em ${fullDate}. ${subtitle}. Toque para ver detalhes.`}
+      accessibilityLabel={`Teste em ${fullDate} às ${dateLabel}. ${subtitle}. Toque para ver detalhes.`}
       onPress={onPress}
       style={{ minHeight: 56 }}
     />
