@@ -258,6 +258,14 @@ function ParamCard({
   );
 }
 
+/** Agrupamento dos parâmetros em seções lógicas para reduzir carga cognitiva (§12 — agrupar). */
+const PARAM_GROUPS: { title: string; keys: ParamKey[] }[] = [
+  { title: 'Físico', keys: ['temperature'] },
+  { title: 'Ciclo do nitrogênio', keys: ['ammonia', 'nitrite', 'nitrate'] },
+  { title: 'Dureza e acidez', keys: ['ph', 'kh', 'gh'] },
+  { title: 'Sólidos', keys: ['tds'] },
+];
+
 export default function NovaMedicaoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
@@ -346,14 +354,25 @@ export default function NovaMedicaoScreen() {
 
           <SectionHeader title="Parâmetros" />
 
-          {PARAMS.map((param) => (
-            <ParamCard
-              key={param.key}
-              param={param}
-              limits={effectiveLimits[param.key]}
-              value={values[param.key] || ''}
-              onChange={(v) => handleChange(param.key, v)}
-            />
+          {PARAM_GROUPS.map((group) => (
+            <View key={group.title}>
+              <Text variant="caption" color={colors.textMuted} style={styles.groupLabel}>
+                {group.title}
+              </Text>
+              {group.keys.map((key) => {
+                const param = PARAMS.find((p) => p.key === key);
+                if (!param) return null;
+                return (
+                  <ParamCard
+                    key={key}
+                    param={param}
+                    limits={effectiveLimits[key]}
+                    value={values[key] || ''}
+                    onChange={(v) => handleChange(key, v)}
+                  />
+                );
+              })}
+            </View>
           ))}
 
           <TextArea
@@ -425,6 +444,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     gap: 10,
+  },
+  groupLabel: {
+    marginBottom: 8,
+    marginTop: 4,
+    fontWeight: '600',
   },
   paramCard: {
     borderRadius: 16,
