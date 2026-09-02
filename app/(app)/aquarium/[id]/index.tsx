@@ -15,7 +15,6 @@ import { Screen } from '~/components/ui/Screen';
 import { Text } from '~/components/ui/Text';
 import { TopBar } from '~/components/ui/TopBar';
 import { Fab } from '~/components/ui/Fab';
-import { EmptyState } from '~/components/ui/EmptyState';
 import { Skeleton } from '~/components/ui/Skeleton';
 import { ErrorState } from '~/components/ui/ErrorState';
 import { Badge } from '~/components/ui/Badge';
@@ -428,11 +427,9 @@ export default function AquariumDetailScreen() {
           <View style={styles.group}>
             <SectionHeader title="Equipamentos" variant="bodySmall" />
             {equipItems.length === 0 ? (
-              <EmptyState
-                icon={<Thermometer size={36} color={colors.textMuted} />}
-                title="Nenhum equipamento configurado"
-                message="Cadastre os equipamentos deste aquário para acompanhar por aqui."
-              />
+              <Text variant="bodySmall" color={colors.textMuted}>
+                Nenhum equipamento configurado.
+              </Text>
             ) : (
               <List>
                 {equipItems.map((e) => (
@@ -463,10 +460,9 @@ export default function AquariumDetailScreen() {
                 ))}
               </List>
             ) : (
-              <EmptyState
-                icon={<Drops size={24} color={colors.textMuted} />}
-                title="Nenhum animal cadastrado"
-              />
+              <Text variant="bodySmall" color={colors.textMuted}>
+                Nenhum animal cadastrado.
+              </Text>
             )}
           </View>
 
@@ -485,10 +481,9 @@ export default function AquariumDetailScreen() {
                 ))}
               </List>
             ) : (
-              <EmptyState
-                icon={<Leaf size={24} color={colors.textMuted} />}
-                title="Nenhuma planta cadastrada"
-              />
+              <Text variant="bodySmall" color={colors.textMuted}>
+                Nenhuma planta cadastrada.
+              </Text>
             )}
           </View>
         </View>
