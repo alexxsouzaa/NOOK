@@ -13,7 +13,7 @@ interface BadgeProps {
   children?: React.ReactNode;
 }
 
-export function Badge({ label, variant = 'default', children }: BadgeProps) {
+export function Badge({ label, variant = 'default', size = 'md', children }: BadgeProps) {
   const { colors } = useTheme();
   const content = label || children;
 
@@ -39,8 +39,8 @@ export function Badge({ label, variant = 'default', children }: BadgeProps) {
   const containerStyle: ViewStyle = {
     backgroundColor: styles.bg,
     borderRadius: radius.full,
-    height: 24,
-    paddingHorizontal: spacing[2.5],
+    height: size === 'sm' ? 20 : 24,
+    paddingHorizontal: size === 'sm' ? spacing[2] : spacing[2.5],
     paddingVertical: 0,
     alignSelf: 'flex-start',
     flexDirection: 'row',
