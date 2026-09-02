@@ -219,10 +219,16 @@ function trimNum(value: number): string {
 
 /** Cor do tom de um veredito de tendência. */
 function trendToneColor(
-  tone: 'success' | 'danger' | 'neutral',
+  tone: 'success' | 'danger' | 'warning' | 'neutral',
   colors: ReturnType<typeof useTheme>['colors']
 ) {
-  return tone === 'success' ? colors.success : tone === 'danger' ? colors.danger : colors.textMuted;
+  return tone === 'success'
+    ? colors.success
+    : tone === 'danger'
+      ? colors.danger
+      : tone === 'warning'
+        ? colors.warning
+        : colors.textMuted;
 }
 
 /** Setinha de direção da tendência. */

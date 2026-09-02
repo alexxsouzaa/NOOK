@@ -7,7 +7,7 @@ export type TrendVerdict = 'melhorando' | 'piorando' | 'estavel';
 
 export interface TrendInterpretation {
   verdict: TrendVerdict;
-  tone: 'success' | 'danger' | 'neutral';
+  tone: 'success' | 'danger' | 'warning' | 'neutral';
   icon: 'up' | 'down' | 'flat';
   title: string;
   detail: string;
@@ -53,7 +53,24 @@ export function trendInterpretation(
   const delta = last - first;
   const tol = TREND_TOLERANCE[key] ?? Math.max(Math.abs(first) * 0.02, 0.01);
 
-  if (Math.abs(delta) <= tol)
+  if (Math.abs(delta) <= tol) {
+    // Estável, mas pode estar fora da faixa ideal — "estável" sozinho esconderia o problema (§19).
+    const range = limits[key];
+    const lastValue = data[data.length - 1].value;
+    const hasBand = range && range.warningMin !== undefined && range.warningMax !== undefined;
+    const bandOut = hasBand
+      ? lastValue > (range.warningMax ?? Infinity) || lastValue < (range.warningMin ?? -Infinity)
+      : false;
+    if (bandOut)
+      return {
+        verdict: 'estavel',
+        tone: 'warning',
+        icon: 'flat',
+        title: 'Estável, fora da faixa',
+        detail: `${label} não variou, mas segue ${
+          lastValue > (range.warningMax ?? 0) ? 'acima' : 'abaixo'
+        } do ideal.`,
+      };
     return {
       verdict: 'estavel',
       tone: 'neutral',
@@ -61,6 +78,7 @@ export function trendInterpretation(
       title: 'Estável',
       detail: 'Sem variação relevante no período.',
     };
+  }
 
   // Direção que conta como "melhorar".
   const improving = netPositive ? delta > 0 : downIsGood ? delta < 0 : null;

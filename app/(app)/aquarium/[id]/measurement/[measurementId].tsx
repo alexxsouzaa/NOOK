@@ -254,7 +254,9 @@ export default function MeasurementDetailScreen() {
                 ? colors.success
                 : trend?.tone === 'danger'
                   ? colors.danger
-                  : colors.textMuted;
+                  : trend?.tone === 'warning'
+                    ? colors.warning
+                    : colors.textMuted;
 
             return (
               <View
