@@ -328,50 +328,72 @@ export default function HistoryScreen() {
   const effectiveLimits = useEffectiveLimits(activeId);
 
   // --- Filtro de período + dados da tendência ---
-  const { trendData, customValid, customStartTs, customEndTs, trendTruncated } = React.useMemo<{
-    trendData: { value: number; label: string }[];
-    customValid: boolean;
-    customStartTs: number | null;
-    customEndTs: number | null;
-    trendTruncated: boolean;
-  }>(() => {
-    const periodMs = PERIODS.find((p) => p.key === period)?.ms;
-    // "Personalizado": converte as datas de texto (dd/mm/aaaa) em timestamps.
-    const parseBR = (v: string): number | null => {
-      const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v.trim());
-      if (!m) return null;
-      const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-      return Number.isNaN(d.getTime()) ? null : d.getTime();
-    };
-    const customStartTsValue = customStart.trim() ? parseBR(customStart) : null;
-    const customEndTsValue = customEnd.trim() ? parseBR(customEnd) : null;
-    // Referência de "agora" = data da medição mais recente (fonte pura, estável entre renders).
-    const lastTs = measurements.reduce<number | null>(
-      (acc, m) => Math.max(acc ?? 0, new Date(m.measuredAt).getTime()),
-      null
-    );
-    const refNow = lastTs ?? 0;
-    const rangeStart =
-      period === 'custom' ? customStartTsValue : period === 'all' ? null : refNow - (periodMs ?? 0);
-    const rangeEnd = period === 'custom' ? customEndTsValue : null;
+  const { trendData, customValid, customStartTs, customEndTs, trendTruncated, trendRange } =
+    React.useMemo<{
+      trendData: { value: number; label: string }[];
+      customValid: boolean;
+      customStartTs: number | null;
+      customEndTs: number | null;
+      trendTruncated: boolean;
+      trendRange: string | null;
+    }>(() => {
+      const periodMs = PERIODS.find((p) => p.key === period)?.ms;
+      // "Personalizado": converte as datas de texto (dd/mm/aaaa) em timestamps.
+      const parseBR = (v: string): number | null => {
+        const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v.trim());
+        if (!m) return null;
+        const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+        return Number.isNaN(d.getTime()) ? null : d.getTime();
+      };
+      const customStartTsValue = customStart.trim() ? parseBR(customStart) : null;
+      const customEndTsValue = customEnd.trim() ? parseBR(customEnd) : null;
+      // Referência de "agora" = data da medição mais recente (fonte pura, estável entre renders).
+      const lastTs = measurements.reduce<number | null>(
+        (acc, m) => Math.max(acc ?? 0, new Date(m.measuredAt).getTime()),
+        null
+      );
+      const refNow = lastTs ?? 0;
+      const rangeStart =
+        period === 'custom'
+          ? customStartTsValue
+          : period === 'all'
+            ? null
+            : refNow - (periodMs ?? 0);
+      const rangeEnd = period === 'custom' ? customEndTsValue : null;
 
-    /** Extrai o valor (numérico) de uma medição conforme o parâmetro de tendência. */
-    const valueFor = (m: Measurement, key: TrendParamKey): number | null =>
-      key === 'health'
-        ? healthScore(m, effectiveLimits)
-        : ((m[key] as number | null | undefined) ?? null);
+      /** Extrai o valor (numérico) de uma medição conforme o parâmetro de tendência. */
+      const valueFor = (m: Measurement, key: TrendParamKey): number | null =>
+        key === 'health'
+          ? healthScore(m, effectiveLimits)
+          : ((m[key] as number | null | undefined) ?? null);
 
-    const inRange = (m: Measurement): boolean => {
-      const t = new Date(m.measuredAt).getTime();
-      if (rangeStart !== null && t < rangeStart) return false;
-      if (rangeEnd !== null && t > rangeEnd) return false;
-      return true;
-    };
+      const inRange = (m: Measurement): boolean => {
+        const t = new Date(m.measuredAt).getTime();
+        if (rangeStart !== null && t < rangeStart) return false;
+        if (rangeEnd !== null && t > rangeEnd) return false;
+        return true;
+      };
 
-    const allFiltered = measurements
-      .filter(inRange)
-      .filter((m) => valueFor(m, trendParam) !== null)
-      .map((m) => ({
+      const filteredMs = measurements
+        .filter(inRange)
+        .filter((m) => valueFor(m, trendParam) !== null);
+
+      // Intervalo de datas reais do período (para o rótulo "período claramente definido", §21).
+      let trendRange: string | null = null;
+      if (filteredMs.length > 0) {
+        let minTs = Infinity;
+        let maxTs = -Infinity;
+        for (const m of filteredMs) {
+          const t = new Date(m.measuredAt).getTime();
+          if (t < minTs) minTs = t;
+          if (t > maxTs) maxTs = t;
+        }
+        const fmt = (ts: number) =>
+          new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+        trendRange = minTs === maxTs ? fmt(minTs) : `${fmt(minTs)} – ${fmt(maxTs)}`;
+      }
+
+      const allFiltered = filteredMs.map((m) => ({
         value: valueFor(m, trendParam) as number,
         label: new Date(m.measuredAt).toLocaleTimeString('pt-BR', {
           hour: '2-digit',
@@ -379,22 +401,23 @@ export default function HistoryScreen() {
         }),
       }));
 
-    const data = allFiltered.reverse().slice(-100);
+      const data = allFiltered.reverse().slice(-100);
 
-    const valid =
-      period !== 'custom' ||
-      (customStartTsValue !== null &&
-        customEndTsValue !== null &&
-        customEndTsValue >= customStartTsValue);
+      const valid =
+        period !== 'custom' ||
+        (customStartTsValue !== null &&
+          customEndTsValue !== null &&
+          customEndTsValue >= customStartTsValue);
 
-    return {
-      trendData: data,
-      customValid: valid,
-      customStartTs: customStartTsValue,
-      customEndTs: customEndTsValue,
-      trendTruncated: allFiltered.length > 100,
-    };
-  }, [measurements, period, customStart, customEnd, trendParam, effectiveLimits]);
+      return {
+        trendData: data,
+        customValid: valid,
+        customStartTs: customStartTsValue,
+        customEndTs: customEndTsValue,
+        trendRange,
+        trendTruncated: allFiltered.length > 100,
+      };
+    }, [measurements, period, customStart, customEnd, trendParam, effectiveLimits]);
   const showChart = customValid && trendData.length >= 2;
   const interpretation = showChart
     ? trendInterpretation(
@@ -616,9 +639,16 @@ export default function HistoryScreen() {
           <View
             style={[styles.chart, { backgroundColor: colors.surface, borderColor: colors.border }]}
           >
-            <Text variant="bodySmall" color={colors.textPrimary} style={styles.chartHeader}>
-              {chartTitle}
-            </Text>
+            <View style={styles.chartHeadWrap}>
+              <Text variant="bodySmall" color={colors.textPrimary} style={styles.chartHeader}>
+                {chartTitle}
+              </Text>
+              {trendRange ? (
+                <Text variant="caption" color={colors.textMuted} style={styles.chartRange}>
+                  {trendRange}
+                </Text>
+              ) : null}
+            </View>
             <TrendChart
               data={trendData}
               width={Math.max(windowWidth - 48, 200)}
@@ -848,9 +878,19 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     borderWidth: 1,
   },
+  chartHeadWrap: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginBottom: 12,
+  },
   chartHeader: {
     fontWeight: '600',
-    marginBottom: 12,
+    flexShrink: 1,
+  },
+  chartRange: {
+    flexShrink: 0,
   },
   chartEmpty: {
     paddingVertical: 20,
