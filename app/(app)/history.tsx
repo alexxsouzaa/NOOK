@@ -14,7 +14,6 @@ import { Text } from '../../src/components/ui/Text';
 import { TopBar } from '../../src/components/ui/TopBar';
 import { Button } from '../../src/components/ui/Button';
 import { Chip } from '../../src/components/ui/Chip';
-import { Badge } from '../../src/components/ui/Badge';
 import { Skeleton } from '../../src/components/ui/Skeleton';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { ErrorState } from '../../src/components/ui/ErrorState';
@@ -31,10 +30,9 @@ import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useMeasurements } from '../../src/hooks/useMeasurements';
 import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
 import { useTopBarScroll } from '../../src/hooks/useTopBarScroll';
-import { evaluateAllParameters } from '../../src/utils/parameterRules';
 import { healthScore } from '../../src/utils/healthScore';
 import { trendInterpretation } from '../../src/utils/trendInterpretation';
-import { Measurement, ParameterStatus } from '../../src/types/measurement';
+import { Measurement } from '../../src/types/measurement';
 import {
   Plus,
   ChevronDown,
@@ -137,50 +135,20 @@ function groupByPeriod(measurements: Measurement[], bounds: PeriodBounds): Secti
   return sections;
 }
 
-function MeasurementListItem({
-  item,
-  statuses,
-  onPress,
-}: {
-  item: Measurement;
-  statuses: Record<string, ParameterStatus>;
-  onPress: () => void;
-}) {
+function MeasurementListItem({ item, onPress }: { item: Measurement; onPress: () => void }) {
   const { colors } = useTheme();
   const dateLabel = new Date(item.measuredAt).toLocaleTimeString('pt-BR', {
     hour: '2-digit',
     minute: '2-digit',
   });
   const keys = PARAM_KEYS.filter((k) => item[k] !== undefined && item[k] !== null);
-  const worst = keys.reduce<ParameterStatus>((acc, k) => {
-    const s = statuses[k];
-    if (s === 'critical') return 'critical';
-    if (s === 'warning' && acc !== 'critical') return 'warning';
-    return acc;
-  }, 'normal');
-  const levelLabelValue =
-    worst === 'critical'
-      ? 'Crítico'
-      : worst === 'warning'
-        ? 'Atenção'
-        : keys.length > 0
-          ? 'Normal'
-          : 'Sem referência';
-  const badgeVariant: 'danger' | 'warning' | 'success' | 'neutral' =
-    worst === 'critical'
-      ? 'danger'
-      : worst === 'warning'
-        ? 'warning'
-        : keys.length > 0
-          ? 'success'
-          : 'neutral';
 
   // Parâmetros com valor, formatados como "pH 7.2 · Amônia 0.5".
   const summary = keys
     .slice(0, 3)
     .map((k) => `${PARAM_UI[k].label} ${trimNum(item[k] as number)}`)
     .join(' · ');
-  const label = keys.length > 0 ? summary : 'Sem parâmetros registrados';
+  const subtitle = keys.length > 0 ? summary : 'Sem parâmetros registrados';
 
   const fullDate = new Date(item.measuredAt).toLocaleDateString('pt-BR', {
     day: '2-digit',
@@ -191,22 +159,14 @@ function MeasurementListItem({
     <ListRow
       icon={<Flask size={18} color={colors.textMuted} />}
       iconBg={colors.surfaceSecondary}
-      title={label}
+      title={dateLabel}
       subtitle={
-        <View style={styles.badgeRow}>
-          <Badge variant={badgeVariant} size="sm">
-            {levelLabelValue}
-          </Badge>
-          <Text variant="caption" color={colors.textMuted}>
-            ·
-          </Text>
-          <Text variant="caption" color={colors.textMuted}>
-            {fullDate} · {dateLabel}
-          </Text>
-        </View>
+        <Text variant="caption" color={colors.textSecondary}>
+          {fullDate} · {subtitle}
+        </Text>
       }
       trailing={<ArrowRight2 size={18} color={colors.textMuted} aria-hidden />}
-      accessibilityLabel={`Teste ${dateLabel}. ${levelLabelValue}. Toque para ver detalhes.`}
+      accessibilityLabel={`Teste às ${dateLabel}, em ${fullDate}. ${subtitle}. Toque para ver detalhes.`}
       onPress={onPress}
       style={{ minHeight: 56 }}
     />
@@ -735,7 +695,6 @@ export default function HistoryScreen() {
                       <MeasurementListItem
                         key={item.id}
                         item={item}
-                        statuses={evaluateAllParameters(item, effectiveLimits)}
                         onPress={() =>
                           router.push(`/(app)/aquarium/${activeId}/measurement/${item.id}`)
                         }
@@ -941,12 +900,5 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     textTransform: 'none',
     letterSpacing: 0,
-  },
-  badgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 4,
-    flexWrap: 'wrap',
   },
 });
