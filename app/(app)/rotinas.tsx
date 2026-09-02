@@ -295,6 +295,15 @@ export default function RotinasScreen() {
           : 'Tudo em dia';
   const summaryTone = overdueCritical.length > 0 ? colors.danger : colors.primary;
 
+  // Próxima ação: a pendente mais urgente (vencida > hoje > datas futuras), para contexto imediato.
+  const nextAction: Routine | null = (() => {
+    const pendingVisible = visiblePending;
+    if (pendingVisible.length === 0) return null;
+    return [...pendingVisible].sort(
+      (a, b) => new Date(a.nextDate).getTime() - new Date(b.nextDate).getTime()
+    )[0];
+  })();
+
   const due = (nextDate: string, critical: boolean): { text: string; color: string } => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -308,6 +317,9 @@ export default function RotinasScreen() {
     if (diffDays === 1) return { text: 'Amanhã', color: colors.textSecondary };
     return { text: `Em ${diffDays}d`, color: colors.textMuted };
   };
+  const nextActionDue = nextAction
+    ? due(nextAction.nextDate, isCriticalRoutine(nextAction.type))
+    : null;
 
   // Agrupa as rotinas pendentes por categoria (ordem definida).
   const pendingByCategory = CATEGORY_ORDER.map((cat) => ({
@@ -488,6 +500,42 @@ export default function RotinasScreen() {
               value={totalVisible ? visibleCompleted.length / totalVisible : 0}
               height={6}
             />
+            {nextAction ? (
+              <View style={styles.summaryAction}>
+                <View
+                  style={[styles.summaryActionIcon, { backgroundColor: colors.surfaceSecondary }]}
+                >
+                  {(() => {
+                    const cat = routineCategory(nextAction.type);
+                    const CatIcon = CATEGORY_ICONS[cat];
+                    return <CatIcon size={14} color={colors.primary} />;
+                  })()}
+                </View>
+                <Text
+                  variant="caption"
+                  color={colors.textSecondary}
+                  numberOfLines={1}
+                  style={styles.summaryActionText}
+                >
+                  <Text
+                    variant="caption"
+                    color={colors.textSecondary}
+                    style={styles.summaryActionLabel}
+                  >
+                    Próxima ·{' '}
+                  </Text>
+                  {routineLabel(nextAction)}
+                  {' · '}
+                </Text>
+                <Text
+                  variant="caption"
+                  color={nextActionDue?.color ?? colors.textMuted}
+                  style={{ fontWeight: '600' }}
+                >
+                  {nextActionDue?.text}
+                </Text>
+              </View>
+            ) : null}
             {overdueCritical.length > 0 ? (
               <View style={styles.summaryCritical}>
                 <Flask size={15} color={colors.danger} />
@@ -704,6 +752,26 @@ const styles = StyleSheet.create({
   },
   summaryCriticalText: {
     flex: 1,
+    fontWeight: '600',
+  },
+  summaryAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 6,
+  },
+  summaryActionIcon: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  summaryActionText: {
+    flex: 1,
+  },
+  summaryActionLabel: {
     fontWeight: '600',
   },
   filters: {
