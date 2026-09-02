@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
+import { spacing, radius } from '../../theme';
 import { ParameterStatus } from '../../types/measurement';
 import { getStatusColor, getStatusLabel } from '../../utils/parameterRules';
 import { CheckCircle, AlertTriangle, XCircle, MinusCircle } from 'reicon-react-native';
@@ -30,7 +30,7 @@ export function ParameterCard({ label, value, unit, status, target }: ParameterC
     <View
       style={{
         backgroundColor: colors.surface,
-        borderRadius: 12,
+        borderRadius: radius.md,
         padding: spacing[4],
         borderWidth: 1,
         borderColor: colors.border,

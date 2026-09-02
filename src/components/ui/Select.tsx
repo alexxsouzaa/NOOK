@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: spacing[3],
     paddingHorizontal: spacing[3],
-    borderRadius: 10,
+    borderRadius: radius.field,
     borderWidth: 1,
     borderColor: 'transparent',
     marginBottom: spacing[1],

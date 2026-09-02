@@ -10,7 +10,7 @@ import Svg, {
   Text as SvgText,
 } from 'react-native-svg';
 import { useTheme } from '../../theme/ThemeContext';
-import { motion } from '../../theme';
+import { motion, radius } from '../../theme';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export interface TrendPoint {
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   empty: {
-    borderRadius: 8,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },

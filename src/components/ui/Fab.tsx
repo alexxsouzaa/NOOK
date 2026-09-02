@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { TouchableOpacity, Animated, StyleSheet, ViewStyle } from 'react-native';
 import { Plus } from 'reicon-react-native';
 import { useTheme } from '../../theme/ThemeContext';
+import { radius } from '../../theme';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface FabProps {
@@ -58,7 +59,7 @@ const styles = StyleSheet.create({
     right: 20,
     width: 52,
     height: 52,
-    borderRadius: 26,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 8,

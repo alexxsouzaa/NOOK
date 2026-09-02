@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
+import { spacing, radius } from '../../theme';
 import { Text } from './Text';
 import { Inbox } from 'reicon-react-native';
 
@@ -21,7 +21,7 @@ export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
         style={{
           width: 48,
           height: 48,
-          borderRadius: 24,
+          borderRadius: radius.xl,
           backgroundColor: colors.surfaceSecondary,
           borderWidth: 1,
           borderColor: colors.border,

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Pressable, Animated, ViewStyle, StyleSheet } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
+import { spacing, radius } from '../../theme';
 import { Text } from './Text';
 import { useSlidingPill } from './motion/useSlidingPill';
 
@@ -60,21 +60,21 @@ export function Tabs({ tabs, activeTab, onTabChange, style }: TabsProps) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    borderRadius: 8,
+    borderRadius: radius.sm,
     padding: spacing[1],
   },
   pill: {
     position: 'absolute',
-    top: 4,
-    bottom: 4,
-    left: 4,
-    borderRadius: 6,
+    top: spacing[1],
+    bottom: spacing[1],
+    left: spacing[1],
+    borderRadius: radius.xs,
   },
   item: {
     flex: 1,
     paddingVertical: spacing[2],
     paddingHorizontal: spacing[3],
-    borderRadius: 6,
+    borderRadius: radius.xs,
     alignItems: 'center',
   },
 });
