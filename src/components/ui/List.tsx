@@ -1,35 +1,31 @@
 import React, { Children, isValidElement, cloneElement } from 'react';
-import { View, TouchableOpacity, ViewStyle } from 'react-native';
+import { View, Pressable, ViewStyle } from 'react-native';
 import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
 import { radius, spacing } from '../../theme';
 
 interface RowIconProps {
   icon?: React.ReactNode;
-  /** Cor de fundo da bolha do ícone (padrão surface-muted). */
+  /**
+   * Cor de fundo opcional para envolver o ícone numa bolha discreta.
+   * Quando omitida, o ícone é renderizado direto (plano, sem container) — padrão silencioso.
+   * Use apenas quando a tinta importa (ex.: estado crítico de um parâmetro).
+   */
   iconBg?: string;
 }
 
 function RowIcon({ icon, iconBg }: RowIconProps) {
-  const { colors } = useTheme();
   if (!icon) return null;
-  return (
-    <View
-      style={[
-        styles.icon,
-        {
-          backgroundColor: iconBg || colors.surfaceSecondary,
-        },
-      ]}
-    >
-      {icon}
-    </View>
-  );
+  if (!iconBg) return <View style={styles.iconPlain}>{icon}</View>;
+  return <View style={[styles.iconBubble, { backgroundColor: iconBg }]}>{icon}</View>;
 }
 
 export interface ListRowProps extends RowIconProps {
   title: string;
-  /** Texto secundário (subtítulo), ex.: data, quantidade ou status. */
+  /**
+   * Texto secundário (subtítulo), ex.: data, quantidade ou status.
+   * Aceita string (renderizada como caption muted) ou um nó (ex.: Badge + texto).
+   */
   subtitle?: React.ReactNode;
   /** Conteúdo à direita (ex.: Badge ou Chevron). */
   trailing?: React.ReactNode;
@@ -39,7 +35,11 @@ export interface ListRowProps extends RowIconProps {
   style?: ViewStyle;
 }
 
-/** Linha de uma List — equivalente ao `.aq-list-row` do protótipo. */
+/**
+ * Linha de uma List — equivalente ao `.aq-list-row` do protótipo.
+ * Ajustada para a direção plana/silenciosa: ícone sem bolha por padrão,
+ * separação por divisor sutil e feedback de toque discreto.
+ */
 export function ListRow({
   title,
   subtitle,
@@ -80,19 +80,25 @@ export function ListRow({
     </>
   );
 
-  const rowStyle = [styles.row, { borderBottomColor: colors.borderSubtle }, style];
+  const rowStyle: (ViewStyle | undefined)[] = [
+    styles.row,
+    { borderBottomColor: colors.borderSubtle },
+    style,
+  ];
 
   if (onPress) {
     return (
-      <TouchableOpacity
-        activeOpacity={0.7}
+      <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel || title}
         onPress={onPress}
-        style={rowStyle}
+        style={({ pressed }) => [
+          ...rowStyle,
+          pressed ? { backgroundColor: colors.surfaceHover } : null,
+        ]}
       >
         {content}
-      </TouchableOpacity>
+      </Pressable>
     );
   }
 
@@ -104,21 +110,17 @@ interface ListProps {
   style?: ViewStyle;
 }
 
-/** Lista em superfície com borda — equivalente ao `.aq-list` do protótipo. */
+/**
+ * Lista plana — sem container (sem borda/fundo próprio); as linhas se separam
+ * por divisores horizontais sutis. Compatível com os padrões estruturais existentes.
+ */
 export function List({ children, style }: ListProps) {
-  const { colors } = useTheme();
   const items = Children.toArray(children).filter(
     (child): child is React.ReactElement<ListRowProps> => isValidElement<ListRowProps>(child)
   );
 
   return (
-    <View
-      style={[
-        styles.list,
-        { backgroundColor: colors.surfaceElevated, borderColor: colors.cardBorder },
-        style,
-      ]}
-    >
+    <View style={style}>
       {items.map((child, i) => {
         const isLast = i === items.length - 1;
         if (!isLast) return child;
@@ -131,22 +133,22 @@ export function List({ children, style }: ListProps) {
 }
 
 const styles = {
-  list: {
-    borderWidth: 1,
-    borderRadius: radius.card,
-    overflow: 'hidden',
-  } as ViewStyle,
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[3],
     paddingVertical: spacing[3.5],
-    paddingHorizontal: spacing[3.5],
+    paddingHorizontal: spacing[2],
     borderBottomWidth: 1,
   } as ViewStyle,
-  icon: {
-    width: 36,
-    height: 36,
+  iconPlain: {
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  } as ViewStyle,
+  iconBubble: {
+    width: 32,
+    height: 32,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
