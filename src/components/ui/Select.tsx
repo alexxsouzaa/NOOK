@@ -1,17 +1,10 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  ScrollView,
-  TouchableOpacity,
-  ViewStyle,
-  StyleSheet,
-} from 'react-native';
-import { ChevronDown, Check } from 'reicon-react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
+import { Check, ChevronDown } from 'reicon-react-native';
+import { Text } from './Text';
+import { Sheet } from './Sheet';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
-import { BottomSheet } from './motion/BottomSheet';
+import { radius, spacing } from '../../theme';
 
 export interface SelectOption {
   label: string;
@@ -47,180 +40,186 @@ export function Select({
   disabled,
   containerStyle,
 }: SelectProps) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const [open, setOpen] = useState(false);
 
-  const selected = options.find((o) => o.value === value);
+  const selected =
+    groups && groups.length > 0
+      ? groups.reduce<SelectOption | undefined>(
+          (acc, g) => acc ?? g.options.find((o) => o.value === value),
+          undefined
+        )
+      : options.find((o) => o.value === value);
+
+  const handleSelect = (option: SelectOption) => {
+    Keyboard.dismiss();
+    onChange(option.value);
+    setOpen(false);
+  };
+
+  const triggerBg = disabled ? colors.surfaceSecondary : colors.surface;
+  const triggerBorder = error ? colors.danger : colors.border;
 
   return (
-    <View style={[{ marginBottom: spacing[4] }, containerStyle]}>
-      {label && <Text style={[styles.label, { color: colors.textSecondary }]}>{label}</Text>}
+    <View style={[styles.container, containerStyle]}>
+      {label && (
+        <Text variant="bodySmall" color={colors.textPrimary} style={styles.label}>
+          {label}
+        </Text>
+      )}
 
       <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityState={{ disabled: !!disabled, expanded: open }}
-        onPress={() => !disabled && setOpen(true)}
         disabled={disabled}
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={label ?? placeholder}
+        accessibilityState={{ disabled }}
         style={[
-          styles.field,
-          {
-            borderColor: error ? colors.danger : open ? colors.primary : colors.cardBorder,
-            backgroundColor: disabled
-              ? colors.surfaceSecondary
-              : isDark
-                ? '#171717'
-                : colors.surfaceElevated,
-          },
+          styles.trigger,
+          { backgroundColor: triggerBg, borderColor: triggerBorder },
+          disabled && styles.triggerDisabled,
         ]}
       >
         <Text
-          style={[styles.value, { color: selected ? colors.textPrimary : colors.textMuted }]}
+          variant="body"
+          color={selected ? colors.textPrimary : colors.textMuted}
           numberOfLines={1}
         >
           {selected ? selected.label : placeholder}
         </Text>
-        <ChevronDown
-          size={16}
-          color={disabled ? colors.textFaint : colors.textMuted}
-          style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
-        />
+        <ChevronDown size={16} color={disabled ? colors.textFaint : colors.textMuted} />
       </Pressable>
 
-      {error && <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>}
+      {error && (
+        <Text variant="caption" style={[styles.error, { color: colors.danger }]}>
+          {error}
+        </Text>
+      )}
 
-      <BottomSheet
-        visible={open}
-        onClose={() => setOpen(false)}
-        title={label || 'Selecione'}
-        maxHeight="60%"
-      >
-        <ScrollView contentContainerStyle={styles.sheetBody} showsVerticalScrollIndicator={false}>
-          {(groups ?? []).map((group, gi) => (
-            <View key={group.label} style={gi > 0 && styles.groupBlock}>
-              <Text style={[styles.groupLabel, { color: colors.textMuted }]}>{group.label}</Text>
-              {group.options.map((o) => {
-                const active = o.value === value;
-                return (
-                  <TouchableOpacity
-                    key={o.value}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    accessibilityLabel={o.label}
-                    onPress={() => {
-                      onChange(o.value);
-                      setOpen(false);
-                    }}
-                    style={[
-                      styles.option,
-                      active && {
-                        backgroundColor: colors.surfaceSecondary,
-                        borderColor: colors.borderSubtle,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.optionLabel,
-                        { color: active ? colors.primary : colors.textPrimary },
-                      ]}
-                    >
-                      {o.label}
-                    </Text>
-                    {active && <Check size={16} color={colors.primary} />}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          ))}
-          {!groups &&
-            options.map((o) => {
-              const active = o.value === value;
-              return (
-                <TouchableOpacity
-                  key={o.value}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  accessibilityLabel={o.label}
-                  onPress={() => {
-                    onChange(o.value);
-                    setOpen(false);
-                  }}
-                  style={[
-                    styles.option,
-                    active && {
-                      backgroundColor: colors.surfaceSecondary,
-                      borderColor: colors.borderSubtle,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.optionLabel,
-                      { color: active ? colors.primary : colors.textPrimary },
-                    ]}
-                  >
-                    {o.label}
+      <Sheet visible={open} onClose={() => setOpen(false)} title={label ?? placeholder}>
+        <ScrollView keyboardShouldPersistTaps="always" style={styles.menu}>
+          {groups && groups.length > 0
+            ? groups.map((group) => (
+                <View key={group.label}>
+                  <Text variant="microCaps" color={colors.textMuted} style={styles.groupLabel}>
+                    {group.label}
                   </Text>
-                  {active && <Check size={16} color={colors.primary} />}
-                </TouchableOpacity>
-              );
-            })}
+                  {group.options.map((o) => (
+                    <OptionRow
+                      key={o.value}
+                      option={o}
+                      selected={o.value === value}
+                      onPress={() => handleSelect(o)}
+                    />
+                  ))}
+                </View>
+              ))
+            : options.map((o) => (
+                <OptionRow
+                  key={o.value}
+                  option={o}
+                  selected={o.value === value}
+                  onPress={() => handleSelect(o)}
+                />
+              ))}
+          <Pressable
+            onPress={() => setOpen(false)}
+            style={({ pressed }) => [styles.cancel, pressed && styles.cancelPressed]}
+            accessibilityRole="button"
+          >
+            <Text variant="body" color={colors.textMuted}>
+              Cancelar
+            </Text>
+          </Pressable>
         </ScrollView>
-      </BottomSheet>
+      </Sheet>
     </View>
   );
 }
 
+function OptionRow({
+  option,
+  selected,
+  onPress,
+}: {
+  option: SelectOption;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.option, pressed && { backgroundColor: colors.surfaceHover }]}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+    >
+      <Text variant="body" color={colors.textPrimary} numberOfLines={1} style={styles.optionLabel}>
+        {option.label}
+      </Text>
+      {selected ? (
+        <View style={styles.checkWrap}>
+          <Check size={16} color={colors.textPrimary} />
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  container: {
+    marginBottom: spacing[4],
+  },
   label: {
-    fontSize: 13,
+    opacity: 0.7,
     fontWeight: '500',
     marginBottom: spacing[1.5],
   },
-  field: {
+  trigger: {
+    height: 42,
+    borderRadius: radius.field,
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderRadius: radius.field,
+    gap: spacing[2],
     paddingHorizontal: spacing[3],
-    height: 42,
   },
-  value: {
-    fontSize: 14,
-    flex: 1,
-    marginRight: spacing[2],
+  triggerDisabled: {
+    opacity: 0.6,
   },
   error: {
-    fontSize: 12,
-    marginTop: spacing[1],
+    marginTop: spacing[1.5],
   },
-  sheetBody: {
-    paddingHorizontal: spacing[4],
+  menu: {
+    paddingHorizontal: spacing[1],
+    paddingBottom: spacing[2],
   },
   groupLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    marginTop: spacing[2],
-    marginBottom: spacing[1.5],
-  },
-  groupBlock: {
-    marginTop: spacing[3.5],
+    paddingHorizontal: spacing[2],
+    paddingVertical: spacing[2],
   },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    borderRadius: radius.sm,
     paddingVertical: spacing[3],
-    paddingHorizontal: spacing[3],
-    borderRadius: radius.field,
-    borderWidth: 1,
-    borderColor: 'transparent',
-    marginBottom: spacing[1],
+    paddingLeft: spacing[3],
+    paddingRight: spacing[8],
   },
   optionLabel: {
-    fontSize: 14,
-    fontWeight: '500',
+    flex: 1,
+  },
+  checkWrap: {
+    position: 'absolute',
+    right: spacing[2],
+  },
+  cancel: {
+    alignItems: 'center',
+    paddingVertical: spacing[3],
+    marginTop: spacing[1],
+  },
+  cancelPressed: {
+    opacity: 0.6,
   },
 });
