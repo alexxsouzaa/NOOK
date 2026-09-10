@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import {
   View,
-  Text as RNText,
   FlatList,
   RefreshControl,
   TouchableOpacity,
@@ -9,29 +8,28 @@ import {
   Image as RNImage,
 } from 'react-native';
 import { router } from 'expo-router';
+import { BlurView } from 'expo-blur';
 
 import { Screen } from '~/components/ui/Screen';
 import { BlurredScreen } from '~/components/navigation/blurTarget';
 import { Text } from '~/components/ui/Text';
 import { TopBar } from '~/components/ui/TopBar';
 import { Button } from '~/components/ui/Button';
-import { Badge } from '~/components/ui/Badge';
 import { Skeleton } from '~/components/ui/Skeleton';
+import { EmptyState } from '~/components/ui/EmptyState';
+import { Card } from '~/components/ui/Card';
 import { useTheme } from '~/theme/ThemeContext';
-import { radius } from '~/theme';
+import { radius, spacing } from '~/theme';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useMeasurements } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
-import { useSettings } from '~/hooks/useSettings';
-import { useTopBarScroll } from '~/hooks/useTopBarScroll';
-import {
-  formatTemperature,
-  temperatureUnitLabel,
-} from '~/services/repositories/settingsRepository';
 import { evaluateAllParameters } from '~/utils/parameterRules';
+import { formatLiter } from '~/utils/aquariumCapacity';
 import { Aquarium, AquariumType } from '~/types/aquarium';
 import { Measurement, ParameterLimits } from '~/types/measurement';
-import { Drops, Plus, PlusCircle, Clock3 } from 'reicon-react-native';
+import { Drops, Plus, PlusCircle, Grid2, List as ListIcon } from 'reicon-react-native';
+
+type StatusTone = 'success' | 'warning' | 'danger' | 'neutral';
 
 const TYPE_LABEL: Record<AquariumType, string> = {
   freshwater: 'Água Doce',
@@ -42,106 +40,121 @@ const TYPE_LABEL: Record<AquariumType, string> = {
   vivarium: 'Vivário',
 };
 
-function formatRelative(date?: Date): string {
-  if (!date) return 'nunca';
-  const diffHours = Math.floor((new Date().getTime() - date.getTime()) / 3600000);
-  if (diffHours < 1) return 'agora';
-  if (diffHours < 24) return `há ${diffHours}h`;
-  const days = Math.floor(diffHours / 24);
-  if (days === 1) return 'Ontem';
-  return `há ${days}d`;
-}
-
-function statusMeta(status: string) {
+function statusMeta(status: string): { label: string; tone: StatusTone } {
   switch (status) {
     case 'estavel':
-      return { label: 'Estável', tone: 'success' as const };
+      return { label: 'Estável', tone: 'success' };
     case 'atencao':
-      return { label: 'Atenção', tone: 'warning' as const };
+      return { label: 'Atenção', tone: 'warning' };
     case 'critico':
-      return { label: 'Crítico', tone: 'danger' as const };
+      return { label: 'Crítico', tone: 'danger' };
     default:
-      return { label: 'Sem medições', tone: 'neutral' as const };
+      return { label: 'Sem medições', tone: 'neutral' };
   }
 }
 
-function ParamChip({ label, value, unit }: { label: string; value?: number; unit: string }) {
-  const { colors } = useTheme();
+/** Chip de status sobre a capa: texto branco em caixa alta sobre blur. */
+function StatusChip({
+  label,
+  isDark,
+  compact = false,
+}: {
+  label: string;
+  isDark: boolean;
+  compact?: boolean;
+}) {
   return (
-    <View style={[styles.param, { backgroundColor: colors.surfaceSecondary }]}>
-      <View style={styles.paramHead}>
-        <RNText style={[styles.paramLabel, { color: colors.textMuted }]}>{label}</RNText>
-      </View>
-      <View style={styles.paramValueRow}>
-        <RNText style={[styles.paramValue, { color: colors.textPrimary }]}>
-          {value === undefined ? '—' : String(value)}
-        </RNText>
-        {value !== undefined && unit ? (
-          <RNText style={[styles.paramUnit, { color: colors.textMuted }]}>{unit}</RNText>
-        ) : null}
-      </View>
-    </View>
+    <BlurView
+      intensity={50}
+      tint={isDark ? 'dark' : 'light'}
+      style={[
+        styles.statusChip,
+        compact && styles.statusChipCompact,
+        {
+          backgroundColor: isDark ? 'rgba(17, 17, 17, 0.25)' : 'rgba(255, 255, 255, 0.1)',
+          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.7)',
+        },
+      ]}
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+    >
+      <Text
+        variant="caption"
+        className="font-semibold uppercase text-white"
+        color="#ffffff"
+        style={compact ? { fontSize: 11, lineHeight: 12 } : undefined}
+      >
+        {label}
+      </Text>
+    </BlurView>
   );
 }
 
-function AquariumCardItem({ aquarium, onPress }: { aquarium: Aquarium; onPress: () => void }) {
-  const { colors } = useTheme();
-  const { settings } = useSettings();
+function AquariumCardItem({
+  aquarium,
+  onPress,
+  variant = 'list',
+}: {
+  aquarium: Aquarium;
+  onPress: () => void;
+  variant?: 'list' | 'grid';
+}) {
+  const { colors, isDark } = useTheme();
   const { data: latestMeasurements } = useMeasurements(aquarium.id, 1);
   const effectiveLimits = useEffectiveLimits(aquarium.id);
   const latest = latestMeasurements?.[0] ?? null;
 
-  const unit = temperatureUnitLabel(settings.temperatureUnit);
-  const tempDisplay =
-    latest?.temperature != null
-      ? Number(formatTemperature(latest.temperature, settings.temperatureUnit))
-      : undefined;
-
   const overall = evaluateOverall(latest, effectiveLimits);
   const meta = statusMeta(overall);
+  const isGrid = variant === 'grid';
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.9}
-      accessibilityRole="link"
-      accessibilityLabel={`Ver detalhes de ${aquarium.name}`}
+    <Card
       onPress={onPress}
-      style={[styles.aqCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      accessibilityLabel={`Ver detalhes de ${aquarium.name}. Status: ${meta.label}`}
+      className="overflow-hidden p-0"
+      style={isGrid ? styles.gridItem : undefined}
     >
-      <View style={[styles.cover, { backgroundColor: colors.surfaceSecondary }]}>
+      <View
+        style={[
+          styles.cover,
+          isGrid && styles.coverGrid,
+          { backgroundColor: colors.primarySubtle },
+        ]}
+      >
         {aquarium.photo ? (
           <RNImage source={{ uri: aquarium.photo }} style={styles.coverImage} resizeMode="cover" />
-        ) : null}
-        <View style={styles.coverBadge}>
-          <Badge variant={meta.tone}>{meta.label}</Badge>
-        </View>
+        ) : (
+          <View style={styles.coverPlaceholder}>
+            <Drops size={isGrid ? 28 : 40} color={colors.textMuted} />
+          </View>
+        )}
+
+        <StatusChip label={meta.label} isDark={isDark} compact={isGrid} />
       </View>
 
-      <View style={styles.body}>
-        <View style={styles.nameRow}>
-          <RNText style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
-            {aquarium.name}
-          </RNText>
-          <Badge variant="neutral">{TYPE_LABEL[aquarium.type]}</Badge>
-        </View>
-        <RNText style={[styles.meta, { color: colors.textMuted }]} numberOfLines={1}>
-          {aquarium.volume} litros
-        </RNText>
-
-        <View style={styles.params}>
-          <ParamChip label="Temp" value={tempDisplay} unit={unit} />
-          <ParamChip label="pH" value={latest?.ph} unit="" />
-          <ParamChip label="NH3" value={latest?.ammonia} unit="ppm" />
-        </View>
-      </View>
-
-      <View style={[styles.footer, { borderTopColor: colors.borderSubtle }]}>
-        <Clock3 size={14} color={colors.textFaint} />
-        <Text variant="caption" color={colors.textFaint}>
-          Última medição · {latest ? formatRelative(latest.measuredAt) : 'sem registro'}
+      <View style={[styles.cardBody, isGrid && styles.cardBodyGrid]}>
+        <Text
+          variant={isGrid ? 'bodySmall' : 'h4'}
+          className="min-w-0 text-foreground"
+          numberOfLines={1}
+        >
+          {aquarium.name}
         </Text>
+        <Text variant="caption" className="text-muted-foreground" numberOfLines={1}>
+          {TYPE_LABEL[aquarium.type]} · {formatLiter(aquarium.volume)} L
+        </Text>
+        {isGrid ? null : (
+          <Button
+            title="Ver aquário"
+            variant="outline"
+            size="sm"
+            style={{ marginTop: spacing[2], width: '100%' }}
+            onPress={onPress}
+          />
+        )}
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 }
 
@@ -159,17 +172,9 @@ function CardSkeleton() {
   return (
     <View style={[styles.aqCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={[styles.cover, { backgroundColor: colors.surfaceSecondary }]} />
-      <View style={styles.skBody}>
-        <Skeleton width="55%" height={16} borderRadius={6} />
-        <Skeleton width="35%" height={12} borderRadius={6} />
-        <View style={styles.params}>
-          {[0, 1, 2].map((i) => (
-            <View
-              key={i}
-              style={[styles.param, { backgroundColor: colors.surfaceSecondary, height: 54 }]}
-            />
-          ))}
-        </View>
+      <View style={styles.cardBody}>
+        <Skeleton width="60%" height={16} borderRadius={6} />
+        <Skeleton width="40%" height={12} borderRadius={6} />
       </View>
     </View>
   );
@@ -179,13 +184,10 @@ export default function AquariumsScreen() {
   const { colors } = useTheme();
   const onPrimary = colors.onPrimary;
   const { data: aquariums, isLoading, isRefetching, refetch } = useAquariums();
-  const [refreshing, setRefreshing] = useState(false);
-  const { scrolled, onScroll } = useTopBarScroll();
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
 
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await refetch();
-    setRefreshing(false);
+  const onRefresh = useCallback(() => {
+    refetch();
   }, [refetch]);
 
   const subtitle =
@@ -195,48 +197,63 @@ export default function AquariumsScreen() {
         ? '1 tanque'
         : `${aquariums.length} tanques`;
 
+  const isGrid = viewMode === 'grid';
+  const viewIcon = isGrid ? (
+    <Grid2 size={20} color={colors.onPrimary} />
+  ) : (
+    <ListIcon size={20} color={colors.textPrimary} />
+  );
+
   const header = (
     <TopBar
       title="Aquários"
       titleSize="lg"
       subtitle={subtitle}
       showBack={false}
-      scrolled={scrolled}
       right={
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Adicionar aquário"
-          onPress={() => router.push('/criar-aquario')}
-          style={[
-            styles.headerAction,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-          hitSlop={8}
-        >
-          <PlusCircle size={24} color={colors.primary} />
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={
+              isGrid ? 'Alternar para visualização em lista' : 'Alternar para visualização em grade'
+            }
+            onPress={() => setViewMode(isGrid ? 'list' : 'grid')}
+            style={[
+              styles.headerAction,
+              isGrid ? { backgroundColor: colors.primary } : { backgroundColor: colors.surface },
+            ]}
+            hitSlop={8}
+          >
+            {viewIcon}
+          </TouchableOpacity>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Adicionar aquário"
+            onPress={() => router.push('/criar-aquario')}
+            style={[styles.headerAction, { backgroundColor: colors.surface }]}
+            hitSlop={8}
+          >
+            <PlusCircle size={20} color={colors.textPrimary} />
+          </TouchableOpacity>
+        </View>
       }
     />
   );
 
   const empty = (
-    <View style={styles.empty}>
-      <View style={[styles.emptyIcon, { backgroundColor: colors.primary }]}>
-        <Drops size={30} color={onPrimary} />
-      </View>
-      <Text variant="h3" color={colors.textPrimary} align="center">
-        Nenhum aquário cadastrado
-      </Text>
-      <Text variant="bodySmall" color={colors.textMuted} align="center" style={styles.emptyDesc}>
-        Adicione seu primeiro tanque para acompanhar parâmetros, rotinas e manutenções.
-      </Text>
-      <Button
-        title="Criar primeiro aquário"
-        onPress={() => router.push('/criar-aquario')}
-        variant="primary"
-        icon={<Plus size={18} color={onPrimary} />}
-      />
-    </View>
+    <EmptyState
+      icon={<Drops size={30} color={onPrimary} />}
+      title="Nenhum aquário cadastrado"
+      message="Adicione seu primeiro tanque para acompanhar parâmetros, rotinas e manutenções."
+      action={
+        <Button
+          title="Criar primeiro aquário"
+          onPress={() => router.push('/criar-aquario')}
+          variant="primary"
+          icon={<Plus size={18} color={onPrimary} />}
+        />
+      }
+    />
   );
 
   return (
@@ -252,25 +269,29 @@ export default function AquariumsScreen() {
           empty
         ) : (
           <FlatList
+            key={viewMode}
             data={aquariums}
             keyExtractor={(a) => a.id}
+            numColumns={isGrid ? 2 : 1}
+            columnWrapperStyle={isGrid ? styles.gridRow : undefined}
             renderItem={({ item }) => (
-              <AquariumCardItem
-                aquarium={item}
-                onPress={() => router.push(`/(app)/aquarium/${item.id}`)}
-              />
+              <View style={isGrid ? styles.gridCell : undefined}>
+                <AquariumCardItem
+                  aquarium={item}
+                  variant={viewMode}
+                  onPress={() => router.push(`/(app)/aquarium/${item.id}`)}
+                />
+              </View>
             )}
-            contentContainerStyle={styles.listContent}
-            ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+            contentContainerStyle={isGrid ? styles.gridContent : styles.listContent}
+            ItemSeparatorComponent={isGrid ? null : () => <View style={{ height: 12 }} />}
             refreshControl={
               <RefreshControl
-                refreshing={refreshing || isRefetching}
+                refreshing={isRefetching}
                 onRefresh={onRefresh}
                 tintColor={colors.primary}
               />
             }
-            onScroll={onScroll}
-            scrollEventThrottle={32}
             showsVerticalScrollIndicator={false}
           />
         )}
@@ -281,12 +302,16 @@ export default function AquariumsScreen() {
 
 const styles = StyleSheet.create({
   headerAction: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: radius.full,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   list: {
     paddingHorizontal: 16,
@@ -299,18 +324,33 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
 
+  gridRow: {
+    justifyContent: 'space-between',
+  },
+  gridCell: {
+    width: '48.5%',
+  },
+  gridItem: {
+    width: '100%',
+  },
+  gridContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 110,
+    paddingTop: 16,
+    rowGap: 12,
+  },
+
   aqCard: {
     borderRadius: 16,
     borderWidth: 1,
     overflow: 'hidden',
   },
   cover: {
-    height: 116,
-    padding: 12,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
+    height: 165,
     overflow: 'hidden',
+  },
+  coverGrid: {
+    height: 110,
   },
   coverImage: {
     position: 'absolute',
@@ -319,89 +359,36 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
-  coverBadge: {
-    flexShrink: 0,
-  },
-  body: {
-    padding: 12,
-  },
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  name: {
-    fontSize: 17,
-    fontWeight: '700',
-    letterSpacing: -0.01,
-    flexShrink: 1,
-  },
-  meta: {
-    fontSize: 13,
-    fontWeight: '500',
-    marginTop: 2,
-    marginBottom: 10,
-  },
-  params: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  param: {
+  coverPlaceholder: {
     flex: 1,
-    borderRadius: 8,
-    padding: 8,
-  },
-  paramHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    marginBottom: 2,
-  },
-  paramLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  paramValueRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 2,
-  },
-  paramValue: {
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  paramUnit: {
-    fontSize: 11,
-    fontWeight: '500',
-  },
-  footer: {
-    borderTopWidth: 1,
-    paddingVertical: 12,
-    marginHorizontal: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  empty: {
-    alignItems: 'center',
-    paddingHorizontal: 32,
-    paddingTop: 48,
-  },
-  emptyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
   },
-  emptyDesc: {
-    marginTop: 8,
-    marginBottom: 20,
-    maxWidth: 260,
+  statusChip: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    overflow: 'hidden',
   },
-  skBody: {
-    padding: 12,
-    gap: 8,
+  statusChipCompact: {
+    top: 8,
+    left: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  cardBody: {
+    padding: 14,
+    gap: 4,
+  },
+  cardBodyGrid: {
+    padding: 10,
+    gap: 2,
   },
 });

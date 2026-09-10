@@ -3,58 +3,103 @@ import {
   View,
   ScrollView,
   TouchableOpacity,
+  Pressable,
   StyleSheet,
-  ActivityIndicator,
   RefreshControl,
 } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '../../src/hooks/useAuth';
 import { router } from 'expo-router';
 import { Screen } from '../../src/components/ui/Screen';
+import { AquariumHealthCard } from '../../src/components/ui/AquariumHealthCard';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
 import { AquariumPicker } from '../../src/components/aquarium/AquariumPicker';
+import { AquariumHeader } from '../../src/components/dashboard/AquariumHeader';
+import { StatCard } from '../../src/components/dashboard/StatCard';
+import { TaskListCard } from '../../src/components/dashboard/TaskListCard';
 import { Text } from '../../src/components/ui/Text';
-import { Button } from '../../src/components/ui/Button';
-import { Fab } from '../../src/components/ui/Fab';
+import { Card, CardContent, CardHeader, CardTitle } from '../../src/components/ui/Card';
+import { Alert } from '../../src/components/ui/Alert';
 import { SectionHeader } from '../../src/components/ui/SectionHeader';
-import { ScoreRing } from '../../src/components/ui/ScoreRing';
+import { Button } from '../../src/components/ui/Button';
+import { ParameterCard } from '../../src/components/ui/ParameterCard';
+import { Fab } from '../../src/components/ui/Fab';
 import { Skeleton } from '../../src/components/ui/Skeleton';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { ErrorState } from '../../src/components/ui/ErrorState';
-import { BottomSheet } from '../../src/components/ui/motion/BottomSheet';
+import { Sheet } from '../../src/components/ui/Sheet';
 import { useTheme } from '../../src/theme/ThemeContext';
-import { radius } from '../../src/theme';
-import { useAuth } from '../../src/hooks/useAuth';
+import { ColorTheme } from '../../src/theme/colors';
+import { spacing } from '../../src/theme';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useMeasurements } from '../../src/hooks/useMeasurements';
 import { useRotinas } from '../../src/hooks/useRotinas';
-import { useAtividades, useCreateAtividade } from '../../src/hooks/useAtividades';
 import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
-import { ActivityType } from '../../src/types/atividade';
+import { useRealAlerts } from '../../src/hooks/useRealAlerts';
 import { ParameterLimits } from '../../src/types/measurement';
-import { routineIcon, routineLabel } from '../../src/utils/routineMeta';
+import { Plus, Drops, TestTube, ChevronRight, IconComponent } from 'reicon-react-native';
+import { calculateBioload, BIOLOAD_STATUS_META } from '../../src/utils/bioload';
+import { healthScore } from '../../src/utils/healthScore';
+import { evaluateAllParameters } from '../../src/utils/parameterRules';
 import {
-  User,
-  Bell,
-  ChevronDown,
-  Clock3,
-  Plus,
-  Drops,
-  Thermometer,
-  Flask,
-  AlertTriangle,
-  Leaf,
-  TestTube,
-  ChevronRight,
-  Settings2,
-  CheckCircle,
-  CalendarCheck,
-  ForkKnife,
-  IconComponent,
-} from 'reicon-react-native';
+  routineLabel,
+  isCriticalRoutine,
+  routineCategory,
+  CATEGORY_ICONS,
+  formatDate,
+} from '../../src/utils/routineMeta';
+import { AquariumType } from '../../src/types/aquarium';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh';
 
+/** Chaves exibidas na grade do último teste (inclui GH e TDS). */
+type GradeParamKey = ParamKey | 'gh' | 'tds';
+
 const PARAM_KEYS: ParamKey[] = ['temperature', 'ph', 'ammonia', 'nitrite', 'nitrate', 'kh'];
+
+const GRADE_PARAM_KEYS: GradeParamKey[] = [
+  'temperature',
+  'ph',
+  'ammonia',
+  'nitrite',
+  'nitrate',
+  'kh',
+  'gh',
+  'tds',
+];
+
+/** Rótulo/atalho de exibição por parâmetro medido. */
+const PARAM_UI: Record<GradeParamKey, { label: string; unit: string }> = {
+  temperature: { label: 'Temperatura', unit: '°C' },
+  ph: { label: 'pH', unit: '' },
+  ammonia: { label: 'Amônia', unit: 'ppm' },
+  nitrite: { label: 'Nitrito', unit: 'ppm' },
+  nitrate: { label: 'Nitrato', unit: 'ppm' },
+  kh: { label: 'KH', unit: 'dKH' },
+  gh: { label: 'GH', unit: 'dGH' },
+  tds: { label: 'TDS', unit: 'ppm' },
+};
+
+/** Tempo relativo curto ("há 2h", "ontem") — mesmo formato da tela de alertas. */
+function formatRelative(iso: string): string {
+  const d = new Date(iso);
+  const diffHours = Math.floor((Date.now() - d.getTime()) / 3600000);
+  if (diffHours < 1) return 'agora';
+  if (diffHours < 24) return `há ${diffHours}h`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays === 1) return 'ontem';
+  return `há ${diffDays}d`;
+}
+
+const TYPE_LABELS: Record<AquariumType, string> = {
+  freshwater: 'Água doce',
+  saltwater: 'Água salgada',
+  brackish: 'Salobra',
+  paludarium: 'Paludário',
+  riparium: 'Ripário',
+  vivarium: 'Vivário',
+};
 
 /** Faixa ideal (aviso) a partir dos limites; fallback para os limites críticos. */
 function idealRange(limits: ParameterLimits): { min: number; max: number } {
@@ -73,30 +118,35 @@ function paramIdealRange(
   return idealRange(l);
 }
 
-const PARAM_UI: Record<ParamKey, { label: string; unit: string }> = {
-  temperature: { label: 'Temperatura', unit: '°C' },
-  ph: { label: 'pH', unit: '' },
-  ammonia: { label: 'Amônia', unit: 'ppm' },
-  nitrite: { label: 'Nitrito', unit: 'ppm' },
-  nitrate: { label: 'Nitrato', unit: 'ppm' },
-  kh: { label: 'KH', unit: 'dKH' },
-};
+/** Status legível de uma rotina pendente a partir da próxima data. */
+function taskDueText(nextDate: string): string {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const d = new Date(nextDate);
+  if (isNaN(d.getTime())) return 'Pendente';
+  const diff = Math.ceil((d.getTime() - today.getTime()) / 86400000);
+  if (diff < 0) return `Atrasada · ${formatDate(nextDate)}`;
+  if (diff === 0) return 'Para hoje';
+  if (diff === 1) return 'Amanhã';
+  return `Em ${formatDate(nextDate)}`;
+}
 
-const ACTIVITY_ICONS: Record<ActivityType, IconComponent> = {
-  medicao: TestTube,
-  troca: Drops,
-  alimentacao: Drops,
-  manutencao: Settings2,
-};
+/** Cor semântica do texto de vencimento de uma tarefa. */
+function taskDueTone(nextDate: string, critical: boolean, colors: ColorTheme): string {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const d = new Date(nextDate);
+  if (isNaN(d.getTime())) return colors.textMuted;
+  const diff = Math.ceil((d.getTime() - today.getTime()) / 86400000);
+  if (diff < 0) return critical ? colors.danger : colors.warning;
+  if (diff === 0) return critical ? colors.warning : colors.textSecondary;
+  return colors.textMuted;
+}
 
-const paramIconFor: Record<ParamKey, IconComponent> = {
-  temperature: Thermometer,
-  ph: Flask,
-  ammonia: AlertTriangle,
-  nitrite: AlertTriangle,
-  nitrate: Leaf,
-  kh: TestTube,
-};
+/** Formata número curto sem zeros desnecessários (ex.: 7.2, 0.25). */
+function trimNum(value: number): string {
+  return String(Math.round(value * 100) / 100);
+}
 
 type FabAction = {
   key: string;
@@ -108,16 +158,14 @@ type FabAction = {
 };
 
 export default function DashboardScreen() {
-  const { colors, isDark } = useTheme();
-  const onPrimary = colors.onPrimary;
+  const { colors } = useTheme();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const { data: aquariums, isLoading, isError, refetch } = useAquariums();
   const { selectedId, setSelectedId } = useSelectedAquarium();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [fabOpen, setFabOpen] = useState(false);
-  const createAtividade = useCreateAtividade();
-
   const safeSelectedId =
     selectedId && aquariums?.some((a) => a.id === selectedId)
       ? selectedId
@@ -125,47 +173,27 @@ export default function DashboardScreen() {
   const selected = aquariums?.find((a) => a.id === safeSelectedId) ?? aquariums?.[0] ?? null;
   const effectiveLimits = useEffectiveLimits(safeSelectedId ?? '');
 
-  // Mantém o contexto global sempre alinhado com o aquário ativo do Dashboard,
-  // para que as demais telas (ex.: Rotinas) herdem o mesmo contexto.
+  // Mantém o contexto global sempre alinhado com o aquário ativo do Dashboard.
   useEffect(() => {
     if (safeSelectedId && safeSelectedId !== selectedId) setSelectedId(safeSelectedId);
   }, [safeSelectedId, selectedId, setSelectedId]);
 
-  const paramTint = (key: ParamKey) => {
-    if (key === 'temperature')
-      return { bg: colors.dangerBg, fg: isDark ? colors.danger : colors.dangerText };
-    if (key === 'ph') return { bg: colors.infoBg, fg: isDark ? colors.info : colors.infoText };
-    if (key === 'kh') return { bg: colors.accentLight, fg: colors.accent };
-    if (key === 'nitrate')
-      return { bg: colors.successBg, fg: isDark ? colors.success : colors.successText };
-    return { bg: colors.warningBg, fg: isDark ? colors.warning : colors.warningText };
-  };
-
-  const activityTint = (type: ActivityType) => {
-    switch (type) {
-      case 'medicao':
-        return { bg: colors.primarySubtle, fg: isDark ? colors.primary : colors.primaryDark };
-      case 'troca':
-        return { bg: colors.infoBg, fg: isDark ? colors.info : colors.infoText };
-      case 'alimentacao':
-        return { bg: colors.successBg, fg: isDark ? colors.success : colors.successText };
-      case 'manutencao':
-        return { bg: colors.warningBg, fg: isDark ? colors.warning : colors.warningText };
-    }
-  };
-
-  const { data: latestMeasurements, isLoading: loadingMeasurements } = useMeasurements(
-    safeSelectedId || '',
-    8
-  );
+  const { data: latestMeasurements } = useMeasurements(safeSelectedId || '', 8);
   const latest = latestMeasurements?.[0] ?? null;
 
-  const { data: rotinas, refetch: refetchRotinas } = useRotinas();
-  const { data: atividades, refetch: refetchAtividades } = useAtividades();
+  const { data: routines = [] } = useRotinas();
+  const { alerts } = useRealAlerts();
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([refetch(), refetchRotinas(), refetchAtividades()]);
+    await refetch();
+    if (user?.uid) {
+      queryClient.invalidateQueries({ queryKey: ['aquariums', user.uid] });
+      queryClient.invalidateQueries({
+        queryKey: ['measurements', user.uid, safeSelectedId],
+      });
+      queryClient.invalidateQueries({ queryKey: ['rotinas', user.uid] });
+    }
     setRefreshing(false);
   };
 
@@ -201,23 +229,96 @@ export default function DashboardScreen() {
     kh: latest?.kh,
   };
 
-  const paramKeys = PARAM_KEYS;
-
   let okCount = 0;
-  const paramStates = paramKeys.map((key) => {
+  let presentCount = 0;
+  const paramStates = PARAM_KEYS.map((key) => {
     const value = valueFor[key];
     if (value === undefined || value === null) {
       return { key, value, status: 'none' as const };
     }
+    presentCount++;
     const range = paramIdealRange(key, effectiveLimits);
     const ok = value >= range.min && value <= range.max;
     if (ok) okCount++;
     return { key, value, status: ok ? ('ok' as const) : ('bad' as const) };
   });
 
-  const score = latest ? Math.round((okCount / paramKeys.length) * 100) : 0;
-  const noData = !latest || loadingMeasurements;
-  const criticalParams = paramStates.filter((p) => p.status === 'bad');
+  const score = latest ? healthScore(latest, effectiveLimits) : null;
+  const noData = !latest;
+  const badParams = paramStates.filter((p) => p.status === 'bad');
+  const badCount = badParams.length;
+  const healthOk = !noData && badCount === 0;
+  const healthStatus = score === null ? 'empty' : score >= 80 ? 'ok' : 'attention';
+  const healthDetail =
+    score === null
+      ? 'Sem medições recentes'
+      : score >= 80
+        ? 'Estabilidade boa — continua monitorando'
+        : score >= 50
+          ? 'Água em atenção — revise os testes'
+          : 'Saúde crítica — ação recomendada';
+
+  // Biocarga
+  const bioload = selected
+    ? calculateBioload(selected.volume, selected.fauna ?? [], selected.type)
+    : null;
+  const bioPct = bioload ? Math.min(bioload.percentage, 100) : 0;
+  const bioMeta = bioload ? BIOLOAD_STATUS_META[bioload.status] : null;
+  const noFauna = (selected?.fauna?.length ?? 0) === 0;
+
+  // Próximas tarefas (rotinas pendentes do aquário ativo).
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const pendingRoutines = routines
+    .filter((r) => r.aquariumId === safeSelectedId && r.status === 'pendente')
+    .sort((a, b) => new Date(a.nextDate).getTime() - new Date(b.nextDate).getTime());
+  const overdueCount = pendingRoutines.filter(
+    (r) => new Date(r.nextDate).getTime() < today.getTime()
+  ).length;
+  const taskItems = pendingRoutines.slice(0, 5).map((r) => {
+    const CatIcon = CATEGORY_ICONS[routineCategory(r.type)];
+    const dueText = taskDueText(r.nextDate);
+    const critical = isCriticalRoutine(r.type);
+    const overdue = new Date(r.nextDate).getTime() < today.getTime();
+    const iconColor = overdue ? (critical ? colors.danger : colors.warning) : colors.textSecondary;
+    return {
+      id: r.id,
+      title: routineLabel(r),
+      subtitle: (
+        <Text
+          variant="caption"
+          className={overdue && critical ? 'font-semibold' : undefined}
+          style={{ color: taskDueTone(r.nextDate, critical, colors) }}
+        >
+          {dueText}
+        </Text>
+      ),
+      icon: <CatIcon size={18} color={iconColor} />,
+      iconBg: overdue && critical ? colors.dangerBg : colors.surfaceSecondary,
+      onPress: () => router.push(`/rotina?id=${r.id}`),
+    };
+  });
+
+  // Alertas de parâmetros do aquário ativo (severidade danger > warning).
+  const aquariumAlerts = (alerts ?? [])
+    .filter((a) => a.aquariumId === safeSelectedId)
+    .sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'danger' ? -1 : 1));
+  const hasAlerts = aquariumAlerts.length > 0;
+
+  // Últimas medições do aquário ativo (resumo curto).
+  const allMeasurements = latestMeasurements ?? [];
+  const lastMeasurement = allMeasurements[0] ?? null;
+  const previousMeasurements = allMeasurements.slice(1, 4);
+
+  // Parâmetros do último teste com status, para a grade.
+  const lastStatuses = lastMeasurement
+    ? evaluateAllParameters(lastMeasurement, effectiveLimits)
+    : null;
+  const gridParams = lastMeasurement
+    ? GRADE_PARAM_KEYS.filter(
+        (k) => lastMeasurement[k] !== undefined && lastMeasurement[k] !== null
+      )
+    : [];
 
   const fabActions: FabAction[] = [
     {
@@ -225,7 +326,7 @@ export default function DashboardScreen() {
       icon: TestTube,
       label: 'Nova medição',
       desc: 'Registrar parâmetros da água',
-      tint: { bg: colors.primarySubtle, fg: isDark ? colors.primary : colors.primaryDark },
+      tint: { bg: colors.successBg, fg: colors.success },
       onPress: () => {
         setFabOpen(false);
         router.push(`/(app)/aquarium/${safeSelectedId}/measurements`);
@@ -236,387 +337,231 @@ export default function DashboardScreen() {
       icon: Drops,
       label: 'Novo aquário',
       desc: 'Adicionar ao monitoramento',
-      tint: { bg: colors.infoBg, fg: isDark ? colors.info : colors.infoText },
+      tint: { bg: colors.secondary, fg: colors.textPrimary },
       onPress: () => {
         setFabOpen(false);
         router.push('/criar-aquario');
       },
     },
-    {
-      key: 'atividade',
-      icon: ForkKnife,
-      label: 'Nova atividade',
-      desc: 'Registrar alimentação',
-      tint: { bg: colors.successBg, fg: isDark ? colors.success : colors.successText },
-      onPress: () => {
-        createAtividade.mutate({
-          type: 'alimentacao',
-          text: 'Alimentação registrada',
-          time: 'Agora',
-          aquarium: selected?.name ?? 'Aquário',
-        });
-        setFabOpen(false);
-      },
-    },
-    {
-      key: 'lembrete',
-      icon: CalendarCheck,
-      label: 'Novo lembrete',
-      desc: 'Criar rotina de manutenção',
-      tint: { bg: colors.warningBg, fg: isDark ? colors.warning : colors.warningText },
-      onPress: () => {
-        setFabOpen(false);
-        router.push('/rotinas');
-      },
-    },
   ];
-  let scoreClass = 'great';
-  let verdictText = 'Sem dados';
-  let verdictColor = colors.textMuted;
-  let descText = 'Registre uma medição para avaliar a saúde do aquário.';
-  if (!noData) {
-    if (score === 100) {
-      scoreClass = 'great';
-      verdictText = 'Excelente';
-      verdictColor = colors.success;
-      descText = 'Todos os parâmetros dentro da faixa ideal. Seu aquário está saudável!';
-    } else if (score >= 60) {
-      scoreClass = 'good';
-      verdictText = 'Bom';
-      verdictColor = isDark ? colors.info : colors.infoText;
-      descText = 'A maioria dos parâmetros está adequada. Alguns podem precisar de atenção.';
-    } else if (score >= 40) {
-      scoreClass = 'attention';
-      verdictText = 'Atenção';
-      verdictColor = isDark ? colors.warning : colors.warningText;
-      descText = 'Vários parâmetros fora da faixa ideal. Recomenda-se verificação.';
-    } else {
-      scoreClass = 'critical';
-      verdictText = 'Crítico';
-      verdictColor = isDark ? colors.danger : colors.dangerText;
-      descText = 'Parâmetros críticos detectados. Ação imediata é necessária.';
-    }
-  }
-
-  const ringColor =
-    scoreClass === 'great'
-      ? colors.success
-      : scoreClass === 'good'
-        ? colors.info
-        : scoreClass === 'attention'
-          ? colors.warning
-          : colors.danger;
-
-  const formatMeasurement = (date: Date | string | undefined) => {
-    if (!date) return null;
-    const d = new Date(date);
-    const diffHours = Math.floor((new Date().getTime() - d.getTime()) / 3600000);
-    if (diffHours < 1) return 'Agora';
-    if (diffHours < 24) return `há ${diffHours}h`;
-    return `há ${Math.floor(diffHours / 24)}d`;
-  };
-
-  const getDue = (nextDate: string) => {
-    const due = new Date(nextDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const diffDays = Math.ceil((due.getTime() - today.getTime()) / 86400000);
-    if (diffDays <= 0) return { text: 'Hoje', urgent: true, today: true };
-    if (diffDays === 1) return { text: 'Amanhã', urgent: false, today: false };
-    return { text: `Em ${diffDays} dias`, urgent: false, today: false };
-  };
-
-  const pendingTasks = (rotinas ?? []).filter((r) => r.status !== 'concluida').slice(0, 4);
 
   return (
     <BlurredScreen>
       <Screen padding={false}>
         <ScrollView
+          contentContainerStyle={{ paddingBottom: 116 }}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              tintColor={colors.primary}
-              colors={[colors.primary]}
+              tintColor={colors.textPrimary}
+              colors={[colors.textPrimary]}
             />
           }
         >
-          <View style={styles.header}>
-            <View style={styles.headerLeft}>
-              <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
-                <User size={20} color={onPrimary} />
-              </View>
-              <View>
-                <Text variant="caption" color={colors.textMuted}>
-                  Bem-vindo de volta
-                </Text>
-                <Text variant="body" color={colors.textPrimary} style={styles.headerName}>
-                  {user?.displayName || 'Aquarista'}
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.headerRight}>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={`Trocar aquário (atual: ${selected?.name})`}
-                onPress={() => setPickerOpen(true)}
-                style={[
-                  styles.switcherChip,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
-                ]}
-              >
-                <Text
-                  variant="caption"
-                  color={colors.textPrimary}
-                  numberOfLines={1}
-                  style={styles.switcherName}
-                >
-                  {selected?.name}
-                </Text>
-                <ChevronDown size={14} color={colors.textMuted} />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel="Notificações"
-                onPress={() => router.push('/notificacoes')}
-                style={[
-                  styles.notifBtn,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
-                ]}
-              >
-                <Bell size={20} color={colors.textSecondary} />
-                <View style={[styles.notifDot, { backgroundColor: colors.danger }]} />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          <View
-            style={[
-              styles.evalCard,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-            ]}
-          >
-            <View style={styles.evalTop}>
-              <ScoreRing
-                value={noData ? 0 : score}
-                color={noData ? colors.borderStrong : ringColor}
-                accessibilityLabel={`Saúde do aquário: ${noData ? 'sem dados' : `${score} de 100 pontos, ${verdictText}`}`}
-              >
-                <Text variant="h3" color={colors.textPrimary} style={styles.evalScore}>
-                  {noData ? '--' : score}
-                </Text>
-                <Text variant="caption" color={colors.textMuted} style={styles.evalUnit}>
-                  pontos
-                </Text>
-              </ScoreRing>
-              <View style={styles.evalInfoCircle}>
-                <View style={styles.evalNameRow}>
-                  <Text
-                    variant="body"
-                    color={colors.textPrimary}
-                    style={styles.evalName}
-                    numberOfLines={1}
-                  >
-                    {selected?.name}
-                  </Text>
-                  <Text style={[styles.evalVolume, { color: colors.textMuted }]}>
-                    · {selected?.volume} L
-                  </Text>
-                </View>
-                <Text variant="bodySmall" color={verdictColor} style={{ fontWeight: '600' }}>
-                  {verdictText}
-                </Text>
-                <Text variant="caption" color={colors.textMuted} style={styles.evalDesc}>
-                  {descText}
-                </Text>
-              </View>
-            </View>
-            <View style={[styles.evalMeta, { borderTopColor: colors.borderSubtle }]}>
-              <Clock3 size={14} color={colors.textFaint} />
-              <Text variant="caption" color={colors.textFaint}>
-                Última medição · {formatMeasurement(latest?.measuredAt) ?? 'sem registro'}
-              </Text>
-              {loadingMeasurements && <ActivityIndicator size="small" color={colors.textMuted} />}
-            </View>
-          </View>
-
-          {criticalParams.length > 0 && (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={`${criticalParams.length} parâmetros fora do ideal`}
-              onPress={() => router.push('/alertas')}
-              style={[
-                styles.alertBanner,
-                { backgroundColor: colors.dangerBg, borderColor: colors.border },
-              ]}
-            >
-              <AlertTriangle size={18} color={isDark ? colors.danger : colors.dangerText} />
-              <Text
-                variant="bodySmall"
-                color={isDark ? colors.danger : colors.dangerText}
-                style={{ flex: 1, fontWeight: '500' }}
-              >
-                {criticalParams.map((p) => PARAM_UI[p.key].label).join(', ')} fora do ideal
-              </Text>
-              <ChevronRight size={16} color={isDark ? colors.danger : colors.dangerText} />
-            </TouchableOpacity>
-          )}
-
-          <View style={styles.paramGrid}>
-            {paramStates.map((ps) => {
-              const ui = PARAM_UI[ps.key];
-              const hasValue = ps.status !== 'none';
-              const { bg, fg } = paramTint(ps.key);
-              const PIcon = paramIconFor[ps.key];
-
-              return (
-                <TouchableOpacity
-                  key={ps.key}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${ui.label}: ${ps.value ?? 'sem dado'} ${ui.unit}${ps.status === 'bad' ? ' (fora do ideal)' : ''}`}
-                  onPress={() => router.push(`/parametros?param=${ps.key}`)}
-                  style={[
-                    styles.paramCard,
-                    {
-                      backgroundColor: colors.surface,
-                      borderColor: ps.status === 'bad' ? colors.danger : colors.border,
-                    },
-                  ]}
-                >
-                  <View style={[styles.paramIcon, { backgroundColor: bg }]}>
-                    <PIcon size={14} color={fg} />
-                  </View>
-                  <Text style={[styles.paramName, { color: colors.textMuted }]}>{ui.label}</Text>
-                  <Text
-                    variant="h4"
-                    color={ps.status === 'bad' ? colors.danger : colors.textPrimary}
-                  >
-                    {hasValue ? ps.value : '--'}
-                    {ui.unit ? (
-                      <Text style={[styles.paramUnit, { color: colors.textMuted }]}>{ui.unit}</Text>
-                    ) : null}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          <View style={styles.section}>
-            <SectionHeader
-              title="Próximas tarefas"
-              trailing={
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  accessibilityLabel="Ver todas as tarefas"
-                  onPress={() => router.push('/rotinas')}
-                >
-                  <Text variant="bodySmall" color={colors.primary} style={{ fontWeight: '500' }}>
-                    Ver todas
-                  </Text>
-                </TouchableOpacity>
+          <View style={styles.content}>
+            <AquariumHeader
+              name={selected?.name ?? ''}
+              photo={selected?.photo}
+              subtitle={
+                selected
+                  ? `${TYPE_LABELS[selected.type] ?? 'Aquário'} · ${Math.round(selected.volume)} L`
+                  : ''
               }
+              statusLabel={
+                noData
+                  ? 'Sem dados recentes'
+                  : healthOk
+                    ? 'Parâmetros ok'
+                    : 'Parâmetros fora do ideal'
+              }
+              onPressSelector={() => setPickerOpen(true)}
+              onPressNotifications={() => router.push('/notificacoes')}
             />
 
-            {pendingTasks.map((task) => {
-              const Icon = routineIcon(task.type);
-              const due = getDue(task.nextDate);
-              return (
-                <TouchableOpacity
-                  key={task.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={routineLabel(task)}
-                  onPress={() => router.push('/rotinas')}
-                  style={[
-                    styles.taskItem,
-                    { backgroundColor: colors.surface, borderColor: colors.border },
-                  ]}
-                >
-                  <View style={[styles.taskIcon, { backgroundColor: colors.primarySubtle }]}>
-                    <Icon size={18} color={colors.primary} />
-                  </View>
-                  <View style={styles.taskContent}>
-                    <Text
-                      variant="bodySmall"
-                      color={colors.textPrimary}
-                      style={{ fontWeight: '500' }}
-                    >
-                      {routineLabel(task)}
-                    </Text>
-                    <Text variant="caption" color={colors.textMuted}>
-                      {aquariums.find((a) => a.id === task.aquariumId)?.name ?? 'Aquário'}
-                    </Text>
-                  </View>
-                  <Text
-                    variant="caption"
-                    color={
-                      due.urgent || due.today
-                        ? due.urgent
-                          ? colors.danger
-                          : colors.warning
-                        : colors.textMuted
-                    }
-                    style={{ fontWeight: due.urgent || due.today ? '600' : '400' }}
-                  >
-                    {due.text}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
+            <View style={styles.grid}>
+              <AquariumHealthCard
+                score={noData ? null : score}
+                status={healthStatus}
+                detail={healthDetail}
+                onPress={
+                  selected?.id
+                    ? () =>
+                        noData
+                          ? router.push(`/(app)/aquarium/${selected.id}/measurements`)
+                          : router.push(`/aquarium/${selected.id}`)
+                    : undefined
+                }
+              />
+              <View style={styles.statsRow}>
+                <StatCard
+                  title="Biocarga"
+                  value={bioPct}
+                  valueSuffix="de 100%"
+                  footnote={noFauna ? 'Cadastre a fauna para estimar' : (bioMeta?.label ?? '')}
+                  onPress={() => selected?.id && router.push(`/aquarium/${selected.id}`)}
+                />
+                <StatCard
+                  title="Parâmetros"
+                  value={noData ? '—' : okCount}
+                  valueSuffix={`de ${presentCount}`}
+                  footnote={
+                    noData
+                      ? 'Sem medições recentes'
+                      : badCount > 0
+                        ? `${badCount} fora do ideal`
+                        : 'Todos no ideal'
+                  }
+                  footnoteColor={
+                    noData ? colors.textMuted : badCount > 0 ? colors.danger : colors.success
+                  }
+                  onPress={() => router.push('/parametros')}
+                />
+              </View>
+            </View>
 
-            {pendingTasks.length === 0 && (
-              <View
-                style={[
-                  styles.allDone,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
-                ]}
-              >
-                <CheckCircle size={20} color={colors.success} />
-                <View style={{ flex: 1 }}>
-                  <Text
-                    variant="bodySmall"
-                    color={colors.textPrimary}
-                    style={{ fontWeight: '600' }}
-                  >
-                    Tudo em dia!
-                  </Text>
-                  <Text variant="caption" color={colors.textMuted}>
-                    Nenhuma tarefa pendente no momento.
-                  </Text>
+            <View style={styles.section}>
+              <TaskListCard
+                title="Próximas tarefas"
+                tasks={taskItems}
+                actionLabel="Ver todas"
+                onPressAction={() => router.push('/rotinas')}
+                summary={`${pendingRoutines.length} pendente${pendingRoutines.length === 1 ? '' : 's'} · ${overdueCount} atrasada${overdueCount === 1 ? '' : 's'}`}
+                progress={
+                  pendingRoutines.length > 0
+                    ? (pendingRoutines.length - overdueCount) / pendingRoutines.length
+                    : 0
+                }
+              />
+            </View>
+
+            {hasAlerts ? (
+              <View style={styles.section}>
+                <SectionHeader
+                  title="Atenção"
+                  trailing={
+                    <Button
+                      title="Ver alertas"
+                      variant="ghost"
+                      size="sm"
+                      style={{ paddingHorizontal: spacing[2] }}
+                      textStyle={{ color: colors.textMuted }}
+                      onPress={() => router.push('/alertas')}
+                    />
+                  }
+                />
+                <View style={styles.alertStack}>
+                  {aquariumAlerts.slice(0, 4).map((a, i) => (
+                    <Alert
+                      key={`${a.parameter}-${i}`}
+                      variant={a.severity === 'danger' ? 'danger' : 'warning'}
+                      title={`${a.parameter} ${trimNum(a.value)}${a.unit}`}
+                      message={`${a.limitText}${a.limitText ? ' · ' : ''}${formatRelative(a.at)}`}
+                    />
+                  ))}
                 </View>
               </View>
-            )}
-          </View>
+            ) : null}
 
-          <View style={styles.section}>
-            <SectionHeader title="Últimas atividades" />
-            {(atividades ?? []).map((activity) => {
-              const Icon = ACTIVITY_ICONS[activity.type];
-              const { bg, fg } = activityTint(activity.type);
-              return (
-                <View
-                  key={activity.id}
-                  style={[styles.activityItem, { borderBottomColor: colors.borderSubtle }]}
-                >
-                  <View style={[styles.activityIcon, { backgroundColor: bg }]}>
-                    <Icon size={18} color={fg} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text variant="bodySmall" color={colors.textPrimary}>
-                      {activity.text}
-                    </Text>
-                    <Text variant="caption" color={colors.textMuted}>
-                      {activity.time} · {activity.aquarium}
-                    </Text>
-                  </View>
-                </View>
-              );
-            })}
-          </View>
+            {lastMeasurement ? (
+              <View style={styles.section}>
+                <Card className="p-0">
+                  <CardHeader className="px-4 pt-4">
+                    <View className="flex-row items-center justify-between gap-3">
+                      <CardTitle>Últimas medições</CardTitle>
+                      <Button
+                        title="Ver histórico"
+                        variant="ghost"
+                        size="sm"
+                        style={{ marginRight: -spacing[2], marginVertical: -spacing[1] }}
+                        textStyle={{ color: colors.textMuted }}
+                        onPress={() => router.push('/(app)/historico')}
+                      />
+                    </View>
+                  </CardHeader>
+                  <CardContent className="mt-1 px-4">
+                    {/* Data/hora do último teste */}
+                    <View className="mb-2 flex-row items-baseline justify-between">
+                      <Text variant="caption" className="text-muted-foreground">
+                        {formatRelative(lastMeasurement.measuredAt.toISOString())}
+                      </Text>
+                      <Text variant="caption" className="text-muted-foreground">
+                        {new Date(lastMeasurement.measuredAt).toLocaleDateString('pt-BR', {
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </Text>
+                    </View>
 
-          <View style={{ height: 100 }} />
+                    {/* Grade de parâmetros do último teste */}
+                    {gridParams.length > 0 ? (
+                      <View style={styles.paramGrid}>
+                        {gridParams.map((k) => {
+                          const value = lastMeasurement[k] as number;
+                          const status = lastStatuses?.[k] ?? 'no_data';
+                          return (
+                            <ParameterCard
+                              key={k}
+                              label={PARAM_UI[k].label}
+                              value={trimNum(value)}
+                              unit={PARAM_UI[k].unit}
+                              outOfRange={status === 'warning' || status === 'critical'}
+                              variant="cell"
+                              style={styles.paramCell}
+                              onPress={() =>
+                                router.push(
+                                  `/(app)/aquarium/${safeSelectedId}/measurement/${lastMeasurement.id}`
+                                )
+                              }
+                            />
+                          );
+                        })}
+                      </View>
+                    ) : null}
+
+                    {/* Histórico recente (datas anteriores) */}
+                    {previousMeasurements.length > 0 ? (
+                      <View style={styles.prevRow}>
+                        <Text variant="caption" className="text-muted-foreground">
+                          Anteriores:
+                        </Text>
+                        {previousMeasurements.map((m) => {
+                          const day = new Date(m.measuredAt).toLocaleDateString('pt-BR', {
+                            day: '2-digit',
+                            month: 'short',
+                          });
+                          return (
+                            <Pressable
+                              key={m.id}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Ver medição de ${day}`}
+                              onPress={() =>
+                                router.push(`/(app)/aquarium/${safeSelectedId}/measurement/${m.id}`)
+                              }
+                              style={[
+                                styles.prevChip,
+                                {
+                                  backgroundColor: colors.surfaceSecondary,
+                                  borderColor: colors.border,
+                                },
+                              ]}
+                            >
+                              <Text variant="caption" color={colors.textSecondary}>
+                                {day}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    ) : null}
+                  </CardContent>
+                </Card>
+              </View>
+            ) : null}
+          </View>
         </ScrollView>
 
         <Fab onPress={() => setFabOpen(true)} accessibilityLabel="Ações rápidas" />
@@ -654,7 +599,7 @@ function FabActionSheet({
   const { colors } = useTheme();
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Ações rápidas" maxHeight="70%">
+    <Sheet visible={visible} onClose={onClose} title="Ações rápidas" maxHeight="70%">
       <View style={styles.sheetBody}>
         {actions.map((action) => {
           const Icon = action.icon;
@@ -682,251 +627,134 @@ function FabActionSheet({
           );
         })}
       </View>
-    </BottomSheet>
+    </Sheet>
   );
 }
 
 function DashboardSkeleton() {
   const { colors } = useTheme();
+
   return (
-    <Screen>
-      <View style={{ gap: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={styles.content}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Skeleton width={44} height={44} borderRadius={22} />
-          <View style={{ gap: 6, flex: 1 }}>
-            <Skeleton width="40%" height={12} borderRadius={6} />
-            <Skeleton width="30%" height={16} borderRadius={6} />
+          <View style={{ flex: 1, gap: 4 }}>
+            <Skeleton width="50%" height={14} borderRadius={6} />
+            <Skeleton width="35%" height={12} borderRadius={6} />
           </View>
         </View>
         <View
           style={{
+            height: 176,
             borderRadius: 24,
-            borderWidth: 1,
-            borderColor: colors.border,
             padding: 20,
-            flexDirection: 'row',
+            backgroundColor: colors.surface,
             gap: 16,
-            alignItems: 'flex-start',
           }}
         >
-          <Skeleton width={72} height={72} borderRadius={36} />
-          <View style={{ gap: 8, flex: 1 }}>
-            <Skeleton width="55%" height={14} borderRadius={6} />
-            <Skeleton width="40%" height={14} borderRadius={6} />
-            <Skeleton width="80%" height={12} borderRadius={6} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Skeleton width={72} height={16} borderRadius={6} />
+            <Skeleton width={48} height={20} borderRadius={10} />
+          </View>
+          <Skeleton width={96} height={40} borderRadius={10} />
+          <Skeleton width="100%" height={24} borderRadius={12} />
+        </View>
+        <View style={styles.statsRow}>
+          <View
+            style={{
+              flex: 1,
+              height: 128,
+              borderRadius: 24,
+              backgroundColor: colors.surface,
+              padding: 20,
+              gap: 10,
+            }}
+          >
+            <Skeleton width="60%" height={12} borderRadius={6} />
+            <Skeleton width="70%" height={32} borderRadius={8} />
+            <Skeleton width="45%" height={12} borderRadius={6} />
+          </View>
+          <View
+            style={{
+              flex: 1,
+              height: 128,
+              borderRadius: 24,
+              backgroundColor: colors.surface,
+              padding: 20,
+              gap: 10,
+            }}
+          >
+            <Skeleton width="60%" height={12} borderRadius={6} />
+            <Skeleton width="70%" height={32} borderRadius={8} />
+            <Skeleton width="45%" height={12} borderRadius={6} />
           </View>
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <View key={i} style={{ flexBasis: '46%', flexGrow: 1 }}>
-              <Skeleton height={110} borderRadius={16} />
+        <View style={styles.section}>
+          <Skeleton width={120} height={18} borderRadius={6} />
+          <View style={{ borderRadius: 24, backgroundColor: colors.surface, paddingVertical: 4 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 }}>
+              <Skeleton width={36} height={36} borderRadius={18} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <Skeleton width="70%" height={14} borderRadius={6} />
+                <Skeleton width="40%" height={12} borderRadius={6} />
+              </View>
             </View>
-          ))}
+            <View style={{ height: 1, backgroundColor: colors.divider, marginLeft: 64 }} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 }}>
+              <Skeleton width={36} height={36} borderRadius={18} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <Skeleton width="70%" height={14} borderRadius={6} />
+                <Skeleton width="40%" height={12} borderRadius={6} />
+              </View>
+            </View>
+          </View>
         </View>
-        <Skeleton height={48} borderRadius={12} />
-        <Skeleton height={48} borderRadius={12} />
       </View>
-    </Screen>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingTop: 24,
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    flexShrink: 1,
-  },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerName: {
-    fontWeight: '700',
-    letterSpacing: -0.02,
-    marginTop: 2,
-  },
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flexShrink: 0,
-  },
-  notifBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  notifDot: {
-    position: 'absolute',
-    top: 8,
-    right: 9,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  switcherChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 9999,
-    borderWidth: 1,
-    maxWidth: 150,
-    height: 40,
-  },
-  switcherName: {
-    flexShrink: 1,
-    fontWeight: '500',
-  },
-  evalCard: {
-    borderRadius: 24,
-    borderWidth: 1,
-    padding: 20,
-    marginTop: 16,
-    marginHorizontal: 16,
-  },
-  evalTop: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 16,
-  },
-  evalScore: {
-    lineHeight: 22,
-  },
-  evalUnit: {
-    fontWeight: '500',
-    marginTop: 1,
-  },
-  evalInfoCircle: {
-    flex: 1,
-    minWidth: 0,
-  },
-  evalNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 4,
-  },
-  evalName: {
-    fontWeight: '700',
-    letterSpacing: -0.01,
-    flexShrink: 1,
-  },
-  evalVolume: {
-    fontSize: 12,
-  },
-  evalDesc: {
-    marginTop: 6,
-    lineHeight: 16,
-  },
-  evalMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 16,
+  content: {
     paddingTop: 16,
-    borderTopWidth: 1,
+    paddingHorizontal: 16,
+    gap: 24,
   },
-  alertBanner: {
+  grid: {
+    gap: 6,
+  },
+  statsRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: 12,
-    marginHorizontal: 16,
-    padding: 12,
-    borderRadius: 12,
-    borderWidth: 1,
+    gap: 6,
+  },
+  section: {
+    gap: 8,
+  },
+  alertStack: {
+    gap: 8,
   },
   paramGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
-    marginTop: 16,
-    marginHorizontal: 16,
+    justifyContent: 'space-between',
+    rowGap: 8,
   },
-  paramCard: {
-    flexBasis: '46%',
-    flexGrow: 1,
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 14,
+  paramCell: {
+    width: '48.5%',
+  },
+  prevRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
+    marginTop: 12,
+    flexWrap: 'wrap',
   },
-  paramIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  paramName: {
-    fontSize: 13,
-    fontWeight: '500',
-  },
-  paramUnit: {
-    fontSize: 12,
-    fontWeight: '400',
-  },
-  section: {
-    marginTop: 28,
-    paddingHorizontal: 16,
-  },
-  taskItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 12,
-    borderRadius: 12,
+  prevChip: {
+    borderRadius: 999,
     borderWidth: 1,
-    marginBottom: 8,
-  },
-  taskIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  taskContent: {
-    flex: 1,
-  },
-  allDone: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  activityItem: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-  },
-  activityIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
   sheetBody: {
     padding: 20,

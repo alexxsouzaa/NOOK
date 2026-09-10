@@ -1,8 +1,23 @@
-import React, { useState } from 'react';
-import { View, TextInput, ViewStyle, TextInputProps } from 'react-native';
+import React, { forwardRef, useState } from 'react';
+import { View, TextInput, ViewStyle, TextInputProps, StyleProp, StyleSheet } from 'react-native';
 import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme';
+
+function withAlpha(hex: string, alpha: number): string {
+  const full =
+    hex.length === 4
+      ? hex
+          .slice(1)
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : hex.slice(1);
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
 
 interface InputProps extends TextInputProps {
   label?: string;
@@ -10,76 +25,87 @@ interface InputProps extends TextInputProps {
   hint?: string;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
-  containerStyle?: ViewStyle;
+  containerStyle?: StyleProp<ViewStyle>;
 }
 
-export function Input({
-  label,
-  error,
-  hint,
-  leftIcon,
-  rightIcon,
-  containerStyle,
-  style,
-  ...props
-}: InputProps) {
-  const { colors, isDark } = useTheme();
+export const Input = forwardRef<TextInput, InputProps>(function Input(
+  { label, error, hint, leftIcon, rightIcon, containerStyle, style, editable, ...props },
+  ref
+) {
+  const { colors } = useTheme();
   const [isFocused, setIsFocused] = useState(false);
-  const inputBg = isDark ? '#171717' : colors.surfaceElevated;
+
+  const borderColor = error ? colors.danger : isFocused ? colors.primary : colors.border;
 
   return (
     <View style={[{ marginBottom: spacing[4] }, containerStyle]}>
-      {label && (
-        <Text
-          variant="bodySmall"
-          color={colors.textSecondary}
-          style={{ marginBottom: spacing[1.5], fontWeight: '500' }}
-        >
+      {label ? (
+        <Text variant="bodySmall" style={[styles.label, { color: colors.textMuted }]}>
           {label}
         </Text>
-      )}
+      ) : null}
       <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          height: 42,
-          borderWidth: 1,
-          borderColor: error ? colors.danger : isFocused ? colors.primary : colors.cardBorder,
-          borderRadius: radius.field,
-          backgroundColor: inputBg,
-          paddingHorizontal: spacing[3],
-        }}
+        style={[
+          styles.field,
+          { backgroundColor: colors.surface, borderColor },
+          editable === false && styles.dimmed,
+          isFocused && !error && { boxShadow: `0 0 0 3px ${withAlpha(colors.primary, 0.18)}` },
+        ]}
       >
-        {leftIcon && <View style={{ marginRight: spacing[2] }}>{leftIcon}</View>}
+        {leftIcon ? <View style={{ marginRight: spacing[2] }}>{leftIcon}</View> : null}
         <TextInput
+          ref={ref}
           style={[
-            {
-              flex: 1,
-              paddingVertical: 0,
-              fontSize: 14,
-              lineHeight: 20,
-              color: colors.textPrimary,
-            },
+            styles.input,
+            { color: colors.textPrimary },
+            editable === false && styles.dimmed,
             style,
           ]}
           placeholderTextColor={colors.textMuted}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
+          editable={editable}
           accessibilityLabel={label}
           {...props}
         />
-        {rightIcon && <View style={{ marginLeft: spacing[2] }}>{rightIcon}</View>}
+        {rightIcon ? <View style={{ marginLeft: spacing[2] }}>{rightIcon}</View> : null}
       </View>
-      {hint && (
-        <Text variant="caption" color={colors.textMuted} style={{ marginTop: spacing[1.5] }}>
+      {hint ? (
+        <Text variant="caption" style={[styles.helper, { color: colors.textMuted }]}>
           {hint}
         </Text>
-      )}
-      {error && (
-        <Text variant="caption" color={colors.danger} style={{ marginTop: spacing[1.5] }}>
+      ) : null}
+      {error ? (
+        <Text variant="caption" style={[styles.helper, { color: colors.danger }]}>
           {error}
         </Text>
-      )}
+      ) : null}
     </View>
   );
-}
+});
+
+const styles = StyleSheet.create({
+  label: {
+    marginBottom: spacing[1.5],
+    fontWeight: '500',
+  },
+  field: {
+    height: 42,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: radius.field,
+    borderWidth: 1,
+    paddingHorizontal: spacing[3],
+  },
+  input: {
+    flex: 1,
+    paddingVertical: 0,
+    fontSize: 14,
+  },
+  helper: {
+    marginTop: spacing[1.5],
+  },
+  dimmed: {
+    opacity: 0.5,
+  },
+});

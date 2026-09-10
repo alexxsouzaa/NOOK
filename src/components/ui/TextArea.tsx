@@ -1,12 +1,13 @@
 import React from 'react';
-import { View, TextInput, Text, ViewStyle, TextInputProps } from 'react-native';
+import { View, TextInput, ViewStyle, TextInputProps, StyleProp, StyleSheet } from 'react-native';
+import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme';
 
 interface TextAreaProps extends TextInputProps {
   label?: string;
   error?: string;
-  containerStyle?: ViewStyle;
+  containerStyle?: StyleProp<ViewStyle>;
   maxLength?: number;
 }
 
@@ -22,48 +23,63 @@ export function TextArea({
 
   return (
     <View style={[{ marginBottom: spacing[4] }, containerStyle]}>
-      {label && (
-        <Text
-          style={{
-            fontSize: 14,
-            fontWeight: '500',
-            color: colors.textSecondary,
-            marginBottom: spacing[1.5],
-          }}
-        >
+      {label ? (
+        <Text variant="bodySmall" style={[styles.label, { color: colors.textMuted }]}>
           {label}
         </Text>
-      )}
+      ) : null}
       <TextInput
-        style={{
-          borderWidth: 1,
-          borderColor: error ? colors.danger : colors.border,
-          borderRadius: radius.sm,
-          backgroundColor: colors.surface,
-          paddingHorizontal: spacing[3],
-          paddingVertical: spacing[3],
-          fontSize: 16,
-          color: colors.textPrimary,
-          minHeight: 100,
-          textAlignVertical: 'top',
-        }}
+        style={[
+          styles.field,
+          {
+            backgroundColor: colors.surface,
+            borderColor: error ? colors.danger : colors.border,
+            color: colors.textPrimary,
+          },
+        ]}
         placeholderTextColor={colors.textMuted}
+        textAlignVertical="top"
         multiline
         maxLength={maxLength}
         value={value}
         accessibilityLabel={label}
         {...props}
       />
-      <View
-        style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing[1] }}
-      >
-        {error && <Text style={{ fontSize: 12, color: colors.danger }}>{error}</Text>}
-        {maxLength && (
-          <Text style={{ fontSize: 12, color: colors.textMuted, marginLeft: 'auto' }}>
+      <View style={styles.meta}>
+        {error ? (
+          <Text variant="caption" style={{ color: colors.danger }}>
+            {error}
+          </Text>
+        ) : null}
+        {maxLength ? (
+          <Text variant="caption" style={[styles.counter, { color: colors.textMuted }]}>
             {value?.length || 0}/{maxLength}
           </Text>
-        )}
+        ) : null}
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  label: {
+    marginBottom: spacing[1.5],
+    fontWeight: '500',
+  },
+  field: {
+    minHeight: 100,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[3],
+    fontSize: 16,
+  },
+  meta: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: spacing[1],
+  },
+  counter: {
+    marginLeft: 'auto',
+  },
+});

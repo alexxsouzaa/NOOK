@@ -1,13 +1,19 @@
 import React from 'react';
-import { TouchableOpacity, ActivityIndicator, ViewStyle, TextStyle } from 'react-native';
+import {
+  Pressable,
+  ActivityIndicator,
+  ViewStyle,
+  TextStyle,
+  StyleProp,
+  StyleSheet,
+} from 'react-native';
 import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
-import { radius } from '../../theme';
+import { spacing, radius } from '../../theme';
 
 type ButtonVariant =
-  'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'success' | 'danger';
-type ButtonSize = 'sm' | 'md' | 'lg';
+  'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'success' | 'danger' | 'link';
+type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 interface ButtonProps {
   title?: string;
@@ -17,8 +23,40 @@ interface ButtonProps {
   disabled?: boolean;
   loading?: boolean;
   icon?: React.ReactNode;
-  style?: ViewStyle;
-  textStyle?: TextStyle;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
+  children?: React.ReactNode;
+  accessibilityLabel?: string;
+}
+
+function bgFor(resolved: string, colors: Record<string, string>) {
+  switch (resolved) {
+    case 'primary':
+      return colors.primary;
+    case 'secondary':
+      return colors.secondary;
+    case 'outline':
+      return colors.background;
+    case 'destructive':
+      return colors.danger;
+    case 'success':
+      return colors.success;
+    default:
+      return 'transparent';
+  }
+}
+
+function textColorFor(resolved: string, colors: Record<string, string>) {
+  switch (resolved) {
+    case 'primary':
+    case 'destructive':
+    case 'success':
+      return colors.onPrimary;
+    case 'link':
+      return colors.primary;
+    default:
+      return colors.textPrimary;
+  }
 }
 
 export function Button({
@@ -31,89 +69,80 @@ export function Button({
   icon,
   style,
   textStyle,
+  children,
+  accessibilityLabel,
 }: ButtonProps) {
   const { colors } = useTheme();
-
   const resolved = variant === 'danger' ? 'destructive' : variant;
-  const onPrimary = colors.onPrimary;
-  const onDestructive = '#FFFFFF';
-  const onSuccess = '#FFFFFF';
+  const label = children ?? title;
 
-  const getButtonStyle = (): ViewStyle => {
-    const base: ViewStyle = {
-      borderRadius: radius.sm,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      opacity: disabled || loading ? 0.5 : 1,
-    };
+  const isDarkFill = resolved === 'primary' || resolved === 'destructive' || resolved === 'success';
+  const isBordered = resolved === 'outline';
+  const isFlat = resolved === 'secondary' || resolved === 'ghost';
 
-    const sizes: Record<ButtonSize, ViewStyle> = {
-      sm: { paddingVertical: spacing[1.5], paddingHorizontal: spacing[3], minHeight: 32 },
-      md: { paddingVertical: spacing[2.5], paddingHorizontal: spacing[4], minHeight: 40 },
-      lg: { paddingVertical: spacing[3.5], paddingHorizontal: spacing[5], minHeight: 48 },
-    };
-
-    const variants: Record<ButtonVariant, ViewStyle> = {
-      primary: { backgroundColor: colors.primary },
-      secondary: { backgroundColor: colors.secondary },
-      outline: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
-      ghost: { backgroundColor: 'transparent' },
-      destructive: { backgroundColor: colors.danger },
-      success: { backgroundColor: colors.success },
-      danger: { backgroundColor: colors.danger },
-    };
-
-    return { ...base, ...sizes[size], ...variants[resolved] };
-  };
-
-  const getTextStyle = (): TextStyle => {
-    const sizes: Record<ButtonSize, TextStyle> = {
-      sm: { fontSize: 14 },
-      md: { fontSize: 14 },
-      lg: { fontSize: 14 },
-    };
-
-    const variants: Record<ButtonVariant, TextStyle> = {
-      primary: { color: onPrimary },
-      secondary: { color: colors.textPrimary },
-      outline: { color: colors.textPrimary },
-      ghost: { color: colors.textPrimary },
-      destructive: { color: onDestructive },
-      success: { color: onSuccess },
-      danger: { color: onDestructive },
-    };
-
-    return { ...sizes[size], ...variants[resolved], fontWeight: '500' };
-  };
-
-  const spinnerColor =
-    resolved === 'primary'
-      ? onPrimary
-      : resolved === 'destructive' || resolved === 'success'
-        ? '#FFFFFF'
-        : colors.primary;
+  const backgroundColor = bgFor(resolved, colors);
+  const textColor = textColorFor(resolved, colors);
+  const spinnerColor = isDarkFill ? colors.onPrimary : colors.primary;
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
       disabled={disabled || loading}
-      style={[getButtonStyle(), style]}
-      activeOpacity={0.7}
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled, busy: loading }}
+      style={({ pressed }) => [
+        styles.base,
+        isBordered && { borderWidth: 1, borderColor: colors.border },
+        { backgroundColor },
+        size === 'icon'
+          ? styles.icon
+          : { height: sizeHeights[size], paddingHorizontal: paddingFor(size) },
+        { opacity: disabled ? 0.5 : pressed ? 0.9 : 1 },
+        pressed && (isBordered || isFlat) && { backgroundColor: colors.secondary },
+        style,
+      ]}
     >
       {loading ? (
         <ActivityIndicator color={spinnerColor} size="small" />
       ) : (
         <>
           {icon}
-          <Text style={[getTextStyle(), icon ? { marginLeft: spacing[2] } : undefined, textStyle]}>
-            {title}
-          </Text>
+          {label !== undefined && label !== null && label !== '' ? (
+            <Text
+              variant="button"
+              color={textColor}
+              style={[icon ? { marginLeft: spacing[2] } : null, textStyle]}
+            >
+              {label}
+            </Text>
+          ) : null}
         </>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 }
+
+const sizeHeights: Record<Exclude<ButtonSize, 'icon'>, number> = {
+  sm: 32,
+  md: 40,
+  lg: 48,
+};
+
+function paddingFor(size: ButtonSize): number {
+  if (size === 'icon') return 0;
+  return size === 'sm' ? spacing[3] : size === 'lg' ? spacing[5] : spacing[4];
+}
+
+const styles = StyleSheet.create({
+  base: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+  },
+  icon: {
+    width: 40,
+    height: 40,
+  },
+});
