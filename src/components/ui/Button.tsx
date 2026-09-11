@@ -99,7 +99,7 @@ export function Button({
           ? styles.icon
           : { height: sizeHeights[size], paddingHorizontal: paddingFor(size) },
         { opacity: disabled ? 0.5 : pressed ? 0.9 : 1 },
-        pressed && (isBordered || isFlat) && { backgroundColor: colors.secondary },
+        pressed && (isBordered || isFlat) && { backgroundColor: colors.accentLight },
         style,
       ]}
     >

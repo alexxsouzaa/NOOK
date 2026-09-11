@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, ViewStyle, TextStyle } from 'react-native';
+import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
 import { InfoCircle, AlertTriangle, XCircle, CheckCircle } from 'reicon-react-native';
+import { Text } from './Text';
+import { spacing, radius } from '../../theme';
 
 type AlertVariant = 'info' | 'warning' | 'danger' | 'success';
 
@@ -10,7 +11,7 @@ interface AlertProps {
   variant?: AlertVariant;
   title?: string;
   message: string;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 const icons = {
@@ -20,48 +21,79 @@ const icons = {
   success: CheckCircle,
 };
 
+function withAlpha(hex: string, alpha: number): string {
+  const full =
+    hex.length === 4
+      ? hex
+          .slice(1)
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : hex.slice(1);
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 export function Alert({ variant = 'info', title, message, style }: AlertProps) {
   const { colors } = useTheme();
   const Icon = icons[variant];
 
-  const getColors = () => {
-    switch (variant) {
-      case 'warning':
-        return { bg: colors.warningBg, text: colors.warningText, icon: colors.warning };
-      case 'danger':
-        return { bg: colors.dangerBg, text: colors.dangerText, icon: colors.danger };
-      case 'success':
-        return { bg: colors.successBg, text: colors.successText, icon: colors.success };
-      default:
-        return { bg: colors.infoBg, text: colors.infoText, icon: colors.info };
-    }
-  };
+  const bgColor = {
+    info: colors.infoBg,
+    warning: colors.warningBg,
+    danger: colors.dangerBg,
+    success: colors.successBg,
+  }[variant];
 
-  const color = getColors();
-
-  const containerStyle: ViewStyle = {
-    backgroundColor: color.bg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
-    padding: spacing[3],
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  };
-
-  const textStyle: TextStyle = { color: color.text, fontSize: 14 };
+  const textColor = {
+    info: colors.infoText,
+    warning: colors.warningText,
+    danger: colors.dangerText,
+    success: colors.successText,
+  }[variant];
 
   return (
-    <View style={[containerStyle, style]}>
-      <Icon size={20} color={color.icon} style={{ marginRight: spacing[3], marginTop: 1 }} />
-      <View style={{ flex: 1 }}>
-        {title && (
-          <Text style={{ fontWeight: '600', color: color.text, marginBottom: spacing[0.5] }}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: bgColor, borderColor: withAlpha(colors.border, 0.7) },
+        style,
+      ]}
+    >
+      <Icon size={20} color={textColor} style={styles.icon} />
+      <View style={styles.content}>
+        {title ? (
+          <Text variant="bodySmall" color={textColor} style={styles.title}>
             {title}
           </Text>
-        )}
-        <Text style={textStyle}>{message}</Text>
+        ) : null}
+        <Text variant="body" color={textColor}>
+          {message}
+        </Text>
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    borderRadius: radius.md,
+    borderWidth: 1,
+    padding: spacing[3],
+  },
+  icon: {
+    marginRight: spacing[3],
+    marginTop: 1,
+  },
+  content: {
+    flex: 1,
+  },
+  title: {
+    marginBottom: spacing[0.5],
+    fontWeight: '600',
+  },
+});

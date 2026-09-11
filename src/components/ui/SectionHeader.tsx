@@ -1,7 +1,6 @@
 import React from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
+import { View, StyleProp, ViewStyle, StyleSheet } from 'react-native';
 import { Text } from './Text';
-import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme';
 
 interface SectionHeaderProps {
@@ -10,7 +9,7 @@ interface SectionHeaderProps {
   trailing?: React.ReactNode;
   /** Variante de tipografia do título (padrão: body). */
   variant?: 'body' | 'bodySmall';
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
@@ -18,10 +17,9 @@ interface SectionHeaderProps {
  * Substitui o `sectionHeader`/`sectionTitle` duplicado em cada tela.
  */
 export function SectionHeader({ title, trailing, variant = 'body', style }: SectionHeaderProps) {
-  const { colors } = useTheme();
   return (
-    <View style={[styles.header, style]}>
-      <Text variant={variant} color={colors.textPrimary} style={styles.title}>
+    <View style={[styles.container, style]}>
+      <Text variant={variant} style={styles.title}>
         {title}
       </Text>
       {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
@@ -30,16 +28,16 @@ export function SectionHeader({ title, trailing, variant = 'body', style }: Sect
 }
 
 const styles = StyleSheet.create({
-  header: {
+  container: {
+    marginBottom: spacing[2],
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing[3],
-    marginBottom: spacing[2],
   },
   title: {
-    fontWeight: '600',
     flexShrink: 1,
+    fontWeight: '600',
   },
   trailing: {
     flexShrink: 0,

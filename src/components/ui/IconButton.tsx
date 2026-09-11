@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, ViewStyle } from 'react-native';
+import { Pressable, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 
 interface IconButtonProps {
@@ -8,7 +8,7 @@ interface IconButtonProps {
   size?: number;
   variant?: 'ghost' | 'outline' | 'filled';
   disabled?: boolean;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
   accessibilityLabel: string;
 }
 
@@ -23,38 +23,34 @@ export function IconButton({
 }: IconButtonProps) {
   const { colors } = useTheme();
 
-  const getVariantStyle = (): ViewStyle => {
-    switch (variant) {
-      case 'ghost':
-        return { backgroundColor: 'transparent' };
-      case 'outline':
-        return { borderWidth: 1, borderColor: colors.border };
-      case 'filled':
-        return { backgroundColor: colors.surfaceSecondary };
-    }
-  };
+  const backgroundColor = {
+    ghost: 'transparent',
+    outline: 'transparent',
+    filled: colors.secondary,
+  }[variant];
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={[
+      style={({ pressed }) => [
         {
           width: size,
           height: size,
           borderRadius: size / 2,
           alignItems: 'center',
           justifyContent: 'center',
-          opacity: disabled ? 0.5 : 1,
+          opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
+          backgroundColor,
         },
-        getVariantStyle(),
+        variant === 'outline' && { borderWidth: 1, borderColor: colors.border },
         style,
       ]}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled }}
     >
       {icon}
-    </TouchableOpacity>
+    </Pressable>
   );
 }

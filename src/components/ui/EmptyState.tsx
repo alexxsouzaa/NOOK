@@ -1,9 +1,9 @@
 import React from 'react';
-import { View } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
 import { Text } from './Text';
 import { Inbox } from 'reicon-react-native';
+import { spacing, radius } from '../../theme';
 
 interface EmptyStateProps {
   icon?: React.ReactNode;
@@ -16,38 +16,53 @@ export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
   const { colors } = useTheme();
 
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing[7] }}>
+    <View style={styles.container}>
       <View
-        style={{
-          width: 48,
-          height: 48,
-          borderRadius: radius.xl,
-          backgroundColor: colors.surfaceSecondary,
-          borderWidth: 1,
-          borderColor: colors.border,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
+        style={[
+          styles.iconBubble,
+          { backgroundColor: colors.secondary, borderColor: colors.border },
+        ]}
       >
         {icon || <Inbox size={24} color={colors.textMuted} />}
       </View>
-      <Text
-        variant="h3"
-        color={colors.textPrimary}
-        style={{ marginTop: spacing[3], textAlign: 'center' }}
-      >
+      <Text variant="h3" style={styles.title}>
         {title}
       </Text>
-      {message && (
-        <Text
-          variant="bodySmall"
-          color={colors.textMuted}
-          style={{ marginTop: spacing[2], textAlign: 'center', maxWidth: 260 }}
-        >
+      {message ? (
+        <Text variant="bodySmall" color={colors.textMuted} style={styles.message}>
           {message}
         </Text>
-      )}
-      {action && <View style={{ marginTop: spacing[4] }}>{action}</View>}
+      ) : null}
+      {action ? <View style={styles.action}>{action}</View> : null}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing[7],
+  },
+  iconBubble: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.xl,
+    borderWidth: 1,
+  },
+  title: {
+    marginTop: spacing[3],
+    textAlign: 'center',
+  },
+  message: {
+    marginTop: spacing[2],
+    maxWidth: 260,
+    textAlign: 'center',
+  },
+  action: {
+    marginTop: spacing[4],
+  },
+});

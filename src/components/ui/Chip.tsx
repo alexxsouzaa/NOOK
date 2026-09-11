@@ -1,19 +1,18 @@
 import React from 'react';
-import { Pressable, Text, StyleSheet } from 'react-native';
+import { Pressable, StyleProp, ViewStyle, StyleSheet, Text as RNText } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
-import { radius } from '../../theme';
+import { spacing, radius } from '../../theme';
 
 interface ChipProps {
   label: string;
   selected: boolean;
   onPress: () => void;
   count?: number;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function Chip({ label, selected, onPress, count }: ChipProps) {
+export function Chip({ label, selected, onPress, count, style }: ChipProps) {
   const { colors } = useTheme();
-  const onPrimary = colors.onPrimary;
 
   return (
     <Pressable
@@ -21,30 +20,23 @@ export function Chip({ label, selected, onPress, count }: ChipProps) {
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
-      style={[
+      style={({ pressed }) => [
         styles.chip,
-        {
-          borderColor: selected ? 'transparent' : colors.border,
-          backgroundColor: selected ? colors.primary : 'transparent',
-        },
+        selected
+          ? { borderColor: 'transparent', backgroundColor: colors.primary }
+          : { borderColor: colors.border, backgroundColor: colors.background },
+        pressed && !selected && { backgroundColor: colors.accentLight },
+        style,
       ]}
     >
-      <Text
-        style={{
-          color: selected ? onPrimary : colors.textSecondary,
-          fontSize: 13,
-          fontWeight: '500',
-        }}
-      >
+      <RNText style={[styles.label, { color: selected ? colors.onPrimary : colors.textPrimary }]}>
         {label}
-      </Text>
-      {count !== undefined && count !== null && (
-        <Text
-          style={{ fontSize: 12, color: selected ? onPrimary : colors.textMuted, opacity: 0.7 }}
-        >
+      </RNText>
+      {count !== undefined && count !== null ? (
+        <RNText style={[styles.count, { color: selected ? colors.onPrimary : colors.textMuted }]}>
           {count}
-        </Text>
-      )}
+        </RNText>
+      ) : null}
     </Pressable>
   );
 }
@@ -52,12 +44,20 @@ export function Chip({ label, selected, onPress, count }: ChipProps) {
 const styles = StyleSheet.create({
   chip: {
     height: 32,
-    paddingHorizontal: spacing[3.5],
-    borderRadius: radius.full,
-    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing[1.5],
+    borderRadius: radius.full,
+    borderWidth: 1,
+    paddingHorizontal: spacing[3.5],
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  count: {
+    fontSize: 12,
+    opacity: 0.7,
   },
 });
