@@ -1,40 +1,92 @@
 import React from 'react';
-import { View, ViewStyle } from 'react-native';
+import { View, ViewProps, ViewStyle, StyleProp, StyleSheet } from 'react-native';
+import { Text as RNText, TextProps } from 'react-native';
+import { PressableScale } from './PressableScale';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme';
-import { PressableScale } from './PressableScale';
 
-interface CardProps {
+export interface CardProps {
   children: React.ReactNode;
   onPress?: () => void;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
+  gap?: number;
+  accessibilityLabel?: string;
 }
 
-export function Card({ children, onPress, style }: CardProps) {
+function Card({ children, onPress, style, gap, accessibilityLabel }: CardProps) {
   const { colors } = useTheme();
 
-  const content = (
-    <View
-      style={{
-        backgroundColor: colors.surfaceElevated,
-        borderRadius: radius.card,
-        padding: spacing[4],
-        borderWidth: 1,
-        borderColor: colors.cardBorder,
-        ...style,
-      }}
-    >
-      {children}
-    </View>
-  );
+  const cardStyle = [
+    styles.card,
+    { backgroundColor: colors.surface, borderColor: colors.border },
+    gap !== undefined && { gap },
+    style,
+  ];
 
   if (onPress) {
     return (
-      <PressableScale onPress={onPress} accessibilityRole="button">
-        {content}
+      <PressableScale
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        style={cardStyle}
+      >
+        {children}
       </PressableScale>
     );
   }
 
-  return content;
+  return <View style={cardStyle}>{children}</View>;
 }
+
+function CardHeader({ gap, style, ...props }: ViewProps & { gap?: number }) {
+  return <View style={[styles.header, gap !== undefined && { gap }, style]} {...props} />;
+}
+
+function CardTitle({ style, color, ...props }: TextProps & { color?: string }) {
+  const { colors } = useTheme();
+  return (
+    <RNText style={[styles.title, { color: color ?? colors.textPrimary }, style]} {...props} />
+  );
+}
+
+function CardDescription({ style, color, ...props }: TextProps & { color?: string }) {
+  const { colors } = useTheme();
+  return (
+    <RNText style={[styles.description, { color: color ?? colors.textMuted }, style]} {...props} />
+  );
+}
+
+function CardContent({ gap, style, ...props }: ViewProps & { gap?: number }) {
+  return <View style={[gap !== undefined && { gap }, style]} {...props} />;
+}
+
+function CardFooter({ gap, style, ...props }: ViewProps & { gap?: number }) {
+  return <View style={[styles.footer, gap !== undefined && { gap }, style]} {...props} />;
+}
+
+const styles = StyleSheet.create({
+  card: {
+    borderRadius: radius.card,
+    borderWidth: 1,
+    padding: spacing[4],
+  },
+  header: {
+    gap: spacing[1.5],
+  },
+  footer: {
+    gap: spacing[1.5],
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: '600',
+    lineHeight: 21.6,
+    letterSpacing: -0.4,
+  },
+  description: {
+    fontSize: 14,
+    lineHeight: 21,
+  },
+});
+
+export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter };

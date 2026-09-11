@@ -112,8 +112,7 @@ function AquariumCardItem({
     <Card
       onPress={onPress}
       accessibilityLabel={`Ver detalhes de ${aquarium.name}. Status: ${meta.label}`}
-      className="overflow-hidden p-0"
-      style={isGrid ? styles.gridItem : undefined}
+      style={[isGrid ? styles.gridItem : undefined, { overflow: 'hidden', padding: 0 }]}
     >
       <View
         style={[

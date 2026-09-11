@@ -1,12 +1,11 @@
-import { View, StyleProp, ViewStyle } from 'react-native';
+import { View, StyleProp, ViewStyle, StyleSheet, Text as RNText } from 'react-native';
 import { ArrowRightUp } from 'reicon-react-native';
-import { Text } from './Text';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './Card';
 import { Badge, type BadgeVariant } from './Badge';
 import { Progress } from './Progress';
 import { useTheme } from '../../theme/ThemeContext';
 import type { ColorTheme } from '../../theme';
-import { cn } from '../../lib/utils';
+import { spacing } from '../../theme';
 
 export interface AquariumHealthCardProps {
   /** 0–100; null = sem medições. */
@@ -16,7 +15,6 @@ export interface AquariumHealthCardProps {
   /** Linha de contexto sob o número (ex.: "2 fora do ideal"). */
   detail?: string;
   onPress?: () => void;
-  className?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -26,26 +24,26 @@ const STATUS_META: Record<
   HealthStatus,
   {
     badge: BadgeVariant;
-    numberClass: string;
+    numberColor: (colors: ColorTheme) => string;
     indicatorColor: (colors: ColorTheme) => string;
     label: string;
   }
 > = {
   ok: {
     badge: 'success',
-    numberClass: 'text-foreground',
+    numberColor: (colors) => colors.textPrimary,
     indicatorColor: (colors) => colors.success,
     label: 'No ideal',
   },
   attention: {
     badge: 'danger',
-    numberClass: 'text-destructive',
+    numberColor: (colors) => colors.danger,
     indicatorColor: (colors) => colors.danger,
     label: 'Atenção',
   },
   empty: {
     badge: 'neutral',
-    numberClass: 'text-muted-foreground',
+    numberColor: (colors) => colors.textMuted,
     indicatorColor: (colors) => colors.textMuted,
     label: 'Sem dados',
   },
@@ -56,7 +54,6 @@ export function AquariumHealthCard({
   status = 'empty',
   detail,
   onPress,
-  className,
   style,
 }: AquariumHealthCardProps) {
   const { colors } = useTheme();
@@ -69,8 +66,8 @@ export function AquariumHealthCard({
 
   const content = (
     <>
-      <CardHeader className="flex-row items-center justify-between gap-4">
-        <View className="flex-shrink flex-row items-center gap-2">
+      <CardHeader style={styles.header}>
+        <View style={styles.headerLeft}>
           <CardTitle>Saúde do Aquário</CardTitle>
           <Badge variant={meta.badge} size="sm">
             {meta.label}
@@ -79,7 +76,7 @@ export function AquariumHealthCard({
 
         {onPress ? (
           <View
-            className="size-11 items-center justify-center rounded-full bg-foreground"
+            style={[styles.arrowBubble, { backgroundColor: colors.textPrimary }]}
             pointerEvents="none"
           >
             <ArrowRightUp size={16} color={colors.background} />
@@ -87,14 +84,13 @@ export function AquariumHealthCard({
         ) : null}
       </CardHeader>
 
-      <CardContent className="gap-1">
-        <Text
-          variant="mono"
-          className={cn('text-[40px] font-black leading-[44px] tracking-tight', meta.numberClass)}
+      <CardContent gap={spacing[1]}>
+        <RNText
+          style={[styles.score, { color: meta.numberColor(colors), fontFamily: 'GeistMono' }]}
         >
           {noData ? '--' : `${displayScore}`}
-          <Text className="text-[18px] font-medium leading-[22px] text-muted-foreground">%</Text>
-        </Text>
+          <RNText style={[styles.percent, { color: colors.textMuted }]}>%</RNText>
+        </RNText>
         {detail ? <CardDescription>{detail}</CardDescription> : null}
       </CardContent>
 
@@ -107,7 +103,7 @@ export function AquariumHealthCard({
   return (
     <Card
       onPress={onPress}
-      className={cn('gap-3', className)}
+      gap={spacing[3]}
       style={style}
       accessibilityLabel={onPress ? a11yLabel : undefined}
     >
@@ -115,3 +111,36 @@ export function AquariumHealthCard({
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing[4],
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+    flexShrink: 1,
+  },
+  arrowBubble: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 9999,
+  },
+  score: {
+    fontSize: 40,
+    fontWeight: '900',
+    lineHeight: 44,
+    letterSpacing: -0.75,
+  },
+  percent: {
+    fontSize: 18,
+    fontWeight: '500',
+    lineHeight: 22,
+  },
+});

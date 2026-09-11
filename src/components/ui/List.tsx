@@ -1,8 +1,8 @@
 import React, { Children, isValidElement, cloneElement } from 'react';
-import { View, Pressable, ViewStyle } from 'react-native';
-import { Text } from './Text';
+import { View, Pressable, ViewStyle, StyleProp, StyleSheet } from 'react-native';
+import { Text as RNText } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { radius, spacing } from '../../theme';
+import { spacing } from '../../theme';
 
 interface RowIconProps {
   icon?: React.ReactNode;
@@ -16,7 +16,7 @@ interface RowIconProps {
 
 function RowIcon({ icon, iconBg }: RowIconProps) {
   if (!icon) return null;
-  if (!iconBg) return <View style={styles.iconCol}>{icon}</View>;
+  if (!iconBg) return <View style={styles.plainIcon}>{icon}</View>;
   return <View style={[styles.iconBubble, { backgroundColor: iconBg }]}>{icon}</View>;
 }
 
@@ -32,7 +32,7 @@ export interface ListRowProps extends RowIconProps {
   /** Torna a linha interativa (usada para navegação). */
   onPress?: () => void;
   accessibilityLabel?: string;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
@@ -55,19 +55,17 @@ export function ListRow({
   const content = (
     <>
       <RowIcon icon={icon} iconBg={iconBg} />
-      <View style={styles.main}>
+      <View style={styles.contentBody}>
         {title === '' ? null : (
-          <Text variant="body" color={colors.textPrimary} style={styles.title} numberOfLines={1}>
+          <RNText numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
             {title}
-          </Text>
+          </RNText>
         )}
         {subtitle ? (
           typeof subtitle === 'string' ? (
-            <Text variant="caption" color={colors.textSecondary} style={styles.subtitle}>
-              {subtitle}
-            </Text>
+            <RNText style={[styles.subtitle, { color: colors.textMuted }]}>{subtitle}</RNText>
           ) : (
-            <View style={styles.subtitle}>{subtitle}</View>
+            <View style={styles.subtitleNode}>{subtitle}</View>
           )
         ) : null}
       </View>
@@ -75,11 +73,7 @@ export function ListRow({
     </>
   );
 
-  const rowStyle: (ViewStyle | undefined)[] = [
-    styles.row,
-    { borderBottomColor: colors.borderSubtle },
-    style,
-  ];
+  const rowStyle = [styles.row, { borderBottomColor: withAlpha(colors.border, 0.6) }];
 
   if (onPress) {
     return (
@@ -88,8 +82,9 @@ export function ListRow({
         accessibilityLabel={accessibilityLabel || title}
         onPress={onPress}
         style={({ pressed }) => [
-          ...rowStyle,
-          pressed ? { backgroundColor: colors.surfaceHover } : null,
+          rowStyle,
+          pressed && { backgroundColor: colors.surfaceHover },
+          style,
         ]}
       >
         {content}
@@ -97,25 +92,26 @@ export function ListRow({
     );
   }
 
-  return <View style={rowStyle}>{content}</View>;
+  return <View style={[rowStyle, style]}>{content}</View>;
 }
 
 interface ListProps {
   children: React.ReactNode;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
+  gap?: number;
 }
 
 /**
  * Lista plana — sem container (sem borda/fundo próprio); as linhas se separam
  * por divisores horizontais sutis. Compatível com os padrões estruturais existentes.
  */
-export function List({ children, style }: ListProps) {
+export function List({ children, style, gap }: ListProps) {
   const items = Children.toArray(children).filter(
     (child): child is React.ReactElement<ListRowProps> => isValidElement<ListRowProps>(child)
   );
 
   return (
-    <View style={[styles.list, style]}>
+    <View style={[{ gap: gap ?? spacing[1] }, style]}>
       {items.map((child, i) => {
         const isLast = i === items.length - 1;
         if (!isLast) return child;
@@ -127,47 +123,66 @@ export function List({ children, style }: ListProps) {
   );
 }
 
-const styles = {
-  list: {
-    gap: spacing[1],
-  } as ViewStyle,
+function withAlpha(hex: string, alpha: number): string {
+  const full =
+    hex.length === 4
+      ? hex
+          .slice(1)
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : hex.slice(1);
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+const styles = StyleSheet.create({
+  plainIcon: {
+    width: 28,
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconBubble: {
+    width: 32,
+    height: 32,
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 9999,
+  },
+  contentBody: {
+    minWidth: 0,
+    flex: 1,
+    justifyContent: 'center',
+  },
+  title: {
+    fontSize: 14,
+    fontWeight: '600',
+    lineHeight: 21,
+  },
+  subtitle: {
+    fontSize: 12,
+    lineHeight: 16,
+    marginTop: spacing[0.5],
+  },
+  subtitleNode: {
+    marginTop: spacing[0.5],
+  },
+  trailing: {
+    flexShrink: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[3],
-    paddingVertical: spacing[3.5],
-    paddingHorizontal: spacing[2],
     borderBottomWidth: 1,
-  } as ViewStyle,
-  iconCol: {
-    width: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  } as ViewStyle,
-  iconBubble: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  } as ViewStyle,
-  main: {
-    flex: 1,
-    minWidth: 0,
-    justifyContent: 'center',
-  } as ViewStyle,
-  title: {
-    fontWeight: '600',
-  } as ViewStyle,
-  subtitle: {
-    marginTop: spacing[0.5],
+    paddingHorizontal: spacing[2],
+    paddingVertical: spacing[3.5],
   },
-  trailing: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[2],
-    flexShrink: 0,
-  } as ViewStyle,
-};
+});

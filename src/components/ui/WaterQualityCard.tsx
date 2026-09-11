@@ -1,17 +1,17 @@
 import React, { useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Text } from './Text';
-import { Card } from './Card';
+import { View, StyleSheet, Text as RNText } from 'react-native';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './Card';
 import { ScoreRing } from './ScoreRing';
 import { ProgressBar } from './ProgressBar';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
-import { evaluateAllParameters, getStatusColor } from '../../utils/parameterRules';
+import { evaluateAllParameters } from '../../utils/parameterRules';
 import { healthScore } from '../../utils/healthScore';
-import type { Measurement, ParameterLimits, ParameterStatus } from '../../types/measurement';
+import type { Measurement, ParameterLimits } from '../../types/measurement';
 import type { AquariumType } from '../../types/aquarium';
+import { spacing } from '../../theme';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
+type MetricColorKey = 'success' | 'warning' | 'danger' | 'neutral';
 
 const PARAM_KEYS: ParamKey[] = [
   'temperature',
@@ -24,11 +24,19 @@ const PARAM_KEYS: ParamKey[] = [
   'tds',
 ];
 
+/** Grupos apresentados como barras de proporção "dentro do ideal" por grupo. */
+const GROUP_META: { keys: ParamKey[]; label: string; colorKey: MetricColorKey }[] = [
+  { keys: ['temperature', 'ph'], label: 'Temperatura e pH', colorKey: 'success' },
+  { keys: ['ammonia', 'nitrite', 'nitrate'], label: 'Ciclo do N', colorKey: 'warning' },
+  { keys: ['kh', 'gh'], label: 'Dureza (KH/GH)', colorKey: 'neutral' },
+  { keys: ['tds'], label: 'TDS', colorKey: 'danger' },
+];
+
 interface WaterMetric {
   label: string;
   value: number;
   max: number;
-  color: string;
+  colorKey: MetricColorKey;
 }
 
 export interface WaterQualityCardProps {
@@ -48,101 +56,82 @@ export interface WaterQualityCardProps {
  * domínio (`evaluateAllParameters` + `limits`), sem regras hardcoded na tela.
  */
 export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQualityCardProps) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
 
   const { score, status, metrics, count } = useMemo(() => {
     if (!measurement)
       return { score: 0, status: 'Sem dados', metrics: [] as WaterMetric[], count: 0 };
     const statuses = evaluateAllParameters(measurement, limits);
     const has = (k: ParamKey) => measurement[k] !== undefined && measurement[k] !== null;
-    const present = PARAM_KEYS.filter(has);
-    const count = present.length;
+    const count = PARAM_KEYS.filter(has).length;
     const score = healthScore(measurement, limits) ?? 0;
     const status =
       count === 0 ? 'Sem dados' : score >= 80 ? 'Estável' : score >= 50 ? 'Atenção' : 'Crítico';
 
-    const statusColor = (s: ParameterStatus) => getStatusColor(s, isDark ? 'dark' : 'light');
-
-    const group = (keys: ParamKey[], color: string): WaterMetric => {
+    const metrics: WaterMetric[] = GROUP_META.map(({ keys, label, colorKey }) => {
       const measured = keys.filter(has);
       const ok = measured.filter((k) => statuses[k] === 'normal').length;
-      return { label: '', value: ok, max: measured.length, color };
-    };
-
-    const metrics: WaterMetric[] = [
-      { ...group(['temperature', 'ph'], statusColor('normal')), label: 'Temperatura e pH' },
-      { ...group(['ammonia', 'nitrite', 'nitrate'], statusColor('warning')), label: 'Ciclo do N' },
-      { ...group(['kh', 'gh'], statusColor('no_data')), label: 'Dureza (KH/GH)' },
-      { ...group(['tds'], statusColor('critical')), label: 'TDS' },
-    ].filter((m) => m.max > 0);
+      return { label, value: ok, max: measured.length, colorKey };
+    }).filter((m) => m.max > 0);
 
     return { score, status, metrics, count };
-  }, [measurement, limits, isDark]);
+  }, [measurement, limits]);
 
   const displayTitle = aquariumName ? `${aquariumName} · Estado` : 'Estado da água';
 
   if (!measurement) {
     return (
       <Card style={styles.card}>
-        <Text variant="body" color={colors.textSecondary}>
+        <CardDescription>
           Realize um teste para ver a interpretação do estado da água.
-        </Text>
+        </CardDescription>
       </Card>
     );
   }
 
-  const statusColor = getStatusColor(
-    score >= 80 ? 'normal' : score >= 50 ? 'warning' : 'critical',
-    isDark ? 'dark' : 'light'
-  );
+  const ringColor = colors[score >= 80 ? 'success' : score >= 50 ? 'warning' : 'danger'];
 
   return (
     <Card style={styles.card}>
-      <View style={styles.titleRow}>
-        <Text variant="body" color={colors.textPrimary} style={styles.title}>
-          {displayTitle}
-        </Text>
-        <Text variant="caption" color={colors.textMuted}>
+      <CardHeader style={styles.header}>
+        <CardTitle style={styles.headerTitle}>{displayTitle}</CardTitle>
+        <RNText style={[styles.count, { color: colors.textMuted }]}>
           {count}/{PARAM_KEYS.length}
-        </Text>
-      </View>
+        </RNText>
+      </CardHeader>
 
-      <View style={styles.topRow}>
-        <ScoreRing size={104} strokeWidth={9} value={score} color={statusColor}>
+      <CardContent style={styles.content}>
+        <ScoreRing size={104} strokeWidth={9} value={score} color={ringColor}>
           <View style={styles.ringCenter}>
-            <Text variant="h1" color={colors.textPrimary} style={styles.scoreText}>
-              {score}
-            </Text>
-            <Text variant="caption" color={statusColor} style={styles.statusText}>
-              {status}
-            </Text>
+            <RNText style={[styles.score, { color: colors.textPrimary }]}>{score}</RNText>
+            <RNText style={[styles.status, { color: ringColor }]}>{status}</RNText>
           </View>
         </ScoreRing>
 
-        <View style={styles.metricsColumn}>
+        <View style={styles.metrics}>
           {metrics.map((m, i) => {
             const pct = m.max > 0 ? Math.max(0, Math.min(1, m.value / m.max)) : 0;
             return (
-              <View key={`${m.label}-${i}`} style={styles.metricBlock}>
-                <View style={styles.metricLabelRow}>
-                  <Text variant="caption" color={colors.textSecondary}>
+              <View key={`${m.label}-${i}`} style={styles.metric}>
+                <View style={styles.metricHeader}>
+                  <RNText style={[styles.metricLabel, { color: colors.textMuted }]}>
                     {m.label}
-                  </Text>
-                  <Text variant="caption" color={colors.textSecondary} style={styles.metricValue}>
+                  </RNText>
+                  <RNText style={[styles.metricValue, { color: colors.textMuted }]}>
                     {m.value}/{m.max}
-                  </Text>
+                  </RNText>
                 </View>
-                <ProgressBar value={pct} height={3} color={colors.primary} />
+                <ProgressBar value={pct} height={3} color={colors[m.colorKey]} animated />
               </View>
             );
           })}
           {metrics.length === 0 ? (
-            <Text variant="caption" color={colors.textMuted}>
+            <RNText style={[styles.metricLabel, { color: colors.textMuted }]}>
               — nenhum parâmetro medido —
-            </Text>
+            </RNText>
           ) : null}
         </View>
-      </View>
+      </CardContent>
     </Card>
   );
 }
@@ -151,18 +140,21 @@ const styles = StyleSheet.create({
   card: {
     marginBottom: spacing[4],
   },
-  titleRow: {
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: spacing[3],
   },
-  title: {
-    fontWeight: '600',
+  headerTitle: {
     flex: 1,
     marginRight: spacing[2],
+    fontSize: 14,
   },
-  topRow: {
+  count: {
+    fontSize: 12,
+  },
+  content: {
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -170,27 +162,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  scoreText: {
+  score: {
+    fontSize: 24,
     fontWeight: '700',
+    lineHeight: 31,
   },
-  statusText: {
+  status: {
+    fontSize: 12,
     fontWeight: '600',
+    lineHeight: 16,
     marginTop: spacing[0.5],
   },
-  metricsColumn: {
+  metrics: {
     flex: 1,
     marginLeft: spacing[4],
   },
-  metricBlock: {
+  metric: {
     marginBottom: spacing[2],
-    gap: spacing[0.5],
   },
-  metricLabelRow: {
+  metricHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: spacing[0.5],
   },
+  metricLabel: {
+    fontSize: 12,
+  },
   metricValue: {
+    fontSize: 12,
     fontWeight: '600',
   },
 });

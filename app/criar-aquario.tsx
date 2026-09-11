@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Plus, Check } from 'reicon-react-native';
 import { Screen } from '../src/components/ui/Screen';
 import { TopBar } from '../src/components/ui/TopBar';
 import { Text } from '../src/components/ui/Text';
 import { Button } from '../src/components/ui/Button';
+import { Card, CardContent } from '../src/components/ui/Card';
+import { List, ListRow } from '../src/components/ui/List';
 import { Select } from '../src/components/ui/Select';
 import { AquariumForm } from '../src/components/aquarium/AquariumForm';
-import { BottomSheet } from '../src/components/ui/motion/BottomSheet';
+import { Sheet } from '../src/components/ui/Sheet';
 import { useCreateAquarium } from '../src/hooks/useAquariums';
 import { useBulkCreateRotinas } from '../src/hooks/useRotinas';
 import { useTopBarScroll } from '../src/hooks/useTopBarScroll';
 import { useTheme } from '../src/theme/ThemeContext';
+import { spacing } from '../src/theme';
 import type { RoutineFrequency } from '../src/types/rotina';
 import {
   DEFAULT_ROUTINE_SUGGESTIONS,
@@ -81,7 +84,7 @@ export default function CriarAquarioScreen() {
         }
       />
 
-      <BottomSheet
+      <Sheet
         visible={showSuggestions}
         onClose={() => finish(false)}
         title="Configurar rotinas padrão?"
@@ -91,72 +94,73 @@ export default function CriarAquarioScreen() {
           <Text variant="bodySmall" color={colors.textSecondary} style={styles.subtitle}>
             Marque as rotinas e ajuste a frequência de cada uma.
           </Text>
-          <ScrollView contentContainerStyle={styles.list}>
-            {DEFAULT_ROUTINE_SUGGESTIONS.map((s) => {
-              const active = selected.has(s.key);
-              const freq = frequencyFor(s.key, s.frequency);
-              return (
-                <View
-                  key={s.key}
-                  style={[styles.option, { borderColor: active ? colors.primary : colors.border }]}
-                >
-                  <TouchableOpacity
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: active }}
-                    onPress={() => toggle(s.key)}
-                    style={styles.optionMain}
-                  >
-                    <View
-                      style={[
-                        styles.check,
-                        { borderColor: active ? colors.primary : colors.borderStrong },
-                        active && { backgroundColor: colors.primary },
-                      ]}
-                    >
-                      {active && <Check size={14} color={colors.onPrimary} />}
-                    </View>
-                    <View style={styles.optionInfo}>
-                      <Text variant="body" color={colors.textPrimary} style={styles.optionLabel}>
-                        {s.label}
-                      </Text>
-                      <Text variant="caption" color={colors.textMuted}>
-                        {frequencyLabel(freq)}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                  {active && (
-                    <Select
-                      value={freq}
-                      options={ROUTINE_FREQUENCY_OPTIONS}
-                      onChange={(v) =>
-                        setFreqOverrides((prev) => ({ ...prev, [s.key]: v as RoutineFrequency }))
+          <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
+            <List>
+              {DEFAULT_ROUTINE_SUGGESTIONS.map((s) => {
+                const active = selected.has(s.key);
+                const freq = frequencyFor(s.key, s.frequency);
+                return (
+                  <View key={s.key}>
+                    <ListRow
+                      title={s.label}
+                      subtitle={`Frequência: ${frequencyLabel(freq)}`}
+                      onPress={() => toggle(s.key)}
+                      accessibilityLabel={`${s.label}. Frequência ${frequencyLabel(freq)}`}
+                      trailing={
+                        <View
+                          style={[
+                            styles.check,
+                            {
+                              borderColor: active ? colors.primary : colors.borderStrong,
+                              backgroundColor: active ? colors.primary : 'transparent',
+                            },
+                          ]}
+                        >
+                          {active ? <Check size={13} color={colors.onPrimary} /> : null}
+                        </View>
                       }
-                      containerStyle={styles.freqSelect}
                     />
-                  )}
-                </View>
-              );
-            })}
+                    {active ? (
+                      <View style={styles.freqWrap}>
+                        <Select
+                          value={freq}
+                          options={ROUTINE_FREQUENCY_OPTIONS}
+                          onChange={(v) =>
+                            setFreqOverrides((prev) => ({
+                              ...prev,
+                              [s.key]: v as RoutineFrequency,
+                            }))
+                          }
+                          containerStyle={styles.freqSelect}
+                        />
+                      </View>
+                    ) : null}
+                  </View>
+                );
+              })}
+            </List>
           </ScrollView>
-          <Button
-            title="Criar rotinas selecionadas"
-            variant="primary"
-            size="lg"
-            style={{ width: '100%' }}
-            loading={bulkCreate.isPending}
-            onPress={() => finish(true)}
-          />
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => finish(false)}
-            style={styles.skip}
-          >
-            <Text variant="bodySmall" color={colors.textSecondary}>
-              Agora não
-            </Text>
-          </TouchableOpacity>
+          <Card style={{ padding: spacing[4] }}>
+            <CardContent style={{ gap: spacing[2] }}>
+              <Button
+                title="Criar rotinas selecionadas"
+                variant="primary"
+                size="lg"
+                style={{ width: '100%' }}
+                loading={bulkCreate.isPending}
+                onPress={() => finish(true)}
+              />
+              <Button
+                title="Agora não"
+                variant="ghost"
+                size="md"
+                style={{ width: '100%' }}
+                onPress={() => finish(false)}
+              />
+            </CardContent>
+          </Card>
         </View>
-      </BottomSheet>
+      </Sheet>
     </Screen>
   );
 }
@@ -175,24 +179,6 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingBottom: 12,
   },
-  option: {
-    borderWidth: 1,
-    borderRadius: 14,
-    padding: 12,
-    gap: 8,
-  },
-  optionMain: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  optionInfo: {
-    flex: 1,
-    gap: 1,
-  },
-  optionLabel: {
-    fontWeight: '600',
-  },
   check: {
     width: 24,
     height: 24,
@@ -201,13 +187,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  freqWrap: {
+    paddingHorizontal: 16,
+    paddingBottom: 4,
+  },
   freqSelect: {
     alignSelf: 'stretch',
-  },
-  skip: {
-    alignSelf: 'center',
-    marginTop: 12,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
   },
 });

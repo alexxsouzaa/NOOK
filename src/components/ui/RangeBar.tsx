@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
 import { Text } from './Text';
-import { radius, spacing } from '../../theme';
+import { useTheme } from '../../theme/ThemeContext';
+import { spacing, radius } from '../../theme';
 
 interface RangeBarProps {
   /** Valor medido. */
@@ -40,14 +40,13 @@ export function RangeBar({
   accessibilityLabel,
 }: RangeBarProps) {
   const { colors } = useTheme();
-
   const idealLeft = toPct(idealMin, min, max);
   const idealRight = toPct(idealMax, min, max) - idealLeft;
   const marker = toPct(value, min, max);
 
   return (
     <View
-      style={styles.wrap}
+      style={styles.container}
       accessible={!!accessibilityLabel}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="progressbar"
@@ -64,12 +63,12 @@ export function RangeBar({
         </View>
       ) : null}
 
-      <View style={styles.trackOuter}>
-        <View style={[styles.track, { backgroundColor: colors.borderStrong }]}>
+      <View style={styles.trackWrap}>
+        <View style={[styles.track, { backgroundColor: colors.border }]}>
           {/* Faixa ideal */}
           <View
             style={[
-              styles.ideal,
+              styles.idealBar,
               {
                 left: `${idealLeft}%`,
                 width: `${Math.max(idealRight, 0)}%`,
@@ -79,8 +78,8 @@ export function RangeBar({
             ]}
           />
           {/* Marcador do resultado */}
-          <View style={[styles.markerTrack, { left: `${marker}%` }]}>
-            <View style={[styles.marker, { backgroundColor: statusColor }]} />
+          <View style={[styles.marker, { left: `${marker}%` }]}>
+            <View style={[styles.markerDot, { backgroundColor: statusColor }]} />
           </View>
         </View>
       </View>
@@ -89,40 +88,40 @@ export function RangeBar({
 }
 
 const styles = StyleSheet.create({
-  wrap: {
+  container: {
     gap: spacing[1],
   },
   labels: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  trackOuter: {
+  trackWrap: {
     paddingVertical: spacing[1],
   },
   track: {
-    height: 6,
-    borderRadius: radius.full,
-    overflow: 'hidden',
     position: 'relative',
+    height: 6,
     justifyContent: 'center',
-  },
-  ideal: {
-    position: 'absolute',
-    height: '100%',
-    top: 0,
+    overflow: 'hidden',
     borderRadius: radius.full,
   },
-  markerTrack: {
+  idealBar: {
     position: 'absolute',
-    top: -3,
-    width: 8,
-    height: 12,
-    alignItems: 'center',
-    marginLeft: -4,
+    top: 0,
+    height: '100%',
+    borderRadius: radius.full,
   },
   marker: {
-    width: 8,
+    position: 'absolute',
+    top: -3,
+    marginLeft: -4,
     height: 12,
+    width: 8,
+    alignItems: 'center',
+  },
+  markerDot: {
+    height: 12,
+    width: 8,
     borderRadius: radius.full,
   },
 });

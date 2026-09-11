@@ -1,14 +1,11 @@
 import React, { useEffect, useMemo } from 'react';
-import { Animated, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { Animated, Pressable, StyleSheet, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Text } from './Text';
-import { useTheme } from '../../theme/ThemeContext';
 import { ArrowLeft2 } from 'reicon-react-native';
-import { spacing, motion } from '../../theme';
-
-/** Cor da borda inferior quando o conteúdo é rolado para fora do topo. */
-export const TOPBAR_SCROLL_BORDER_COLOR = '#181818';
+import { motion, spacing } from '../../theme';
+import { useTheme } from '../../theme/ThemeContext';
 
 /**
  * Altura da faixa de conteúdo da TopBar (excluindo a área segura superior).
@@ -34,14 +31,14 @@ interface TopBarProps {
   right?: React.ReactNode;
   /** Conteúdo arbitrário à esquerda (ex.: botão custom). */
   left?: React.ReactNode;
-  /** 'md' — título h4 (padrão); 'lg' — título 32px bold + subtítulo. */
+  /** 'md' — título h4 (padrão); 'lg' — título 30px bold + subtítulo. */
   titleSize?: 'md' | 'lg';
   /** Borda inferior estática (padrão: false). */
   hasBorder?: boolean;
   /**
-   * Quando definido, adiciona automaticamente uma borda inferior na cor
-   * TOPBAR_SCROLL_BORDER_COLOR sempre que o conteúdo estiver rolado para fora
-   * do topo. Use com o hook useTopBarScroll para detectar o scroll do container.
+   * Quando definido, adiciona automaticamente uma borda inferior sutil sempre
+   * que o conteúdo estiver rolado para fora do topo. Use com o hook
+   * useTopBarScroll para detectar o scroll do container.
    */
   scrolled?: boolean;
   style?: ViewStyle;
@@ -76,88 +73,76 @@ export function TopBar({
   return (
     <View
       style={[
-        {
-          backgroundColor: colors.background,
-          paddingTop: insets.top,
-          paddingHorizontal: spacing[3],
-          borderBottomWidth: hasBorder ? 1 : 0,
-          borderBottomColor: colors.borderSubtle,
+        styles.container,
+        { backgroundColor: colors.background, paddingTop: insets.top },
+        hasBorder && {
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: colors.border,
         },
         style,
       ]}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing[1],
-          height: TOPBAR_HEIGHT,
-        }}
-      >
-        {showBack && (
-          <TouchableOpacity
+      <View style={styles.row}>
+        {showBack ? (
+          <Pressable
             accessibilityRole="button"
             accessibilityLabel="Voltar"
             onPress={() => (onBack ? onBack() : router.back())}
-            style={{
-              width: 40,
-              height: 40,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            hitSlop={8}
+            style={({ pressed }) => [
+              styles.circleBtn,
+              { backgroundColor: colors.surface },
+              pressed && styles.pressed,
+            ]}
           >
-            <ArrowLeft2 size={22} color={colors.textSecondary} />
-          </TouchableOpacity>
-        )}
+            <ArrowLeft2 size={20} color={colors.textPrimary} />
+          </Pressable>
+        ) : null}
 
         {left}
 
         {large ? (
-          <View style={{ flex: 1 }}>
+          <View style={styles.largeTitleWrap}>
             <Text
+              variant="h2"
               numberOfLines={1}
-              style={{
-                fontSize: 32,
-                lineHeight: 40,
-                fontWeight: '700',
-                color: colors.textPrimary,
-                flexShrink: 1,
-              }}
+              color={colors.textPrimary}
+              style={styles.largeTitle}
             >
               {title}
             </Text>
             {subtitle ? (
-              <Text variant="caption" color={colors.textMuted} style={{ marginTop: spacing[1] }}>
+              <Text
+                variant="caption"
+                color={colors.textMuted}
+                numberOfLines={1}
+                style={styles.subtitle}
+              >
                 {subtitle}
               </Text>
             ) : null}
           </View>
         ) : (
-          <Text
-            numberOfLines={1}
-            style={{
-              fontSize: 16,
-              lineHeight: 22,
-              fontWeight: '400',
-              color: colors.textPrimary,
-              flex: 1,
-              flexShrink: 1,
-            }}
-          >
+          <Text variant="body" numberOfLines={1} color={colors.textPrimary} style={styles.mdTitle}>
             {title}
           </Text>
         )}
 
         {right ??
           (action ? (
-            <TouchableOpacity
+            <Pressable
               accessibilityRole="button"
               accessibilityLabel={action.label}
               onPress={action.onPress}
-              style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
+              hitSlop={8}
+              style={({ pressed }) => [
+                styles.circleBtn,
+                { backgroundColor: colors.surface },
+                pressed && styles.pressed,
+              ]}
             >
               {action.icon}
-            </TouchableOpacity>
+            </Pressable>
           ) : null)}
       </View>
 
@@ -169,8 +154,8 @@ export function TopBar({
             left: 0,
             right: 0,
             bottom: 0,
-            height: 1,
-            backgroundColor: TOPBAR_SCROLL_BORDER_COLOR,
+            height: StyleSheet.hairlineWidth,
+            backgroundColor: colors.border,
             opacity: scrollBorderOpacity,
           }}
         />
@@ -178,3 +163,41 @@ export function TopBar({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: spacing[3],
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[1],
+    height: TOPBAR_HEIGHT,
+  },
+  circleBtn: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 9999,
+  },
+  pressed: {
+    opacity: 0.8,
+  },
+  largeTitleWrap: {
+    minWidth: 0,
+    flex: 1,
+    paddingHorizontal: spacing[1],
+  },
+  largeTitle: {
+    flexShrink: 1,
+  },
+  subtitle: {
+    marginTop: spacing[0.5],
+  },
+  mdTitle: {
+    flexShrink: 1,
+    flex: 1,
+    paddingHorizontal: spacing[1],
+  },
+});

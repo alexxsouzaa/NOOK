@@ -1,68 +1,90 @@
-import React from 'react';
-import { View, Text } from 'react-native';
+import { View, StyleProp, ViewStyle, StyleSheet } from 'react-native';
+import { Text } from './Text';
+import { PressableScale } from './PressableScale';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme';
-import { ParameterStatus } from '../../types/measurement';
-import { getStatusColor, getStatusLabel } from '../../utils/parameterRules';
-import { CheckCircle, AlertTriangle, XCircle, MinusCircle } from 'reicon-react-native';
 
-interface ParameterCardProps {
+export interface ParameterCardProps {
   label: string;
-  value?: number;
+  /** Valor já formatado para exibição (ex.: "7.2"); undefined → "--". */
+  value?: string;
   unit?: string;
-  status: ParameterStatus;
-  target?: number;
+  /** true = valor fora da faixa ideal → borda e valor em danger. */
+  outOfRange?: boolean;
+  /** "card" (padrão, com borda/elevação) ou "cell" (negra, sem borda — ex.: dentro de outro card). */
+  variant?: 'card' | 'cell';
+  onPress?: () => void;
+  /** Estilo de layout (posicionamento no grid), aplicado ao container. */
+  style?: StyleProp<ViewStyle>;
 }
 
-const icons = {
-  normal: CheckCircle,
-  warning: AlertTriangle,
-  critical: XCircle,
-  no_data: MinusCircle,
-};
+/**
+ * Card de parâmetro compacto e denso (sem ícones). Estado expresso pela cor:
+ * fora do ideal → borda e valor em danger; caso contrário neutro.
+ * Há duas variantes: "card" (independente, com borda) e "cell" (para ser
+ * embutido em um container pai, usando fundo secundário e sem borda).
+ */
+export function ParameterCard({
+  label,
+  value,
+  unit,
+  outOfRange = false,
+  variant = 'card',
+  onPress,
+  style,
+}: ParameterCardProps) {
+  const { colors } = useTheme();
+  const isCell = variant === 'cell';
 
-export function ParameterCard({ label, value, unit, status, target }: ParameterCardProps) {
-  const { colors, isDark } = useTheme();
-  const Icon = icons[status];
-  const statusColor = getStatusColor(status, isDark ? 'dark' : 'light');
+  const containerStyle = [
+    styles.container,
+    isCell
+      ? { backgroundColor: colors.secondary }
+      : { backgroundColor: colors.surface, borderWidth: 1 },
+    {
+      borderColor: outOfRange ? colors.danger : isCell ? colors.border : colors.border,
+    },
+    outOfRange && { borderWidth: 1 },
+    style,
+  ];
 
-  return (
-    <View
-      style={{
-        backgroundColor: colors.surface,
-        borderRadius: radius.md,
-        padding: spacing[4],
-        borderWidth: 1,
-        borderColor: colors.border,
-        flex: 1,
-        minWidth: '45%',
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ fontSize: 14, color: colors.textSecondary }}>{label}</Text>
-        <Icon size={16} color={statusColor} />
-      </View>
-      <Text
-        style={{
-          fontSize: 24,
-          fontWeight: '700',
-          color: colors.textPrimary,
-          marginTop: spacing[2],
-        }}
-      >
-        {value !== undefined ? value.toFixed(1) : '--'}
-        {unit && (
-          <Text style={{ fontSize: 14, fontWeight: '400', color: colors.textMuted }}> {unit}</Text>
-        )}
+  const content = (
+    <>
+      <Text variant="caption" color={colors.textMuted}>
+        {label}
       </Text>
-      <Text style={{ fontSize: 12, color: statusColor, marginTop: spacing[1] }}>
-        {getStatusLabel(status)}
+      <Text variant="h4" color={outOfRange ? colors.danger : colors.textPrimary}>
+        {value ?? '--'}
+        {unit ? (
+          <Text variant="caption" color={colors.textMuted}>
+            {unit}
+          </Text>
+        ) : null}
       </Text>
-      {target !== undefined && (
-        <Text style={{ fontSize: 12, color: colors.textMuted, marginTop: spacing[0.5] }}>
-          Meta: {target.toFixed(1)} {unit}
-        </Text>
-      )}
-    </View>
+    </>
   );
+
+  if (onPress) {
+    return (
+      <PressableScale
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${value ?? 'sem dado'} ${unit ?? ''}${outOfRange ? ' (fora do ideal)' : ''}`}
+        accessibilityState={{ disabled: false }}
+        style={containerStyle}
+      >
+        {content}
+      </PressableScale>
+    );
+  }
+
+  return <View style={containerStyle}>{content}</View>;
 }
+
+const styles = StyleSheet.create({
+  container: {
+    gap: spacing[1],
+    borderRadius: radius.md,
+    padding: spacing[2.5],
+  },
+});

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Text } from '../ui/Text';
 import { Button } from '../ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
@@ -50,8 +50,8 @@ export function TaskListCard({
   const showSummary = tasks.length > 0 && (summary !== undefined || progress !== undefined);
 
   return (
-    <Card className="p-0">
-      <CardHeader className="px-4 pt-4">
+    <Card style={styles.card}>
+      <CardHeader style={styles.header}>
         <View className="flex-row items-center justify-between gap-3">
           <CardTitle>{title}</CardTitle>
           {actionLabel && onPressAction ? (
@@ -78,13 +78,13 @@ export function TaskListCard({
         ) : null}
       </CardHeader>
 
-      <CardContent className="mt-1">
+      <CardContent style={{ marginTop: spacing[1] }}>
         {tasks.length === 0 ? (
           <Text variant="bodySmall" className="px-4 pb-4 text-muted-foreground">
             {emptyLabel}
           </Text>
         ) : (
-          <List className="px-0">
+          <List>
             {tasks.map((item) => (
               <ListRow
                 key={item.id}
@@ -96,7 +96,7 @@ export function TaskListCard({
                   item.onPress ? <ChevronRight size={16} color={colors.textMuted} /> : undefined
                 }
                 onPress={item.onPress}
-                className="px-4"
+                style={{ paddingHorizontal: spacing[4] }}
               />
             ))}
           </List>
@@ -105,3 +105,13 @@ export function TaskListCard({
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    padding: 0,
+  },
+  header: {
+    paddingHorizontal: spacing[4],
+    paddingTop: spacing[4],
+  },
+});

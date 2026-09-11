@@ -466,8 +466,8 @@ export default function DashboardScreen() {
 
             {lastMeasurement ? (
               <View style={styles.section}>
-                <Card className="p-0">
-                  <CardHeader className="px-4 pt-4">
+                <Card style={styles.card}>
+                  <CardHeader style={styles.cardHeader}>
                     <View className="flex-row items-center justify-between gap-3">
                       <CardTitle>Últimas medições</CardTitle>
                       <Button
@@ -480,7 +480,7 @@ export default function DashboardScreen() {
                       />
                     </View>
                   </CardHeader>
-                  <CardContent className="mt-1 px-4">
+                  <CardContent style={styles.cardContent}>
                     {/* Data/hora do último teste */}
                     <View className="mb-2 flex-row items-baseline justify-between">
                       <Text variant="caption" className="text-muted-foreground">
@@ -730,6 +730,17 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: 8,
+  },
+  card: {
+    padding: 0,
+  },
+  cardHeader: {
+    paddingHorizontal: spacing[4],
+    paddingTop: spacing[4],
+  },
+  cardContent: {
+    marginTop: spacing[1],
+    paddingHorizontal: spacing[4],
   },
   alertStack: {
     gap: 8,

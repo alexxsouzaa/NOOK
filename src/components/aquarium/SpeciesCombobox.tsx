@@ -292,7 +292,7 @@ export function SpeciesCombobox({
                         >
                           Recentes
                         </Text>
-                        <List className="gap-0">
+                        <List gap={0}>
                           {kindRecent.map((s) => (
                             <SpeciesRow
                               key={s.id}
@@ -314,7 +314,7 @@ export function SpeciesCombobox({
                     >
                       Todos
                     </Text>
-                    <List className="gap-0">
+                    <List gap={0}>
                       {catalogAll.map((s) => (
                         <SpeciesRow
                           key={s.id}
@@ -350,7 +350,7 @@ export function SpeciesCombobox({
                         >
                           {results.length} {results.length === 1 ? 'resultado' : 'resultados'}
                         </Text>
-                        <List className="gap-0">
+                        <List gap={0}>
                           {results.map((s) => (
                             <SpeciesRow
                               key={s.id}
