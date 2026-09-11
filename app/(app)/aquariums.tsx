@@ -144,13 +144,15 @@ function AquariumCardItem({
           {TYPE_LABEL[aquarium.type]} · {formatLiter(aquarium.volume)} L
         </Text>
         {isGrid ? null : (
-          <Button
-            title="Ver aquário"
-            variant="outline"
-            size="sm"
-            style={{ marginTop: spacing[2], width: '100%' }}
-            onPress={onPress}
-          />
+          <View style={styles.cardActions}>
+            <Button
+              title="Ver aquário"
+              variant="outline"
+              size="sm"
+              style={{ flex: 1 }}
+              onPress={onPress}
+            />
+          </View>
         )}
       </View>
     </Card>
@@ -385,6 +387,12 @@ const styles = StyleSheet.create({
   cardBody: {
     padding: 14,
     gap: 4,
+  },
+  cardActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: spacing[2],
   },
   cardBodyGrid: {
     padding: 10,

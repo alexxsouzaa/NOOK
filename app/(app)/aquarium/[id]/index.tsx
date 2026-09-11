@@ -1,54 +1,46 @@
-import React, { useMemo, useRef } from 'react';
+import React from 'react';
 import {
-  View,
-  ScrollView,
+  AccessibilityInfo,
+  Alert,
+  Image,
+  StatusBar,
   StyleSheet,
-  Animated,
+  Text,
   TouchableOpacity,
-  Image as RNImage,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
+  View,
 } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Screen } from '~/components/ui/Screen';
-import { Text } from '~/components/ui/Text';
-import { TopBar } from '~/components/ui/TopBar';
-import { Fab } from '~/components/ui/Fab';
+
 import { Skeleton } from '~/components/ui/Skeleton';
 import { ErrorState } from '~/components/ui/ErrorState';
-import { Badge } from '~/components/ui/Badge';
-import type { BadgeVariant } from '~/components/ui/Badge';
-import { StatusBadge } from '~/components/ui/StatusBadge';
-import { List, ListRow } from '~/components/ui/List';
-import { SectionHeader } from '~/components/ui/SectionHeader';
-import { useTheme } from '~/theme/ThemeContext';
-import { radius, spacing, motion } from '~/theme';
-import { useAquarium } from '~/hooks/useAquariums';
-import { useMeasurements } from '~/hooks/useMeasurements';
-import { useEffectiveLimits } from '~/hooks/useParameterLimits';
-import { evaluateAllParameters } from '~/utils/parameterRules';
-import { AquariumType } from '~/types/aquarium';
-import { Measurement, ParameterLimits, ParameterStatus } from '~/types/measurement';
+import { BioloadCard } from '~/components/ui/BioloadCard';
 import {
+  AnimatedScrollView,
+  AnimatedScrollViewTitleWrapper,
+  HeaderComponentWrapper,
+  HeaderNavBar,
+} from '~/components/templates/parallax-header/';
+import { useAquarium } from '~/hooks/useAquariums';
+import { useMaintenance } from '~/hooks/useMaintenance';
+import { formatLiter } from '~/utils/aquariumCapacity';
+import { AquariumType } from '~/types/aquarium';
+import {
+  ArrowLeft,
+  MoreH,
   Pen,
-  ArrowLeft2,
   Drops,
   Leaf,
   Ruler,
-  Calendar3,
   Droplet,
+  Calendar3,
   Layers,
   Flask,
   Thermometer,
-  TestTube,
-  Image,
+  Image as ImageIcon,
+  Setting2,
 } from 'reicon-react-native';
-import { formatLiter } from '~/utils/aquariumCapacity';
-
-/** Chaves numéricas da medição exibidas na seção Parâmetros. */
-type NumericMeasurementKey =
-  'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
 const TYPE_LABEL: Record<AquariumType, string> = {
   freshwater: 'Água doce',
@@ -59,16 +51,13 @@ const TYPE_LABEL: Record<AquariumType, string> = {
   vivarium: 'Vivário',
 };
 
-/** Altura máxima da área de foto no topo (cheia, atrás da barra de status). */
-const HERO_HEIGHT = 340;
-/** Altura mínima da foto — o painel nunca cobre totalmente a imagem ao expandir. */
-const COLLAPSED_HERO = 120;
-/** Distância de scroll em que o colapso da foto termina. Quanto
- *  o painel para de crescer e só o conteúdo interno continua rolando. */
-export const COLLAPSE_EXTENT = HERO_HEIGHT - COLLAPSED_HERO;
-/** Sobreposição do painel sobre a foto (iguais ao raio superior do painel). */
-const HERO_OVERLAP = radius.xl;
-const PANEL_RADIUS = radius.xl;
+const ROWS = [1, 2, 3, 4, 5];
+
+const SURFACE = '#131315';
+const TEXT_PRIMARY = '#EDEDED';
+const TEXT_MUTED = '#9A9AA2';
+const ACCENT = '#58A6FF';
+const SURFACE_SOFT = '#232327';
 
 function formatDate(date?: Date): string {
   if (!date) return '—';
@@ -80,516 +69,453 @@ function formatCm(n: number): string {
   return String(Math.round(n * 10) / 10);
 }
 
-function statusMeta(status: string): { label: string; tone: BadgeVariant } {
-  switch (status) {
-    case 'estavel':
-      return { label: 'Estável', tone: 'success' };
-    case 'atencao':
-      return { label: 'Atenção', tone: 'warning' };
-    case 'critico':
-      return { label: 'Crítico', tone: 'danger' };
-    default:
-      return { label: 'Sem medições', tone: 'neutral' };
-  }
-}
-
-function evaluateOverall(measurement: Measurement | null, limits: Record<string, ParameterLimits>) {
-  if (!measurement) return 'sem_dados';
-  const statuses = evaluateAllParameters(measurement, limits);
-  const values = Object.values(statuses);
-  if (values.includes('critical')) return 'critico';
-  if (values.includes('warning')) return 'atencao';
-  return 'estavel';
-}
-
-function DetailSkeleton() {
-  const { colors } = useTheme();
-  return (
-    <Screen padding={false} safeArea={false}>
-      <View style={[styles.hero, { backgroundColor: colors.primarySubtle, height: HERO_HEIGHT }]} />
-      <ScrollView
-        style={styles.skeletonScroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={[styles.panel, { backgroundColor: colors.surface }]}>
-          <Skeleton width="55%" height={22} borderRadius={6} />
-          <Skeleton width="40%" height={14} borderRadius={6} style={{ marginTop: spacing[2] }} />
-          <View style={[styles.divider, { borderTopColor: colors.borderSubtle }]} />
-          <View style={styles.group}>
-            <Skeleton width="35%" height={16} borderRadius={6} />
-            <Skeleton width="100%" height={14} borderRadius={6} style={{ marginTop: spacing[3] }} />
-            <Skeleton width="60%" height={14} borderRadius={6} style={{ marginTop: spacing[2] }} />
-          </View>
-          <View style={styles.group}>
-            <Skeleton width="35%" height={16} borderRadius={6} />
-            <Skeleton height={56} borderRadius={radius.sm} style={{ marginTop: spacing[2] }} />
-            <Skeleton height={56} borderRadius={radius.sm} style={{ marginTop: spacing[2] }} />
-            <Skeleton height={56} borderRadius={radius.sm} style={{ marginTop: spacing[2] }} />
-          </View>
-        </View>
-      </ScrollView>
-      <TopBar title="" style={styles.topBar} />
-    </Screen>
-  );
-}
-
-export default function AquariumDetailScreen() {
+export default function AquariumDetailScreen(): React.ReactNode {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { colors } = useTheme();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
+  const [reduceMotionEnabled, setReduceMotionEnabled] = React.useState(false);
   const { data: aquarium, isLoading, error, refetch } = useAquarium(id || '');
-  const { data: measurements } = useMeasurements(id!, 5);
-  const effectiveLimits = useEffectiveLimits(id!);
-  const scrollY = useMemo(() => new Animated.Value(0), []);
-  const topBarProgress = useMemo(() => new Animated.Value(1), []);
-  const scrollRef = useRef<ScrollView | null>(null);
-  const lastOffset = useRef(0);
-  const topBarHidden = useRef(false);
+  const { data: maintenanceItems } = useMaintenance(id!);
 
-  const heroHeight = scrollY.interpolate({
-    inputRange: [0, COLLAPSE_EXTENT],
-    outputRange: [HERO_HEIGHT, COLLAPSED_HERO],
-    extrapolate: 'clamp',
-  });
-
-  const topBarTranslate = topBarProgress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [-120, 0],
-    extrapolate: 'clamp',
-  });
-
-  const topBarOpacity = topBarProgress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, 1],
-    extrapolate: 'clamp',
-  });
-
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const y = e.nativeEvent.contentOffset.y;
-    scrollY.setValue(y);
-    const goingDown = y > lastOffset.current + 2;
-    const goingUp = lastOffset.current - y > 2;
-    lastOffset.current = y;
-    if (goingDown && !topBarHidden.current) {
-      topBarHidden.current = true;
-      Animated.timing(topBarProgress, {
-        toValue: 0,
-        duration: motion.duration.normal,
-        easing: motion.easing.exit,
-        useNativeDriver: true,
-      }).start();
-    } else if (goingUp && topBarHidden.current) {
-      topBarHidden.current = false;
-      Animated.timing(topBarProgress, {
-        toValue: 1,
-        duration: motion.duration.normal,
-        easing: motion.easing.standard,
-        useNativeDriver: true,
-      }).start();
-    }
-  };
-
-  /** Efeito "ímã": ao soltar o scroll, se estiver na zona de abertura
-   *  (< metade do colapso), gruda de volta no topo (imagem cheia). */
-  const snapPanel = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const y = e.nativeEvent.contentOffset.y;
-    if (y < COLLAPSE_EXTENT * 0.5) {
-      scrollRef.current?.scrollTo({ y: 0, animated: true });
-    }
-  };
-
-  if (isLoading) {
-    return <DetailSkeleton />;
-  }
-  if (!aquarium || error) {
-    return <ErrorState message="Erro ao carregar aquário." onRetry={refetch} />;
-  }
-
-  const latest = measurements?.[0] ?? null;
-  const overall = evaluateOverall(latest, effectiveLimits);
-  const meta = statusMeta(overall);
-
-  const dims = aquarium.dimensions;
-  const volumeTotal = formatLiter(aquarium.volume);
+  React.useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (mounted) setReduceMotionEnabled(enabled);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const characteristics: { icon: React.ReactNode; label: string; value: string }[] = [];
-  if (dims)
-    characteristics.push({
-      icon: <Ruler size={16} color={colors.textSecondary} />,
-      label: 'Dimensões',
-      value: `${formatCm(dims.length)} × ${formatCm(dims.width)} × ${formatCm(dims.height)} cm`,
-    });
-  if (aquarium.usableVolume != null)
-    characteristics.push({
-      icon: <Droplet size={16} color={colors.textSecondary} />,
-      label: 'Volume útil',
-      value: `${formatLiter(aquarium.usableVolume)} L`,
-    });
-  if (aquarium.setupDate)
-    characteristics.push({
-      icon: <Calendar3 size={16} color={colors.textSecondary} />,
-      label: 'Montado em',
-      value: formatDate(aquarium.setupDate),
-    });
-  if (aquarium.substrate)
-    characteristics.push({
-      icon: <Layers size={16} color={colors.textSecondary} />,
-      label: 'Substrato',
-      value: aquarium.substrate,
-    });
-  if (aquarium.temperatureTarget != null)
-    characteristics.push({
-      icon: <Thermometer size={16} color={colors.textSecondary} />,
-      label: 'Temperatura alvo',
-      value: `${aquarium.temperatureTarget}°C`,
-    });
-  const targetParams = [
-    aquarium.phTarget != null ? `pH ${aquarium.phTarget}` : null,
-    aquarium.khTarget != null ? `KH ${aquarium.khTarget}` : null,
-    aquarium.ghTarget != null ? `GH ${aquarium.ghTarget}` : null,
-  ].filter((v): v is string => v != null);
-  if (targetParams.length > 0)
-    characteristics.push({
-      icon: <Flask size={16} color={colors.textSecondary} />,
-      label: 'Parâmetros alvo',
-      value: targetParams.join(' · '),
-    });
-
-  const equipItems: { name: string; icon: React.ReactNode }[] = [];
-  if (aquarium.co2)
-    equipItems.push({ name: 'CO₂', icon: <Drops size={16} color={colors.primary} /> });
-  if (aquarium.heater)
-    equipItems.push({ name: 'Aquecedor', icon: <Thermometer size={16} color={colors.primary} /> });
-  if (aquarium.filtration)
-    equipItems.push({
-      name: aquarium.filtration,
-      icon: <Drops size={16} color={colors.primary} />,
-    });
-  if (aquarium.lighting)
-    equipItems.push({ name: aquarium.lighting, icon: <Drops size={16} color={colors.primary} /> });
-
-  // Parâmetros — última medição do aquário, mesmos itens de lista das demais seções.
-  const params: {
-    key: string;
-    label: string;
-    value: string;
-    status: ParameterStatus;
-    icon: React.ReactNode;
-  }[] = [];
-  const paramMeta: Record<
-    string,
-    { label: string; unit: string; Icon: typeof Thermometer; key: NumericMeasurementKey }
-  > = {
-    temperature: { key: 'temperature', label: 'Temperatura', unit: '°C', Icon: Thermometer },
-    ph: { key: 'ph', label: 'pH', unit: '', Icon: Flask },
-    ammonia: { key: 'ammonia', label: 'Amônia', unit: 'ppm', Icon: Drops },
-    nitrite: { key: 'nitrite', label: 'Nitrito', unit: 'ppm', Icon: Drops },
-    nitrate: { key: 'nitrate', label: 'Nitrato', unit: 'ppm', Icon: Drops },
-    kh: { key: 'kh', label: 'KH', unit: 'dKH', Icon: TestTube },
-    gh: { key: 'gh', label: 'GH', unit: 'dGH', Icon: TestTube },
-    tds: { key: 'tds', label: 'TDS', unit: 'ppm', Icon: Drops },
-  };
-  if (latest) {
-    const statuses = evaluateAllParameters(latest, effectiveLimits);
-    for (const meta of Object.values(paramMeta)) {
-      const value = latest[meta.key];
-      if (value === undefined || value === null) continue;
-      const k = meta.key;
-      const display =
-        k === 'ph'
-          ? value.toFixed(1)
-          : k === 'ammonia' || k === 'nitrite'
-            ? value.toFixed(2)
-            : k === 'nitrate' || k === 'tds'
-              ? String(Math.round(value))
-              : value.toFixed(1);
-      params.push({
-        key: k,
-        label: meta.label,
-        value: `${display}${meta.unit ? ` ${meta.unit}` : ''}`,
-        status: statuses[k],
-        icon: <meta.Icon size={16} color={colors.primary} />,
+  if (aquarium) {
+    const dims = aquarium.dimensions;
+    if (dims)
+      characteristics.push({
+        icon: <Ruler size={18} color={ACCENT} />,
+        label: 'Dimensões',
+        value: `${formatCm(dims.length)} × ${formatCm(dims.width)} × ${formatCm(dims.height)} cm`,
       });
-    }
+    if (aquarium.usableVolume != null)
+      characteristics.push({
+        icon: <Droplet size={18} color={ACCENT} />,
+        label: 'Volume útil',
+        value: `${formatLiter(aquarium.usableVolume)} L`,
+      });
+    if (aquarium.setupDate)
+      characteristics.push({
+        icon: <Calendar3 size={18} color={ACCENT} />,
+        label: 'Montado em',
+        value: formatDate(aquarium.setupDate),
+      });
+    if (aquarium.substrate)
+      characteristics.push({
+        icon: <Layers size={18} color={ACCENT} />,
+        label: 'Substrato',
+        value: aquarium.substrate,
+      });
+    if (aquarium.temperatureTarget != null)
+      characteristics.push({
+        icon: <Thermometer size={18} color={ACCENT} />,
+        label: 'Temperatura alvo',
+        value: `${aquarium.temperatureTarget}°C`,
+      });
+    const targetParams = [
+      aquarium.phTarget != null ? `pH ${aquarium.phTarget}` : null,
+      aquarium.khTarget != null ? `KH ${aquarium.khTarget}` : null,
+      aquarium.ghTarget != null ? `GH ${aquarium.ghTarget}` : null,
+    ].filter((v): v is string => v != null);
+    if (targetParams.length > 0)
+      characteristics.push({
+        icon: <Flask size={18} color={ACCENT} />,
+        label: 'Parâmetros alvo',
+        value: targetParams.join(' · '),
+      });
   }
 
-  const headerBack = (
-    <TouchableOpacity
-      accessibilityRole="button"
-      accessibilityLabel="Voltar"
-      onPress={() => router.navigate('/(app)/aquariums')}
-      style={[styles.topBarBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
-    >
-      <ArrowLeft2 size={20} color={colors.textSecondary} />
-    </TouchableOpacity>
-  );
+  const pendingCount = maintenanceItems?.filter((m) => !m.isCompleted).length ?? 0;
+  const stats = [
+    { value: aquarium?.fauna?.length ?? 0, label: 'Fauna' },
+    { value: aquarium?.flora?.length ?? 0, label: 'Flora' },
+    { value: pendingCount, label: 'Pendências' },
+  ];
 
-  const headerRight = (
-    <TouchableOpacity
-      accessibilityRole="button"
-      accessibilityLabel="Editar aquário"
-      onPress={() => router.push(`/aquario/${id}/editar`)}
-      style={[styles.topBarBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
-    >
-      <Pen size={20} color={colors.textSecondary} />
-    </TouchableOpacity>
-  );
+  const headerImage = aquarium?.photo ? { uri: aquarium.photo } : null;
+
+  const openMoreOptions = () => {
+    if (!id) return;
+    Alert.alert('Ações do aquário', undefined, [
+      { text: 'Editar aquário', onPress: () => router.push(`/aquario/${id}/editar`) },
+      { text: 'Ver manutenções', onPress: () => router.push(`/(app)/aquarium/${id}/maintenance`) },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+  };
 
   return (
-    <Screen padding={false} safeArea={false}>
-      <Animated.View
-        pointerEvents="none"
-        style={[styles.hero, { backgroundColor: colors.primarySubtle, height: heroHeight }]}
-      >
-        {aquarium.photo ? (
-          <RNImage source={{ uri: aquarium.photo }} style={styles.heroImage} resizeMode="cover" />
-        ) : (
-          <View
-            style={[
-              styles.heroBadge,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-            ]}
-          >
-            <Image size={44} color={colors.textMuted} />
-          </View>
-        )}
-      </Animated.View>
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      <Stack.Screen options={{ headerShown: false }} />
 
-      <ScrollView
-        ref={scrollRef}
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
+      <AnimatedScrollView
         showsVerticalScrollIndicator={false}
-        scrollEventThrottle={16}
-        onScroll={onScroll}
-        onScrollEndDrag={snapPanel}
-        onMomentumScrollEnd={snapPanel}
+        topBarHeight={100}
+        disableScale={reduceMotionEnabled}
+        renderTopNavBarComponent={() => (
+          <HeaderNavBar>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Voltar"
+              hitSlop={12}
+              onPress={() => router.back()}
+            >
+              <ArrowLeft size={18} color="white" />
+            </TouchableOpacity>
+            <Text style={styles.topNavTitle} numberOfLines={1}>
+              {aquarium?.name ?? ''}
+            </Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Mais opções"
+              hitSlop={12}
+              onPress={openMoreOptions}
+            >
+              <MoreH size={18} color="white" />
+            </TouchableOpacity>
+          </HeaderNavBar>
+        )}
+        renderOveralComponent={() => (
+          <AnimatedScrollViewTitleWrapper>
+            <></>
+          </AnimatedScrollViewTitleWrapper>
+        )}
+        renderHeaderComponent={() => (
+          <HeaderComponentWrapper useGradient={false}>
+            {headerImage ? (
+              <Image source={headerImage} style={styles.cover} />
+            ) : (
+              <View style={[styles.cover, styles.coverEmpty]}>
+                <ImageIcon size={64} color={TEXT_MUTED} />
+              </View>
+            )}
+            <LinearGradient
+              colors={['transparent', 'rgba(0,0,0,0.2)', 'rgba(0,0,0,0.95)']}
+              style={styles.coverOverlay}
+            />
+          </HeaderComponentWrapper>
+        )}
       >
-        <View style={[styles.panel, { backgroundColor: colors.surface }]}>
-          <View style={styles.panelHeader}>
-            <View style={{ flex: 1 }}>
-              <Text variant="h2" color={colors.textPrimary} numberOfLines={1}>
+        {isLoading ? (
+          <View style={styles.content}>
+            <View style={styles.meta}>
+              <Skeleton width="58%" height={22} borderRadius={8} />
+              <Skeleton width="38%" height={14} borderRadius={6} />
+            </View>
+            <View style={styles.actions}>
+              <Skeleton height={44} borderRadius={22} style={styles.pillPrimary} />
+              <Skeleton width={44} height={44} borderRadius={22} />
+              <Skeleton width={44} height={44} borderRadius={22} />
+            </View>
+            <View style={styles.list}>
+              {ROWS.map((row) => (
+                <View key={row} style={styles.row}>
+                  <Skeleton width={48} height={48} borderRadius={10} />
+                  <View style={styles.rowLines}>
+                    <Skeleton width="58%" height={12} borderRadius={6} />
+                    <Skeleton width="32%" height={10} borderRadius={6} />
+                  </View>
+                </View>
+              ))}
+            </View>
+            <View style={styles.tiles}>
+              {ROWS.slice(0, 3).map((tile) => (
+                <Skeleton key={tile} height={88} borderRadius={16} style={styles.tile} />
+              ))}
+            </View>
+            <Skeleton height={180} borderRadius={24} style={styles.block} />
+          </View>
+        ) : !aquarium || error ? (
+          <View style={styles.content}>
+            <ErrorState message="Erro ao carregar aquário." onRetry={refetch} />
+          </View>
+        ) : (
+          <View style={styles.content}>
+            <View style={styles.meta}>
+              <Text style={styles.title} numberOfLines={2}>
                 {aquarium.name}
               </Text>
-              <Text variant="bodySmall" color={colors.textMuted} style={styles.panelSubtitle}>
-                {TYPE_LABEL[aquarium.type]} · {volumeTotal} L
+              <Text style={styles.subtitle}>
+                {TYPE_LABEL[aquarium.type]} · {formatLiter(aquarium.volume)} L
               </Text>
             </View>
-            <Badge variant={meta.tone}>{meta.label}</Badge>
+
+            <View style={styles.actions}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Nova medição"
+                onPress={() => router.push(`/(app)/aquarium/${id}/measurements`)}
+                style={styles.pillPrimary}
+              >
+                <Text style={styles.pillText}>Nova medição</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Editar aquário"
+                onPress={() => router.push(`/aquario/${id}/editar`)}
+                style={styles.circle}
+              >
+                <Pen size={20} color="white" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Ver manutenções"
+                onPress={() => router.push(`/(app)/aquarium/${id}/maintenance`)}
+                style={styles.circle}
+              >
+                <Setting2 size={20} color="white" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={styles.sectionLabel}>Informações</Text>
+              <View style={styles.sectionCard}>
+                {characteristics.length === 0 ? (
+                  <Text style={styles.emptyText}>Nenhuma característica cadastrada.</Text>
+                ) : (
+                  <View style={styles.list}>
+                    {characteristics.map((c) => (
+                      <View key={c.label} style={styles.row}>
+                        <View style={styles.thumb}>{c.icon}</View>
+                        <View style={styles.rowLines}>
+                          <Text style={styles.rowTitle}>{c.label}</Text>
+                          <Text style={styles.rowSubtitle}>{c.value}</Text>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </View>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={styles.sectionLabel}>Fauna</Text>
+              <View style={styles.sectionCard}>
+                {aquarium.fauna && aquarium.fauna.length > 0 ? (
+                  <View style={styles.list}>
+                    {aquarium.fauna.map((f, i) => (
+                      <View key={i} style={styles.row}>
+                        <View style={styles.thumb}>
+                          <Drops size={18} color={ACCENT} />
+                        </View>
+                        <View style={styles.rowLines}>
+                          <Text style={styles.rowTitle}>{f.species}</Text>
+                          <Text style={styles.rowSubtitle}>
+                            {[`${f.quantity}×`, f.notes].filter(Boolean).join(' · ')}
+                          </Text>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                ) : (
+                  <Text style={styles.emptyText}>Nenhum animal cadastrado.</Text>
+                )}
+              </View>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={styles.sectionLabel}>Flora</Text>
+              <View style={styles.sectionCard}>
+                {aquarium.flora && aquarium.flora.length > 0 ? (
+                  <View style={styles.list}>
+                    {aquarium.flora.map((f, i) => (
+                      <View key={i} style={styles.row}>
+                        <View style={styles.thumb}>
+                          <Leaf size={18} color={ACCENT} />
+                        </View>
+                        <View style={styles.rowLines}>
+                          <Text style={styles.rowTitle}>{f.plant}</Text>
+                          <Text style={styles.rowSubtitle}>
+                            {[`${f.quantity}×`, f.notes].filter(Boolean).join(' · ')}
+                          </Text>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                ) : (
+                  <Text style={styles.emptyText}>Nenhuma planta cadastrada.</Text>
+                )}
+              </View>
+            </View>
+
+            <View style={styles.tiles}>
+              {stats.map((s) => (
+                <View key={s.label} style={styles.tile}>
+                  <Text style={styles.statValue}>{s.value}</Text>
+                  <Text style={styles.statLabel}>{s.label}</Text>
+                </View>
+              ))}
+            </View>
+
+            <View style={[styles.block, { marginBottom: insets.bottom + 40 }]}>
+              <BioloadCard
+                volumeLiters={aquarium.volume}
+                fauna={aquarium.fauna ?? []}
+                type={aquarium.type}
+              />
+            </View>
           </View>
-
-          <View style={[styles.divider, { borderTopColor: colors.borderSubtle }]} />
-
-          <View style={styles.group}>
-            <SectionHeader title="Informações" variant="bodySmall" />
-            {characteristics.length === 0 ? (
-              <Text variant="bodySmall" color={colors.textMuted}>
-                Nenhuma característica cadastrada.
-              </Text>
-            ) : (
-              <List>
-                {characteristics.map((c) => (
-                  <ListRow
-                    key={c.label}
-                    icon={c.icon}
-                    iconBg={colors.surfaceSecondary}
-                    title={c.label}
-                    subtitle={c.value}
-                  />
-                ))}
-              </List>
-            )}
-          </View>
-
-          <View style={styles.group}>
-            <SectionHeader title="Parâmetros" variant="bodySmall" />
-            {params.length === 0 ? (
-              <Text variant="bodySmall" color={colors.textMuted}>
-                Nenhuma medição registrada.
-              </Text>
-            ) : (
-              <List>
-                {params.map((p) => (
-                  <ListRow
-                    key={p.key}
-                    icon={p.icon}
-                    iconBg={colors.primarySubtle}
-                    title={p.label}
-                    subtitle={p.value}
-                    trailing={<StatusBadge status={p.status} size="sm" />}
-                  />
-                ))}
-              </List>
-            )}
-          </View>
-
-          <View style={styles.group}>
-            <SectionHeader title="Equipamentos" variant="bodySmall" />
-            {equipItems.length === 0 ? (
-              <Text variant="bodySmall" color={colors.textMuted}>
-                Nenhum equipamento configurado.
-              </Text>
-            ) : (
-              <List>
-                {equipItems.map((e) => (
-                  <ListRow
-                    key={e.name}
-                    icon={e.icon}
-                    iconBg={colors.primarySubtle}
-                    title={e.name}
-                    subtitle="Ativo"
-                  />
-                ))}
-              </List>
-            )}
-          </View>
-
-          <View style={styles.group}>
-            <SectionHeader title="Fauna" variant="bodySmall" />
-            {aquarium.fauna && aquarium.fauna.length > 0 ? (
-              <List>
-                {aquarium.fauna.map((f, i) => (
-                  <ListRow
-                    key={i}
-                    icon={<Drops size={16} color={colors.primary} />}
-                    iconBg={colors.primarySubtle}
-                    title={f.species}
-                    subtitle={`${f.quantity}×`}
-                  />
-                ))}
-              </List>
-            ) : (
-              <Text variant="bodySmall" color={colors.textMuted}>
-                Nenhum animal cadastrado.
-              </Text>
-            )}
-          </View>
-
-          <View style={styles.group}>
-            <SectionHeader title="Flora" variant="bodySmall" />
-            {aquarium.flora && aquarium.flora.length > 0 ? (
-              <List>
-                {aquarium.flora.map((f, i) => (
-                  <ListRow
-                    key={i}
-                    icon={<Leaf size={16} color={colors.success} />}
-                    iconBg={colors.successBg}
-                    title={f.plant}
-                    subtitle={`${f.quantity}×`}
-                  />
-                ))}
-              </List>
-            ) : (
-              <Text variant="bodySmall" color={colors.textMuted}>
-                Nenhuma planta cadastrada.
-              </Text>
-            )}
-          </View>
-        </View>
-      </ScrollView>
-
-      <Animated.View
-        style={[
-          styles.topBar,
-          {
-            transform: [{ translateY: topBarTranslate }],
-            opacity: topBarOpacity,
-          },
-        ]}
-        pointerEvents="auto"
-      >
-        <TopBar
-          title=""
-          showBack={false}
-          left={headerBack}
-          right={headerRight}
-          style={{ backgroundColor: 'transparent', paddingHorizontal: 0 }}
-        />
-      </Animated.View>
-
-      <Fab
-        onPress={() => router.push(`/(app)/aquarium/${id}/measurements`)}
-        accessibilityLabel="Nova medição"
-        bottom={insets.bottom + spacing[4]}
-      />
-    </Screen>
+        )}
+      </AnimatedScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: {
+  container: {
     flex: 1,
+    backgroundColor: '#000000',
   },
-  skeletonScroll: {
-    flex: 1,
+  topNavTitle: {
+    color: 'white',
+    fontSize: 17,
+    fontWeight: '600',
+  },
+  cover: {
+    width: '100%',
+    height: 400,
+  },
+  coverEmpty: {
+    backgroundColor: SURFACE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  coverOverlay: {
+    position: 'absolute',
+    top: 0,
+    width: '100%',
+    height: 400,
+  },
+  title: {
+    color: TEXT_PRIMARY,
+    fontSize: 22,
+    fontWeight: '700',
+    letterSpacing: -0.5,
+    lineHeight: 28,
   },
   content: {
-    paddingTop: HERO_HEIGHT,
-    flexGrow: 1,
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingBottom: 0,
+    gap: 24,
   },
-  topBar: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'transparent',
-    paddingHorizontal: spacing[4],
+  meta: {
+    gap: 10,
   },
-  hero: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
+  subtitle: {
+    color: TEXT_MUTED,
+    fontSize: 14,
+    fontWeight: '500',
+    marginTop: 2,
   },
-  heroImage: {
-    width: '100%',
-    height: '100%',
-  },
-  heroBadge: {
-    width: 84,
-    height: 84,
-    borderRadius: radius['2xl'],
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  panel: {
-    marginTop: -HERO_OVERLAP,
-    borderTopLeftRadius: PANEL_RADIUS,
-    borderTopRightRadius: PANEL_RADIUS,
-    flexGrow: 1,
-    paddingHorizontal: spacing[4],
-    paddingTop: spacing[4],
-    paddingBottom: 96,
-  },
-  panelHeader: {
+  actions: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing[4],
+    gap: 12,
   },
-  panelSubtitle: {
-    marginTop: 4,
-    fontWeight: '500',
-  },
-  divider: {
-    borderTopWidth: 1,
-    marginTop: spacing[5],
-    marginBottom: spacing[4],
-  },
-  group: {
-    marginBottom: spacing[5],
-  },
-  topBarBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.full,
-    borderWidth: 1,
+  pillPrimary: {
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#EDEDED',
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  pillText: {
+    color: '#111114',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  circle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: SURFACE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  section: {
+    gap: 12,
+  },
+  sectionCard: {
+    borderRadius: 20,
+    backgroundColor: SURFACE,
+    padding: 16,
+  },
+  sectionLabel: {
+    color: TEXT_MUTED,
+    fontSize: 13,
+    fontWeight: '600',
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+  },
+  list: {
+    gap: 18,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  thumb: {
+    width: 48,
+    height: 48,
+    borderRadius: 10,
+    backgroundColor: SURFACE_SOFT,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowLines: {
+    flex: 1,
+    gap: 8,
+  },
+  rowTitle: {
+    color: TEXT_PRIMARY,
+    fontSize: 15,
+    fontWeight: '500',
+  },
+  rowSubtitle: {
+    color: TEXT_MUTED,
+    fontSize: 13,
+  },
+  emptyText: {
+    color: TEXT_MUTED,
+    fontSize: 14,
+  },
+  tiles: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  tile: {
+    flex: 1,
+    aspectRatio: 1,
+    borderRadius: 16,
+    backgroundColor: SURFACE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  statValue: {
+    color: TEXT_PRIMARY,
+    fontSize: 22,
+    fontWeight: '700',
+  },
+  statLabel: {
+    color: TEXT_MUTED,
+    fontSize: 13,
+  },
+  block: {
+    borderRadius: 24,
+    backgroundColor: SURFACE,
+    marginBottom: 40,
   },
 });
