@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../src/hooks/useAuth';
 import { router } from 'expo-router';
@@ -11,15 +11,14 @@ import { StatCard } from '../../src/components/dashboard/StatCard';
 import { RecentActivitiesSectionDetail } from '../../src/components/dashboard/RecentActivitiesSectionDetail';
 import { TaskListCard } from '../../src/components/dashboard/TaskListCard';
 import type { TaskItemData } from '../../src/components/dashboard/TaskListCard';
+import { FabActionSheet, type FabAction } from '../../src/components/dashboard/FabActionSheet';
 import { AquariumHealthCard } from '../../src/components/ui/AquariumHealthCard';
 import { WeeklySummaryCard } from '../../src/components/ui/WeeklySummaryCard';
-import { Text } from '../../src/components/ui/Text';
 import { Button } from '../../src/components/ui/Button';
 import { Fab } from '../../src/components/ui/Fab';
 import { Skeleton } from '../../src/components/ui/Skeleton';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { ErrorState } from '../../src/components/ui/ErrorState';
-import { Sheet } from '../../src/components/ui/Sheet';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { radius } from '../../src/theme';
 import { useAquariums } from '../../src/hooks/useAquariums';
@@ -35,7 +34,7 @@ import {
   isCriticalRoutine,
   routineDue,
 } from '../../src/utils/routineMeta';
-import { Plus, Drops, TestTube, ChevronRight, IconComponent } from 'reicon-react-native';
+import { Plus, Drops, TestTube } from 'reicon-react-native';
 import { AquariumType } from '../../src/types/aquarium';
 
 const TYPE_LABELS: Record<AquariumType, string> = {
@@ -45,15 +44,6 @@ const TYPE_LABELS: Record<AquariumType, string> = {
   paludarium: 'Paludário',
   riparium: 'Ripário',
   vivarium: 'Vivário',
-};
-
-type FabAction = {
-  key: string;
-  icon: IconComponent;
-  label: string;
-  desc: string;
-  tint: { bg: string; fg: string };
-  onPress: () => void;
 };
 
 export default function DashboardScreen() {
@@ -311,74 +301,8 @@ export default function DashboardScreen() {
   );
 }
 
-function FabActionSheet({
-  visible,
-  actions,
-  onClose,
-}: {
-  visible: boolean;
-  actions: FabAction[];
-  onClose: () => void;
-}) {
-  const { colors } = useTheme();
-
-  return (
-    <Sheet visible={visible} onClose={onClose} title="Ações rápidas" maxHeight="70%">
-      <View style={styles.sheetBody}>
-        {actions.map((action) => {
-          const Icon = action.icon;
-          return (
-            <TouchableOpacity
-              key={action.key}
-              accessibilityRole="button"
-              accessibilityLabel={action.label}
-              onPress={action.onPress}
-              style={[styles.actionItem, { borderColor: colors.border }]}
-            >
-              <View style={[styles.actionIcon, { backgroundColor: action.tint.bg }]}>
-                <Icon size={20} color={action.tint.fg} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '600' }}>
-                  {action.label}
-                </Text>
-                <Text variant="caption" color={colors.textMuted}>
-                  {action.desc}
-                </Text>
-              </View>
-              <ChevronRight size={16} color={colors.textMuted} />
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-    </Sheet>
-  );
-}
-
 function DashboardSkeleton() {
   const { colors } = useTheme();
-
-  const skeletonStyles = StyleSheet.create({
-    row: {
-      flexDirection: 'row',
-      gap: 10,
-    },
-    stat: {
-      flex: 1,
-      height: 128,
-      borderRadius: radius.card,
-      backgroundColor: colors.surface,
-      padding: 20,
-      gap: 10,
-    },
-    hero: {
-      height: 176,
-      borderRadius: radius.card,
-      padding: 20,
-      backgroundColor: colors.surface,
-      gap: 16,
-    },
-  });
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -391,7 +315,7 @@ function DashboardSkeleton() {
           </View>
         </View>
         <View style={{ gap: 10 }}>
-          <View style={skeletonStyles.hero}>
+          <View style={[skeletonStyles.hero, { backgroundColor: colors.surface }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Skeleton width={96} height={16} borderRadius={6} />
               <Skeleton width={48} height={20} borderRadius={10} />
@@ -400,12 +324,12 @@ function DashboardSkeleton() {
             <Skeleton width="100%" height={24} borderRadius={12} />
           </View>
           <View style={skeletonStyles.row}>
-            <View style={skeletonStyles.stat}>
+            <View style={[skeletonStyles.stat, { backgroundColor: colors.surface }]}>
               <Skeleton width="60%" height={12} borderRadius={6} />
               <Skeleton width="70%" height={32} borderRadius={8} />
               <Skeleton width="45%" height={12} borderRadius={6} />
             </View>
-            <View style={skeletonStyles.stat}>
+            <View style={[skeletonStyles.stat, { backgroundColor: colors.surface }]}>
               <Skeleton width="60%" height={12} borderRadius={6} />
               <Skeleton width="70%" height={32} borderRadius={8} />
               <Skeleton width="45%" height={12} borderRadius={6} />
@@ -430,24 +354,24 @@ const styles = StyleSheet.create({
   grid: {
     gap: 10,
   },
-  sheetBody: {
-    padding: 20,
-    gap: 8,
-  },
-  actionItem: {
+});
+
+const skeletonStyles = StyleSheet.create({
+  row: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 14,
-    borderRadius: 16,
-    borderWidth: 1,
+    gap: 10,
   },
-  actionIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
+  stat: {
+    flex: 1,
+    height: 128,
+    borderRadius: radius.card,
+    padding: 20,
+    gap: 10,
+  },
+  hero: {
+    height: 176,
+    borderRadius: radius.card,
+    padding: 20,
+    gap: 16,
   },
 });
