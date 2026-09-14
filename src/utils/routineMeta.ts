@@ -170,6 +170,34 @@ export function formatDate(dateStr: string): string {
   return d.toLocaleDateString('pt-BR');
 }
 
+/** Cores mínimas do tema necessárias para a indicação de vencimento. */
+export type DueColors = {
+  danger: string;
+  warning: string;
+  textSecondary: string;
+  textMuted: string;
+};
+
+/** Indicação de vencimento de uma rotina ("Hoje", "Amanhã", "Em Xd", "Xd atrasado"). */
+export function routineDue(
+  nextDate: string,
+  critical: boolean,
+  colors: DueColors
+): { text: string; color: string } {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const d = new Date(nextDate);
+  const diffDays = Math.ceil((d.getTime() - today.getTime()) / 86400000);
+  if (diffDays < 0)
+    return {
+      text: `${Math.abs(diffDays)}d atrasado`,
+      color: critical ? colors.danger : colors.warning,
+    };
+  if (diffDays === 0) return { text: 'Hoje', color: colors.warning };
+  if (diffDays === 1) return { text: 'Amanhã', color: colors.textSecondary };
+  return { text: `Em ${diffDays}d`, color: colors.textMuted };
+}
+
 /** Próxima execução a partir da data inicial + frequência (com lógica de calendário). */
 export function nextExecutionDate(
   startDate: string | undefined,

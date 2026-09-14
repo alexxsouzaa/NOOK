@@ -37,6 +37,7 @@ import {
   CATEGORY_ICONS,
   formatDate as formatRoutineDate,
   isCriticalRoutine,
+  routineDue,
 } from '~/utils/routineMeta';
 import { AquariumType } from '~/types/aquarium';
 import type { Measurement, ParameterLimits } from '~/types/measurement';
@@ -109,26 +110,6 @@ function formatDate(date?: Date): string {
 
 function formatCm(n: number): string {
   return String(Math.round(n * 10) / 10);
-}
-
-/** Indicação de vencimento de uma rotina ("Hoje", "Amanhã", "Em Xd", "Xd atrasado"). */
-function routineDue(
-  nextDate: string,
-  critical: boolean,
-  colors: ColorTheme
-): { text: string; color: string } {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const d = new Date(nextDate);
-  const diffDays = Math.ceil((d.getTime() - today.getTime()) / 86400000);
-  if (diffDays < 0)
-    return {
-      text: `${Math.abs(diffDays)}d atrasado`,
-      color: critical ? colors.danger : colors.warning,
-    };
-  if (diffDays === 0) return { text: 'Hoje', color: colors.warning };
-  if (diffDays === 1) return { text: 'Amanhã', color: colors.textSecondary };
-  return { text: `Em ${diffDays}d`, color: colors.textMuted };
 }
 
 export default function AquariumDetailScreen(): React.ReactNode {

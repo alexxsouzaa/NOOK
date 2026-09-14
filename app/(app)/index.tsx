@@ -9,6 +9,8 @@ import { AquariumPicker } from '../../src/components/aquarium/AquariumPicker';
 import { AquariumHeader } from '../../src/components/dashboard/AquariumHeader';
 import { StatCard } from '../../src/components/dashboard/StatCard';
 import { RecentActivitiesSectionDetail } from '../../src/components/dashboard/RecentActivitiesSectionDetail';
+import { TaskListCard } from '../../src/components/dashboard/TaskListCard';
+import type { TaskItemData } from '../../src/components/dashboard/TaskListCard';
 import { AquariumHealthCardTest } from '../../src/components/ui/AquariumHealthCardTest';
 import { WeeklySummaryCard } from '../../src/components/ui/WeeklySummaryCard';
 import { Text } from '../../src/components/ui/Text';
@@ -23,9 +25,18 @@ import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useMeasurements } from '../../src/hooks/useMeasurements';
 import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
+import { useRotinas } from '../../src/hooks/useRotinas';
 import { deriveHealthSummary } from '../../src/utils/healthSummary';
 import { deriveParamStats } from '../../src/utils/paramStats';
 import { calculateBioload, BIOLOAD_STATUS_META } from '../../src/utils/bioload';
+import {
+  routineLabel,
+  routineCategory,
+  CATEGORY_ICONS,
+  formatDate,
+  isCriticalRoutine,
+  routineDue,
+} from '../../src/utils/routineMeta';
 import { Plus, Drops, TestTube, ChevronRight, IconComponent } from 'reicon-react-native';
 import { AquariumType } from '../../src/types/aquarium';
 
@@ -73,6 +84,44 @@ export default function DashboardScreen() {
   const testBioPct = testBioload ? Math.min(testBioload.percentage, 100) : 0;
   const testBioMeta = testBioload ? BIOLOAD_STATUS_META[testBioload.status] : null;
   const testNoFauna = (selected?.fauna?.length ?? 0) === 0;
+
+  // Próximas tarefas: rotinas pendentes do aquário ativo, mais próximas primeiro.
+  const { data: routines = [] } = useRotinas();
+  const aquariumRoutines = routines.filter((r) => r.aquariumId === safeSelectedId);
+  const pendingRoutines = aquariumRoutines
+    .filter((r) => r.status === 'pendente')
+    .sort((a, b) => new Date(a.nextDate).getTime() - new Date(b.nextDate).getTime());
+  const upcoming = pendingRoutines.slice(0, 3);
+  const hasMore = pendingRoutines.length > 3;
+  const completedCount = aquariumRoutines.filter((r) => r.status === 'concluida').length;
+  const progress = aquariumRoutines.length > 0 ? completedCount / aquariumRoutines.length : 0;
+  const overdueCount = pendingRoutines.filter((r) => {
+    const d = new Date(r.nextDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return d.getTime() < today.getTime();
+  }).length;
+  const summary = [
+    `${pendingRoutines.length} pendente${pendingRoutines.length !== 1 ? 's' : ''}`,
+    ...(overdueCount > 0 ? [`${overdueCount} atrasada${overdueCount !== 1 ? 's' : ''}`] : []),
+  ].join(' · ');
+
+  const upcomingTasks: TaskItemData[] = upcoming.map((r) => {
+    const CatIcon = CATEGORY_ICONS[routineCategory(r.type)];
+    const due = routineDue(r.nextDate, isCriticalRoutine(r.type), colors);
+    return {
+      id: r.id,
+      title: routineLabel(r),
+      subtitle: (
+        <Text variant="caption" color={due.color}>
+          {formatDate(r.nextDate)} · {due.text}
+        </Text>
+      ),
+      icon: <CatIcon size={18} color={colors.primary} />,
+      iconBg: colors.primarySubtle,
+      onPress: () => router.push(`/rotina?id=${r.id}`),
+    };
+  });
 
   // Mantém o contexto global sempre alinhado com o aquário ativo do Dashboard.
   useEffect(() => {
@@ -227,6 +276,18 @@ export default function DashboardScreen() {
             ) : null}
 
             {selected ? <WeeklySummaryCard aquariumId={selected.id} /> : null}
+
+            {selected ? (
+              <TaskListCard
+                title="Próximas tarefas"
+                tasks={upcomingTasks}
+                summary={summary}
+                progress={progress}
+                actionLabel={hasMore ? 'Ver todas' : undefined}
+                onPressAction={hasMore ? () => router.push('/(app)/rotinas') : undefined}
+                emptyLabel="Nenhuma tarefa pendente."
+              />
+            ) : null}
 
             {selected ? <RecentActivitiesSectionDetail aquarium={selected} /> : null}
           </View>
