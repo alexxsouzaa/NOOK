@@ -21,6 +21,7 @@ import { EmptyState } from '../../src/components/ui/EmptyState';
 import { ErrorState } from '../../src/components/ui/ErrorState';
 import { Sheet } from '../../src/components/ui/Sheet';
 import { useTheme } from '../../src/theme/ThemeContext';
+import { radius } from '../../src/theme';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useAquariumHealth } from '../../src/hooks/useAquariumHealth';
@@ -365,14 +366,14 @@ function DashboardSkeleton() {
     stat: {
       flex: 1,
       height: 128,
-      borderRadius: 24,
+      borderRadius: radius.card,
       backgroundColor: colors.surface,
       padding: 20,
       gap: 10,
     },
     hero: {
       height: 176,
-      borderRadius: 24,
+      borderRadius: radius.card,
       padding: 20,
       backgroundColor: colors.surface,
       gap: 16,

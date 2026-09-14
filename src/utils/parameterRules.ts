@@ -1,3 +1,4 @@
+import { colors, type ColorTheme } from '../theme';
 import { ParameterStatus, ParameterLimits, defaultParameterLimits } from '../types/measurement';
 
 export function evaluateParameter(
@@ -40,21 +41,13 @@ export function evaluateAllParameters(
 }
 
 export function getStatusColor(status: ParameterStatus, theme: 'light' | 'dark' = 'light'): string {
-  const lightColors = {
-    normal: '#065F46',
-    warning: '#92400E',
-    critical: '#991B1B',
-    no_data: '#475569',
+  const tokenMap: Record<ParameterStatus, keyof ColorTheme> = {
+    normal: 'success',
+    warning: 'warning',
+    critical: 'danger',
+    no_data: 'neutral',
   };
-
-  const darkColors = {
-    normal: '#34D399',
-    warning: '#FBBF24',
-    critical: '#F87171',
-    no_data: '#94A3B8',
-  };
-
-  return theme === 'dark' ? darkColors[status] : lightColors[status];
+  return colors[theme][tokenMap[status]];
 }
 
 export function getStatusLabel(status: ParameterStatus): string {

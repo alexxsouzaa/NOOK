@@ -1,8 +1,9 @@
-import { View, StyleProp, ViewStyle, StyleSheet, Text as RNText } from 'react-native';
+import { View, StyleProp, ViewStyle, StyleSheet } from 'react-native';
 import { ArrowRightUp } from 'reicon-react-native';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './Card';
 import { Badge, type BadgeVariant } from './Badge';
 import { Progress } from './Progress';
+import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
 import type { ColorTheme } from '../../theme';
 import { spacing } from '../../theme';
@@ -85,12 +86,12 @@ export function AquariumHealthCard({
       </CardHeader>
 
       <CardContent gap={spacing[1]}>
-        <RNText
-          style={[styles.score, { color: meta.numberColor(colors), fontFamily: 'GeistMono' }]}
-        >
+        <Text variant="mono" style={[styles.score, { color: meta.numberColor(colors) }]}>
           {noData ? '--' : `${displayScore}`}
-          <RNText style={[styles.percent, { color: colors.textMuted }]}>%</RNText>
-        </RNText>
+          <Text variant="mono" style={[styles.percent, { color: colors.textMuted }]}>
+            %
+          </Text>
+        </Text>
         {detail ? <CardDescription>{detail}</CardDescription> : null}
       </CardContent>
 

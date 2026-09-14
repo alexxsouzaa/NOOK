@@ -1,4 +1,4 @@
-import { View, Pressable, Text as RNText, ViewStyle, StyleSheet } from 'react-native';
+import { View, Pressable, ViewStyle, StyleSheet } from 'react-native';
 import { Text } from '../ui/Text';
 import { CardContent, CardDescription, CardFooter, CardHeader } from '../ui/Card';
 import { ChevronRight, ArrowUp, ArrowDown } from 'reicon-react-native';
@@ -54,9 +54,9 @@ export function StatCard({
       </CardHeader>
 
       <CardContent style={styles.valueRow}>
-        <RNText style={[styles.value, { color: colors.textPrimary, fontFamily: 'GeistMono' }]}>
+        <Text variant="mono" style={[styles.value, { color: colors.textPrimary }]}>
           {value}
-        </RNText>
+        </Text>
         {valueSuffix ? (
           <Text variant="caption" color={colors.textMuted}>
             {valueSuffix}
