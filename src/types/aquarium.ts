@@ -16,11 +16,17 @@ export interface AquariumDimensions {
 export interface FaunaEntry {
   species: string;
   quantity: number;
+  /** Referência opcional ao catálogo de espécies. */
+  speciesId?: string;
+  notes?: string;
 }
 
 export interface FloraEntry {
   plant: string;
   quantity: number;
+  /** Referência opcional ao catálogo de espécies. */
+  speciesId?: string;
+  notes?: string;
 }
 
 export interface Aquarium {
