@@ -66,6 +66,8 @@ export default function DashboardScreen() {
     paramStats,
     bioload,
     latest,
+    recentCount,
+    stability,
     isLoading: healthLoading,
   } = useAquariumHealth(selected);
   const bioPct = bioload ? Math.min(bioload.percentage, 100) : 0;
@@ -206,6 +208,8 @@ export default function DashboardScreen() {
                   score={healthSummary.score}
                   status={healthSummary.status}
                   detail={healthSummary.detail}
+                  recentCount={recentCount}
+                  stability={stability}
                   onPress={
                     selected?.id
                       ? healthSummary.noData

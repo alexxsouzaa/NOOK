@@ -1,20 +1,24 @@
 import { View, StyleProp, ViewStyle, StyleSheet } from 'react-native';
-import { ArrowRightUp } from 'reicon-react-native';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './Card';
-import { Badge, type BadgeVariant } from './Badge';
-import { Progress } from './Progress';
+import { Card, CardContent, CardDescription } from './Card';
 import { Text } from './Text';
+import { RadialChart } from '../charts/radial-chart';
 import { useTheme } from '../../theme/ThemeContext';
 import type { ColorTheme } from '../../theme';
 import { spacing } from '../../theme';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import type { StabilityLevel, StabilitySummary } from '../../utils/aquariumTrends';
 
 export interface AquariumHealthCardProps {
   /** 0–100; null = sem medições. */
   score: number | null;
-  /** Estado do card: dirige o chip "No ideal/Atenção/Sem dados", a cor do número e da barra. */
+  /** Estado do card: dirige a cor do anel, do percentual e do status. */
   status?: 'ok' | 'attention' | 'empty';
-  /** Linha de contexto sob o número (ex.: "2 fora do ideal"). */
+  /** Linha de contexto (ex.: "Tudo sob controle — siga monitorando"). */
   detail?: string;
+  /** Número de medições registradas nas últimas 2 semanas; null = sem dados. */
+  recentCount?: number | null;
+  /** Resumo de estabilidade derivado do histórico de medições. */
+  stability?: StabilitySummary;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 }
@@ -24,88 +28,139 @@ type HealthStatus = NonNullable<AquariumHealthCardProps['status']>;
 const STATUS_META: Record<
   HealthStatus,
   {
-    badge: BadgeVariant;
     numberColor: (colors: ColorTheme) => string;
     indicatorColor: (colors: ColorTheme) => string;
     label: string;
   }
 > = {
   ok: {
-    badge: 'success',
     numberColor: (colors) => colors.textPrimary,
     indicatorColor: (colors) => colors.success,
-    label: 'No ideal',
+    label: 'Estável',
   },
   attention: {
-    badge: 'danger',
     numberColor: (colors) => colors.danger,
     indicatorColor: (colors) => colors.danger,
-    label: 'Atenção',
+    label: 'Requer atenção',
   },
   empty: {
-    badge: 'neutral',
     numberColor: (colors) => colors.textMuted,
     indicatorColor: (colors) => colors.textMuted,
-    label: 'Sem dados',
+    label: 'Sem medições',
   },
 };
+
+const STABILITY_META: Record<
+  StabilityLevel,
+  { color: (colors: ColorTheme) => string; label: string }
+> = {
+  stable: { color: (colors) => colors.success, label: 'Estável' },
+  variation: { color: (colors) => colors.warning, label: 'Variação leve' },
+  unstable: { color: (colors) => colors.danger, label: 'Instável' },
+  empty: { color: (colors) => colors.textMuted, label: 'Sem histórico' },
+};
+
+const CHART_SIZE = 112;
 
 export function AquariumHealthCard({
   score,
   status = 'empty',
   detail,
+  recentCount,
+  stability,
   onPress,
   style,
 }: AquariumHealthCardProps) {
   const { colors } = useTheme();
+  const reduced = useReducedMotion();
   const meta = STATUS_META[status];
   const noData = score === null;
   const displayScore = noData ? 0 : score;
+
+  const stabilityLevel: StabilityLevel = stability?.level ?? 'empty';
+  const stabilityMeta = STABILITY_META[stabilityLevel];
+  const stabilityLabel = stability?.label ?? stabilityMeta.label;
+  const hasRecent = recentCount != null;
+  const recentLabel = hasRecent ? `${recentCount} mediç${recentCount === 1 ? 'ão' : 'ões'}` : '—';
+
   const a11yLabel = noData
-    ? `Saúde do aquário: sem dados. ${detail ?? ''}`
-    : `Saúde do aquário: ${displayScore} de 100. ${meta.label}. ${detail ?? ''}`;
+    ? `Saúde do aquário: sem medições. Novos dados: ${recentLabel}. Estabilidade: ${stabilityLabel}. ${detail ?? ''}`
+    : `Saúde do aquário: ${displayScore} de 100. Novos dados: ${recentLabel}. Estabilidade: ${stabilityLabel}. ${detail ?? ''}`;
 
   const content = (
-    <>
-      <CardHeader style={styles.header}>
-        <View style={styles.headerLeft}>
-          <CardTitle>Saúde do Aquário</CardTitle>
-          <Badge variant={meta.badge} size="sm">
-            {meta.label}
-          </Badge>
+    <CardContent style={styles.heroRow}>
+      <View style={styles.infoColumn}>
+        <View style={styles.paramRow}>
+          <Text variant="caption" color={colors.textMuted}>
+            Saúde
+          </Text>
+          <Text style={[styles.paramValue, { color: meta.numberColor(colors) }]}>
+            {noData ? '--' : `${displayScore}`}
+            {noData ? null : (
+              <Text style={[styles.paramSuffix, { color: colors.textMuted }]}>%</Text>
+            )}
+          </Text>
         </View>
 
-        {onPress ? (
-          <View
-            style={[styles.arrowBubble, { backgroundColor: colors.textPrimary }]}
-            pointerEvents="none"
-          >
-            <ArrowRightUp size={16} color={colors.background} />
-          </View>
-        ) : null}
-      </CardHeader>
-
-      <CardContent gap={spacing[1]}>
-        <Text variant="mono" style={[styles.score, { color: meta.numberColor(colors) }]}>
-          {noData ? '--' : `${displayScore}`}
-          <Text variant="mono" style={[styles.percent, { color: colors.textMuted }]}>
-            %
+        <View style={styles.paramRow}>
+          <Text variant="caption" color={colors.textMuted}>
+            Novos dados
           </Text>
-        </Text>
-        {detail ? <CardDescription>{detail}</CardDescription> : null}
-      </CardContent>
+          <Text style={[styles.paramValue, { color: colors.textPrimary }]}>
+            {hasRecent ? `${recentCount}` : '—'}
+            {hasRecent ? (
+              <Text style={[styles.paramSuffix, { color: colors.textMuted }]}>
+                {' '}
+                {recentCount === 1 ? 'medição' : 'medições'}
+              </Text>
+            ) : null}
+          </Text>
+        </View>
 
-      <CardFooter>
-        <Progress value={displayScore} max={100} color={meta.indicatorColor(colors)} />
-      </CardFooter>
-    </>
+        <View style={styles.paramRow}>
+          <Text variant="caption" color={colors.textMuted}>
+            Estabilidade
+          </Text>
+          <Text style={[styles.paramValue, { color: stabilityMeta.color(colors) }]}>
+            {stabilityLabel}
+          </Text>
+        </View>
+
+        {detail ? <CardDescription style={styles.detail}>{detail}</CardDescription> : null}
+      </View>
+
+      <RadialChart
+        data={[
+          { label: 'Saúde', value: displayScore, max: 100, color: meta.indicatorColor(colors) },
+        ]}
+        maxValue={100}
+        radius={CHART_SIZE / 2 - 6}
+        barWidth={10}
+        enableGesture={false}
+        animate={!reduced}
+        style={styles.chart}
+      >
+        <RadialChart.Tracks color={colors.borderStrong} opacity={1} />
+        <RadialChart.Bars cap="round" />
+        <RadialChart.Label>
+          <Text variant="mono" style={[styles.ringScore, { color: meta.numberColor(colors) }]}>
+            {noData ? '--' : `${displayScore}`}
+            {noData ? null : (
+              <Text variant="mono" style={[styles.ringPercent, { color: colors.textMuted }]}>
+                %
+              </Text>
+            )}
+          </Text>
+        </RadialChart.Label>
+      </RadialChart>
+    </CardContent>
   );
 
   return (
     <Card
       onPress={onPress}
       gap={spacing[3]}
-      style={style}
+      style={[styles.hero, { borderColor: colors.borderStrong }, style]}
       accessibilityLabel={onPress ? a11yLabel : undefined}
     >
       {content}
@@ -114,34 +169,48 @@ export function AquariumHealthCard({
 }
 
 const styles = StyleSheet.create({
-  header: {
+  hero: {
+    padding: spacing[5],
+  },
+  heroRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: spacing[4],
   },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[2],
-    flexShrink: 1,
+  infoColumn: {
+    flex: 1,
+    gap: spacing[3],
   },
-  arrowBubble: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 9999,
+  paramRow: {
+    gap: spacing[0.5],
   },
-  score: {
-    fontSize: 40,
-    fontWeight: '900',
-    lineHeight: 44,
-    letterSpacing: -0.75,
-  },
-  percent: {
+  paramValue: {
     fontSize: 18,
-    fontWeight: '500',
+    fontWeight: '700',
     lineHeight: 22,
+    letterSpacing: -0.3,
+  },
+  paramSuffix: {
+    fontSize: 12,
+    fontWeight: '600',
+    lineHeight: 16,
+  },
+  detail: {
+    marginTop: spacing[1],
+  },
+  chart: {
+    width: CHART_SIZE,
+    height: CHART_SIZE,
+  },
+  ringScore: {
+    fontSize: 26,
+    fontWeight: '800',
+    lineHeight: 30,
+    letterSpacing: -1,
+  },
+  ringPercent: {
+    fontSize: 12,
+    fontWeight: '600',
+    lineHeight: 16,
   },
 });

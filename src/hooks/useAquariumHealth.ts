@@ -4,6 +4,7 @@ import { useEffectiveLimits } from './useParameterLimits';
 import { deriveHealthSummary } from '../utils/healthSummary';
 import { deriveParamStats } from '../utils/paramStats';
 import { calculateBioload } from '../utils/bioload';
+import { countRecentMeasurements, deriveStability } from '../utils/aquariumTrends';
 import { Aquarium } from '../types/aquarium';
 
 /**
@@ -33,6 +34,20 @@ export function useAquariumHealth(aquarium: Aquarium | null) {
       aquarium ? calculateBioload(aquarium.volume, aquarium.fauna ?? [], aquarium.type) : null,
     [aquarium]
   );
+  const recentCount = useMemo(() => countRecentMeasurements(measurements ?? []), [measurements]);
+  const stability = useMemo(
+    () => deriveStability(measurements ?? [], effectiveLimits),
+    [measurements, effectiveLimits]
+  );
 
-  return { measurements, latest, healthSummary, paramStats, bioload, isLoading };
+  return {
+    measurements,
+    latest,
+    healthSummary,
+    paramStats,
+    bioload,
+    recentCount,
+    stability,
+    isLoading,
+  };
 }
