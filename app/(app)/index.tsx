@@ -23,12 +23,9 @@ import { Sheet } from '../../src/components/ui/Sheet';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
-import { useMeasurements } from '../../src/hooks/useMeasurements';
-import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
+import { useAquariumHealth } from '../../src/hooks/useAquariumHealth';
 import { useRotinas } from '../../src/hooks/useRotinas';
-import { deriveHealthSummary } from '../../src/utils/healthSummary';
-import { deriveParamStats } from '../../src/utils/paramStats';
-import { calculateBioload, BIOLOAD_STATUS_META } from '../../src/utils/bioload';
+import { BIOLOAD_STATUS_META } from '../../src/utils/bioload';
 import {
   routineLabel,
   routineCategory,
@@ -73,17 +70,10 @@ export default function DashboardScreen() {
       : (aquariums?.[0]?.id ?? null);
   const selected = aquariums?.find((a) => a.id === safeSelectedId) ?? aquariums?.[0] ?? null;
 
-  const { data: latestMeasurements } = useMeasurements(safeSelectedId ?? '', 8);
-  const effectiveLimits = useEffectiveLimits(safeSelectedId ?? '');
-  const testSummary = deriveHealthSummary(latestMeasurements?.[0] ?? null, effectiveLimits);
-  const testParamStats = deriveParamStats(latestMeasurements?.[0] ?? null, effectiveLimits);
-
-  const testBioload = selected
-    ? calculateBioload(selected.volume, selected.fauna ?? [], selected.type)
-    : null;
-  const testBioPct = testBioload ? Math.min(testBioload.percentage, 100) : 0;
-  const testBioMeta = testBioload ? BIOLOAD_STATUS_META[testBioload.status] : null;
-  const testNoFauna = (selected?.fauna?.length ?? 0) === 0;
+  const { healthSummary, paramStats, bioload } = useAquariumHealth(selected);
+  const bioPct = bioload ? Math.min(bioload.percentage, 100) : 0;
+  const bioMeta = bioload ? BIOLOAD_STATUS_META[bioload.status] : null;
+  const noFauna = (selected?.fauna?.length ?? 0) === 0;
 
   // Próximas tarefas: rotinas pendentes do aquário ativo, mais próximas primeiro.
   const { data: routines = [] } = useRotinas();
@@ -216,12 +206,12 @@ export default function DashboardScreen() {
             {selected ? (
               <View style={styles.grid}>
                 <AquariumHealthCard
-                  score={testSummary.score}
-                  status={testSummary.status}
-                  detail={testSummary.detail}
+                  score={healthSummary.score}
+                  status={healthSummary.status}
+                  detail={healthSummary.detail}
                   onPress={
                     selected?.id
-                      ? testSummary.noData
+                      ? healthSummary.noData
                         ? () => router.push(`/(app)/aquarium/${selected.id}/measurements`)
                         : () => router.push(`/aquarium/${selected.id}`)
                       : undefined
@@ -231,37 +221,33 @@ export default function DashboardScreen() {
                 <View style={styles.statsRow}>
                   <StatCard
                     title="Biomassa"
-                    value={testNoFauna ? '—' : testBioPct}
-                    valueSuffix={testNoFauna ? undefined : 'de 100%'}
-                    footnote={
-                      testNoFauna ? 'Cadastre a fauna para estimar' : (testBioMeta?.label ?? '')
-                    }
+                    value={noFauna ? '—' : bioPct}
+                    valueSuffix={noFauna ? undefined : 'de 100%'}
+                    footnote={noFauna ? 'Cadastre a fauna para estimar' : (bioMeta?.label ?? '')}
                     footnoteColor={
-                      testNoFauna
+                      noFauna
                         ? colors.textMuted
-                        : testBioMeta
-                          ? colors[testBioMeta.color]
+                        : bioMeta
+                          ? colors[bioMeta.color]
                           : colors.textMuted
                     }
                     onPress={() => router.push(`/aquarium/${selected.id}`)}
                   />
                   <StatCard
                     title="Parâmetros"
-                    value={testParamStats.noData ? '—' : testParamStats.okCount}
-                    valueSuffix={
-                      testParamStats.noData ? undefined : `de ${testParamStats.presentCount}`
-                    }
+                    value={paramStats.noData ? '—' : paramStats.okCount}
+                    valueSuffix={paramStats.noData ? undefined : `de ${paramStats.presentCount}`}
                     footnote={
-                      testParamStats.noData
+                      paramStats.noData
                         ? 'Sem medições recentes'
-                        : testParamStats.badCount > 0
-                          ? `${testParamStats.badCount} fora do ideal`
+                        : paramStats.badCount > 0
+                          ? `${paramStats.badCount} fora do ideal`
                           : 'Todos no ideal'
                     }
                     footnoteColor={
-                      testParamStats.noData
+                      paramStats.noData
                         ? colors.textMuted
-                        : testParamStats.badCount > 0
+                        : paramStats.badCount > 0
                           ? colors.danger
                           : colors.success
                     }

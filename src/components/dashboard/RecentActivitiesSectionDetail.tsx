@@ -15,7 +15,7 @@ import {
   IconComponent,
 } from 'reicon-react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { useMeasurements } from '../../hooks/useMeasurements';
+import { useAquariumHealth } from '../../hooks/useAquariumHealth';
 import { useRoutineExecutions } from '../../hooks/useRoutineExecutions';
 import { useMaintenance } from '../../hooks/useMaintenance';
 import { routineLabel, routineIcon } from '../../utils/routineMeta';
@@ -108,7 +108,7 @@ export function RecentActivitiesSectionDetail({ aquarium }: RecentActivitiesSect
   const { colors } = useTheme();
   const aquariumId = aquarium.id;
 
-  const { data: measurements, isLoading: loadingMeasurements } = useMeasurements(aquariumId, 10);
+  const { measurements, isLoading: loadingMeasurements } = useAquariumHealth(aquarium);
   const { data: executions, isLoading: loadingExecutions } = useRoutineExecutions();
   const { data: maintenance, isLoading: loadingMaintenance } = useMaintenance(aquariumId);
 
