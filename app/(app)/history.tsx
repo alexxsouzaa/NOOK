@@ -22,9 +22,9 @@ import { Fab } from '../../src/components/ui/Fab';
 import { WaterQualityCard } from '../../src/components/ui/WaterQualityCard';
 import { List, ListRow } from '../../src/components/ui/List';
 import { SectionHeader } from '../../src/components/ui/SectionHeader';
-import { BottomSheet } from '../../src/components/ui/motion/BottomSheet';
+import { Sheet } from '../../src/components/ui/Sheet';
 import { useTheme } from '../../src/theme/ThemeContext';
-import { radius } from '../../src/theme';
+import { radius, spacing } from '../../src/theme';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useMeasurements } from '../../src/hooks/useMeasurements';
@@ -729,7 +729,7 @@ export default function HistoryScreen() {
       </Screen>
 
       {/* Modal de seleção de parâmetro da tendência */}
-      <BottomSheet
+      <Sheet
         visible={paramModalOpen}
         onClose={() => setParamModalOpen(false)}
         title="Parâmetro da tendência"
@@ -777,7 +777,7 @@ export default function HistoryScreen() {
             })
           )}
         </ScrollView>
-      </BottomSheet>
+      </Sheet>
     </BlurredScreen>
   );
 }
@@ -852,7 +852,7 @@ const styles = StyleSheet.create({
   },
   chart: {
     padding: 16,
-    borderRadius: radius.card,
+    borderRadius: spacing[4],
     borderWidth: 1,
   },
   chartHeadWrap: {

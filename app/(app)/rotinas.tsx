@@ -24,7 +24,7 @@ import { List, ListRow } from '../../src/components/ui/List';
 import { Card } from '../../src/components/ui/Card';
 import { ProgressBar } from '../../src/components/ui/ProgressBar';
 import { TrendChart } from '../../src/components/ui/TrendChart';
-import { BottomSheet } from '../../src/components/ui/motion/BottomSheet';
+import { Sheet } from '../../src/components/ui/Sheet';
 import { RoutineForm } from '../../src/components/routine/RoutineForm';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { radius } from '../../src/theme';
@@ -638,7 +638,7 @@ export default function RotinasScreen() {
         <Fab onPress={() => setCreateOpen(true)} accessibilityLabel="Nova rotina" />
 
         {/* Modal de registro de valor de teste de rotina */}
-        <BottomSheet
+        <Sheet
           visible={!!valueModal}
           onClose={() => setValueModal(null)}
           title={valueModal ? routineLabel(valueModal) : undefined}
@@ -689,10 +689,10 @@ export default function RotinasScreen() {
               />
             </View>
           )}
-        </BottomSheet>
+        </Sheet>
 
         {/* Modal de criação de nova rotina */}
-        <BottomSheet
+        <Sheet
           visible={createOpen}
           onClose={() => setCreateOpen(false)}
           title="Nova rotina"
@@ -709,7 +709,7 @@ export default function RotinasScreen() {
               }
             />
           </View>
-        </BottomSheet>
+        </Sheet>
       </Screen>
     </BlurredScreen>
   );
