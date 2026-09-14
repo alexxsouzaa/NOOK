@@ -11,7 +11,7 @@ import { StatCard } from '../../src/components/dashboard/StatCard';
 import { RecentActivitiesSectionDetail } from '../../src/components/dashboard/RecentActivitiesSectionDetail';
 import { TaskListCard } from '../../src/components/dashboard/TaskListCard';
 import type { TaskItemData } from '../../src/components/dashboard/TaskListCard';
-import { AquariumHealthCardTest } from '../../src/components/ui/AquariumHealthCardTest';
+import { AquariumHealthCard } from '../../src/components/ui/AquariumHealthCard';
 import { WeeklySummaryCard } from '../../src/components/ui/WeeklySummaryCard';
 import { Text } from '../../src/components/ui/Text';
 import { Button } from '../../src/components/ui/Button';
@@ -215,7 +215,7 @@ export default function DashboardScreen() {
 
             {selected ? (
               <View style={styles.grid}>
-                <AquariumHealthCardTest
+                <AquariumHealthCard
                   score={testSummary.score}
                   status={testSummary.status}
                   detail={testSummary.detail}
