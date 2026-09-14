@@ -9,27 +9,27 @@ import { Sheet } from './Sheet';
 import { WeeklySummaryCustomizeSheet } from './WeeklySummaryCustomizeSheet';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme';
-import { useMeasurements } from '../../hooks/useMeasurements';
 import { useEffectiveLimits } from '../../hooks/useParameterLimits';
 import { useWeeklySummaryConfig } from '../../hooks/useWeeklySummary';
 import { buildWeeklySummary } from '../../utils/weeklySummary';
 import { DEFAULT_WEEKLY_SUMMARY_PARAMS } from '../../types/weeklySummary';
+import type { Measurement } from '../../types/measurement';
 
 interface WeeklySummaryCardProps {
   aquariumId: string;
+  latest: Measurement | null;
+  isLoading: boolean;
 }
 
-export function WeeklySummaryCard({ aquariumId }: WeeklySummaryCardProps) {
+export function WeeklySummaryCard({ aquariumId, latest, isLoading }: WeeklySummaryCardProps) {
   const { colors } = useTheme();
   const router = useRouter();
   const [menuVisible, setMenuVisible] = useState(false);
   const [customizeVisible, setCustomizeVisible] = useState(false);
 
-  const { data: measurements, isLoading } = useMeasurements(aquariumId, 1);
   const effectiveLimits = useEffectiveLimits(aquariumId);
   const { data: config } = useWeeklySummaryConfig(aquariumId);
 
-  const latest = measurements?.[0] ?? null;
   const params = config?.params ?? DEFAULT_WEEKLY_SUMMARY_PARAMS;
   const items = buildWeeklySummary(latest, effectiveLimits, params, colors);
 

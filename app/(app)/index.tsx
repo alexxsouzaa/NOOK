@@ -70,7 +70,13 @@ export default function DashboardScreen() {
       : (aquariums?.[0]?.id ?? null);
   const selected = aquariums?.find((a) => a.id === safeSelectedId) ?? aquariums?.[0] ?? null;
 
-  const { healthSummary, paramStats, bioload } = useAquariumHealth(selected);
+  const {
+    healthSummary,
+    paramStats,
+    bioload,
+    latest,
+    isLoading: healthLoading,
+  } = useAquariumHealth(selected);
   const bioPct = bioload ? Math.min(bioload.percentage, 100) : 0;
   const bioMeta = bioload ? BIOLOAD_STATUS_META[bioload.status] : null;
   const noFauna = (selected?.fauna?.length ?? 0) === 0;
@@ -257,7 +263,13 @@ export default function DashboardScreen() {
               </View>
             ) : null}
 
-            {selected ? <WeeklySummaryCard aquariumId={selected.id} /> : null}
+            {selected ? (
+              <WeeklySummaryCard
+                aquariumId={selected.id}
+                latest={latest}
+                isLoading={healthLoading}
+              />
+            ) : null}
 
             {selected ? (
               <TaskListCard
