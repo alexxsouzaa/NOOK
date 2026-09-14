@@ -25,6 +25,8 @@ export type StabilityLevel = 'stable' | 'variation' | 'unstable' | 'empty';
 export interface StabilitySummary {
   level: StabilityLevel;
   label: string;
+  /** 0–100: 100 = totalmente estável. Usado nas barras do gráfico. */
+  score: number;
 }
 
 function idealWidth(limits: ParameterLimits): number {
@@ -41,7 +43,7 @@ export function deriveStability(
   limits: Record<string, ParameterLimits>
 ): StabilitySummary {
   if (measurements.length < 2) {
-    return { level: 'empty', label: 'Sem histórico' };
+    return { level: 'empty', label: 'Sem histórico', score: 0 };
   }
 
   let maxRatio = 0;
@@ -62,14 +64,17 @@ export function deriveStability(
   }
 
   if (compared === 0) {
-    return { level: 'empty', label: 'Sem histórico' };
+    return { level: 'empty', label: 'Sem histórico', score: 0 };
   }
 
+  // 0.4 de amplitude relativa = limite de "instável"; acima disso o score zera.
+  const score = Math.max(0, Math.round(100 - (maxRatio / 0.4) * 50));
+
   if (maxRatio <= 0.2) {
-    return { level: 'stable', label: 'Estável' };
+    return { level: 'stable', label: 'Estável', score };
   }
   if (maxRatio <= 0.4) {
-    return { level: 'variation', label: 'Variação leve' };
+    return { level: 'variation', label: 'Variação leve', score };
   }
-  return { level: 'unstable', label: 'Instável' };
+  return { level: 'unstable', label: 'Instável', score };
 }

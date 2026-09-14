@@ -60,7 +60,10 @@ const STABILITY_META: Record<
   empty: { color: (colors) => colors.textMuted, label: 'Sem histórico' },
 };
 
-const CHART_SIZE = 112;
+const CHART_SIZE = 120;
+
+/** Máximo do anel "Novos dados": 1 medição por dia na janela de 2 semanas. */
+const RECENT_MAX = 14;
 
 export function AquariumHealthCard({
   score,
@@ -82,6 +85,27 @@ export function AquariumHealthCard({
   const stabilityLabel = stability?.label ?? stabilityMeta.label;
   const hasRecent = recentCount != null;
   const recentLabel = hasRecent ? `${recentCount} mediç${recentCount === 1 ? 'ão' : 'ões'}` : '—';
+
+  const chartData = [
+    {
+      label: 'Saúde',
+      value: displayScore,
+      max: 100,
+      color: meta.indicatorColor(colors),
+    },
+    {
+      label: 'Novos dados',
+      value: hasRecent ? recentCount : 0,
+      max: RECENT_MAX,
+      color: colors.info,
+    },
+    {
+      label: 'Estabilidade',
+      value: stability?.score ?? 0,
+      max: 100,
+      color: stabilityMeta.color(colors),
+    },
+  ];
 
   const a11yLabel = noData
     ? `Saúde do aquário: sem medições. Novos dados: ${recentLabel}. Estabilidade: ${stabilityLabel}. ${detail ?? ''}`
@@ -130,28 +154,17 @@ export function AquariumHealthCard({
       </View>
 
       <RadialChart
-        data={[
-          { label: 'Saúde', value: displayScore, max: 100, color: meta.indicatorColor(colors) },
-        ]}
+        data={chartData}
         maxValue={100}
         radius={CHART_SIZE / 2 - 6}
-        barWidth={10}
+        barWidth={8}
+        gap={6}
         enableGesture={false}
         animate={!reduced}
         style={styles.chart}
       >
         <RadialChart.Tracks color={colors.borderStrong} opacity={1} />
         <RadialChart.Bars cap="round" />
-        <RadialChart.Label>
-          <Text variant="mono" style={[styles.ringScore, { color: meta.numberColor(colors) }]}>
-            {noData ? '--' : `${displayScore}`}
-            {noData ? null : (
-              <Text variant="mono" style={[styles.ringPercent, { color: colors.textMuted }]}>
-                %
-              </Text>
-            )}
-          </Text>
-        </RadialChart.Label>
       </RadialChart>
     </CardContent>
   );
@@ -201,16 +214,5 @@ const styles = StyleSheet.create({
   chart: {
     width: CHART_SIZE,
     height: CHART_SIZE,
-  },
-  ringScore: {
-    fontSize: 26,
-    fontWeight: '800',
-    lineHeight: 30,
-    letterSpacing: -1,
-  },
-  ringPercent: {
-    fontSize: 12,
-    fontWeight: '600',
-    lineHeight: 16,
   },
 });
