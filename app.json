@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "scheme": "aquamonitor",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "backgroundColor": "#F8FAFC",
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -32,7 +32,11 @@
       },
       "package": "com.aquamonitor.app",
       "versionCode": 1,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "softwareKeyboardLayoutMode": "pan",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -60,6 +64,13 @@
           "cameraPermission": "O AquaMonitor usa a câmera para fotografar o aquário."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "f0e257a1-68cc-4321-9bc2-8a52ab37534a"
+      }
+    },
+    "owner": "alex2804y"
   }
 }

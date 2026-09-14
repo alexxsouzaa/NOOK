@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { useColorScheme as useNativeWindColorScheme } from 'nativewind';
 import { useColorScheme } from 'react-native';
 import { colors, ColorTheme } from './colors';
 import { getSettings, saveSettings } from '../services/repositories/settingsRepository';
@@ -17,6 +18,7 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const systemColorScheme = useColorScheme();
+  const { setColorScheme } = useNativeWindColorScheme();
   // null = seguir o sistema
   const [override, setOverride] = useState<boolean | null>(null);
 
@@ -27,6 +29,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const currentIsDark = override === null ? systemColorScheme === 'dark' : override;
+
+  useEffect(() => {
+    setColorScheme(currentIsDark ? 'dark' : 'light');
+  }, [currentIsDark, setColorScheme]);
 
   const toggleTheme = () => {
     const base = override === null ? systemColorScheme === 'dark' : override;

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://reacticx.com/schema/component.config.json",
+  "outDir": "src/components",
+  "aliases": {
+    "components": "~/components",
+    "utils": "~/utils",
+    "hooks": "~/hooks"
+  },
+  "paths": {
+    "types": "src/types",
+    "examples": "src/components/examples"
+  },
+  "packageManager": "npm",
+  "installDependencies": "prompt"
+}

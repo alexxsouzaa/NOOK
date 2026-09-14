@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 95%;
+    --foreground: 222 22% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 22% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 22% 9%;
+    --primary: 317 100% 1%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 20% 96%;
+    --secondary-foreground: 222 22% 9%;
+    --muted: 210 20% 96%;
+    --muted-foreground: 213 10% 40%;
+    --accent: 210 20% 98%;
+    --accent-foreground: 222 22% 9%;
+    --destructive: 0 62% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 317 100% 1%;
+    --success: 150 59% 30%;
+    --success-foreground: 0 0% 100%;
+    --warning: 34 64% 33%;
+    --warning-foreground: 0 0% 100%;
+    --info: 214 58% 46%;
+    --info-foreground: 0 0% 100%;
+    --neutral: 221 13% 46%;
+    --neutral-foreground: 0 0% 100%;
+    --chart-1: 214 58% 46%;
+    --chart-2: 150 59% 30%;
+    --chart-3: 34 64% 33%;
+    --chart-4: 0 62% 42%;
+    --chart-5: 317 100% 40%;
+    --radius: 0.75rem;
+  }
+
+  .dark:root {
+    --background: 0 0% 3%;
+    --foreground: 210 20% 98%;
+    --card: 0 0% 8%;
+    --card-foreground: 210 20% 98%;
+    --popover: 0 0% 10%;
+    --popover-foreground: 210 20% 98%;
+    --primary: 0 0% 100%;
+    --primary-foreground: 0 0% 6%;
+    --secondary: 224 14% 15%;
+    --secondary-foreground: 210 20% 98%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 60%;
+    --accent: 0 0% 10%;
+    --accent-foreground: 210 20% 98%;
+    --destructive: 0 60% 60%;
+    --destructive-foreground: 0 0% 6%;
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 0 0% 100%;
+    --success: 156 55% 54%;
+    --success-foreground: 0 0% 6%;
+    --warning: 42 62% 56%;
+    --warning-foreground: 0 0% 6%;
+    --info: 214 58% 64%;
+    --info-foreground: 0 0% 6%;
+    --neutral: 218 11% 58%;
+    --neutral-foreground: 0 0% 6%;
+    --chart-1: 214 58% 64%;
+    --chart-2: 156 55% 54%;
+    --chart-3: 42 62% 56%;
+    --chart-4: 0 60% 60%;
+    --chart-5: 300 54% 60%;
+    --radius: 0.75rem;
+  }
+}

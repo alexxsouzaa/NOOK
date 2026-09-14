@@ -8,6 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '../src/hooks/useAuth';
 import { SelectedAquariumProvider } from '../src/hooks/useSelectedAquarium';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeContext';
+import { PortalHost } from '@rn-primitives/portal';
 import { Loading } from '../src/components/ui/Loading';
 import { ErrorBoundary } from '../src/components/ErrorBoundary';
 
@@ -91,11 +92,12 @@ export default function RootLayout() {
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-<ThemeProvider>
-            <SelectedAquariumProvider>
-              <RootNavigator />
-            </SelectedAquariumProvider>
-          </ThemeProvider>
+            <ThemeProvider>
+              <SelectedAquariumProvider>
+                <RootNavigator />
+              </SelectedAquariumProvider>
+            </ThemeProvider>
+            <PortalHost />
           </AuthProvider>
         </QueryClientProvider>
       </ErrorBoundary>
