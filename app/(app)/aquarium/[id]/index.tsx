@@ -17,6 +17,8 @@ import { Skeleton } from '~/components/ui/Skeleton';
 import { ErrorState } from '~/components/ui/ErrorState';
 import { BioloadCard } from '~/components/ui/BioloadCard';
 import { Card, CardHeader } from '~/components/ui/Card';
+import { TaskListCard } from '~/components/dashboard/TaskListCard';
+import type { TaskItemData } from '~/components/dashboard/TaskListCard';
 import {
   AnimatedScrollView,
   AnimatedScrollViewTitleWrapper,
@@ -26,8 +28,16 @@ import {
 import { useAquarium } from '~/hooks/useAquariums';
 import { useMeasurements } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
+import { useRotinas } from '~/hooks/useRotinas';
 import { formatLiter } from '~/utils/aquariumCapacity';
 import { evaluateAllParameters } from '~/utils/parameterRules';
+import {
+  routineLabel,
+  routineCategory,
+  CATEGORY_ICONS,
+  formatDate as formatRoutineDate,
+  isCriticalRoutine,
+} from '~/utils/routineMeta';
 import { AquariumType } from '~/types/aquarium';
 import type { Measurement, ParameterLimits } from '~/types/measurement';
 import { useTheme } from '~/theme/ThemeContext';
@@ -101,6 +111,26 @@ function formatCm(n: number): string {
   return String(Math.round(n * 10) / 10);
 }
 
+/** Indicação de vencimento de uma rotina ("Hoje", "Amanhã", "Em Xd", "Xd atrasado"). */
+function routineDue(
+  nextDate: string,
+  critical: boolean,
+  colors: ColorTheme
+): { text: string; color: string } {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const d = new Date(nextDate);
+  const diffDays = Math.ceil((d.getTime() - today.getTime()) / 86400000);
+  if (diffDays < 0)
+    return {
+      text: `${Math.abs(diffDays)}d atrasado`,
+      color: critical ? colors.danger : colors.warning,
+    };
+  if (diffDays === 0) return { text: 'Hoje', color: colors.warning };
+  if (diffDays === 1) return { text: 'Amanhã', color: colors.textSecondary };
+  return { text: `Em ${diffDays}d`, color: colors.textMuted };
+}
+
 export default function AquariumDetailScreen(): React.ReactNode {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -117,6 +147,31 @@ export default function AquariumDetailScreen(): React.ReactNode {
   const temperature = latest?.temperature != null ? `${latest.temperature.toFixed(1)}°C` : '—';
 
   const styles = React.useMemo(() => createStyles(colors), [colors]);
+
+  // Próximas tarefas: rotinas pendentes deste aquário, mais próximas primeiro.
+  const { data: routines = [] } = useRotinas();
+  const pendingRoutines = routines
+    .filter((r) => r.aquariumId === id && r.status === 'pendente')
+    .sort((a, b) => new Date(a.nextDate).getTime() - new Date(b.nextDate).getTime());
+  const upcoming = pendingRoutines.slice(0, 3);
+  const hasMore = pendingRoutines.length > 3;
+
+  const upcomingTasks: TaskItemData[] = upcoming.map((r) => {
+    const CatIcon = CATEGORY_ICONS[routineCategory(r.type)];
+    const due = routineDue(r.nextDate, isCriticalRoutine(r.type), colors);
+    return {
+      id: r.id,
+      title: routineLabel(r),
+      subtitle: (
+        <Text style={[styles.taskDue, { color: due.color }]}>
+          {formatRoutineDate(r.nextDate)} · {due.text}
+        </Text>
+      ),
+      icon: <CatIcon size={18} color={colors.primary} />,
+      iconBg: colors.primarySubtle,
+      onPress: () => router.push(`/rotina?id=${r.id}`),
+    };
+  });
 
   React.useEffect(() => {
     let mounted = true;
@@ -442,6 +497,14 @@ export default function AquariumDetailScreen(): React.ReactNode {
               </View>
             </View>
 
+            <TaskListCard
+              title="Próximas tarefas"
+              tasks={upcomingTasks}
+              actionLabel={hasMore ? 'Ver todas' : undefined}
+              onPressAction={hasMore ? () => router.push('/(app)/rotinas') : undefined}
+              emptyLabel="Nenhuma tarefa pendente."
+            />
+
             <View style={{ marginBottom: insets.bottom + 32 }}>
               <BioloadCard
                 volumeLiters={aquarium.volume}
@@ -632,6 +695,10 @@ function createStyles(colors: ColorTheme) {
       fontSize: 13,
       fontWeight: '600',
       fontVariant: ['tabular-nums'],
+    },
+    taskDue: {
+      fontSize: 12,
+      lineHeight: 16,
     },
     emptyText: {
       color: colors.textMuted,
