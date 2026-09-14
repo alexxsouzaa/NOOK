@@ -1,5 +1,5 @@
 import { View, StyleProp, ViewStyle, StyleSheet } from 'react-native';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './Card';
+import { Card, CardContent, CardDescription, CardHeader } from './Card';
 import { Text } from './Text';
 import { RadialChart } from '../charts/radial-chart';
 import { useTheme } from '../../theme/ThemeContext';
@@ -114,7 +114,7 @@ export function AquariumHealthCard({
   const content = (
     <>
       <CardHeader>
-        <CardTitle>Saúde do Aquário</CardTitle>
+        <CardDescription style={styles.cardLabel}>Saúde do Aquário</CardDescription>
       </CardHeader>
       <CardContent style={styles.heroRow}>
         <View style={styles.infoColumn}>
@@ -189,6 +189,12 @@ export function AquariumHealthCard({
 const styles = StyleSheet.create({
   hero: {
     padding: spacing[5],
+  },
+  cardLabel: {
+    fontSize: 11,
+    fontWeight: '500',
+    textTransform: 'uppercase',
+    paddingBottom: 6,
   },
   heroRow: {
     flexDirection: 'row',
