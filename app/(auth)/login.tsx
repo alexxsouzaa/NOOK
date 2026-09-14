@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { View, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '../../src/hooks/useAuth';
-import { Screen } from '../../src/components/ui/Screen';
-import { Text } from '../../src/components/ui/Text';
-import { Heading } from '../../src/components/ui/Heading';
-import { Input } from '../../src/components/ui/Input';
-import { Button } from '../../src/components/ui/Button';
-import { Alert } from '../../src/components/ui/Alert';
 import { useTheme } from '../../src/theme/ThemeContext';
-import { Envelope, Lock } from 'reicon-react-native';
 
 export default function LoginScreen() {
   const { colors } = useTheme();
@@ -47,87 +48,180 @@ export default function LoginScreen() {
   };
 
   return (
-    <Screen safeArea={false} padding={false}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <ScrollView contentContainerStyle={{ flex: 1, justifyContent: 'center', padding: 24 }}>
-          <View style={{ alignItems: 'center', marginBottom: 32 }}>
-            <View
-              style={{
-                width: 64,
-                height: 64,
-                borderRadius: 16,
-                backgroundColor: colors.primary,
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: 16,
-              }}
-            >
-              <Text variant="h1" color="#FFFFFF">
-                A
-              </Text>
-            </View>
-            <Heading level={2}>AquaMonitor</Heading>
-            <Text variant="bodySmall" color={colors.textMuted} style={{ marginTop: 8 }}>
-              Monitore seus aquários com facilidade
-            </Text>
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="always">
+        <View style={{ alignItems: 'center', marginBottom: 28 }}>
+          <View style={[styles.logo, { backgroundColor: colors.primary }]}>
+            <Text style={styles.logoText}>A</Text>
           </View>
+          <Text style={[styles.heading, { color: colors.textPrimary }]}>AquaMonitor</Text>
+          <Text style={[styles.sub, { color: colors.textMuted }]}>
+            Monitore seus aquários com facilidade
+          </Text>
+        </View>
 
-          {error ? <Alert variant="danger" message={error} /> : null}
-
-          <View style={{ marginTop: error ? 16 : 0 }}>
-            <Input
-              label="E-mail"
-              placeholder="seu@email.com"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-              leftIcon={<Envelope size={20} color={colors.textMuted} />}
-            />
-
-            <Input
-              label="Senha"
-              placeholder="Sua senha"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              leftIcon={<Lock size={20} color={colors.textMuted} />}
-            />
-
-            <Button
-              title="Esqueceu a senha?"
-              onPress={() => router.push('/(auth)/forgot-password')}
-              variant="ghost"
-              size="sm"
-              style={{ alignSelf: 'flex-end', marginBottom: 16 }}
-            />
-
-            <Button
-              title="Entrar"
-              onPress={handleLogin}
-              loading={loading}
-              variant="primary"
-              size="lg"
-            />
-
-            <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 24 }}>
-              <Text variant="bodySmall" color={colors.textMuted}>
-                Não tem uma conta?{' '}
-              </Text>
-              <Button
-                title="Criar conta"
-                onPress={() => router.push('/(auth)/register')}
-                variant="ghost"
-                size="sm"
-              />
-            </View>
+        {error ? (
+          <View style={[styles.errorBox, { backgroundColor: colors.danger }]}>
+            <Text style={styles.errorText}>{error}</Text>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Screen>
+        ) : null}
+
+        <TextInput
+          style={[styles.input, { color: colors.textPrimary, borderColor: colors.border }]}
+          placeholder="E-mail"
+          placeholderTextColor={colors.textMuted}
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          accessibilityLabel="E-mail"
+        />
+        <TextInput
+          style={[styles.input, { color: colors.textPrimary, borderColor: colors.border }]}
+          placeholder="Senha"
+          placeholderTextColor={colors.textMuted}
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          accessibilityLabel="Senha"
+        />
+
+        <Pressable
+          style={({ pressed }) => [styles.forgot, pressed && styles.pressed]}
+          onPress={() => router.push('/(auth)/forgot-password')}
+          accessibilityRole="button"
+          accessibilityLabel="Esqueceu a senha?"
+        >
+          <Text style={[styles.forgotLabel, { color: colors.primary }]}>Esqueceu a senha?</Text>
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [
+            styles.loginBtn,
+            { backgroundColor: colors.primary },
+            (loading || pressed) && styles.pressed,
+            loading && styles.disabled,
+          ]}
+          onPress={handleLogin}
+          disabled={loading}
+          accessibilityRole="button"
+          accessibilityLabel="Entrar"
+        >
+          {loading ? (
+            <ActivityIndicator color={colors.onPrimary} />
+          ) : (
+            <Text style={[styles.loginLabel, { color: colors.onPrimary }]}>Entrar</Text>
+          )}
+        </Pressable>
+
+        <View style={styles.registerWrap}>
+          <Text style={[styles.registerText, { color: colors.textMuted }]}>
+            Não tem uma conta?{' '}
+          </Text>
+          <Pressable
+            style={({ pressed }) => [styles.registerBtn, pressed && styles.pressed]}
+            onPress={() => router.push('/(auth)/register')}
+            accessibilityRole="button"
+            accessibilityLabel="Criar conta"
+          >
+            <Text style={[styles.registerPress, { color: colors.primary }]}>Criar conta</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  scroll: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    padding: 24,
+  },
+  logo: {
+    width: 64,
+    height: 64,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  logoText: {
+    color: '#ffffff',
+    fontSize: 28,
+    fontWeight: '800',
+  },
+  heading: {
+    fontSize: 24,
+    fontWeight: '800',
+  },
+  sub: {
+    fontSize: 13,
+    marginTop: 6,
+  },
+  errorBox: {
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 12,
+  },
+  errorText: {
+    color: '#ffffff',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  input: {
+    height: 48,
+    borderRadius: 10,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    marginTop: 12,
+    backgroundColor: 'transparent',
+  },
+  forgot: {
+    alignSelf: 'flex-end',
+    marginTop: 12,
+    paddingVertical: 6,
+  },
+  forgotLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  loginBtn: {
+    height: 48,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 12,
+  },
+  loginLabel: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  registerWrap: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 16,
+  },
+  registerText: {
+    fontSize: 13,
+  },
+  registerBtn: {
+    paddingVertical: 4,
+  },
+  registerPress: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  disabled: {
+    opacity: 0.6,
+  },
+});

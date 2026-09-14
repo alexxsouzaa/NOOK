@@ -116,6 +116,29 @@ export async function localSignIn(email: string, password: string): Promise<Loca
   return toPublicUser(user);
 }
 
+/** Cria uma conta de teste para desenvolvimento, se ainda não existir. */
+export async function localEnsureTestUser(): Promise<void> {
+  const email = 'teste@aquamonitor.app';
+  const password = 'Teste1234!';
+
+  const users = await getUsers();
+  const existing = Object.values(users).find((u) => u.email === email);
+  if (existing) return;
+
+  const salt = await generateSalt();
+  const uid = generateId();
+  const record: StoredUser = {
+    uid,
+    email,
+    createdAt: new Date().toISOString(),
+    passwordHash: await hashPassword(password, salt),
+    passwordSalt: salt,
+  };
+
+  users[uid] = record;
+  await saveUsers(users);
+}
+
 export async function localSignOut(): Promise<void> {
   await AsyncStorage.removeItem(SESSION_KEY);
 }

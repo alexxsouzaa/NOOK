@@ -5,6 +5,7 @@ import {
   localSignOut,
   localResetPassword,
   localGetCurrentUser,
+  localEnsureTestUser,
   LocalUser,
 } from '../services/local/localAuth';
 
@@ -31,10 +32,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    localGetCurrentUser().then((u) => {
-      setUser(u);
-      setLoading(false);
-    });
+    let cancelled = false;
+
+    (async () => {
+      if (__DEV__) {
+        await localEnsureTestUser();
+      }
+      const u = await localGetCurrentUser();
+      if (!cancelled) {
+        setUser(u);
+        setLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const signIn = async (email: string, password: string) => {
