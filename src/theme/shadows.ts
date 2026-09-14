@@ -34,11 +34,13 @@ export const shadows = {
       ios: {
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.08,
+        shadowOpacity: 0.05,
         shadowRadius: 12,
       },
       android: {
-        elevation: 4,
+        elevation: 1,
+        elevationOffset: { width: 0, height: 3 },
+        elevationOpacity: 0.01,
       },
       default: {},
     }),

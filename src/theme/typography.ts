@@ -98,6 +98,7 @@ export const typography = {
       fontWeight: '500' as const,
       lineHeight: 1.4,
       fontVariant: ['tabular-nums'] as const,
+      fontFamily: 'GeistMono',
     },
   },
 } as const;

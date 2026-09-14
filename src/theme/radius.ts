@@ -6,7 +6,7 @@ export const radius = {
   lg: 16,
   xl: 24,
   '2xl': 32,
-  card: 18,
+  card: 24,
   field: 10,
   full: 9999,
 } as const;
