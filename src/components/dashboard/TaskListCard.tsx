@@ -90,7 +90,7 @@ export function TaskListCard({
             {emptyLabel}
           </Text>
         ) : (
-          <List>
+          <List gap={0}>
             {tasks.map((item) => (
               <ListRow
                 key={item.id}
