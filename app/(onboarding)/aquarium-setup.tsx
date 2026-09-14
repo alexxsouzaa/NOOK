@@ -45,7 +45,7 @@ export default function AquariumSetupScreen() {
     <Screen safeArea={false} padding={false}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={{ padding: 24 }}>
           <Heading level={2}>Crie seu primeiro aquário</Heading>

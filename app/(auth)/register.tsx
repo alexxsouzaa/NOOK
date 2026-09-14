@@ -62,7 +62,7 @@ export default function RegisterScreen() {
     <Screen safeArea={false} padding={false}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={{ flex: 1, justifyContent: 'center', padding: 24 }}>
           <View style={{ alignItems: 'center', marginBottom: 32 }}>
