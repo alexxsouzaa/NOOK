@@ -8,11 +8,18 @@ import { useReducedMotion } from '../../hooks/useReducedMotion';
 interface FabProps {
   onPress: () => void;
   accessibilityLabel: string;
+  accessibilityHint?: string;
   bottom?: number;
   style?: ViewStyle | ViewStyle[];
 }
 
-export function Fab({ onPress, accessibilityLabel, bottom = 96, style }: FabProps) {
+export function Fab({
+  onPress,
+  accessibilityLabel,
+  accessibilityHint,
+  bottom = 96,
+  style,
+}: FabProps) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
   const onPrimary = colors.onPrimary;
@@ -41,6 +48,7 @@ export function Fab({ onPress, accessibilityLabel, bottom = 96, style }: FabProp
       <TouchableOpacity
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
         onPress={onPress}
         onPressIn={() => animateTo(0.92)}
         onPressOut={() => animateTo(1)}

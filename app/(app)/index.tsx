@@ -278,7 +278,11 @@ export default function DashboardScreen() {
           </View>
         </ScrollView>
 
-        <Fab onPress={() => setFabOpen(true)} accessibilityLabel="Ações rápidas" />
+        <Fab
+          onPress={() => setFabOpen(true)}
+          accessibilityLabel="Ações rápidas"
+          accessibilityHint="Abre o menu de ações rápidas"
+        />
 
         <FabActionSheet visible={fabOpen} actions={fabActions} onClose={() => setFabOpen(false)} />
 

@@ -94,7 +94,7 @@ export function TaskListCard({
             <TouchableOpacity
               key={item.id}
               accessibilityRole="button"
-              accessibilityLabel={item.title}
+              accessibilityLabel={item.subtitle ? `${item.title}. ${item.subtitle}` : item.title}
               onPress={item.onPress}
               style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}
             >
