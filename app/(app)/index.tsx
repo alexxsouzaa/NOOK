@@ -112,13 +112,9 @@ export default function DashboardScreen() {
     return {
       id: r.id,
       title: routineLabel(r),
-      subtitle: (
-        <Text variant="caption" color={due.color}>
-          {formatDate(r.nextDate)} · {due.text}
-        </Text>
-      ),
-      icon: <CatIcon size={18} color={colors.primary} />,
-      iconBg: colors.primarySubtle,
+      subtitle: `${formatDate(r.nextDate)} · ${due.text}`,
+      subtitleColor: due.color,
+      icon: <CatIcon size={16} color={colors.textMuted} />,
       onPress: () => router.push(`/rotina?id=${r.id}`),
     };
   });

@@ -143,13 +143,9 @@ export default function AquariumDetailScreen(): React.ReactNode {
     return {
       id: r.id,
       title: routineLabel(r),
-      subtitle: (
-        <Text style={[styles.taskDue, { color: due.color }]}>
-          {formatRoutineDate(r.nextDate)} · {due.text}
-        </Text>
-      ),
-      icon: <CatIcon size={18} color={colors.primary} />,
-      iconBg: colors.primarySubtle,
+      subtitle: `${formatRoutineDate(r.nextDate)} · ${due.text}`,
+      subtitleColor: due.color,
+      icon: <CatIcon size={16} color={colors.textMuted} />,
       onPress: () => router.push(`/rotina?id=${r.id}`),
     };
   });
@@ -676,10 +672,6 @@ function createStyles(colors: ColorTheme) {
       fontSize: 13,
       fontWeight: '600',
       fontVariant: ['tabular-nums'],
-    },
-    taskDue: {
-      fontSize: 12,
-      lineHeight: 16,
     },
     emptyText: {
       color: colors.textMuted,

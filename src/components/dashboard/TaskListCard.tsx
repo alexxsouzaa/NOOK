@@ -1,9 +1,7 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, Pressable, StyleSheet } from 'react-native';
 import { Text } from '../ui/Text';
-import { Button } from '../ui/Button';
 import { ListCard } from '../ui/ListCard';
-import { List, ListRow } from '../ui/List';
 import { ProgressBar } from '../ui/ProgressBar';
 import { ChevronRight } from 'reicon-react-native';
 import { useTheme } from '../../theme/ThemeContext';
@@ -12,12 +10,12 @@ import { spacing } from '../../theme';
 export interface TaskItemData {
   id: string;
   title: string;
-  /** Conteúdo secundário (ex.: vencimento) — aceita string ou nó colorido. */
-  subtitle?: React.ReactNode;
-  /** Ícone da categoria na bolha esquerda. */
+  /** Texto secundário (ex.: vencimento). */
+  subtitle?: string;
+  /** Cor do subtítulo (ex.: cor de vencimento). */
+  subtitleColor?: string;
+  /** Ícone da categoria (renderizado no container 20px). */
   icon?: React.ReactNode;
-  /** Cor de fundo da bolha do ícone. */
-  iconBg?: string;
   onPress?: () => void;
 }
 
@@ -38,7 +36,9 @@ export interface TaskListCardProps {
 
 /**
  * Seção de tarefas baseada no ListCard do design system (Header + Body),
- * mesmo padrão estrutural do RecentActivitiesSectionDetail.
+ * mesma estrutura interna do RecentActivitiesSectionDetail:
+ * linha customizada com ícone plano, título + subtítulo, chevron,
+ * divisores flush (borderTopWidth) e ação "Ver todas" como Pressable.
  */
 export function TaskListCard({
   title,
@@ -61,14 +61,16 @@ export function TaskListCard({
             {title}
           </Text>
           {actionLabel && onPressAction ? (
-            <Button
-              title={actionLabel}
-              variant="ghost"
-              size="sm"
-              style={{ marginRight: -spacing[2], marginVertical: -spacing[1] }}
-              textStyle={{ color: colors.textMuted }}
+            <Pressable
               onPress={onPressAction}
-            />
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={actionLabel}
+            >
+              <Text variant="caption" style={[styles.actionLabel, { color: colors.textMuted }]}>
+                {actionLabel}
+              </Text>
+            </Pressable>
           ) : null}
         </View>
 
@@ -86,26 +88,34 @@ export function TaskListCard({
 
       <ListCard.Body>
         {tasks.length === 0 ? (
-          <Text variant="bodySmall" style={[styles.emptyText, { color: colors.textMuted }]}>
-            {emptyLabel}
-          </Text>
+          <Text style={[styles.emptyText, { color: colors.textMuted }]}>{emptyLabel}</Text>
         ) : (
-          <List gap={0}>
-            {tasks.map((item) => (
-              <ListRow
-                key={item.id}
-                title={item.title}
-                subtitle={item.subtitle}
-                icon={item.icon}
-                iconBg={item.iconBg}
-                trailing={
-                  item.onPress ? <ChevronRight size={16} color={colors.textMuted} /> : undefined
-                }
-                onPress={item.onPress}
-                style={{ paddingHorizontal: 0 }}
-              />
-            ))}
-          </List>
+          tasks.map((item, i) => (
+            <TouchableOpacity
+              key={item.id}
+              accessibilityRole="button"
+              accessibilityLabel={item.title}
+              onPress={item.onPress}
+              style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}
+            >
+              <View style={styles.rowIcon}>{item.icon}</View>
+              <View style={styles.rowLines}>
+                <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{item.title}</Text>
+                {item.subtitle ? (
+                  <Text
+                    style={[styles.rowSubtitle, { color: item.subtitleColor ?? colors.textMuted }]}
+                  >
+                    {item.subtitle}
+                  </Text>
+                ) : null}
+              </View>
+              {item.onPress ? (
+                <View style={styles.rowTrailingWrap}>
+                  <ChevronRight size={14} color={colors.textMuted} />
+                </View>
+              ) : null}
+            </TouchableOpacity>
+          ))
         )}
       </ListCard.Body>
     </ListCard>
@@ -122,11 +132,44 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: 16,
   },
+  actionLabel: {
+    fontWeight: '500',
+  },
   summaryBlock: {
     marginTop: spacing[1.5],
     gap: spacing[2],
   },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+  },
+  rowIcon: {
+    width: 20,
+    alignItems: 'center',
+  },
+  rowLines: {
+    flex: 1,
+    gap: 3,
+  },
+  rowTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    lineHeight: 20,
+  },
+  rowSubtitle: {
+    fontSize: 13,
+    lineHeight: 20,
+  },
+  rowTrailingWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   emptyText: {
-    paddingVertical: spacing[3],
+    fontSize: 13,
+    lineHeight: 20,
+    paddingVertical: 12,
   },
 });
