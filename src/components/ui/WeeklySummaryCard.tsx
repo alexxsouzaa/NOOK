@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight } from 'reicon-react-native';
+import { MoreH, Setting2 } from 'reicon-react-native';
 import { Card } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
+import { Sheet } from './Sheet';
 import { WeeklySummaryCustomizeSheet } from './WeeklySummaryCustomizeSheet';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme';
@@ -21,6 +22,7 @@ interface WeeklySummaryCardProps {
 export function WeeklySummaryCard({ aquariumId }: WeeklySummaryCardProps) {
   const { colors } = useTheme();
   const router = useRouter();
+  const [menuVisible, setMenuVisible] = useState(false);
   const [customizeVisible, setCustomizeVisible] = useState(false);
 
   const { data: measurements, isLoading } = useMeasurements(aquariumId, 1);
@@ -57,7 +59,15 @@ export function WeeklySummaryCard({ aquariumId }: WeeklySummaryCardProps) {
           <Text variant="body" style={styles.title}>
             Resumo semanal
           </Text>
-          <ChevronRight size={16} color={colors.textMuted} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Opções do resumo"
+            hitSlop={8}
+            onPress={() => setMenuVisible(true)}
+            style={({ pressed }) => [styles.moreButton, pressed && styles.moreButtonPressed]}
+          >
+            <MoreH size={18} color={colors.textMuted} weight="Filled" />
+          </Pressable>
         </View>
 
         <View style={styles.paramsRow}>
@@ -91,19 +101,31 @@ export function WeeklySummaryCard({ aquariumId }: WeeklySummaryCardProps) {
             </View>
           ))}
         </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Personalizar resumo"
-          hitSlop={8}
-          onPress={() => setCustomizeVisible(true)}
-          style={({ pressed }) => [styles.customize, pressed && styles.customizePressed]}
-        >
-          <Text variant="caption" color={colors.textMuted}>
-            Personalizar resumo
-          </Text>
-        </Pressable>
       </Card>
+
+      <Sheet
+        visible={menuVisible}
+        onClose={() => setMenuVisible(false)}
+        title="Resumo semanal"
+        maxHeight="30%"
+      >
+        <View style={styles.menuBody}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Personalizar resumo"
+            onPress={() => {
+              setMenuVisible(false);
+              setCustomizeVisible(true);
+            }}
+            style={[styles.menuItem, { backgroundColor: colors.surfaceSecondary }]}
+          >
+            <Setting2 size={20} color={colors.textPrimary} />
+            <Text variant="body" color={colors.textPrimary}>
+              Personalizar resumo
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </Sheet>
 
       <WeeklySummaryCustomizeSheet
         visible={customizeVisible}
@@ -119,10 +141,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing[3],
+    marginBottom: spacing[4],
   },
   title: {
+    fontSize: 16,
     fontWeight: '600',
+  },
+  moreButton: {
+    padding: 2,
+  },
+  moreButtonPressed: {
+    opacity: 0.6,
   },
   paramsRow: {
     flexDirection: 'row',
@@ -144,13 +173,15 @@ const styles = StyleSheet.create({
   paramStatus: {
     textAlign: 'center',
   },
-  customize: {
-    alignSelf: 'center',
-    marginTop: spacing[3],
-    paddingVertical: 2,
+  menuBody: {
+    padding: spacing[4],
   },
-  customizePressed: {
-    opacity: 0.6,
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[3],
+    padding: spacing[3.5],
+    borderRadius: 14,
   },
   skeletonRow: {
     flexDirection: 'row',
