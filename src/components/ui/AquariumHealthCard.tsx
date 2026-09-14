@@ -1,5 +1,5 @@
 import { View, StyleProp, ViewStyle, StyleSheet } from 'react-native';
-import { Card, CardContent, CardDescription } from './Card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './Card';
 import { Text } from './Text';
 import { RadialChart } from '../charts/radial-chart';
 import { useTheme } from '../../theme/ThemeContext';
@@ -112,61 +112,66 @@ export function AquariumHealthCard({
     : `Saúde do aquário: ${displayScore} de 100. Novos dados: ${recentLabel}. Estabilidade: ${stabilityLabel}. ${detail ?? ''}`;
 
   const content = (
-    <CardContent style={styles.heroRow}>
-      <View style={styles.infoColumn}>
-        <View style={styles.paramRow}>
-          <Text variant="caption" color={colors.textMuted}>
-            Saúde
-          </Text>
-          <Text style={[styles.paramValue, { color: meta.numberColor(colors) }]}>
-            {noData ? '--' : `${displayScore}`}
-            {noData ? null : (
-              <Text style={[styles.paramSuffix, { color: colors.textMuted }]}>%</Text>
-            )}
-          </Text>
+    <>
+      <CardHeader>
+        <CardTitle>Saúde do Aquário</CardTitle>
+      </CardHeader>
+      <CardContent style={styles.heroRow}>
+        <View style={styles.infoColumn}>
+          <View style={styles.paramRow}>
+            <Text variant="caption" color={colors.textMuted}>
+              Saúde
+            </Text>
+            <Text style={[styles.paramValue, { color: meta.numberColor(colors) }]}>
+              {noData ? '--' : `${displayScore}`}
+              {noData ? null : (
+                <Text style={[styles.paramSuffix, { color: colors.textMuted }]}>%</Text>
+              )}
+            </Text>
+          </View>
+
+          <View style={styles.paramRow}>
+            <Text variant="caption" color={colors.textMuted}>
+              Novos dados
+            </Text>
+            <Text style={[styles.paramValue, { color: colors.textPrimary }]}>
+              {hasRecent ? `${recentCount}` : '—'}
+              {hasRecent ? (
+                <Text style={[styles.paramSuffix, { color: colors.textMuted }]}>
+                  {' '}
+                  {recentCount === 1 ? 'medição' : 'medições'}
+                </Text>
+              ) : null}
+            </Text>
+          </View>
+
+          <View style={styles.paramRow}>
+            <Text variant="caption" color={colors.textMuted}>
+              Estabilidade
+            </Text>
+            <Text style={[styles.paramValue, { color: stabilityMeta.color(colors) }]}>
+              {stabilityLabel}
+            </Text>
+          </View>
+
+          {detail ? <CardDescription style={styles.detail}>{detail}</CardDescription> : null}
         </View>
 
-        <View style={styles.paramRow}>
-          <Text variant="caption" color={colors.textMuted}>
-            Novos dados
-          </Text>
-          <Text style={[styles.paramValue, { color: colors.textPrimary }]}>
-            {hasRecent ? `${recentCount}` : '—'}
-            {hasRecent ? (
-              <Text style={[styles.paramSuffix, { color: colors.textMuted }]}>
-                {' '}
-                {recentCount === 1 ? 'medição' : 'medições'}
-              </Text>
-            ) : null}
-          </Text>
-        </View>
-
-        <View style={styles.paramRow}>
-          <Text variant="caption" color={colors.textMuted}>
-            Estabilidade
-          </Text>
-          <Text style={[styles.paramValue, { color: stabilityMeta.color(colors) }]}>
-            {stabilityLabel}
-          </Text>
-        </View>
-
-        {detail ? <CardDescription style={styles.detail}>{detail}</CardDescription> : null}
-      </View>
-
-      <RadialChart
-        data={chartData}
-        maxValue={100}
-        radius={CHART_SIZE / 2 - 6}
-        barWidth={8}
-        gap={6}
-        enableGesture={false}
-        animate={!reduced}
-        style={styles.chart}
-      >
-        <RadialChart.Tracks color={colors.borderStrong} opacity={1} />
-        <RadialChart.Bars cap="round" />
-      </RadialChart>
-    </CardContent>
+        <RadialChart
+          data={chartData}
+          maxValue={100}
+          radius={CHART_SIZE / 2 - 6}
+          barWidth={8}
+          gap={6}
+          enableGesture={false}
+          animate={!reduced}
+          style={styles.chart}
+        >
+          <RadialChart.Tracks color={colors.borderStrong} opacity={1} />
+          <RadialChart.Bars cap="round" />
+        </RadialChart>
+      </CardContent>
+    </>
   );
 
   return (
