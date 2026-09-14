@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Text } from '../ui/Text';
 import { Button } from '../ui/Button';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
+import { ListCard } from '../ui/ListCard';
 import { List, ListRow } from '../ui/List';
 import { ProgressBar } from '../ui/ProgressBar';
 import { ChevronRight } from 'reicon-react-native';
@@ -36,6 +36,10 @@ export interface TaskListCardProps {
   progress?: number;
 }
 
+/**
+ * Seção de tarefas baseada no ListCard do design system (Header + Body),
+ * mesmo padrão estrutural do RecentActivitiesSectionDetail.
+ */
 export function TaskListCard({
   title,
   tasks,
@@ -50,10 +54,12 @@ export function TaskListCard({
   const showSummary = tasks.length > 0 && (summary !== undefined || progress !== undefined);
 
   return (
-    <Card style={styles.card}>
-      <CardHeader style={styles.header}>
-        <View className="flex-row items-center justify-between gap-3">
-          <CardTitle>{title}</CardTitle>
+    <ListCard>
+      <ListCard.Header>
+        <View style={styles.headerRow}>
+          <Text variant="body" style={styles.headerTitle}>
+            {title}
+          </Text>
           {actionLabel && onPressAction ? (
             <Button
               title={actionLabel}
@@ -67,20 +73,20 @@ export function TaskListCard({
         </View>
 
         {showSummary ? (
-          <View className="mt-1.5 gap-2">
+          <View style={styles.summaryBlock}>
             {summary ? (
-              <Text variant="caption" className="text-muted-foreground">
+              <Text variant="caption" style={{ color: colors.textMuted }}>
                 {summary}
               </Text>
             ) : null}
             {progress !== undefined ? <ProgressBar value={progress} height={5} animated /> : null}
           </View>
         ) : null}
-      </CardHeader>
+      </ListCard.Header>
 
-      <CardContent style={{ marginTop: spacing[1] }}>
+      <ListCard.Body>
         {tasks.length === 0 ? (
-          <Text variant="bodySmall" className="px-4 pb-4 text-muted-foreground">
+          <Text variant="bodySmall" style={[styles.emptyText, { color: colors.textMuted }]}>
             {emptyLabel}
           </Text>
         ) : (
@@ -96,22 +102,31 @@ export function TaskListCard({
                   item.onPress ? <ChevronRight size={16} color={colors.textMuted} /> : undefined
                 }
                 onPress={item.onPress}
-                style={{ paddingHorizontal: spacing[4] }}
+                style={{ paddingHorizontal: 0 }}
               />
             ))}
           </List>
         )}
-      </CardContent>
-    </Card>
+      </ListCard.Body>
+    </ListCard>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    padding: 0,
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  header: {
-    paddingHorizontal: spacing[4],
-    paddingTop: spacing[4],
+  headerTitle: {
+    fontWeight: '600',
+    fontSize: 16,
+  },
+  summaryBlock: {
+    marginTop: spacing[1.5],
+    gap: spacing[2],
+  },
+  emptyText: {
+    paddingVertical: spacing[3],
   },
 });
