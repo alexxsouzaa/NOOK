@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, Alert, Pressable } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../src/hooks/useAuth';
 import { router } from 'expo-router';
@@ -19,12 +19,14 @@ import { Fab } from '../../src/components/ui/Fab';
 import { Skeleton } from '../../src/components/ui/Skeleton';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { ErrorState } from '../../src/components/ui/ErrorState';
+import { Text } from '../../src/components/ui/Text';
 import { useTheme } from '../../src/theme/ThemeContext';
-import { radius } from '../../src/theme';
+import { radius, spacing } from '../../src/theme';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useAquariumHealth } from '../../src/hooks/useAquariumHealth';
 import { useRotinas } from '../../src/hooks/useRotinas';
+import { seedFakeMeasurements } from '../../src/dev/seedFakeMeasurements';
 import { BIOLOAD_STATUS_META } from '../../src/utils/bioload';
 import {
   routineLabel,
@@ -55,6 +57,7 @@ export default function DashboardScreen() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [fabOpen, setFabOpen] = useState(false);
+  const [seeding, setSeeding] = useState(false);
   const safeSelectedId =
     selectedId && aquariums?.some((a) => a.id === selectedId)
       ? selectedId
@@ -125,6 +128,20 @@ export default function DashboardScreen() {
       queryClient.invalidateQueries({ queryKey: ['rotinas', user.uid] });
     }
     setRefreshing(false);
+  };
+
+  const handleSeed = async () => {
+    if (!user?.uid || !selected?.id) return;
+    setSeeding(true);
+    try {
+      const count = await seedFakeMeasurements(user.uid, selected.id, 30);
+      queryClient.invalidateQueries({
+        queryKey: ['measurements', user.uid, selected.id],
+      });
+      Alert.alert('Dados de teste', `${count} medições criadas nos últimos 30 dias.`);
+    } finally {
+      setSeeding(false);
+    }
   };
 
   if (isLoading) return <DashboardSkeleton />;
@@ -282,6 +299,24 @@ export default function DashboardScreen() {
             ) : null}
 
             {selected ? <RecentActivitiesSectionDetail aquarium={selected} /> : null}
+
+            {__DEV__ && selected ? (
+              <Pressable
+                onPress={handleSeed}
+                disabled={seeding}
+                accessibilityRole="button"
+                accessibilityLabel="Gerar dados de teste"
+                style={({ pressed }) => [
+                  styles.devSeedButton,
+                  { borderColor: colors.border, backgroundColor: colors.surface },
+                  pressed && styles.devSeedPressed,
+                ]}
+              >
+                <Text variant="caption" color={colors.textMuted}>
+                  {seeding ? 'Gerando dados…' : 'DEV · Gerar 30 dias de medições'}
+                </Text>
+              </Pressable>
+            ) : null}
           </View>
         </ScrollView>
 
@@ -364,6 +399,16 @@ const styles = StyleSheet.create({
   },
   grid: {
     gap: 10,
+  },
+  devSeedButton: {
+    alignItems: 'center',
+    paddingVertical: spacing[3],
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+  },
+  devSeedPressed: {
+    opacity: 0.6,
   },
 });
 
