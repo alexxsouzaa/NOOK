@@ -229,6 +229,7 @@ const styles = StyleSheet.create({
   },
   cardLabel: {
     fontSize: 11,
+    lineHeight: 11,
     fontWeight: '500',
     textTransform: 'uppercase',
   },
@@ -236,7 +237,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[4],
-    marginTop: 8,
+    marginTop: spacing[2],
   },
   chart: {
     width: CHART_SIZE,
@@ -249,12 +250,12 @@ const styles = StyleSheet.create({
   paramRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[1.5],
+    gap: spacing[2],
   },
   dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   paramValue: {
     fontSize: 16,
