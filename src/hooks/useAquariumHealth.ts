@@ -16,7 +16,7 @@ import { Aquarium } from '../types/aquarium';
  */
 export function useAquariumHealth(aquarium: Aquarium | null) {
   const aquariumId = aquarium?.id ?? '';
-  const { data: measurements, isLoading } = useMeasurements(aquariumId, 10);
+  const { data: measurements, isLoading, isError } = useMeasurements(aquariumId, 10);
   const effectiveLimits = useEffectiveLimits(aquariumId);
 
   const latest = measurements?.[0] ?? null;
@@ -49,5 +49,6 @@ export function useAquariumHealth(aquarium: Aquarium | null) {
     recentCount,
     stability,
     isLoading,
+    isError,
   };
 }
