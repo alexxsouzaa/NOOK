@@ -5,7 +5,7 @@ import { MoreH } from 'reicon-react-native';
 import { Card, CardFooter } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
-import { AddAddressBottomSheet } from '../blocks/add-address-new';
+import { BottomSheet } from './BottomSheet';
 import { WeeklyTrendChart } from './WeeklyTrendChart';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme';
@@ -96,7 +96,11 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
       </Card>
 
       {customizeVisible ? (
-        <AddAddressBottomSheet onClose={() => setCustomizeVisible(false)} />
+        <BottomSheet title="Personalizar resumo" onClose={() => setCustomizeVisible(false)}>
+          <Text variant="bodySmall" color={themeColors.textMuted}>
+            Em breve: seleção de parâmetros do resumo semanal.
+          </Text>
+        </BottomSheet>
       ) : null}
     </>
   );
