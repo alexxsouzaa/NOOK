@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "skills": {
+    "design-tokens": {
+      "version": "1.0.1",
+      "installedAt": "2026-09-11T13:18:57.836Z",
+      "platform": "opencode"
+    },
+    "anthropic-frontend-design": {
+      "version": "1.0.2",
+      "installedAt": "2026-09-11T13:19:59.541Z",
+      "platform": "opencode"
+    },
+    "design-audit": {
+      "version": "1.0.1",
+      "installedAt": "2026-09-11T13:20:11.186Z",
+      "platform": "opencode"
+    },
+    "design-polish": {
+      "version": "1.0.1",
+      "installedAt": "2026-09-11T13:20:25.131Z",
+      "platform": "opencode"
+    },
+    "design-animate": {
+      "version": "1.0.1",
+      "installedAt": "2026-09-11T13:20:39.702Z",
+      "platform": "opencode"
+    },
+    "app-builder": {
+      "version": "1.0.2",
+      "installedAt": "2026-09-11T13:24:01.678Z",
+      "platform": "opencode"
+    },
+    "automation-builder": {
+      "version": "1.0.0",
+      "installedAt": "2026-09-11T13:24:08.659Z",
+      "platform": "opencode"
+    }
+  }
+}
