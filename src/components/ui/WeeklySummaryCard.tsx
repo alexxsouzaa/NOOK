@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MoreH, Setting2 } from 'reicon-react-native';
+import { MoreH } from 'reicon-react-native';
 import { Card, CardFooter } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
-import { Sheet } from './Sheet';
 import { WeeklySummaryCustomizeSheet } from './WeeklySummaryCustomizeSheet';
 import { WeeklyTrendChart } from './WeeklyTrendChart';
 import { useTheme } from '../../theme/ThemeContext';
@@ -25,7 +24,6 @@ interface WeeklySummaryCardProps {
 export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: WeeklySummaryCardProps) {
   const { colors: themeColors } = useTheme();
   const router = useRouter();
-  const [menuVisible, setMenuVisible] = useState(false);
   const [customizeVisible, setCustomizeVisible] = useState(false);
 
   const effectiveLimits = useEffectiveLimits(aquariumId);
@@ -67,9 +65,9 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Opções do resumo"
+            accessibilityLabel="Personalizar resumo"
             hitSlop={8}
-            onPress={() => setMenuVisible(true)}
+            onPress={() => setCustomizeVisible(true)}
             style={({ pressed }) => [styles.moreButton, pressed && styles.moreButtonPressed]}
           >
             <MoreH size={18} color={themeColors.textMuted} weight="Filled" />
@@ -96,30 +94,6 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
           </Text>
         )}
       </Card>
-
-      <Sheet
-        visible={menuVisible}
-        onClose={() => setMenuVisible(false)}
-        title="Resumo semanal"
-        maxHeight="30%"
-      >
-        <View style={styles.menuBody}>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Personalizar resumo"
-            onPress={() => {
-              setMenuVisible(false);
-              setCustomizeVisible(true);
-            }}
-            style={[styles.menuItem, { backgroundColor: themeColors.surfaceSecondary }]}
-          >
-            <Setting2 size={20} color={themeColors.textPrimary} />
-            <Text variant="body" color={themeColors.textPrimary}>
-              Personalizar resumo
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </Sheet>
 
       <WeeklySummaryCustomizeSheet
         visible={customizeVisible}
@@ -151,8 +125,9 @@ const styles = StyleSheet.create({
   legendRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing[3],
-    marginTop: spacing[2],
+    gap: spacing[2],
+    marginTop: spacing[4],
+    paddingHorizontal: spacing[4],
   },
   legendItem: {
     flexDirection: 'row',
@@ -174,15 +149,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing[3],
     marginTop: spacing[2],
-  },
-  menuBody: {
-    padding: spacing[4],
-  },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    padding: spacing[3.5],
-    borderRadius: 14,
   },
 });
