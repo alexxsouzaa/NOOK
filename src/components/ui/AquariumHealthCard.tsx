@@ -198,18 +198,20 @@ const styles = StyleSheet.create({
     gap: spacing[3],
   },
   paramRow: {
-    gap: spacing[0.5],
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   paramValue: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '700',
-    lineHeight: 22,
+    lineHeight: 20,
     letterSpacing: -0.3,
-  },
-  paramSuffix: {
-    fontSize: 12,
-    fontWeight: '600',
-    lineHeight: 16,
   },
   detail: {
     marginTop: spacing[1],
