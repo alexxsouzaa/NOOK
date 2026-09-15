@@ -16,9 +16,9 @@ export const SHEET_CORNER_RADIUS = 38;
 
 export const BACKDROP_OPACITY = 0.4;
 
-export const SHEET_HORIZONTAL_MARGIN = 14;
+export const SHEET_HORIZONTAL_MARGIN = 0;
 
-export const SHEET_BOTTOM_GAP = 1;
+export const SHEET_BOTTOM_GAP = 0;
 
 export const CONTENT_HORIZONTAL_PADDING = 22;
 

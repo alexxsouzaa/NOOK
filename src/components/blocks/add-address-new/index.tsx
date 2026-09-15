@@ -262,7 +262,8 @@ const styles = StyleSheet.create({
 
   background: {
     backgroundColor: COLORS.sheet,
-    borderRadius: SHEET_CORNER_RADIUS,
+    borderTopLeftRadius: SHEET_CORNER_RADIUS,
+    borderTopRightRadius: SHEET_CORNER_RADIUS,
   },
   handleIndicator: {
     backgroundColor: COLORS.handle,
