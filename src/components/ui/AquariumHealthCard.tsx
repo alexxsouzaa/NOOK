@@ -140,7 +140,7 @@ export function AquariumHealthCard({
 
   if (isLoading) {
     return (
-      <Card style={style}>
+      <Card gap={spacing[1]} style={style}>
         <CardHeader>
           <Skeleton width="40%" height={11} borderRadius={4} />
         </CardHeader>
@@ -161,7 +161,7 @@ export function AquariumHealthCard({
 
   if (isError) {
     return (
-      <Card style={style}>
+      <Card gap={spacing[1]} style={style}>
         <CardHeader>
           <CardDescription style={styles.cardLabel}>Saúde do Aquário</CardDescription>
         </CardHeader>
@@ -171,7 +171,12 @@ export function AquariumHealthCard({
   }
 
   return (
-    <Card onPress={onPress} style={style} accessibilityLabel={onPress ? a11yLabel : undefined}>
+    <Card
+      onPress={onPress}
+      gap={spacing[1]}
+      style={style}
+      accessibilityLabel={onPress ? a11yLabel : undefined}
+    >
       <CardHeader>
         <CardDescription style={styles.cardLabel}>Saúde do Aquário</CardDescription>
       </CardHeader>
@@ -224,12 +229,12 @@ const styles = StyleSheet.create({
     lineHeight: 11,
     fontWeight: '500',
     textTransform: 'uppercase',
+    paddingBottom: 6,
   },
   heroRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[4],
-    marginTop: spacing[2],
   },
   chart: {
     width: CHART_SIZE,
@@ -259,6 +264,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   detail: {
-    marginTop: spacing[2],
+    marginTop: spacing[0.5],
   },
 });
