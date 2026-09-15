@@ -102,8 +102,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
   },
   title: {
-    fontSize: 16,
+    fontSize: 22,
+    lineHeight: 28,
     fontWeight: '600',
+    letterSpacing: -0.5,
     marginBottom: spacing[3],
   },
 });
