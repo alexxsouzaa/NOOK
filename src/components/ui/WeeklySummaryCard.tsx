@@ -37,7 +37,7 @@ export function WeeklySummaryCard({ aquariumId, latest, isLoading }: WeeklySumma
 
   if (isLoading) {
     return (
-      <Card>
+      <Card style={{ backgroundColor: colors.surfaceSecondary }}>
         <Skeleton width="40%" height={16} borderRadius={4} />
         <View style={styles.skeletonRow}>
           {[0, 1, 2, 3].map((i) => (
@@ -54,7 +54,11 @@ export function WeeklySummaryCard({ aquariumId, latest, isLoading }: WeeklySumma
 
   return (
     <>
-      <Card onPress={openWeekly} accessibilityLabel="Abrir resumo semanal">
+      <Card
+        onPress={openWeekly}
+        style={{ backgroundColor: colors.surfaceSecondary }}
+        accessibilityLabel="Abrir resumo semanal"
+      >
         <View style={styles.header}>
           <Text variant="body" style={styles.title}>
             Resumo semanal

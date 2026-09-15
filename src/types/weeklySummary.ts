@@ -13,10 +13,10 @@ export interface WeeklySummaryConfig {
 export const MAX_WEEKLY_SUMMARY_PARAMS = 4;
 
 export const DEFAULT_WEEKLY_SUMMARY_PARAMS: WeeklySummaryParam[] = [
-  'health',
   'temperature',
-  'ph',
+  'ammonia',
   'nitrate',
+  'ph',
 ];
 
 export const DEFAULT_WEEKLY_SUMMARY_CONFIG: WeeklySummaryConfig = {
