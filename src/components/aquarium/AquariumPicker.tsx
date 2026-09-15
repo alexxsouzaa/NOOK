@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { Text } from '../ui/Text';
-import { BottomSheet } from '../ui/motion/BottomSheet';
+import { Sheet } from '../ui/Sheet';
 import { useTheme } from '../../theme/ThemeContext';
 import { Drops, Plus, Check } from 'reicon-react-native';
 
@@ -25,7 +25,7 @@ export function AquariumPicker({
   const { colors } = useTheme();
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Trocar aquário" maxHeight="70%">
+    <Sheet visible={visible} onClose={onClose} title="Trocar aquário" maxHeight="70%">
       <ScrollView contentContainerStyle={styles.sheetBody}>
         {aquariums.map((aq) => {
           const active = aq.id === selectedId;
@@ -71,7 +71,7 @@ export function AquariumPicker({
           </Text>
         </TouchableOpacity>
       </ScrollView>
-    </BottomSheet>
+    </Sheet>
   );
 }
 

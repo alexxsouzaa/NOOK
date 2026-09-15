@@ -28,25 +28,17 @@ type HealthStatus = NonNullable<AquariumHealthCardProps['status']>;
 const STATUS_META: Record<
   HealthStatus,
   {
-    numberColor: (colors: ColorTheme) => string;
     indicatorColor: (colors: ColorTheme) => string;
-    label: string;
   }
 > = {
   ok: {
-    numberColor: (colors) => colors.textPrimary,
     indicatorColor: (colors) => colors.success,
-    label: 'Estável',
   },
   attention: {
-    numberColor: (colors) => colors.danger,
     indicatorColor: (colors) => colors.danger,
-    label: 'Requer atenção',
   },
   empty: {
-    numberColor: (colors) => colors.textMuted,
     indicatorColor: (colors) => colors.textMuted,
-    label: 'Sem medições',
   },
 };
 
@@ -119,39 +111,39 @@ export function AquariumHealthCard({
       <CardContent style={styles.heroRow}>
         <View style={styles.infoColumn}>
           <View style={styles.paramRow}>
-            <Text variant="caption" color={colors.textMuted}>
-              Saúde
+            <View style={[styles.dot, { backgroundColor: meta.indicatorColor(colors) }]} />
+            <Text style={[styles.paramValue, { color: meta.indicatorColor(colors) }]}>
+              {noData ? '--' : `${displayScore}%`}
             </Text>
-            <Text style={[styles.paramValue, { color: meta.numberColor(colors) }]}>
-              {noData ? '--' : `${displayScore}`}
-              {noData ? null : (
-                <Text style={[styles.paramSuffix, { color: colors.textMuted }]}>%</Text>
-              )}
-            </Text>
+            {noData ? null : (
+              <Text variant="caption" color={colors.textMuted}>
+                de saúde
+              </Text>
+            )}
           </View>
 
           <View style={styles.paramRow}>
-            <Text variant="caption" color={colors.textMuted}>
-              Novos dados
-            </Text>
-            <Text style={[styles.paramValue, { color: colors.textPrimary }]}>
+            <View style={[styles.dot, { backgroundColor: colors.info }]} />
+            <Text style={[styles.paramValue, { color: colors.info }]}>
               {hasRecent ? `${recentCount}` : '—'}
-              {hasRecent ? (
-                <Text style={[styles.paramSuffix, { color: colors.textMuted }]}>
-                  {' '}
-                  {recentCount === 1 ? 'medição' : 'medições'}
-                </Text>
-              ) : null}
             </Text>
+            {hasRecent ? (
+              <Text variant="caption" color={colors.textMuted}>
+                {recentCount === 1 ? 'medição' : 'medições'}
+              </Text>
+            ) : null}
           </View>
 
           <View style={styles.paramRow}>
-            <Text variant="caption" color={colors.textMuted}>
-              Estabilidade
-            </Text>
+            <View style={[styles.dot, { backgroundColor: stabilityMeta.color(colors) }]} />
             <Text style={[styles.paramValue, { color: stabilityMeta.color(colors) }]}>
-              {stabilityLabel}
+              {stabilityLevel === 'empty' ? '—' : `${stability?.score ?? 0}%`}
             </Text>
+            {stabilityLevel === 'empty' ? null : (
+              <Text variant="caption" color={colors.textMuted}>
+                de estabilidade
+              </Text>
+            )}
           </View>
 
           {detail ? <CardDescription style={styles.detail}>{detail}</CardDescription> : null}

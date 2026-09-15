@@ -20,6 +20,7 @@ const AnimatedNavbar = ({
   return (
     <>
       <Animated.View
+        pointerEvents="box-none"
         style={[
           styles.container,
           {
@@ -33,6 +34,7 @@ const AnimatedNavbar = ({
         {TopNavbarComponent}
       </Animated.View>
       <Animated.View
+        pointerEvents="box-none"
         style={[
           styles.container,
           styles.overflowHeader,

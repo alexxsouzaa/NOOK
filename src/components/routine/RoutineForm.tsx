@@ -99,6 +99,7 @@ export function RoutineForm({
       style={{ flex: 1 }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       contentContainerStyle={styles.formBody}
     >
       {notice ? (
@@ -187,7 +188,7 @@ export function RoutineForm({
               { backgroundColor: colors.primary, borderColor: colors.primary },
             ]}
           >
-            <Text variant="caption" style={styles.freqBadgeText}>
+            <Text variant="caption" style={styles.freqBadgeText} color={colors.onPrimary}>
               {frequencyLabel(
                 frequency,
                 frequency === 'custom' ? Number(frequencyDays) : undefined
@@ -263,7 +264,6 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   freqBadgeText: {
-    color: '#FFFFFF',
     fontWeight: '600',
   },
   notice: {

@@ -12,6 +12,9 @@ interface ScoreRingProps {
   color?: string;
   /** Cor do anel de fundo (padrão: surfaceSecondary). */
   trackColor?: string;
+  /** Rotação (graus) do ponto de início da barra em torno do centro.
+   *  0 = 3h (padrão), -90 = topo/12h, 90 = 6h. */
+  rotation?: number;
   children?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
@@ -21,10 +24,11 @@ const AnimatedCircle = RNAnimated.createAnimatedComponent(Circle);
 
 export function ScoreRing({
   size = 72,
-  strokeWidth = 4,
+  strokeWidth = 8,
   value,
   color,
   trackColor,
+  rotation = -90,
   children,
   style,
   accessibilityLabel,
@@ -85,6 +89,7 @@ export function ScoreRing({
           fill="none"
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
+          transform={`rotate(${rotation} ${size / 2} ${size / 2})`}
         />
       </Svg>
       <View

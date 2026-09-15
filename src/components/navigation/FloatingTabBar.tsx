@@ -22,8 +22,6 @@ const TABS: TabDef[] = [
   { name: 'profile', label: 'Perfil', icon: User },
 ];
 
-const INACTIVE_COLOR = '#4D4D4D';
-
 type Rect = { x: number; width: number };
 
 export interface FloatingTabBarProps {
@@ -143,7 +141,7 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
         {TABS.map((tab, index) => {
           const focused = activeName === tab.name;
           const route = state.routes.find((r) => r.name === tab.name);
-          const color = focused ? activeColor : INACTIVE_COLOR;
+          const color = focused ? activeColor : colors.textSecondary;
           const Icon = tab.icon;
 
           return (

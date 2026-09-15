@@ -12,7 +12,7 @@ export interface ListCardProps {
  * Card de lista reutilizável com três áreas: Header, Body e Footer.
  *
  * - Header: padding próprio, sem divisória.
- * - Body: divisória superior recuada (não encosta nas bordas do card) + itens.
+ * - Body: itens da lista, sem divisória superior.
  * - Footer: divisória superior encostando nas duas bordas + conteúdo com padding próprio.
  *
  * Uso:
@@ -41,13 +41,8 @@ function ListCardHeader({ style, ...props }: ViewProps) {
 }
 
 function ListCardBody({ children, style }: ViewProps) {
-  const { colors } = useTheme();
-
   return (
     <View style={[styles.body, style]}>
-      {children != null ? (
-        <View style={[styles.bodyDivider, { borderTopColor: colors.border }]} />
-      ) : null}
       <View style={styles.bodyContent}>{children}</View>
     </View>
   );
@@ -74,21 +69,19 @@ export const ListCard = Object.assign(ListCardRoot, {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: radius['2xl'],
+    borderRadius: radius.xl,
     borderWidth: 1,
     overflow: 'hidden',
   },
   header: {
     paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
+    paddingTop: spacing[4],
+    paddingBottom: spacing[2],
   },
   body: {},
-  bodyDivider: {
-    marginHorizontal: spacing[4],
-    borderTopWidth: 1,
-  },
   bodyContent: {
     paddingHorizontal: spacing[4],
+    paddingBottom: spacing[2],
   },
   footer: {},
   footerDivider: {

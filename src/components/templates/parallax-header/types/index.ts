@@ -108,4 +108,5 @@ export interface HeaderNavBarProps extends ViewStyle {
   headerHeight?: number | 100;
   intensity?: number | 50;
   tint?: BlurTint;
+  style?: StyleProp<ViewStyle>;
 }

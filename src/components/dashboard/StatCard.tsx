@@ -1,9 +1,9 @@
-import { View, Pressable, ViewStyle, StyleSheet } from 'react-native';
+import { View, ViewStyle, StyleSheet } from 'react-native';
 import { Text } from '../ui/Text';
-import { CardContent, CardDescription, CardFooter, CardHeader } from '../ui/Card';
-import { ChevronRight, ArrowUp, ArrowDown } from 'reicon-react-native';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '../ui/Card';
+import { ArrowUp, ArrowDown } from 'reicon-react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
+import { radius, spacing } from '../../theme';
 
 export interface StatCardProps {
   title: string;
@@ -33,72 +33,63 @@ export function StatCard({
   const TrendIcon = trend?.direction === 'down' ? ArrowDown : ArrowUp;
 
   return (
-    <Pressable
-      style={({ pressed }) => [
-        styles.container,
-        {
-          backgroundColor: colors.surface,
-          borderColor: colors.border,
-          opacity: pressed ? 0.85 : 1,
-        },
-        style,
-      ]}
-      onPress={onPress}
-      disabled={!onPress}
-      accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={`${title}: ${value}${valueSuffix ? ` ${valueSuffix}` : ''}${footnote ? `. ${footnote}` : ''}`}
-    >
-      <CardHeader style={[styles.header, { gap: spacing[3] }]}>
-        <CardDescription style={styles.cardLabel}>{title}</CardDescription>
-        {onPress ? <ChevronRight size={16} color={colors.textMuted} /> : null}
-      </CardHeader>
+    <View style={[styles.container, style]}>
+      <Card
+        onPress={onPress}
+        gap={spacing[1]}
+        style={[styles.card, { borderColor: colors.border, borderRadius: radius.card }]}
+        accessibilityLabel={`${title}: ${value}${valueSuffix ? ` ${valueSuffix}` : ''}${footnote ? `. ${footnote}` : ''}`}
+      >
+        <CardHeader style={[styles.header]}>
+          <CardDescription style={styles.cardLabel}>{title}</CardDescription>
+        </CardHeader>
 
-      <CardContent style={styles.valueRow}>
-        <Text variant="mono" style={[styles.value, { color: colors.textPrimary }]}>
-          {value}
-        </Text>
-        {valueSuffix ? (
-          <Text variant="caption" color={colors.textMuted}>
-            {valueSuffix}
+        <CardContent style={styles.valueRow}>
+          <Text variant="mono" style={[styles.value, { color: colors.textPrimary }]}>
+            {value}
           </Text>
-        ) : null}
-      </CardContent>
+          {valueSuffix ? (
+            <Text variant="caption" color={colors.textMuted}>
+              {valueSuffix}
+            </Text>
+          ) : null}
+        </CardContent>
 
-      <CardFooter style={styles.footer}>
-        {trend ? (
-          <View style={styles.trendRow}>
-            <TrendIcon
-              size={12}
-              color={trend.direction === 'down' ? colors.textSecondary : colors.success}
-            />
+        <CardFooter style={styles.footer}>
+          {trend ? (
+            <View style={styles.trendRow}>
+              <TrendIcon
+                size={12}
+                color={trend.direction === 'down' ? colors.textSecondary : colors.success}
+              />
+              <Text
+                variant="caption"
+                color={trend.direction === 'down' ? colors.textMuted : colors.success}
+              >
+                {trend.label}
+              </Text>
+            </View>
+          ) : footnote ? (
             <Text
               variant="caption"
-              color={trend.direction === 'down' ? colors.textMuted : colors.success}
+              color={colors.textMuted}
+              style={footnoteColor ? { color: footnoteColor } : undefined}
             >
-              {trend.label}
+              {footnote}
             </Text>
-          </View>
-        ) : footnote ? (
-          <Text
-            variant="caption"
-            color={colors.textMuted}
-            style={footnoteColor ? { color: footnoteColor } : undefined}
-          >
-            {footnote}
-          </Text>
-        ) : null}
-      </CardFooter>
-    </Pressable>
+          ) : null}
+        </CardFooter>
+      </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    gap: spacing[1],
-    borderRadius: radius.card,
-    borderWidth: 1,
-    padding: spacing[4],
+  },
+  card: {
+    flex: 1,
   },
   header: {
     flexDirection: 'row',
@@ -106,8 +97,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   cardLabel: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 11,
+    fontWeight: '500',
+    textTransform: 'uppercase',
+    paddingBottom: 6,
   },
   valueRow: {
     flexDirection: 'row',
@@ -116,9 +109,9 @@ const styles = StyleSheet.create({
     marginTop: spacing[0.5],
   },
   value: {
-    fontSize: 32,
+    fontSize: 24,
     fontWeight: '700',
-    lineHeight: 36,
+    lineHeight: 28,
   },
   footer: {
     marginTop: spacing[0.5],

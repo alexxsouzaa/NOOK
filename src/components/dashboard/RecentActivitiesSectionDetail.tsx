@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { ListCard } from '../ui/ListCard';
 import { Text } from '../ui/Text';
 import { Skeleton } from '../ui/Skeleton';
-import { spacing, radius } from '../../theme';
 import {
   ChevronRight,
   Drops,
@@ -164,11 +163,6 @@ export function RecentActivitiesSectionDetail({ aquarium }: RecentActivitiesSect
             Atividades recentes
           </Text>
           <Pressable
-            style={({ pressed }) => [
-              styles.actionPill,
-              { backgroundColor: colors.secondary },
-              pressed && styles.actionPillPressed,
-            ]}
             onPress={() => router.push('/(app)/history')}
             hitSlop={10}
             accessibilityRole="button"
@@ -177,9 +171,6 @@ export function RecentActivitiesSectionDetail({ aquarium }: RecentActivitiesSect
             <Text variant="caption" style={[styles.actionLabel, { color: colors.textMuted }]}>
               Ver todas
             </Text>
-            <View style={[styles.actionCircle, { backgroundColor: colors.textPrimary }]}>
-              <ChevronRight size={12} color={colors.background} />
-            </View>
           </Pressable>
         </View>
       </ListCard.Header>
@@ -253,28 +244,10 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontWeight: '600',
-  },
-  actionPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[1.5],
-    borderRadius: radius.full,
-    paddingVertical: spacing[1],
-    paddingLeft: spacing[3],
-    paddingRight: spacing[1],
-  },
-  actionPillPressed: {
-    opacity: 0.85,
+    fontSize: 16,
   },
   actionLabel: {
     fontWeight: '500',
-  },
-  actionCircle: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   row: {
     flexDirection: 'row',
