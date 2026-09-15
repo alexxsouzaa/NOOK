@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MoreH, Setting2 } from 'reicon-react-native';
-import { Card } from './Card';
+import { Card, CardFooter } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
 import { Sheet } from './Sheet';
@@ -79,7 +79,7 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
         {hasData ? (
           <>
             <WeeklyTrendChart series={series} dayLabels={dayLabels} height={132} />
-            <View style={styles.legendRow}>
+            <CardFooter style={styles.legendRow}>
               {series.map((s) => (
                 <View key={s.key} style={styles.legendItem}>
                   <View style={[styles.legendDot, { backgroundColor: s.color }]} />
@@ -88,7 +88,7 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
                   </Text>
                 </View>
               ))}
-            </View>
+            </CardFooter>
           </>
         ) : (
           <Text variant="bodySmall" color={themeColors.textMuted} style={styles.emptyText}>
