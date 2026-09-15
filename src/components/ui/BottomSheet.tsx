@@ -10,7 +10,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
-import { radius, spacing } from '../../theme';
+import { radius, shadows, spacing } from '../../theme';
 
 interface BottomSheetProps {
   title?: string;
@@ -81,11 +81,7 @@ function BottomSheet({ title, openOnFocus = true, onClose, children }: BottomShe
 
 const styles = StyleSheet.create({
   sheet: {
-    shadowColor: '#000000',
-    shadowOpacity: 0.16,
-    shadowRadius: 28,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 16,
+    ...shadows.xl,
   },
   background: {
     borderTopLeftRadius: SHEET_CORNER_RADIUS,
