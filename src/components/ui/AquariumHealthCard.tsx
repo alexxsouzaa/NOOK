@@ -67,23 +67,20 @@ export function AquariumHealthCard({
   const noData = score === null;
   const displayScore = noData ? 0 : score;
 
-  // Cor do anel/ponto de "saúde": segue o status real do card.
-  const statusColor =
-    status === 'ok' ? colors.success : status === 'attention' ? colors.warning : colors.neutral;
-
   const stabilityLevel: StabilityLevel = stability?.level ?? 'empty';
   const hasRecent = recentCount != null;
 
   // As três medidas alimentam tanto as linhas da lista quanto os três anéis
   // do gráfico — "saúde" volta a fazer parte da lista, sem duplicar o valor
-  // como texto central do anel.
+  // como texto central do anel. Tons neutros fixos por métrica (branco/cinza),
+  // que não mudam conforme o estado.
   const rows = useMemo<MetricRow[]>(
     () => [
       {
         key: 'saude',
         value: noData ? '—' : `${displayScore}%`,
         label: 'de saúde',
-        color: statusColor,
+        color: colors.textPrimary,
         chartValue: displayScore,
         max: 100,
       },
@@ -95,7 +92,7 @@ export function AquariumHealthCard({
             ? 'medição recente'
             : 'medições recentes'
           : 'sem medições recentes',
-        color: colors.info,
+        color: colors.textSecondary,
         chartValue: hasRecent ? recentCount! : 0,
         max: RECENT_MAX,
       },
@@ -103,7 +100,7 @@ export function AquariumHealthCard({
         key: 'estabilidade',
         value: stabilityLevel === 'empty' ? '—' : `${stability?.score ?? 0}%`,
         label: stability?.label ?? 'Sem histórico de estabilidade',
-        color: colors.warning,
+        color: colors.borderStrong,
         chartValue: stability?.score ?? 0,
         max: 100,
       },
@@ -117,7 +114,6 @@ export function AquariumHealthCard({
       stability?.label,
       stability?.score,
       stabilityLevel,
-      statusColor,
     ]
   );
 
