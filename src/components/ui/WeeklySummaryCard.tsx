@@ -5,7 +5,7 @@ import { MoreH } from 'reicon-react-native';
 import { Card, CardFooter } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
-import { WeeklySummaryCustomizeSheet } from './WeeklySummaryCustomizeSheet';
+import { AddAddressBottomSheet } from '../blocks/add-address-new';
 import { WeeklyTrendChart } from './WeeklyTrendChart';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme';
@@ -95,11 +95,9 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
         )}
       </Card>
 
-      <WeeklySummaryCustomizeSheet
-        visible={customizeVisible}
-        onClose={() => setCustomizeVisible(false)}
-        aquariumId={aquariumId}
-      />
+      {customizeVisible ? (
+        <AddAddressBottomSheet onClose={() => setCustomizeVisible(false)} />
+      ) : null}
     </>
   );
 }
