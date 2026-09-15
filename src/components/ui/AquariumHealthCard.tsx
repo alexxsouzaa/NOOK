@@ -140,7 +140,7 @@ export function AquariumHealthCard({
 
   if (isLoading) {
     return (
-      <Card style={[styles.hero, { borderColor: colors.border }, style]}>
+      <Card style={style}>
         <CardHeader>
           <Skeleton width="40%" height={11} borderRadius={4} />
         </CardHeader>
@@ -161,7 +161,7 @@ export function AquariumHealthCard({
 
   if (isError) {
     return (
-      <Card style={[styles.hero, { borderColor: colors.border }, style]}>
+      <Card style={style}>
         <CardHeader>
           <CardDescription style={styles.cardLabel}>Saúde do Aquário</CardDescription>
         </CardHeader>
@@ -171,11 +171,7 @@ export function AquariumHealthCard({
   }
 
   return (
-    <Card
-      onPress={onPress}
-      style={[styles.hero, { borderColor: colors.border }, style]}
-      accessibilityLabel={onPress ? a11yLabel : undefined}
-    >
+    <Card onPress={onPress} style={style} accessibilityLabel={onPress ? a11yLabel : undefined}>
       <CardHeader>
         <CardDescription style={styles.cardLabel}>Saúde do Aquário</CardDescription>
       </CardHeader>
@@ -223,10 +219,6 @@ export function AquariumHealthCard({
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    padding: spacing[4],
-    borderRadius: 24,
-  },
   cardLabel: {
     fontSize: 11,
     lineHeight: 11,
