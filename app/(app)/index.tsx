@@ -65,7 +65,7 @@ export default function DashboardScreen() {
     healthSummary,
     paramStats,
     bioload,
-    latest,
+    measurements,
     recentCount,
     stability,
     isLoading: healthLoading,
@@ -264,7 +264,7 @@ export default function DashboardScreen() {
             {selected ? (
               <WeeklySummaryCard
                 aquariumId={selected.id}
-                latest={latest}
+                measurements={measurements ?? []}
                 isLoading={healthLoading}
               />
             ) : null}

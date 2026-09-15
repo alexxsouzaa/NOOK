@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MoreH, Setting2 } from 'reicon-react-native';
@@ -7,22 +7,23 @@ import { Text } from './Text';
 import { Skeleton } from './Skeleton';
 import { Sheet } from './Sheet';
 import { WeeklySummaryCustomizeSheet } from './WeeklySummaryCustomizeSheet';
+import { WeeklyTrendChart } from './WeeklyTrendChart';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme';
 import { useEffectiveLimits } from '../../hooks/useParameterLimits';
 import { useWeeklySummaryConfig } from '../../hooks/useWeeklySummary';
-import { buildWeeklySummary } from '../../utils/weeklySummary';
+import { buildWeeklySeries } from '../../utils/weeklySummary';
 import { DEFAULT_WEEKLY_SUMMARY_PARAMS } from '../../types/weeklySummary';
 import type { Measurement } from '../../types/measurement';
 
 interface WeeklySummaryCardProps {
   aquariumId: string;
-  latest: Measurement | null;
+  measurements: Measurement[];
   isLoading: boolean;
 }
 
-export function WeeklySummaryCard({ aquariumId, latest, isLoading }: WeeklySummaryCardProps) {
-  const { colors } = useTheme();
+export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: WeeklySummaryCardProps) {
+  const { colors: themeColors } = useTheme();
   const router = useRouter();
   const [menuVisible, setMenuVisible] = useState(false);
   const [customizeVisible, setCustomizeVisible] = useState(false);
@@ -31,21 +32,22 @@ export function WeeklySummaryCard({ aquariumId, latest, isLoading }: WeeklySumma
   const { data: config } = useWeeklySummaryConfig(aquariumId);
 
   const params = config?.params ?? DEFAULT_WEEKLY_SUMMARY_PARAMS;
-  const items = buildWeeklySummary(latest, effectiveLimits, params, colors);
+  const { series, dayLabels } = useMemo(
+    () => buildWeeklySeries(measurements, effectiveLimits, params, themeColors),
+    [measurements, effectiveLimits, params, themeColors]
+  );
+  const hasData = series.some((s) => s.values.some((v) => v !== null));
 
   const openWeekly = () => router.push(`/(app)/aquarium/${aquariumId}/weekly`);
 
   if (isLoading) {
     return (
-      <Card style={{ backgroundColor: colors.surfaceSecondary }}>
+      <Card style={{ backgroundColor: themeColors.surfaceSecondary }}>
         <Skeleton width="40%" height={16} borderRadius={4} />
-        <View style={styles.skeletonRow}>
+        <Skeleton width="100%" height={132} borderRadius={12} style={styles.chartSkeleton} />
+        <View style={styles.skeletonLegend}>
           {[0, 1, 2, 3].map((i) => (
-            <View key={i} style={styles.skeletonColumn}>
-              <Skeleton width="70%" height={11} borderRadius={4} />
-              <Skeleton width="80%" height={15} borderRadius={4} />
-              <Skeleton width="60%" height={11} borderRadius={4} />
-            </View>
+            <Skeleton key={i} width={40} height={10} borderRadius={4} />
           ))}
         </View>
       </Card>
@@ -56,11 +58,11 @@ export function WeeklySummaryCard({ aquariumId, latest, isLoading }: WeeklySumma
     <>
       <Card
         onPress={openWeekly}
-        style={{ backgroundColor: colors.surfaceSecondary }}
+        style={{ backgroundColor: themeColors.surfaceSecondary }}
         accessibilityLabel="Abrir resumo semanal"
       >
         <View style={styles.header}>
-          <Text variant="body" style={styles.title}>
+          <Text variant="body" color={themeColors.textPrimary} style={styles.title}>
             Resumo semanal
           </Text>
           <Pressable
@@ -70,41 +72,29 @@ export function WeeklySummaryCard({ aquariumId, latest, isLoading }: WeeklySumma
             onPress={() => setMenuVisible(true)}
             style={({ pressed }) => [styles.moreButton, pressed && styles.moreButtonPressed]}
           >
-            <MoreH size={18} color={colors.textMuted} weight="Filled" />
+            <MoreH size={18} color={themeColors.textMuted} weight="Filled" />
           </Pressable>
         </View>
 
-        <View style={styles.paramsRow}>
-          {items.map((item) => (
-            <View key={item.key} style={styles.paramColumn}>
-              <Text
-                variant="caption"
-                color={colors.textMuted}
-                numberOfLines={1}
-                style={styles.paramLabel}
-              >
-                {item.label}
-              </Text>
-              <Text
-                variant="body"
-                color={colors.textPrimary}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.7}
-                style={styles.paramValue}
-              >
-                {item.value}
-              </Text>
-              <Text
-                variant="caption"
-                numberOfLines={1}
-                style={[styles.paramStatus, { color: item.statusColor }]}
-              >
-                {item.statusLabel}
-              </Text>
+        {hasData ? (
+          <>
+            <WeeklyTrendChart series={series} dayLabels={dayLabels} height={132} />
+            <View style={styles.legendRow}>
+              {series.map((s) => (
+                <View key={s.key} style={styles.legendItem}>
+                  <View style={[styles.legendDot, { backgroundColor: s.color }]} />
+                  <Text variant="caption" color={themeColors.textMuted}>
+                    {s.label}
+                  </Text>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
+          </>
+        ) : (
+          <Text variant="bodySmall" color={themeColors.textMuted} style={styles.emptyText}>
+            Sem medições nesta semana. Registre uma medição para ver a tendência.
+          </Text>
+        )}
       </Card>
 
       <Sheet
@@ -121,10 +111,10 @@ export function WeeklySummaryCard({ aquariumId, latest, isLoading }: WeeklySumma
               setMenuVisible(false);
               setCustomizeVisible(true);
             }}
-            style={[styles.menuItem, { backgroundColor: colors.surfaceSecondary }]}
+            style={[styles.menuItem, { backgroundColor: themeColors.surfaceSecondary }]}
           >
-            <Setting2 size={20} color={colors.textPrimary} />
-            <Text variant="body" color={colors.textPrimary}>
+            <Setting2 size={20} color={themeColors.textPrimary} />
+            <Text variant="body" color={themeColors.textPrimary}>
               Personalizar resumo
             </Text>
           </TouchableOpacity>
@@ -145,11 +135,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing[4],
+    marginBottom: spacing[3],
   },
   title: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 11,
+    fontWeight: '500',
+    textTransform: 'uppercase',
   },
   moreButton: {
     padding: 2,
@@ -157,25 +148,32 @@ const styles = StyleSheet.create({
   moreButtonPressed: {
     opacity: 0.6,
   },
-  paramsRow: {
+  legendRow: {
     flexDirection: 'row',
-    gap: spacing[2],
+    flexWrap: 'wrap',
+    gap: spacing[3],
+    marginTop: spacing[2],
   },
-  paramColumn: {
-    flex: 1,
+  legendItem: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: spacing[1.5],
   },
-  paramLabel: {
-    textAlign: 'center',
+  legendDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
-  paramValue: {
-    fontWeight: '600',
-    fontVariant: ['tabular-nums'],
-    textAlign: 'center',
+  emptyText: {
+    paddingVertical: spacing[4],
   },
-  paramStatus: {
-    textAlign: 'center',
+  chartSkeleton: {
+    marginTop: spacing[2],
+  },
+  skeletonLegend: {
+    flexDirection: 'row',
+    gap: spacing[3],
+    marginTop: spacing[2],
   },
   menuBody: {
     padding: spacing[4],
@@ -186,15 +184,5 @@ const styles = StyleSheet.create({
     gap: spacing[3],
     padding: spacing[3.5],
     borderRadius: 14,
-  },
-  skeletonRow: {
-    flexDirection: 'row',
-    gap: spacing[2],
-    marginTop: spacing[3],
-  },
-  skeletonColumn: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 6,
   },
 });

@@ -3,6 +3,7 @@ import { Measurement, ParameterLimits } from '../types/measurement';
 import { WeeklySummaryParam, WeeklySummaryParamKey } from '../types/weeklySummary';
 import { deriveHealthSummary } from './healthSummary';
 import { evaluateParameter, getStatusLabel } from './parameterRules';
+import { healthScore } from './healthScore';
 
 export interface WeeklyParamMeta {
   label: string;
@@ -110,4 +111,98 @@ export function buildWeeklySummary(
 
     return { key, label: meta.label, value, statusLabel: getStatusLabel(status), statusColor };
   });
+}
+
+export interface WeeklySeries {
+  key: WeeklySummaryParam;
+  label: string;
+  color: string;
+  /** Valores normalizados 0–1 por dia (0 = limite inferior, 1 = superior); null = sem medição no dia. */
+  values: (number | null)[];
+}
+
+/** Número de dias exibidos no gráfico semanal (hoje e os 6 anteriores). */
+export const WEEKLY_DAYS = 7;
+
+const DAY_LABELS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+const SERIES_PALETTE = (colors: ColorTheme): string[] => [
+  colors.info,
+  colors.success,
+  colors.warning,
+  colors.danger,
+];
+
+function normalizeParam(value: number, limits?: ParameterLimits): number | null {
+  if (!limits) return null;
+  const lo = limits.warningMin ?? limits.min;
+  const hi = limits.warningMax ?? limits.max;
+  if (hi <= lo) return null;
+  return Math.max(0, Math.min(1, (value - lo) / (hi - lo)));
+}
+
+function clamp01(value: number): number {
+  return Math.max(0, Math.min(1, value));
+}
+
+/**
+ * Monta as séries do gráfico semanal: uma por parâmetro selecionado, com um
+ * valor normalizado por dia (últimos 7 dias). Parâmetros são normalizados
+ * pela faixa ideal do aquário, permitindo comparar tendências em escalas
+ * diferentes no mesmo eixo.
+ */
+export function buildWeeklySeries(
+  measurements: Measurement[],
+  limits: Record<string, ParameterLimits>,
+  params: WeeklySummaryParam[],
+  colors: ColorTheme,
+  now: Date = new Date()
+): { series: WeeklySeries[]; dayLabels: string[] } {
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  // Medição mais recente de cada um dos últimos 7 dias (índice 0 = mais antigo).
+  const byDay: (Measurement | null)[] = [];
+  const dayLabels: string[] = [];
+  for (let i = WEEKLY_DAYS - 1; i >= 0; i--) {
+    const dayStart = startOfToday - i * DAY_MS;
+    const dayEnd = dayStart + DAY_MS;
+    const date = new Date(dayStart);
+    dayLabels.push(DAY_LABELS[date.getDay()]);
+    const found = measurements.find((m) => {
+      const t = m.measuredAt.getTime();
+      return t >= dayStart && t < dayEnd;
+    });
+    byDay.push(found ?? null);
+  }
+
+  const palette = SERIES_PALETTE(colors);
+  const series: WeeklySeries[] = params.map((key, index) => {
+    const label = WEEKLY_PARAM_META[key].label;
+    const color = palette[index % palette.length];
+
+    if (key === 'health') {
+      return {
+        key,
+        label,
+        color,
+        values: byDay.map((m) => {
+          const score = m ? healthScore(m, limits) : null;
+          return score === null ? null : clamp01(score / 100);
+        }),
+      };
+    }
+
+    return {
+      key,
+      label,
+      color,
+      values: byDay.map((m) => {
+        const raw = m?.[key];
+        return raw === undefined || raw === null ? null : normalizeParam(raw, limits[key]);
+      }),
+    };
+  });
+
+  return { series, dayLabels };
 }
