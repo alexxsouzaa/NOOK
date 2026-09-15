@@ -1,18 +1,28 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MoreH } from 'reicon-react-native';
 import { Card, CardFooter } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
 import { BottomSheet } from './BottomSheet';
+import { SegmentedControl } from './SegmentedControl';
 import { WeeklyTrendChart } from './WeeklyTrendChart';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme';
 import { useEffectiveLimits } from '../../hooks/useParameterLimits';
-import { useWeeklySummaryConfig } from '../../hooks/useWeeklySummary';
-import { buildWeeklySeries } from '../../utils/weeklySummary';
-import { DEFAULT_WEEKLY_SUMMARY_PARAMS } from '../../types/weeklySummary';
+import { useWeeklySummaryConfig, useSaveWeeklySummaryConfig } from '../../hooks/useWeeklySummary';
+import {
+  buildWeeklySeries,
+  WEEKLY_PARAM_META,
+  WEEKLY_PARAM_ORDER,
+} from '../../utils/weeklySummary';
+import {
+  DEFAULT_WEEKLY_SUMMARY_PARAMS,
+  MAX_WEEKLY_SUMMARY_PARAMS,
+  MIN_WEEKLY_SUMMARY_PARAMS,
+} from '../../types/weeklySummary';
+import type { WeeklySummaryConfig, WeeklySummaryParam } from '../../types/weeklySummary';
 import type { Measurement } from '../../types/measurement';
 
 interface WeeklySummaryCardProps {
@@ -21,6 +31,8 @@ interface WeeklySummaryCardProps {
   isLoading: boolean;
 }
 
+const QUANTITY_OPTIONS = ['2', '3', '4'];
+
 export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: WeeklySummaryCardProps) {
   const { colors: themeColors } = useTheme();
   const router = useRouter();
@@ -28,6 +40,7 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
 
   const effectiveLimits = useEffectiveLimits(aquariumId);
   const { data: config } = useWeeklySummaryConfig(aquariumId);
+  const saveConfig = useSaveWeeklySummaryConfig(aquariumId);
 
   const params = config?.params ?? DEFAULT_WEEKLY_SUMMARY_PARAMS;
   const { series, dayLabels } = useMemo(
@@ -97,12 +110,105 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
 
       {customizeVisible ? (
         <BottomSheet title="Personalizar resumo" onClose={() => setCustomizeVisible(false)}>
-          <Text variant="bodySmall" color={themeColors.textMuted}>
-            Em breve: seleção de parâmetros do resumo semanal.
-          </Text>
+          <CustomizeContent
+            config={config}
+            onSave={(next) => saveConfig.mutate({ params: next })}
+          />
         </BottomSheet>
       ) : null}
     </>
+  );
+}
+
+interface CustomizeContentProps {
+  config?: WeeklySummaryConfig;
+  onSave: (params: WeeklySummaryParam[]) => void;
+}
+
+function CustomizeContent({ config, onSave }: CustomizeContentProps) {
+  const { colors } = useTheme();
+  const [selected, setSelected] = useState<WeeklySummaryParam[]>(
+    config?.params ?? DEFAULT_WEEKLY_SUMMARY_PARAMS
+  );
+  const [quantity, setQuantity] = useState<number>(() =>
+    Math.max(MIN_WEEKLY_SUMMARY_PARAMS, Math.min(selected.length, MAX_WEEKLY_SUMMARY_PARAMS))
+  );
+
+  const applyChange = (next: WeeklySummaryParam[]) => {
+    setSelected(next);
+    onSave(next);
+  };
+
+  const handleQuantity = (index: number) => {
+    const nextQuantity = MIN_WEEKLY_SUMMARY_PARAMS + index;
+    setQuantity(nextQuantity);
+    if (selected.length > nextQuantity) {
+      applyChange(selected.slice(0, nextQuantity));
+    }
+  };
+
+  const toggle = (param: WeeklySummaryParam) => {
+    if (selected.includes(param)) {
+      if (selected.length <= MIN_WEEKLY_SUMMARY_PARAMS) return;
+      applyChange(selected.filter((p) => p !== param));
+      return;
+    }
+    if (selected.length >= quantity) return;
+    applyChange([...selected, param]);
+  };
+
+  return (
+    <View style={styles.customizeBody}>
+      <Text variant="caption" color={colors.textMuted}>
+        Quantidade de parâmetros
+      </Text>
+      <SegmentedControl
+        options={QUANTITY_OPTIONS}
+        selectedIndex={quantity - MIN_WEEKLY_SUMMARY_PARAMS}
+        onChange={handleQuantity}
+      />
+
+      <View style={[styles.divider, { backgroundColor: colors.divider }]} />
+
+      <ScrollView
+        style={styles.paramList}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {WEEKLY_PARAM_ORDER.map((param) => {
+          const isSelected = selected.includes(param);
+          const disabled = !isSelected && selected.length >= quantity;
+          return (
+            <Pressable
+              key={param}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: isSelected, disabled }}
+              disabled={disabled}
+              onPress={() => toggle(param)}
+              style={({ pressed }) => [styles.paramRow, pressed && styles.paramRowPressed]}
+            >
+              <View
+                style={[
+                  styles.radio,
+                  { borderColor: isSelected ? colors.textPrimary : colors.borderStrong },
+                ]}
+              >
+                {isSelected ? (
+                  <View style={[styles.radioDot, { backgroundColor: colors.textPrimary }]} />
+                ) : null}
+              </View>
+              <Text
+                variant="body"
+                color={disabled ? colors.textMuted : colors.textPrimary}
+                style={styles.paramLabel}
+              >
+                {WEEKLY_PARAM_META[param].label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 }
 
@@ -151,5 +257,39 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing[3],
     marginTop: spacing[2],
+  },
+  customizeBody: {
+    gap: spacing[3],
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+  },
+  paramList: {
+    maxHeight: 280,
+  },
+  paramRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[3],
+    paddingVertical: spacing[2.5],
+  },
+  paramRowPressed: {
+    opacity: 0.7,
+  },
+  radio: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  paramLabel: {
+    flex: 1,
   },
 });

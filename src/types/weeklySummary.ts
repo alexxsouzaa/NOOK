@@ -12,6 +12,8 @@ export interface WeeklySummaryConfig {
 
 export const MAX_WEEKLY_SUMMARY_PARAMS = 4;
 
+export const MIN_WEEKLY_SUMMARY_PARAMS = 2;
+
 export const DEFAULT_WEEKLY_SUMMARY_PARAMS: WeeklySummaryParam[] = [
   'temperature',
   'ammonia',
