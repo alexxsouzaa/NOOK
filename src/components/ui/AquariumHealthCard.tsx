@@ -5,7 +5,6 @@ import { Text } from './Text';
 import { Skeleton } from './Skeleton';
 import { RadialChart } from '../charts/radial-chart';
 import { useTheme } from '../../theme/ThemeContext';
-import type { ColorTheme } from '../../theme';
 import { spacing } from '../../theme';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import type { StabilityLevel, StabilitySummary } from '../../utils/aquariumTrends';
@@ -13,7 +12,7 @@ import type { StabilityLevel, StabilitySummary } from '../../utils/aquariumTrend
 export interface AquariumHealthCardProps {
   /** 0–100; null = sem medições. */
   score: number | null;
-  /** Estado do card: dirige a cor da barra e do valor de saúde. */
+  /** Estado do card: usado na descrição de acessibilidade. */
   status?: 'ok' | 'attention' | 'empty';
   /** Linha de contexto (ex.: "Tudo sob controle — siga monitorando"). */
   detail?: string;
@@ -31,35 +30,16 @@ export interface AquariumHealthCardProps {
 
 type HealthStatus = NonNullable<AquariumHealthCardProps['status']>;
 
-const STATUS_META: Record<
-  HealthStatus,
-  {
-    label: string;
-    indicatorColor: (colors: ColorTheme) => string;
-  }
-> = {
+const STATUS_META: Record<HealthStatus, { label: string }> = {
   ok: {
     label: 'No ideal',
-    indicatorColor: (colors) => colors.success,
   },
   attention: {
     label: 'Requer atenção',
-    indicatorColor: (colors) => colors.danger,
   },
   empty: {
     label: 'Sem medições',
-    indicatorColor: (colors) => colors.textMuted,
   },
-};
-
-const STABILITY_META: Record<
-  StabilityLevel,
-  { color: (colors: ColorTheme) => string; label: string }
-> = {
-  stable: { color: (colors) => colors.success, label: 'Estável' },
-  variation: { color: (colors) => colors.warning, label: 'Variação leve' },
-  unstable: { color: (colors) => colors.danger, label: 'Instável' },
-  empty: { color: (colors) => colors.textMuted, label: 'Sem histórico' },
 };
 
 const CHART_SIZE = 120;
@@ -95,17 +75,15 @@ export function AquariumHealthCard({
   const displayScore = noData ? 0 : score;
 
   const stabilityLevel: StabilityLevel = stability?.level ?? 'empty';
-  const stabilityMeta = STABILITY_META[stabilityLevel];
   const hasRecent = recentCount != null;
 
   const rows = useMemo<MetricRow[]>(() => {
-    const healthColor = meta.indicatorColor(colors);
     return [
       {
         key: 'saude',
         value: noData ? '--' : `${displayScore}%`,
         label: 'de saúde',
-        color: healthColor,
+        color: colors.success,
         chartValue: displayScore,
         max: 100,
       },
@@ -121,22 +99,12 @@ export function AquariumHealthCard({
         key: 'estabilidade',
         value: stabilityLevel === 'empty' ? '—' : `${stability?.score ?? 0}%`,
         label: 'de estabilidade',
-        color: stabilityMeta.color(colors),
+        color: colors.warning,
         chartValue: stability?.score ?? 0,
         max: 100,
       },
     ];
-  }, [
-    colors,
-    displayScore,
-    hasRecent,
-    meta,
-    noData,
-    recentCount,
-    stability?.score,
-    stabilityLevel,
-    stabilityMeta,
-  ]);
+  }, [colors, displayScore, hasRecent, noData, recentCount, stability?.score, stabilityLevel]);
 
   const chartData = useMemo(
     () =>
@@ -256,17 +224,17 @@ const styles = StyleSheet.create({
   },
   infoColumn: {
     flex: 1,
-    gap: spacing[3],
+    gap: spacing[1.5],
   },
   paramRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[2],
+    gap: spacing[1.5],
   },
   dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   paramValue: {
     fontSize: 16,
