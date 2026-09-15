@@ -2,7 +2,15 @@ import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { Drops } from 'reicon-react-native';
 import { Input } from '../ui/Input';
-import { Select } from '../ui/Select';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/Select';
 import { Button } from '../ui/Button';
 import { Text } from '../ui/Text';
 import { EmptyState } from '../ui/EmptyState';
@@ -113,14 +121,30 @@ export function RoutineForm({
       ) : null}
 
       <Select
-        label="Tipo de rotina"
-        value={type}
-        options={ROUTINE_TYPE_OPTIONS}
-        groups={ROUTINE_TYPE_GROUPS}
-        onChange={(v) => setType(v as RoutineType)}
-        placeholder="Selecione o tipo"
-        error={errors.type}
-      />
+        value={ROUTINE_TYPE_OPTIONS.find((o) => o.value === type)}
+        onValueChange={(opt) => opt && setType(opt.value as RoutineType)}
+      >
+        <SelectTrigger>
+          <SelectValue placeholder="Selecione o tipo" />
+        </SelectTrigger>
+        <SelectContent>
+          {ROUTINE_TYPE_GROUPS.map((group) => (
+            <SelectGroup key={group.label}>
+              <SelectLabel>{group.label}</SelectLabel>
+              {group.options.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value} label={opt.label}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          ))}
+        </SelectContent>
+      </Select>
+      {errors.type ? (
+        <Text variant="caption" color={colors.dangerText}>
+          {errors.type}
+        </Text>
+      ) : null}
 
       {type === 'custom' ? (
         <>
@@ -139,13 +163,25 @@ export function RoutineForm({
       ) : null}
 
       <Select
-        label="Frequência"
-        value={frequency}
-        options={ROUTINE_FREQUENCY_OPTIONS}
-        onChange={(v) => setFrequency(v as RoutineFrequency)}
-        placeholder="Selecione a frequência"
-        error={errors.frequency}
-      />
+        value={ROUTINE_FREQUENCY_OPTIONS.find((o) => o.value === frequency)}
+        onValueChange={(opt) => opt && setFrequency(opt.value as RoutineFrequency)}
+      >
+        <SelectTrigger>
+          <SelectValue placeholder="Selecione a frequência" />
+        </SelectTrigger>
+        <SelectContent>
+          {ROUTINE_FREQUENCY_OPTIONS.map((opt) => (
+            <SelectItem key={opt.value} value={opt.value} label={opt.label}>
+              {opt.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {errors.frequency ? (
+        <Text variant="caption" color={colors.dangerText}>
+          {errors.frequency}
+        </Text>
+      ) : null}
 
       {frequency === 'custom' ? (
         <>

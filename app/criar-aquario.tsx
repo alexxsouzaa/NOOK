@@ -8,7 +8,13 @@ import { Text } from '../src/components/ui/Text';
 import { Button } from '../src/components/ui/Button';
 import { Card, CardContent } from '../src/components/ui/Card';
 import { List, ListRow } from '../src/components/ui/List';
-import { Select } from '../src/components/ui/Select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../src/components/ui/Select';
 import { AquariumForm } from '../src/components/aquarium/AquariumForm';
 import { Sheet } from '../src/components/ui/Sheet';
 import { useCreateAquarium } from '../src/hooks/useAquariums';
@@ -123,16 +129,26 @@ export default function CriarAquarioScreen() {
                     {active ? (
                       <View style={styles.freqWrap}>
                         <Select
-                          value={freq}
-                          options={ROUTINE_FREQUENCY_OPTIONS}
-                          onChange={(v) =>
+                          value={ROUTINE_FREQUENCY_OPTIONS.find((o) => o.value === freq)}
+                          onValueChange={(opt) =>
+                            opt &&
                             setFreqOverrides((prev) => ({
                               ...prev,
-                              [s.key]: v as RoutineFrequency,
+                              [s.key]: opt.value as RoutineFrequency,
                             }))
                           }
-                          containerStyle={styles.freqSelect}
-                        />
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Frequência" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ROUTINE_FREQUENCY_OPTIONS.map((opt) => (
+                              <SelectItem key={opt.value} value={opt.value} label={opt.label}>
+                                {opt.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </View>
                     ) : null}
                   </View>
@@ -190,8 +206,5 @@ const styles = StyleSheet.create({
   freqWrap: {
     paddingHorizontal: 16,
     paddingBottom: 4,
-  },
-  freqSelect: {
-    alignSelf: 'stretch',
   },
 });

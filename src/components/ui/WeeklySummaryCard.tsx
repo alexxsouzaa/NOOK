@@ -6,7 +6,16 @@ import { Card, CardFooter } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
 import { BottomSheet } from './BottomSheet';
-import { Select, SelectOption } from './Select';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from './Select';
+import type { Option, SelectOption } from './Select';
 import { List, ListRow } from './List';
 import { WeeklyTrendChart } from './WeeklyTrendChart';
 import { useTheme } from '../../theme/ThemeContext';
@@ -144,8 +153,9 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
     onSave(next);
   };
 
-  const handleQuantity = (value: string) => {
-    const nextQuantity = Number(value);
+  const handleQuantity = (option: Option) => {
+    if (!option) return;
+    const nextQuantity = Number(option.value);
     setQuantity(nextQuantity);
     if (selected.length > nextQuantity) {
       applyChange(selected.slice(0, nextQuantity));
@@ -165,12 +175,23 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
   return (
     <View style={styles.customizeBody}>
       <Select
-        label="Quantidade de parâmetros"
-        options={QUANTITY_OPTIONS}
-        value={String(quantity)}
-        onChange={handleQuantity}
-        containerStyle={styles.selectContainer}
-      />
+        value={QUANTITY_OPTIONS.find((o) => o.value === String(quantity))}
+        onValueChange={handleQuantity}
+      >
+        <SelectTrigger>
+          <SelectValue placeholder="Quantidade de parâmetros" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectLabel>Quantidade de parâmetros</SelectLabel>
+            {QUANTITY_OPTIONS.map((opt) => (
+              <SelectItem key={opt.value} value={opt.value} label={opt.label}>
+                {opt.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
 
       <View style={[styles.divider, { backgroundColor: colors.divider }]} />
 
@@ -258,9 +279,6 @@ const styles = StyleSheet.create({
   },
   customizeBody: {
     gap: spacing[3],
-  },
-  selectContainer: {
-    marginBottom: 0,
   },
   divider: {
     height: StyleSheet.hairlineWidth,

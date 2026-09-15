@@ -1,225 +1,236 @@
-import React, { useState } from 'react';
-import { Keyboard, Pressable, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
-import { Check, ChevronDown } from 'reicon-react-native';
-import { Text } from './Text';
-import { Sheet } from './Sheet';
-import { useTheme } from '../../theme/ThemeContext';
-import { radius, spacing } from '../../theme';
+import { Icon } from './icon';
+import { NativeOnlyAnimatedView } from './native-only-animated-view';
+import { TextClassContext } from './text-class-context';
+import { cn } from '../../lib/utils';
+import * as SelectPrimitive from '@rn-primitives/select';
+import { Check, ChevronDown, ChevronDownIcon, ChevronUpIcon } from 'lucide-react-native';
+import * as React from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
+import { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
+import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
 
-export interface SelectOption {
-  label: string;
-  value: string;
-}
+type Option = SelectPrimitive.Option;
 
-export interface SelectGroup {
-  label: string;
-  options: SelectOption[];
-}
+/** Tipo auxiliar para compatibilidade com consumidores existentes (ex.: AquariumForm). */
+export type SelectOption = { label: string; value: string };
 
-interface SelectProps {
-  label?: string;
-  value?: string;
-  options: SelectOption[];
-  /** Grupos opcionais (optgroups). Quando presente, renderiza cabeçalhos de grupo no menu. */
-  groups?: SelectGroup[];
-  onChange: (value: string) => void;
-  placeholder?: string;
-  error?: string;
-  disabled?: boolean;
-  containerStyle?: ViewStyle;
-}
+const Select = SelectPrimitive.Root;
 
-export function Select({
-  label,
-  value,
-  options,
-  groups,
-  onChange,
-  placeholder = 'Selecione...',
-  error,
-  disabled,
-  containerStyle,
-}: SelectProps) {
-  const { colors } = useTheme();
-  const [open, setOpen] = useState(false);
+const SelectGroup = SelectPrimitive.Group;
 
-  const selected =
-    groups && groups.length > 0
-      ? groups.reduce<SelectOption | undefined>(
-          (acc, g) => acc ?? g.options.find((o) => o.value === value),
-          undefined
-        )
-      : options.find((o) => o.value === value);
-
-  const handleSelect = (option: SelectOption) => {
-    Keyboard.dismiss();
-    onChange(option.value);
-    setOpen(false);
-  };
-
-  const triggerBg = disabled ? colors.surfaceSecondary : colors.surface;
-  const triggerBorder = error ? colors.danger : colors.border;
-
+function SelectValue({
+  ref,
+  className,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Value> & { className?: string }) {
+  const { value } = SelectPrimitive.useRootContext();
   return (
-    <View style={[styles.container, containerStyle]}>
-      {label && (
-        <Text variant="bodySmall" color={colors.textPrimary} style={styles.label}>
-          {label}
-        </Text>
+    <SelectPrimitive.Value
+      ref={ref}
+      className={cn(
+        'text-foreground line-clamp-1 flex flex-row items-center gap-2 text-sm',
+        !value && 'text-muted-foreground',
+        className
       )}
-
-      <Pressable
-        disabled={disabled}
-        onPress={() => setOpen(true)}
-        accessibilityRole="button"
-        accessibilityLabel={label ?? placeholder}
-        accessibilityState={{ disabled }}
-        style={[
-          styles.trigger,
-          { backgroundColor: triggerBg, borderColor: triggerBorder },
-          disabled && styles.triggerDisabled,
-        ]}
-      >
-        <Text
-          variant="body"
-          color={selected ? colors.textPrimary : colors.textMuted}
-          numberOfLines={1}
-        >
-          {selected ? selected.label : placeholder}
-        </Text>
-        <ChevronDown size={16} color={disabled ? colors.textFaint : colors.textMuted} />
-      </Pressable>
-
-      {error && (
-        <Text variant="caption" style={[styles.error, { color: colors.danger }]}>
-          {error}
-        </Text>
-      )}
-
-      <Sheet visible={open} onClose={() => setOpen(false)} title={label ?? placeholder}>
-        <ScrollView keyboardShouldPersistTaps="always" style={styles.menu}>
-          {groups && groups.length > 0
-            ? groups.map((group) => (
-                <View key={group.label}>
-                  <Text variant="microCaps" color={colors.textMuted} style={styles.groupLabel}>
-                    {group.label}
-                  </Text>
-                  {group.options.map((o) => (
-                    <OptionRow
-                      key={o.value}
-                      option={o}
-                      selected={o.value === value}
-                      onPress={() => handleSelect(o)}
-                    />
-                  ))}
-                </View>
-              ))
-            : options.map((o) => (
-                <OptionRow
-                  key={o.value}
-                  option={o}
-                  selected={o.value === value}
-                  onPress={() => handleSelect(o)}
-                />
-              ))}
-          <Pressable
-            onPress={() => setOpen(false)}
-            style={({ pressed }) => [styles.cancel, pressed && styles.cancelPressed]}
-            accessibilityRole="button"
-          >
-            <Text variant="body" color={colors.textMuted}>
-              Cancelar
-            </Text>
-          </Pressable>
-        </ScrollView>
-      </Sheet>
-    </View>
+      {...props}
+    />
   );
 }
 
-function OptionRow({
-  option,
-  selected,
-  onPress,
-}: {
-  option: SelectOption;
-  selected: boolean;
-  onPress: () => void;
+function SelectTrigger({
+  ref,
+  className,
+  children,
+  size = 'default',
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
+  children?: React.ReactNode;
+  size?: 'default' | 'sm';
 }) {
-  const { colors } = useTheme();
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [styles.option, pressed && { backgroundColor: colors.surfaceHover }]}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
+    <SelectPrimitive.Trigger
+      ref={ref}
+      className={cn(
+        'border-input dark:bg-input/30 dark:active:bg-input/50 bg-background flex h-10 flex-row items-center justify-between gap-2 rounded-md border px-3 py-2 shadow-sm shadow-black/5 sm:h-9',
+        Platform.select({
+          web: 'focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:hover:bg-input/50 w-fit whitespace-nowrap text-sm outline-none transition-[color,box-shadow] focus-visible:ring-[3px] disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:shrink-0',
+        }),
+        props.disabled && 'opacity-50',
+        size === 'sm' && 'h-8 py-2 sm:py-1.5',
+        className
+      )}
+      {...props}
     >
-      <Text variant="body" color={colors.textPrimary} numberOfLines={1} style={styles.optionLabel}>
-        {option.label}
-      </Text>
-      {selected ? (
-        <View style={styles.checkWrap}>
-          <Check size={16} color={colors.textPrimary} />
-        </View>
-      ) : null}
-    </Pressable>
+      <>{children}</>
+      <Icon as={ChevronDown} aria-hidden className="text-muted-foreground size-4" />
+    </SelectPrimitive.Trigger>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    marginBottom: spacing[4],
-  },
-  label: {
-    opacity: 0.7,
-    fontWeight: '500',
-    marginBottom: spacing[1.5],
-  },
-  trigger: {
-    height: 42,
-    borderRadius: radius.field,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing[2],
-    paddingHorizontal: spacing[3],
-  },
-  triggerDisabled: {
-    opacity: 0.6,
-  },
-  error: {
-    marginTop: spacing[1.5],
-  },
-  menu: {
-    paddingHorizontal: spacing[1],
-    paddingBottom: spacing[2],
-  },
-  groupLabel: {
-    paddingHorizontal: spacing[2],
-    paddingVertical: spacing[2],
-  },
-  option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: radius.sm,
-    paddingVertical: spacing[3],
-    paddingLeft: spacing[3],
-    paddingRight: spacing[8],
-  },
-  optionLabel: {
-    flex: 1,
-  },
-  checkWrap: {
-    position: 'absolute',
-    right: spacing[2],
-  },
-  cancel: {
-    alignItems: 'center',
-    paddingVertical: spacing[3],
-    marginTop: spacing[1],
-  },
-  cancelPressed: {
-    opacity: 0.6,
-  },
-});
+const FullWindowOverlay = Platform.OS === 'ios' ? RNFullWindowOverlay : React.Fragment;
+
+function SelectContent({
+  className,
+  children,
+  position = 'popper',
+  portalHost,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Content> & {
+  className?: string;
+  portalHost?: string;
+}) {
+  return (
+    <SelectPrimitive.Portal hostName={portalHost}>
+      <FullWindowOverlay>
+        <SelectPrimitive.Overlay
+          style={Platform.select({ native: StyleSheet.absoluteFill })}
+          asChild={Platform.OS !== 'web'}
+        >
+          <NativeOnlyAnimatedView
+            className="z-50"
+            entering={FadeIn.reduceMotion(ReduceMotion.System)}
+            exiting={FadeOut.reduceMotion(ReduceMotion.System)}
+            as="Pressable"
+          >
+            <TextClassContext.Provider value="text-popover-foreground">
+              <SelectPrimitive.Content
+                className={cn(
+                  'bg-popover border-border relative z-50 min-w-[8rem] rounded-md border shadow-md shadow-black/5',
+                  Platform.select({
+                    web: cn(
+                      'animate-in fade-in-0 zoom-in-95 origin-(--radix-select-content-transform-origin) max-h-52 overflow-y-auto overflow-x-hidden',
+                      props.side === 'bottom' && 'slide-in-from-top-2',
+                      props.side === 'top' && 'slide-in-from-bottom-2'
+                    ),
+                    native: 'p-1',
+                  }),
+                  position === 'popper' &&
+                    Platform.select({
+                      web: cn(
+                        props.side === 'bottom' && 'translate-y-1',
+                        props.side === 'top' && '-translate-y-1'
+                      ),
+                    }),
+                  className
+                )}
+                position={position}
+                {...props}
+              >
+                <SelectScrollUpButton />
+                <SelectPrimitive.Viewport
+                  className={cn(
+                    'p-1',
+                    position === 'popper' &&
+                      cn(
+                        'w-full',
+                        Platform.select({
+                          web: 'h-[var(--radix-select-trigger-height)] min-w-[var(--radix-select-trigger-width)]',
+                        })
+                      )
+                  )}
+                >
+                  {children}
+                </SelectPrimitive.Viewport>
+                <SelectScrollDownButton />
+              </SelectPrimitive.Content>
+            </TextClassContext.Provider>
+          </NativeOnlyAnimatedView>
+        </SelectPrimitive.Overlay>
+      </FullWindowOverlay>
+    </SelectPrimitive.Portal>
+  );
+}
+
+function SelectLabel({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Label>) {
+  return (
+    <SelectPrimitive.Label
+      className={cn('text-muted-foreground px-2 py-2 text-xs sm:py-1.5', className)}
+      {...props}
+    />
+  );
+}
+
+function SelectItem({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
+  return (
+    <SelectPrimitive.Item
+      className={cn(
+        'active:bg-accent group relative flex w-full flex-row items-center gap-2 rounded-sm py-2 pl-2 pr-8 sm:py-1.5',
+        Platform.select({
+          web: 'focus:bg-accent focus:text-accent-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 cursor-default outline-none data-[disabled]:pointer-events-none [&_svg]:pointer-events-none',
+        }),
+        props.disabled && 'opacity-50',
+        className
+      )}
+      {...props}
+    >
+      <View className="absolute right-2 flex size-3.5 items-center justify-center">
+        <SelectPrimitive.ItemIndicator>
+          <Icon as={Check} className="text-muted-foreground size-4 shrink-0" />
+        </SelectPrimitive.ItemIndicator>
+      </View>
+      <SelectPrimitive.ItemText className="text-foreground group-active:text-accent-foreground select-none text-sm" />
+    </SelectPrimitive.Item>
+  );
+}
+
+function SelectSeparator({
+  className,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Separator>) {
+  return (
+    <SelectPrimitive.Separator
+      className={cn(
+        'bg-border -mx-1 my-1 h-px',
+        Platform.select({ web: 'pointer-events-none' }),
+        className
+      )}
+      {...props}
+    />
+  );
+}
+
+/** @platform Web only — retorna null em nativo. */
+function SelectScrollUpButton({
+  className,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.ScrollUpButton>) {
+  if (Platform.OS !== 'web') return null;
+  return (
+    <SelectPrimitive.ScrollUpButton
+      className={cn('flex cursor-default items-center justify-center py-1', className)}
+      {...props}
+    >
+      <Icon as={ChevronUpIcon} className="size-4" />
+    </SelectPrimitive.ScrollUpButton>
+  );
+}
+
+/** @platform Web only — retorna null em nativo. */
+function SelectScrollDownButton({
+  className,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.ScrollDownButton>) {
+  if (Platform.OS !== 'web') return null;
+  return (
+    <SelectPrimitive.ScrollDownButton
+      className={cn('flex cursor-default items-center justify-center py-1', className)}
+      {...props}
+    >
+      <Icon as={ChevronDownIcon} className="size-4" />
+    </SelectPrimitive.ScrollDownButton>
+  );
+}
+
+export {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectScrollDownButton,
+  SelectScrollUpButton,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+  type Option,
+};
