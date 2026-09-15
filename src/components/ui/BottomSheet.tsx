@@ -18,7 +18,7 @@ interface BottomSheetProps {
   openOnFocus?: boolean;
   /** Chamado quando o sheet é dispensado (swipe para baixo ou toque no backdrop). */
   onClose?: () => void;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 const BACKDROP_OPACITY = 0.4;
