@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MoreH } from 'reicon-react-native';
 import { Card, CardFooter } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
 import { BottomSheet } from './BottomSheet';
-import { SegmentedControl } from './SegmentedControl';
+import { Select, SelectOption } from './Select';
+import { List, ListRow } from './List';
 import { WeeklyTrendChart } from './WeeklyTrendChart';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme';
@@ -31,7 +32,11 @@ interface WeeklySummaryCardProps {
   isLoading: boolean;
 }
 
-const QUANTITY_OPTIONS = ['2', '3', '4'];
+const QUANTITY_OPTIONS: SelectOption[] = [
+  { label: '2', value: '2' },
+  { label: '3', value: '3' },
+  { label: '4', value: '4' },
+];
 
 export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: WeeklySummaryCardProps) {
   const { colors: themeColors } = useTheme();
@@ -139,8 +144,8 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
     onSave(next);
   };
 
-  const handleQuantity = (index: number) => {
-    const nextQuantity = MIN_WEEKLY_SUMMARY_PARAMS + index;
+  const handleQuantity = (value: string) => {
+    const nextQuantity = Number(value);
     setQuantity(nextQuantity);
     if (selected.length > nextQuantity) {
       applyChange(selected.slice(0, nextQuantity));
@@ -159,55 +164,48 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
 
   return (
     <View style={styles.customizeBody}>
-      <Text variant="caption" color={colors.textMuted}>
-        Quantidade de parâmetros
-      </Text>
-      <SegmentedControl
+      <Select
+        label="Quantidade de parâmetros"
         options={QUANTITY_OPTIONS}
-        selectedIndex={quantity - MIN_WEEKLY_SUMMARY_PARAMS}
+        value={String(quantity)}
         onChange={handleQuantity}
+        containerStyle={styles.selectContainer}
       />
 
       <View style={[styles.divider, { backgroundColor: colors.divider }]} />
 
-      <ScrollView
-        style={styles.paramList}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
+      <List>
         {WEEKLY_PARAM_ORDER.map((param) => {
           const isSelected = selected.includes(param);
           const disabled = !isSelected && selected.length >= quantity;
           return (
-            <Pressable
+            <ListRow
               key={param}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: isSelected, disabled }}
-              disabled={disabled}
-              onPress={() => toggle(param)}
-              style={({ pressed }) => [styles.paramRow, pressed && styles.paramRowPressed]}
-            >
-              <View
-                style={[
-                  styles.radio,
-                  { borderColor: isSelected ? colors.textPrimary : colors.borderStrong },
-                ]}
-              >
-                {isSelected ? (
-                  <View style={[styles.radioDot, { backgroundColor: colors.textPrimary }]} />
-                ) : null}
-              </View>
-              <Text
-                variant="body"
-                color={disabled ? colors.textMuted : colors.textPrimary}
-                style={styles.paramLabel}
-              >
-                {WEEKLY_PARAM_META[param].label}
-              </Text>
-            </Pressable>
+              title={WEEKLY_PARAM_META[param].label}
+              icon={<Radio selected={isSelected} disabled={disabled} />}
+              onPress={disabled ? undefined : () => toggle(param)}
+              accessibilityLabel={WEEKLY_PARAM_META[param].label}
+            />
           );
         })}
-      </ScrollView>
+      </List>
+    </View>
+  );
+}
+
+function Radio({ selected, disabled }: { selected: boolean; disabled: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={[
+        styles.radio,
+        { borderColor: selected ? colors.textPrimary : colors.borderStrong },
+        disabled && !selected && styles.radioDisabled,
+      ]}
+    >
+      {selected ? (
+        <View style={[styles.radioDot, { backgroundColor: colors.textPrimary }]} />
+      ) : null}
     </View>
   );
 }
@@ -261,20 +259,11 @@ const styles = StyleSheet.create({
   customizeBody: {
     gap: spacing[3],
   },
+  selectContainer: {
+    marginBottom: 0,
+  },
   divider: {
     height: StyleSheet.hairlineWidth,
-  },
-  paramList: {
-    maxHeight: 280,
-  },
-  paramRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    paddingVertical: spacing[2.5],
-  },
-  paramRowPressed: {
-    opacity: 0.7,
   },
   radio: {
     width: 20,
@@ -289,7 +278,7 @@ const styles = StyleSheet.create({
     height: 10,
     borderRadius: 5,
   },
-  paramLabel: {
-    flex: 1,
+  radioDisabled: {
+    opacity: 0.4,
   },
 });
