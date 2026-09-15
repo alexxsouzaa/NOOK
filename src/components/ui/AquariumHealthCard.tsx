@@ -36,7 +36,7 @@ const STATUS_META: Record<HealthStatus, { label: string }> = {
   empty: { label: 'Sem medições' },
 };
 
-const CHART_SIZE = 148;
+const CHART_SIZE = 133;
 
 /** Máximo do anel "Novos dados": 1 medição por dia na janela de 2 semanas. */
 const RECENT_MAX = 14;
@@ -100,7 +100,7 @@ export function AquariumHealthCard({
         key: 'estabilidade',
         value: stabilityLevel === 'empty' ? '—' : `${stability?.score ?? 0}%`,
         label: stability?.label ?? 'Sem histórico de estabilidade',
-        color: colors.borderStrong,
+        color: colors.neutral,
         chartValue: stability?.score ?? 0,
         max: 100,
       },
@@ -225,7 +225,7 @@ export function AquariumHealthCard({
 const styles = StyleSheet.create({
   hero: {
     padding: spacing[4],
-    borderRadius: 32,
+    borderRadius: 24,
   },
   cardLabel: {
     fontSize: 11,
