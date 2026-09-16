@@ -6,16 +6,10 @@ import { Card, CardFooter } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
 import { BottomSheet } from './BottomSheet';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from './Select';
-import type { Option, SelectOption } from './Select';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger } from './Select';
+import type { Option } from './Select';
+import { Field } from './Field';
+import { Item, ItemContent, ItemDescription, ItemTitle } from './Item';
 import { List, ListRow } from './List';
 import { WeeklyTrendChart } from './WeeklyTrendChart';
 import { useTheme } from '../../theme/ThemeContext';
@@ -41,10 +35,10 @@ interface WeeklySummaryCardProps {
   isLoading: boolean;
 }
 
-const QUANTITY_OPTIONS: SelectOption[] = [
-  { label: '2', value: '2' },
-  { label: '3', value: '3' },
-  { label: '4', value: '4' },
+const QUANTITY_OPTIONS = [
+  { name: '2', description: 'Resumo enxuto' },
+  { name: '3', description: 'Equilíbrio de informação' },
+  { name: '4', description: 'Visão completa' },
 ];
 
 export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: WeeklySummaryCardProps) {
@@ -147,6 +141,8 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
   const [quantity, setQuantity] = useState<number>(() =>
     Math.max(MIN_WEEKLY_SUMMARY_PARAMS, Math.min(selected.length, MAX_WEEKLY_SUMMARY_PARAMS))
   );
+  const selectedQuantity =
+    QUANTITY_OPTIONS.find((o) => o.name === String(quantity)) ?? QUANTITY_OPTIONS[0];
 
   const applyChange = (next: WeeklySummaryParam[]) => {
     setSelected(next);
@@ -174,24 +170,25 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
 
   return (
     <View style={styles.customizeBody}>
-      <Select
-        value={QUANTITY_OPTIONS.find((o) => o.value === String(quantity))}
-        onValueChange={handleQuantity}
-      >
-        <SelectTrigger>
-          <SelectValue placeholder="Quantidade de parâmetros" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectLabel>Quantidade de parâmetros</SelectLabel>
-            {QUANTITY_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value} label={opt.label}>
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+      <Field className="max-w-xs">
+        <Select
+          value={{ label: selectedQuantity.name, value: selectedQuantity.name }}
+          onValueChange={handleQuantity}
+        >
+          <SelectTrigger className="h-auto! w-full">
+            <QuantityItem option={selectedQuantity} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {QUANTITY_OPTIONS.map((opt) => (
+                <SelectItem key={opt.name} value={opt.name} label={opt.name}>
+                  <QuantityItem option={opt} />
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </Field>
 
       <View style={[styles.divider, { backgroundColor: colors.divider }]} />
 
@@ -211,6 +208,17 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
         })}
       </List>
     </View>
+  );
+}
+
+function QuantityItem({ option }: { option: (typeof QUANTITY_OPTIONS)[number] }) {
+  return (
+    <Item size="xs" className="w-full p-0">
+      <ItemContent className="gap-0">
+        <ItemTitle>{option.name}</ItemTitle>
+        <ItemDescription className="text-xs">{option.description}</ItemDescription>
+      </ItemContent>
+    </Item>
   );
 }
 

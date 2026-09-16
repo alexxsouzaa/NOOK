@@ -155,7 +155,11 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   );
 }
 
-function SelectItem({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
+function SelectItem({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Item> & { children?: React.ReactNode }) {
   const { colors } = useTheme();
   return (
     <SelectPrimitive.Item
@@ -175,10 +179,12 @@ function SelectItem({ className, ...props }: React.ComponentProps<typeof SelectP
           <Icon as={Check} className="size-4 shrink-0" color={colors.textMuted} />
         </SelectPrimitive.ItemIndicator>
       </View>
-      <SelectPrimitive.ItemText
-        className="select-none text-sm"
-        style={{ color: colors.textPrimary }}
-      />
+      {children ?? (
+        <SelectPrimitive.ItemText
+          className="select-none text-sm"
+          style={{ color: colors.textPrimary }}
+        />
+      )}
     </SelectPrimitive.Item>
   );
 }
