@@ -8,6 +8,7 @@ import * as React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
+import { useTheme } from '../../theme/ThemeContext';
 
 type Option = SelectPrimitive.Option;
 
@@ -24,14 +25,12 @@ function SelectValue({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Value> & { className?: string }) {
   const { value } = SelectPrimitive.useRootContext();
+  const { colors } = useTheme();
   return (
     <SelectPrimitive.Value
       ref={ref}
-      className={cn(
-        'text-foreground line-clamp-1 flex flex-row items-center gap-2 text-sm',
-        !value && 'text-muted-foreground',
-        className
-      )}
+      className={cn('line-clamp-1 flex flex-row items-center gap-2 text-sm', className)}
+      style={{ color: value ? colors.textPrimary : colors.textMuted }}
       {...props}
     />
   );
@@ -47,11 +46,12 @@ function SelectTrigger({
   children?: React.ReactNode;
   size?: 'default' | 'sm';
 }) {
+  const { colors } = useTheme();
   return (
     <SelectPrimitive.Trigger
       ref={ref}
       className={cn(
-        'border-input dark:bg-input/30 dark:active:bg-input/50 bg-background flex h-10 flex-row items-center justify-between gap-2 rounded-md border px-3 py-2 shadow-sm shadow-black/5 sm:h-9',
+        'flex h-10 flex-row items-center justify-between gap-2 rounded-md border px-3 py-2 shadow-sm shadow-black/5 sm:h-9',
         Platform.select({
           web: 'focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:hover:bg-input/50 w-fit whitespace-nowrap text-sm outline-none transition-[color,box-shadow] focus-visible:ring-[3px] disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:shrink-0',
         }),
@@ -59,10 +59,11 @@ function SelectTrigger({
         size === 'sm' && 'h-8 py-2 sm:py-1.5',
         className
       )}
+      style={{ borderColor: colors.border, backgroundColor: colors.surface }}
       {...props}
     >
       <>{children}</>
-      <Icon as={ChevronDown} aria-hidden className="text-muted-foreground size-4" />
+      <Icon as={ChevronDown} aria-hidden className="size-4" color={colors.textMuted} />
     </SelectPrimitive.Trigger>
   );
 }
@@ -79,6 +80,7 @@ function SelectContent({
   className?: string;
   portalHost?: string;
 }) {
+  const { colors } = useTheme();
   return (
     <SelectPrimitive.Portal hostName={portalHost}>
       <FullWindowOverlay>
@@ -92,10 +94,10 @@ function SelectContent({
             exiting={FadeOut.reduceMotion(ReduceMotion.System)}
             as="Pressable"
           >
-            <TextClassContext.Provider value="text-popover-foreground">
+            <TextClassContext.Provider value="">
               <SelectPrimitive.Content
                 className={cn(
-                  'bg-popover border-border relative z-50 min-w-[8rem] rounded-md border shadow-md shadow-black/5',
+                  'relative z-50 min-w-[8rem] rounded-md border shadow-md shadow-black/5',
                   Platform.select({
                     web: cn(
                       'animate-in fade-in-0 zoom-in-95 origin-(--radix-select-content-transform-origin) max-h-52 overflow-y-auto overflow-x-hidden',
@@ -113,6 +115,7 @@ function SelectContent({
                     }),
                   className
                 )}
+                style={{ backgroundColor: colors.surfaceElevated, borderColor: colors.border }}
                 position={position}
                 {...props}
               >
@@ -142,33 +145,40 @@ function SelectContent({
 }
 
 function SelectLabel({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Label>) {
+  const { colors } = useTheme();
   return (
     <SelectPrimitive.Label
-      className={cn('text-muted-foreground px-2 py-2 text-xs sm:py-1.5', className)}
+      className={cn('px-2 py-2 text-xs sm:py-1.5', className)}
+      style={{ color: colors.textMuted }}
       {...props}
     />
   );
 }
 
 function SelectItem({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
+  const { colors } = useTheme();
   return (
     <SelectPrimitive.Item
       className={cn(
-        'active:bg-accent group relative flex w-full flex-row items-center gap-2 rounded-sm py-2 pl-2 pr-8 sm:py-1.5',
+        'group relative flex w-full flex-row items-center gap-2 rounded-sm py-2 pl-2 pr-8 sm:py-1.5',
         Platform.select({
-          web: 'focus:bg-accent focus:text-accent-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 cursor-default outline-none data-[disabled]:pointer-events-none [&_svg]:pointer-events-none',
+          web: '*:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 cursor-default outline-none data-[disabled]:pointer-events-none [&_svg]:pointer-events-none',
         }),
         props.disabled && 'opacity-50',
         className
       )}
+      style={({ pressed }) => pressed && { backgroundColor: colors.surfaceHover }}
       {...props}
     >
       <View className="absolute right-2 flex size-3.5 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
-          <Icon as={Check} className="text-muted-foreground size-4 shrink-0" />
+          <Icon as={Check} className="size-4 shrink-0" color={colors.textMuted} />
         </SelectPrimitive.ItemIndicator>
       </View>
-      <SelectPrimitive.ItemText className="text-foreground group-active:text-accent-foreground select-none text-sm" />
+      <SelectPrimitive.ItemText
+        className="select-none text-sm"
+        style={{ color: colors.textPrimary }}
+      />
     </SelectPrimitive.Item>
   );
 }
@@ -177,13 +187,11 @@ function SelectSeparator({
   className,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Separator>) {
+  const { colors } = useTheme();
   return (
     <SelectPrimitive.Separator
-      className={cn(
-        'bg-border -mx-1 my-1 h-px',
-        Platform.select({ web: 'pointer-events-none' }),
-        className
-      )}
+      className={cn('-mx-1 my-1 h-px', Platform.select({ web: 'pointer-events-none' }), className)}
+      style={{ backgroundColor: colors.border }}
       {...props}
     />
   );
