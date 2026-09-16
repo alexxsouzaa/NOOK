@@ -7,6 +7,7 @@ import {
   BottomSheetView,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
+import { PortalHost } from '@rn-primitives/portal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
@@ -74,6 +75,7 @@ function BottomSheet({ title, openOnFocus = true, onClose, children }: BottomShe
           </Text>
         ) : null}
         {children}
+        <PortalHost />
       </BottomSheetView>
     </BottomSheetModal>
   );
