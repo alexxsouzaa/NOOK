@@ -227,15 +227,11 @@ function QuantityItem({ option }: { option: (typeof QUANTITY_OPTIONS)[number] })
   );
 }
 
-function Radio({ selected, disabled }: { selected: boolean; disabled: boolean }) {
+function Radio({ selected }: { selected: boolean; disabled: boolean }) {
   const { colors } = useTheme();
   return (
     <View
-      style={[
-        styles.radio,
-        { borderColor: selected ? colors.textPrimary : colors.borderStrong },
-        disabled && !selected && styles.radioDisabled,
-      ]}
+      style={[styles.radio, { borderColor: selected ? colors.textPrimary : colors.borderStrong }]}
     >
       {selected ? (
         <View style={[styles.radioDot, { backgroundColor: colors.textPrimary }]} />
@@ -309,9 +305,6 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-  },
-  radioDisabled: {
-    opacity: 0.4,
   },
   footer: {
     flexDirection: 'row',
