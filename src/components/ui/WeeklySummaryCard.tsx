@@ -174,12 +174,15 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
 
   return (
     <View style={styles.customizeBody}>
+      <Text variant="caption" color={colors.textMuted}>
+        Quantidade de parâmetros
+      </Text>
       <Select
         value={QUANTITY_OPTIONS.find((o) => o.value === String(quantity))}
         onValueChange={handleQuantity}
       >
         <SelectTrigger>
-          <SelectValue placeholder="Quantidade de parâmetros" />
+          <SelectValue placeholder="Selecione" />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
@@ -282,6 +285,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: StyleSheet.hairlineWidth,
+    marginHorizontal: -spacing[4],
   },
   radio: {
     width: 20,
