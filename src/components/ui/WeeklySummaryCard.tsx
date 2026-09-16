@@ -200,8 +200,7 @@ function CustomizeContent({ config, onSave, onCancel }: CustomizeContentProps) {
             <ListRow
               key={param}
               title={WEEKLY_PARAM_META[param].label}
-              titleColor={disabled ? colors.textMuted : undefined}
-              icon={<Radio selected={isSelected} disabled={disabled} />}
+              icon={<Radio selected={isSelected} />}
               onPress={disabled ? undefined : () => toggle(param)}
               accessibilityLabel={WEEKLY_PARAM_META[param].label}
             />
@@ -228,20 +227,11 @@ function QuantityItem({ option }: { option: (typeof QUANTITY_OPTIONS)[number] })
   );
 }
 
-function Radio({ selected, disabled }: { selected: boolean; disabled: boolean }) {
+function Radio({ selected }: { selected: boolean }) {
   const { colors } = useTheme();
   return (
     <View
-      style={[
-        styles.radio,
-        {
-          borderColor: selected
-            ? colors.textPrimary
-            : disabled
-              ? colors.border
-              : colors.borderStrong,
-        },
-      ]}
+      style={[styles.radio, { borderColor: selected ? colors.textPrimary : colors.borderStrong }]}
     >
       {selected ? (
         <View style={[styles.radioDot, { backgroundColor: colors.textPrimary }]} />
