@@ -174,15 +174,12 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
 
   return (
     <View style={styles.customizeBody}>
-      <Text variant="caption" color={colors.textMuted}>
-        Quantidade de parâmetros
-      </Text>
       <Select
         value={QUANTITY_OPTIONS.find((o) => o.value === String(quantity))}
         onValueChange={handleQuantity}
       >
         <SelectTrigger>
-          <SelectValue placeholder="Selecione" />
+          <SelectValue placeholder="Quantidade de parâmetros" />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
