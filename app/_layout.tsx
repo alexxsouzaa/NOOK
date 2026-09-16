@@ -90,20 +90,20 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <BottomSheetModalProvider>
-        <ErrorBoundary>
-          <QueryClientProvider client={queryClient}>
-            <AuthProvider>
-              <ThemeProvider>
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <ThemeProvider>
+              <BottomSheetModalProvider>
                 <SelectedAquariumProvider>
                   <RootNavigator />
                 </SelectedAquariumProvider>
-              </ThemeProvider>
+              </BottomSheetModalProvider>
               <PortalHost />
-            </AuthProvider>
-          </QueryClientProvider>
-        </ErrorBoundary>
-      </BottomSheetModalProvider>
+            </ThemeProvider>
+          </AuthProvider>
+        </QueryClientProvider>
+      </ErrorBoundary>
     </GestureHandlerRootView>
   );
 }

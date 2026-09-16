@@ -70,7 +70,7 @@ function BottomSheet({ title, openOnFocus = true, onClose, children }: BottomShe
     >
       <BottomSheetView style={styles.content}>
         {title ? (
-          <Text variant="body" numberOfLines={1} style={styles.title}>
+          <Text variant="body" color={colors.textPrimary} numberOfLines={1} style={styles.title}>
             {title}
           </Text>
         ) : null}
