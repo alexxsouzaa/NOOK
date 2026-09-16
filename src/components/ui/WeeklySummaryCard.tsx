@@ -170,12 +170,12 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
 
   return (
     <View style={styles.customizeBody}>
-      <Field className="max-w-xs">
+      <Field>
         <Select
           value={{ label: selectedQuantity.name, value: selectedQuantity.name }}
           onValueChange={handleQuantity}
         >
-          <SelectTrigger className="h-auto! w-full">
+          <SelectTrigger className="h-auto w-full">
             <QuantityItem option={selectedQuantity} />
           </SelectTrigger>
           <SelectContent>
@@ -213,7 +213,7 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
 
 function QuantityItem({ option }: { option: (typeof QUANTITY_OPTIONS)[number] }) {
   return (
-    <Item size="xs" className="w-full p-0">
+    <Item size="xs" className="w-auto flex-1 p-0">
       <ItemContent className="gap-0">
         <ItemTitle>{option.name}</ItemTitle>
         <ItemDescription className="text-xs">{option.description}</ItemDescription>
