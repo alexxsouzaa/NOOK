@@ -75,12 +75,16 @@ function SelectContent({
   children,
   position = 'popper',
   portalHost,
+  matchTriggerWidth = false,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content> & {
   className?: string;
   portalHost?: string;
+  /** Faz o conteúdo do dropdown ter a mesma largura do trigger. */
+  matchTriggerWidth?: boolean;
 }) {
   const { colors } = useTheme();
+  const { triggerPosition } = SelectPrimitive.useRootContext();
   return (
     <SelectPrimitive.Portal hostName={portalHost}>
       <FullWindowOverlay>
@@ -115,7 +119,13 @@ function SelectContent({
                     }),
                   className
                 )}
-                style={{ backgroundColor: colors.surfaceElevated, borderColor: colors.border }}
+                style={{
+                  backgroundColor: colors.surfaceElevated,
+                  borderColor: colors.border,
+                  ...(matchTriggerWidth && triggerPosition
+                    ? { width: triggerPosition.width }
+                    : null),
+                }}
                 position={position}
                 {...props}
               >

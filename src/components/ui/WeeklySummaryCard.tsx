@@ -178,7 +178,7 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
           <SelectTrigger className="h-auto w-full">
             <QuantityItem option={selectedQuantity} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent sideOffset={4} matchTriggerWidth>
             <SelectGroup>
               {QUANTITY_OPTIONS.map((opt) => (
                 <SelectItem key={opt.name} value={opt.name} label={opt.name}>
