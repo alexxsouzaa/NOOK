@@ -5,6 +5,7 @@ import { MoreH } from 'reicon-react-native';
 import { Card, CardFooter } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
+import { Button } from './Button';
 import { BottomSheet } from './BottomSheet';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger } from './Select';
 import type { Option } from './Select';
@@ -120,7 +121,10 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
         <BottomSheet title="Personalizar resumo" onClose={() => setCustomizeVisible(false)}>
           <CustomizeContent
             config={config}
-            onSave={(next) => saveConfig.mutate({ params: next })}
+            onSave={(next) => {
+              saveConfig.mutate({ params: next }, { onSuccess: () => setCustomizeVisible(false) });
+            }}
+            onCancel={() => setCustomizeVisible(false)}
           />
         </BottomSheet>
       ) : null}
@@ -131,9 +135,10 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
 interface CustomizeContentProps {
   config?: WeeklySummaryConfig;
   onSave: (params: WeeklySummaryParam[]) => void;
+  onCancel: () => void;
 }
 
-function CustomizeContent({ config, onSave }: CustomizeContentProps) {
+function CustomizeContent({ config, onSave, onCancel }: CustomizeContentProps) {
   const { colors } = useTheme();
   const [selected, setSelected] = useState<WeeklySummaryParam[]>(
     config?.params ?? DEFAULT_WEEKLY_SUMMARY_PARAMS
@@ -144,28 +149,23 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
   const selectedQuantity =
     QUANTITY_OPTIONS.find((o) => o.name === String(quantity)) ?? QUANTITY_OPTIONS[0];
 
-  const applyChange = (next: WeeklySummaryParam[]) => {
-    setSelected(next);
-    onSave(next);
-  };
-
   const handleQuantity = (option: Option) => {
     if (!option) return;
     const nextQuantity = Number(option.value);
     setQuantity(nextQuantity);
     if (selected.length > nextQuantity) {
-      applyChange(selected.slice(0, nextQuantity));
+      setSelected(selected.slice(0, nextQuantity));
     }
   };
 
   const toggle = (param: WeeklySummaryParam) => {
     if (selected.includes(param)) {
       if (selected.length <= MIN_WEEKLY_SUMMARY_PARAMS) return;
-      applyChange(selected.filter((p) => p !== param));
+      setSelected(selected.filter((p) => p !== param));
       return;
     }
     if (selected.length >= quantity) return;
-    applyChange([...selected, param]);
+    setSelected([...selected, param]);
   };
 
   return (
@@ -207,6 +207,11 @@ function CustomizeContent({ config, onSave }: CustomizeContentProps) {
           );
         })}
       </List>
+
+      <View style={styles.footer}>
+        <Button variant="ghost" title="Cancelar" onPress={onCancel} style={styles.footerButton} />
+        <Button title="Salvar" onPress={() => onSave(selected)} style={styles.footerButton} />
+      </View>
     </View>
   );
 }
@@ -307,5 +312,13 @@ const styles = StyleSheet.create({
   },
   radioDisabled: {
     opacity: 0.4,
+  },
+  footer: {
+    flexDirection: 'row',
+    gap: spacing[2],
+    marginTop: spacing[4],
+  },
+  footerButton: {
+    flex: 1,
   },
 });
