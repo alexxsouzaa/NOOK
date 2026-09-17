@@ -31,6 +31,8 @@ export interface ListRowProps extends RowIconProps {
   trailing?: React.ReactNode;
   /** Torna a linha interativa (usada para navegação). */
   onPress?: () => void;
+  /** Cor do título (padrão: textPrimary do tema). */
+  titleColor?: string;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -47,6 +49,7 @@ export function ListRow({
   icon,
   iconBg,
   onPress,
+  titleColor,
   accessibilityLabel,
   style,
 }: ListRowProps) {
@@ -57,7 +60,10 @@ export function ListRow({
       <RowIcon icon={icon} iconBg={iconBg} />
       <View style={styles.contentBody}>
         {title === '' ? null : (
-          <RNText numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
+          <RNText
+            numberOfLines={1}
+            style={[styles.title, { color: titleColor ?? colors.textPrimary }]}
+          >
             {title}
           </RNText>
         )}
