@@ -206,31 +206,3 @@ export function buildWeeklySeries(
 
   return { series, dayLabels };
 }
-
-/**
- * Valor formatado (ou null) de cada parâmetro exibível a partir da última
- * medição — usado na lista de personalização para dar contexto de escolha.
- */
-export function buildParamValues(
-  latest: Measurement | null,
-  limits: Record<string, ParameterLimits>
-): Record<WeeklySummaryParam, string | null> {
-  const values = {} as Record<WeeklySummaryParam, string | null>;
-
-  for (const key of WEEKLY_PARAM_ORDER) {
-    if (key === 'health') {
-      const score = latest ? healthScore(latest, limits) : null;
-      values.health = score === null ? null : `${score}/100`;
-      continue;
-    }
-
-    const raw = latest?.[key];
-    const meta = WEEKLY_PARAM_META[key];
-    values[key] =
-      raw === undefined || raw === null
-        ? null
-        : `${formatNumber(raw)}${meta.unit ? ` ${meta.unit}` : ''}`;
-  }
-
-  return values;
-}

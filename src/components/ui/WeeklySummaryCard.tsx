@@ -19,7 +19,6 @@ import { radius, spacing } from '../../theme';
 import { useEffectiveLimits } from '../../hooks/useParameterLimits';
 import { useWeeklySummaryConfig, useSaveWeeklySummaryConfig } from '../../hooks/useWeeklySummary';
 import {
-  buildParamValues,
   buildWeeklySeries,
   WEEKLY_PARAM_META,
   WEEKLY_PARAM_ORDER,
@@ -57,11 +56,6 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
   const { series, dayLabels } = useMemo(
     () => buildWeeklySeries(measurements, effectiveLimits, params, themeColors),
     [measurements, effectiveLimits, params, themeColors]
-  );
-  const latest = measurements[0] ?? null;
-  const paramValues = useMemo(
-    () => buildParamValues(latest, effectiveLimits),
-    [latest, effectiveLimits]
   );
   const hasData = series.some((s) => s.values.some((v) => v !== null));
 
@@ -128,7 +122,6 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
         <BottomSheet title="Personalizar resumo" onClose={() => setCustomizeVisible(false)}>
           <CustomizeContent
             config={config}
-            paramValues={paramValues}
             onSave={(next) => {
               saveConfig.mutate({ params: next }, { onSuccess: () => setCustomizeVisible(false) });
             }}
@@ -142,12 +135,11 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
 
 interface CustomizeContentProps {
   config?: WeeklySummaryConfig;
-  paramValues: Record<WeeklySummaryParam, string | null>;
   onSave: (params: WeeklySummaryParam[]) => void;
   onCancel: () => void;
 }
 
-function CustomizeContent({ config, paramValues, onSave, onCancel }: CustomizeContentProps) {
+function CustomizeContent({ config, onSave, onCancel }: CustomizeContentProps) {
   const { colors } = useTheme();
   const [selected, setSelected] = useState<WeeklySummaryParam[]>(
     config?.params ?? DEFAULT_WEEKLY_SUMMARY_PARAMS
@@ -215,17 +207,12 @@ function CustomizeContent({ config, paramValues, onSave, onCancel }: CustomizeCo
         <List>
           <ListRow
             title="Selecionar todos"
-            icon={
+            trailing={
               <Checkbox
                 checked={allSelected}
                 onCheckedChange={handleSelectAll}
                 accessibilityLabel="Selecionar todos os parâmetros"
               />
-            }
-            trailing={
-              <Text variant="caption" color={colors.textMuted}>
-                {selected.length}/{quantity}
-              </Text>
             }
             onPress={() => handleSelectAll(!allSelected)}
             accessibilityLabel="Selecionar todos os parâmetros"
@@ -237,24 +224,13 @@ function CustomizeContent({ config, paramValues, onSave, onCancel }: CustomizeCo
               <ListRow
                 key={param}
                 title={WEEKLY_PARAM_META[param].label}
-                titleColor={disabled ? colors.textMuted : undefined}
-                icon={
+                trailing={
                   <Checkbox
                     checked={isSelected}
                     onCheckedChange={() => toggle(param)}
                     disabled={disabled}
                     accessibilityLabel={WEEKLY_PARAM_META[param].label}
                   />
-                }
-                trailing={
-                  <Text
-                    variant="caption"
-                    color={colors.textMuted}
-                    numberOfLines={1}
-                    style={styles.paramValue}
-                  >
-                    {paramValues[param] ?? '—'}
-                  </Text>
                 }
                 onPress={disabled ? undefined : () => toggle(param)}
                 accessibilityLabel={WEEKLY_PARAM_META[param].label}
@@ -341,10 +317,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     overflow: 'hidden',
     paddingHorizontal: spacing[2],
-  },
-  paramValue: {
-    fontVariant: ['tabular-nums'],
-    flexShrink: 1,
   },
   footer: {
     flexDirection: 'row',
