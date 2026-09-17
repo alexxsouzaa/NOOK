@@ -12,6 +12,7 @@ export { Alert } from './Alert';
 export { Loading } from './Loading';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
+export { Checkbox } from './Checkbox';
 export { Tabs } from './Tabs';
 export { SegmentedControl } from './SegmentedControl';
 export { StatusBadge } from './StatusBadge';

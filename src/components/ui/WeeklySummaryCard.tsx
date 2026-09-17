@@ -12,6 +12,7 @@ import type { Option } from './Select';
 import { Field } from './Field';
 import { Item, ItemContent, ItemDescription, ItemTitle } from './Item';
 import { List, ListRow } from './List';
+import { Checkbox } from './Checkbox';
 import { WeeklyTrendChart } from './WeeklyTrendChart';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme';
@@ -168,6 +169,16 @@ function CustomizeContent({ config, onSave, onCancel }: CustomizeContentProps) {
     setSelected([...selected, param]);
   };
 
+  const allSelected = selected.length === quantity;
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelected(WEEKLY_PARAM_ORDER.slice(0, quantity));
+    } else {
+      setSelected(selected.slice(0, MIN_WEEKLY_SUMMARY_PARAMS));
+    }
+  };
+
   return (
     <View style={styles.customizeBody}>
       <Field>
@@ -193,6 +204,18 @@ function CustomizeContent({ config, onSave, onCancel }: CustomizeContentProps) {
       <View style={[styles.divider, { backgroundColor: colors.divider }]} />
 
       <List>
+        <ListRow
+          title="Selecionar todos"
+          trailing={
+            <Checkbox
+              checked={allSelected}
+              onCheckedChange={handleSelectAll}
+              accessibilityLabel="Selecionar todos os parâmetros"
+            />
+          }
+          onPress={() => handleSelectAll(!allSelected)}
+          accessibilityLabel="Selecionar todos os parâmetros"
+        />
         {WEEKLY_PARAM_ORDER.map((param) => {
           const isSelected = selected.includes(param);
           const disabled = !isSelected && selected.length >= quantity;
@@ -200,7 +223,14 @@ function CustomizeContent({ config, onSave, onCancel }: CustomizeContentProps) {
             <ListRow
               key={param}
               title={WEEKLY_PARAM_META[param].label}
-              icon={<Radio selected={isSelected} />}
+              trailing={
+                <Checkbox
+                  checked={isSelected}
+                  onCheckedChange={() => toggle(param)}
+                  disabled={disabled}
+                  accessibilityLabel={WEEKLY_PARAM_META[param].label}
+                />
+              }
               onPress={disabled ? undefined : () => toggle(param)}
               accessibilityLabel={WEEKLY_PARAM_META[param].label}
             />
@@ -224,19 +254,6 @@ function QuantityItem({ option }: { option: (typeof QUANTITY_OPTIONS)[number] })
         <ItemDescription className="text-xs">{option.description}</ItemDescription>
       </ItemContent>
     </Item>
-  );
-}
-
-function Radio({ selected }: { selected: boolean }) {
-  const { colors } = useTheme();
-  return (
-    <View
-      style={[styles.radio, { borderColor: selected ? colors.textPrimary : colors.borderStrong }]}
-    >
-      {selected ? (
-        <View style={[styles.radioDot, { backgroundColor: colors.textPrimary }]} />
-      ) : null}
-    </View>
   );
 }
 
@@ -292,19 +309,6 @@ const styles = StyleSheet.create({
   divider: {
     height: StyleSheet.hairlineWidth,
     marginHorizontal: -spacing[4],
-  },
-  radio: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radioDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
   },
   footer: {
     flexDirection: 'row',
