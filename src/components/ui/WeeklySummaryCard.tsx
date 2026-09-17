@@ -15,7 +15,7 @@ import { List, ListRow } from './List';
 import { Checkbox } from './Checkbox';
 import { WeeklyTrendChart } from './WeeklyTrendChart';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
+import { radius, spacing } from '../../theme';
 import { useEffectiveLimits } from '../../hooks/useParameterLimits';
 import { useWeeklySummaryConfig, useSaveWeeklySummaryConfig } from '../../hooks/useWeeklySummary';
 import {
@@ -203,40 +203,42 @@ function CustomizeContent({ config, onSave, onCancel }: CustomizeContentProps) {
 
       <View style={[styles.divider, { backgroundColor: colors.divider }]} />
 
-      <List>
-        <ListRow
-          title="Selecionar todos"
-          trailing={
-            <Checkbox
-              checked={allSelected}
-              onCheckedChange={handleSelectAll}
-              accessibilityLabel="Selecionar todos os parâmetros"
-            />
-          }
-          onPress={() => handleSelectAll(!allSelected)}
-          accessibilityLabel="Selecionar todos os parâmetros"
-        />
-        {WEEKLY_PARAM_ORDER.map((param) => {
-          const isSelected = selected.includes(param);
-          const disabled = !isSelected && selected.length >= quantity;
-          return (
-            <ListRow
-              key={param}
-              title={WEEKLY_PARAM_META[param].label}
-              trailing={
-                <Checkbox
-                  checked={isSelected}
-                  onCheckedChange={() => toggle(param)}
-                  disabled={disabled}
-                  accessibilityLabel={WEEKLY_PARAM_META[param].label}
-                />
-              }
-              onPress={disabled ? undefined : () => toggle(param)}
-              accessibilityLabel={WEEKLY_PARAM_META[param].label}
-            />
-          );
-        })}
-      </List>
+      <View style={[styles.paramGroup, { borderColor: colors.border }]}>
+        <List>
+          <ListRow
+            title="Selecionar todos"
+            trailing={
+              <Checkbox
+                checked={allSelected}
+                onCheckedChange={handleSelectAll}
+                accessibilityLabel="Selecionar todos os parâmetros"
+              />
+            }
+            onPress={() => handleSelectAll(!allSelected)}
+            accessibilityLabel="Selecionar todos os parâmetros"
+          />
+          {WEEKLY_PARAM_ORDER.map((param) => {
+            const isSelected = selected.includes(param);
+            const disabled = !isSelected && selected.length >= quantity;
+            return (
+              <ListRow
+                key={param}
+                title={WEEKLY_PARAM_META[param].label}
+                trailing={
+                  <Checkbox
+                    checked={isSelected}
+                    onCheckedChange={() => toggle(param)}
+                    disabled={disabled}
+                    accessibilityLabel={WEEKLY_PARAM_META[param].label}
+                  />
+                }
+                onPress={disabled ? undefined : () => toggle(param)}
+                accessibilityLabel={WEEKLY_PARAM_META[param].label}
+              />
+            );
+          })}
+        </List>
+      </View>
 
       <View style={styles.footer}>
         <Button variant="ghost" title="Cancelar" onPress={onCancel} style={styles.footerButton} />
@@ -309,6 +311,12 @@ const styles = StyleSheet.create({
   divider: {
     height: StyleSheet.hairlineWidth,
     marginHorizontal: -spacing[4],
+  },
+  paramGroup: {
+    borderWidth: 1,
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    paddingHorizontal: spacing[2],
   },
   footer: {
     flexDirection: 'row',
