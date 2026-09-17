@@ -7,10 +7,6 @@ import { Text } from './Text';
 import { Skeleton } from './Skeleton';
 import { Button } from './Button';
 import { BottomSheet } from './BottomSheet';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger } from './Select';
-import type { Option } from './Select';
-import { Field } from './Field';
-import { Item, ItemContent, ItemDescription, ItemTitle } from './Item';
 import { List, ListRow } from './List';
 import { Checkbox } from './Checkbox';
 import { WeeklyTrendChart } from './WeeklyTrendChart';
@@ -36,12 +32,6 @@ interface WeeklySummaryCardProps {
   measurements: Measurement[];
   isLoading: boolean;
 }
-
-const QUANTITY_OPTIONS = [
-  { name: '2', description: 'Resumo enxuto' },
-  { name: '3', description: 'Equilíbrio de informação' },
-  { name: '4', description: 'Visão completa' },
-];
 
 export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: WeeklySummaryCardProps) {
   const { colors: themeColors } = useTheme();
@@ -144,86 +134,41 @@ function CustomizeContent({ config, onSave, onCancel }: CustomizeContentProps) {
   const [selected, setSelected] = useState<WeeklySummaryParam[]>(
     config?.params ?? DEFAULT_WEEKLY_SUMMARY_PARAMS
   );
-  const [quantity, setQuantity] = useState<number>(() =>
-    Math.max(MIN_WEEKLY_SUMMARY_PARAMS, Math.min(selected.length, MAX_WEEKLY_SUMMARY_PARAMS))
-  );
-  const selectedQuantity =
-    QUANTITY_OPTIONS.find((o) => o.name === String(quantity)) ?? QUANTITY_OPTIONS[0];
 
-  const handleQuantity = (option: Option) => {
-    if (!option) return;
-    const nextQuantity = Number(option.value);
-    setQuantity(nextQuantity);
-    if (selected.length > nextQuantity) {
-      setSelected(selected.slice(0, nextQuantity));
-    }
-  };
+  const atMax = selected.length >= MAX_WEEKLY_SUMMARY_PARAMS;
+  const atMin = selected.length <= MIN_WEEKLY_SUMMARY_PARAMS;
 
   const toggle = (param: WeeklySummaryParam) => {
     if (selected.includes(param)) {
-      if (selected.length <= MIN_WEEKLY_SUMMARY_PARAMS) return;
+      if (atMin) return;
       setSelected(selected.filter((p) => p !== param));
       return;
     }
-    if (selected.length >= quantity) return;
+    if (atMax) return;
     setSelected([...selected, param]);
-  };
-
-  const allSelected = selected.length === quantity;
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelected(WEEKLY_PARAM_ORDER.slice(0, quantity));
-    } else {
-      setSelected(selected.slice(0, MIN_WEEKLY_SUMMARY_PARAMS));
-    }
   };
 
   return (
     <View style={styles.customizeBody}>
-      <Field>
-        <Select
-          value={{ label: selectedQuantity.name, value: selectedQuantity.name }}
-          onValueChange={handleQuantity}
-        >
-          <SelectTrigger className="h-auto w-full">
-            <QuantityItem option={selectedQuantity} />
-          </SelectTrigger>
-          <SelectContent sideOffset={4} matchTriggerWidth>
-            <SelectGroup>
-              {QUANTITY_OPTIONS.map((opt) => (
-                <SelectItem key={opt.name} value={opt.name} label={opt.name}>
-                  <QuantityItem option={opt} />
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </Field>
-
-      <View style={[styles.divider, { backgroundColor: colors.divider }]} />
+      <View style={styles.taskListHeader}>
+        <Text variant="caption" color={colors.textMuted} style={styles.taskListCaption}>
+          Parâmetros
+        </Text>
+        <Text variant="caption" color={colors.textMuted}>
+          {selected.length} de {MAX_WEEKLY_SUMMARY_PARAMS} · mín. {MIN_WEEKLY_SUMMARY_PARAMS}
+        </Text>
+      </View>
 
       <View style={[styles.paramGroup, { borderColor: colors.border }]}>
         <List>
-          <ListRow
-            title="Selecionar todos"
-            trailing={
-              <Checkbox
-                checked={allSelected}
-                onCheckedChange={handleSelectAll}
-                accessibilityLabel="Selecionar todos os parâmetros"
-              />
-            }
-            onPress={() => handleSelectAll(!allSelected)}
-            accessibilityLabel="Selecionar todos os parâmetros"
-          />
           {WEEKLY_PARAM_ORDER.map((param) => {
             const isSelected = selected.includes(param);
-            const disabled = !isSelected && selected.length >= quantity;
+            const disabled = isSelected ? atMin : atMax;
             return (
               <ListRow
                 key={param}
                 title={WEEKLY_PARAM_META[param].label}
+                style={disabled && styles.taskRowDisabled}
                 trailing={
                   <Checkbox
                     checked={isSelected}
@@ -245,17 +190,6 @@ function CustomizeContent({ config, onSave, onCancel }: CustomizeContentProps) {
         <Button title="Salvar" onPress={() => onSave(selected)} style={styles.footerButton} />
       </View>
     </View>
-  );
-}
-
-function QuantityItem({ option }: { option: (typeof QUANTITY_OPTIONS)[number] }) {
-  return (
-    <Item size="xs" className="w-auto flex-1 p-0">
-      <ItemContent className="gap-0">
-        <ItemTitle>{option.name}</ItemTitle>
-        <ItemDescription className="text-xs">{option.description}</ItemDescription>
-      </ItemContent>
-    </Item>
   );
 }
 
@@ -306,17 +240,27 @@ const styles = StyleSheet.create({
     marginTop: spacing[2],
   },
   customizeBody: {
-    gap: spacing[3],
+    gap: spacing[2],
   },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    marginHorizontal: -spacing[4],
+  taskListHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing[1],
+  },
+  taskListCaption: {
+    textTransform: 'uppercase',
+    fontSize: 11,
+    fontWeight: '500',
   },
   paramGroup: {
     borderWidth: 1,
     borderRadius: radius.md,
     overflow: 'hidden',
     paddingHorizontal: spacing[2],
+  },
+  taskRowDisabled: {
+    opacity: 0.45,
   },
   footer: {
     flexDirection: 'row',
