@@ -39,7 +39,7 @@ export function Checkbox({
         styles.box,
         {
           borderColor: checked ? colors.primary : colors.borderStrong,
-          backgroundColor: checked ? colors.primary : 'transparent',
+          backgroundColor: checked ? colors.primary : colors.surfaceSecondary,
         },
         pressed && !disabled && styles.pressed,
       ]}
