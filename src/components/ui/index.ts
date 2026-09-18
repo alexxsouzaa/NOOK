@@ -13,6 +13,7 @@ export { Loading } from './Loading';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { Checkbox } from './Checkbox';
+export { TaskList } from './TaskList';
 export { Tabs } from './Tabs';
 export { SegmentedControl } from './SegmentedControl';
 export { StatusBadge } from './StatusBadge';

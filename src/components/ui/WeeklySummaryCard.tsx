@@ -7,11 +7,10 @@ import { Text } from './Text';
 import { Skeleton } from './Skeleton';
 import { Button } from './Button';
 import { BottomSheet } from './BottomSheet';
-import { List, ListRow } from './List';
-import { Checkbox } from './Checkbox';
+import { TaskList } from './TaskList';
 import { WeeklyTrendChart } from './WeeklyTrendChart';
 import { useTheme } from '../../theme/ThemeContext';
-import { radius, spacing } from '../../theme';
+import { spacing } from '../../theme';
 import { useEffectiveLimits } from '../../hooks/useParameterLimits';
 import { useWeeklySummaryConfig, useSaveWeeklySummaryConfig } from '../../hooks/useWeeklySummary';
 import {
@@ -130,60 +129,24 @@ interface CustomizeContentProps {
 }
 
 function CustomizeContent({ config, onSave, onCancel }: CustomizeContentProps) {
-  const { colors } = useTheme();
   const [selected, setSelected] = useState<WeeklySummaryParam[]>(
     config?.params ?? DEFAULT_WEEKLY_SUMMARY_PARAMS
   );
 
-  const atMax = selected.length >= MAX_WEEKLY_SUMMARY_PARAMS;
-  const atMin = selected.length <= MIN_WEEKLY_SUMMARY_PARAMS;
-
-  const toggle = (param: WeeklySummaryParam) => {
-    if (selected.includes(param)) {
-      if (atMin) return;
-      setSelected(selected.filter((p) => p !== param));
-      return;
-    }
-    if (atMax) return;
-    setSelected([...selected, param]);
+  const toggle = (key: WeeklySummaryParam) => {
+    setSelected((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
   };
 
   return (
     <View style={styles.customizeBody}>
-      <View style={styles.taskListHeader}>
-        <Text variant="caption" color={colors.textMuted} style={styles.taskListCaption}>
-          Parâmetros
-        </Text>
-        <Text variant="caption" color={colors.textMuted}>
-          {selected.length} de {MAX_WEEKLY_SUMMARY_PARAMS} · mín. {MIN_WEEKLY_SUMMARY_PARAMS}
-        </Text>
-      </View>
-
-      <View style={[styles.paramGroup, { borderColor: colors.border }]}>
-        <List>
-          {WEEKLY_PARAM_ORDER.map((param) => {
-            const isSelected = selected.includes(param);
-            const disabled = isSelected ? atMin : atMax;
-            return (
-              <ListRow
-                key={param}
-                title={WEEKLY_PARAM_META[param].label}
-                style={disabled && styles.taskRowDisabled}
-                trailing={
-                  <Checkbox
-                    checked={isSelected}
-                    onCheckedChange={() => toggle(param)}
-                    disabled={disabled}
-                    accessibilityLabel={WEEKLY_PARAM_META[param].label}
-                  />
-                }
-                onPress={disabled ? undefined : () => toggle(param)}
-                accessibilityLabel={WEEKLY_PARAM_META[param].label}
-              />
-            );
-          })}
-        </List>
-      </View>
+      <TaskList<WeeklySummaryParam>
+        title="Parâmetros"
+        options={WEEKLY_PARAM_ORDER.map((p) => ({ key: p, label: WEEKLY_PARAM_META[p].label }))}
+        selected={selected}
+        onToggle={toggle}
+        min={MIN_WEEKLY_SUMMARY_PARAMS}
+        max={MAX_WEEKLY_SUMMARY_PARAMS}
+      />
 
       <View style={styles.footer}>
         <Button variant="ghost" title="Cancelar" onPress={onCancel} style={styles.footerButton} />
@@ -241,26 +204,6 @@ const styles = StyleSheet.create({
   },
   customizeBody: {
     gap: spacing[2],
-  },
-  taskListHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing[1],
-  },
-  taskListCaption: {
-    textTransform: 'uppercase',
-    fontSize: 11,
-    fontWeight: '500',
-  },
-  paramGroup: {
-    borderWidth: 1,
-    borderRadius: radius.md,
-    overflow: 'hidden',
-    paddingHorizontal: spacing[2],
-  },
-  taskRowDisabled: {
-    opacity: 0.45,
   },
   footer: {
     flexDirection: 'row',
