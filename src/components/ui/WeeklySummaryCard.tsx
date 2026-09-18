@@ -128,7 +128,6 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
 
       {customizeVisible ? (
         <BottomSheet
-          title="Personalizar resumo"
           onClose={() => setCustomizeVisible(false)}
           footer={
             <View style={styles.footer}>
@@ -144,6 +143,7 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
         >
           <TaskList<WeeklySummaryParam>
             title="Parâmetros"
+            itemLabel="parâmetros"
             options={WEEKLY_PARAM_ORDER.map((p) => ({ key: p, label: WEEKLY_PARAM_META[p].label }))}
             selected={draftSelected ?? []}
             onToggle={toggle}

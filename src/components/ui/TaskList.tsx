@@ -14,6 +14,8 @@ export interface TaskListOption<K extends string = string> {
 export interface TaskListProps<K extends string = string> {
   /** Título do cabeçalho (ex.: "Parâmetros"). */
   title: string;
+  /** Nome do item usado na caption descritiva (ex.: "parâmetros"). */
+  itemLabel?: string;
   /** Opções selecionáveis. */
   options: TaskListOption<K>[];
   /** Chaves selecionadas. */
@@ -27,12 +29,13 @@ export interface TaskListProps<K extends string = string> {
 }
 
 /**
- * Lista de seleção com checkbox — cabeçalho com contador, grupo com borda
+ * Lista de seleção com checkbox — título, caption descritiva, grupo com borda
  * e linhas com checkbox. Respeita limites mínimo/máximo de seleção:
  * linhas bloqueadas recebem opacidade reduzida e ficam não-interativas.
  */
 export function TaskList<K extends string = string>({
   title,
+  itemLabel = 'itens',
   options,
   selected,
   onToggle,
@@ -45,16 +48,14 @@ export function TaskList<K extends string = string>({
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text variant="caption" color={colors.textMuted} style={styles.caption}>
-          {title}
+      <Text variant="h2" color={colors.textPrimary} style={styles.title}>
+        {title}
+      </Text>
+      {Number.isFinite(max) ? (
+        <Text variant="body" color={colors.textMuted}>
+          Escolha entre {min} e {max} {itemLabel} ({selected.length} de {max} selecionados)
         </Text>
-        {Number.isFinite(max) ? (
-          <Text variant="caption" color={colors.textMuted}>
-            {selected.length} de {max} · mín. {min}
-          </Text>
-        ) : null}
-      </View>
+      ) : null}
 
       <View style={[styles.group, { borderColor: colors.border }]}>
         <List>
@@ -87,18 +88,10 @@ export function TaskList<K extends string = string>({
 
 const styles = StyleSheet.create({
   container: {
-    gap: spacing[2],
+    gap: spacing[3],
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing[1],
-  },
-  caption: {
-    textTransform: 'uppercase',
-    fontSize: 11,
-    fontWeight: '500',
+  title: {
+    fontWeight: '700',
   },
   group: {
     borderWidth: 1,
@@ -107,6 +100,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[2],
   },
   rowDisabled: {
-    opacity: 0.45,
+    opacity: 0.4,
   },
 });

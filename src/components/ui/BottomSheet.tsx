@@ -26,7 +26,7 @@ interface BottomSheetProps {
 
 const BACKDROP_OPACITY = 0.4;
 const SHEET_CORNER_RADIUS = radius.xl;
-const SHEET_SNAP_POINT = '90%';
+const SHEET_SNAP_POINT = '50%';
 
 function BottomSheet({ title, openOnFocus = true, onClose, footer, children }: BottomSheetProps) {
   const { colors } = useTheme();
@@ -120,10 +120,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
   },
   title: {
-    fontSize: 22,
-    lineHeight: 28,
-    fontWeight: '600',
-    letterSpacing: -0.5,
+    fontSize: 20,
+    lineHeight: 24,
+    fontWeight: '700',
+    letterSpacing: -0.4,
     marginBottom: spacing[3],
   },
 });
