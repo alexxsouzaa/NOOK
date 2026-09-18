@@ -76,12 +76,14 @@ export function TaskList<K extends string = string>({
                 disabled && styles.rowDisabled,
               ]}
             >
-              <Checkbox
-                checked={isSelected}
-                onCheckedChange={() => onToggle(option.key)}
-                disabled={disabled}
-                accessibilityLabel={option.label}
-              />
+              <View style={styles.checkboxWrap}>
+                <Checkbox
+                  checked={isSelected}
+                  onCheckedChange={() => onToggle(option.key)}
+                  disabled={disabled}
+                  accessibilityLabel={option.label}
+                />
+              </View>
               <Text variant="body" color={colors.textPrimary} style={styles.rowText}>
                 {option.label}
               </Text>
@@ -110,8 +112,10 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[3],
     paddingVertical: spacing[3],
+  },
+  checkboxWrap: {
+    marginRight: spacing[3],
   },
   rowText: {
     flex: 1,
