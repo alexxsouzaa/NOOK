@@ -1,10 +1,11 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { Text } from './Text';
-import { List, ListRow } from './List';
+import { ListRow } from './List';
 import { Checkbox } from './Checkbox';
 import { useTheme } from '../../theme/ThemeContext';
-import { radius, spacing } from '../../theme';
+import { spacing } from '../../theme';
 
 export interface TaskListOption<K extends string = string> {
   key: K;
@@ -29,9 +30,10 @@ export interface TaskListProps<K extends string = string> {
 }
 
 /**
- * Lista de seleção com checkbox — título, caption descritiva, grupo com borda
- * e linhas com checkbox. Respeita limites mínimo/máximo de seleção:
- * linhas bloqueadas recebem opacidade reduzida e ficam não-interativas.
+ * Lista de seleção com checkbox — título, caption descritiva e linhas com
+ * checkbox renderizadas num FlatList (corpo rolável do BottomSheet).
+ * Respeita limites mínimo/máximo de seleção: linhas bloqueadas recebem
+ * opacidade reduzida e ficam não-interativas.
  */
 export function TaskList<K extends string = string>({
   title,
@@ -47,59 +49,70 @@ export function TaskList<K extends string = string>({
   const atMax = selected.length >= max;
 
   return (
-    <View style={styles.container}>
-      <Text variant="h2" color={colors.textPrimary} style={styles.title}>
-        {title}
-      </Text>
-      {Number.isFinite(max) ? (
-        <Text variant="body" color={colors.textMuted}>
-          Escolha entre {min} e {max} {itemLabel} ({selected.length} de {max} selecionados)
-        </Text>
-      ) : null}
-
-      <View style={[styles.group, { borderColor: colors.border }]}>
-        <List>
-          {options.map((option) => {
-            const isSelected = selected.includes(option.key);
-            const disabled = isSelected ? atMin : atMax;
-            return (
-              <ListRow
-                key={option.key}
-                title={option.label}
-                style={disabled && styles.rowDisabled}
-                trailing={
-                  <Checkbox
-                    checked={isSelected}
-                    onCheckedChange={() => onToggle(option.key)}
-                    disabled={disabled}
-                    accessibilityLabel={option.label}
-                  />
-                }
-                onPress={disabled ? undefined : () => onToggle(option.key)}
-                accessibilityLabel={option.label}
+    <BottomSheetFlatList
+      style={styles.list}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      nestedScrollEnabled
+      data={options}
+      keyExtractor={(option) => option.key}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          <Text variant="h2" color={colors.textPrimary} style={styles.title}>
+            {title}
+          </Text>
+          {Number.isFinite(max) ? (
+            <Text variant="body" color={colors.textMuted}>
+              Escolha entre {min} e {max} {itemLabel} ({selected.length} de {max} selecionados)
+            </Text>
+          ) : null}
+        </View>
+      }
+      renderItem={({ item, index }) => {
+        const isSelected = selected.includes(item.key);
+        const disabled = isSelected ? atMin : atMax;
+        const isLast = index === options.length - 1;
+        return (
+          <ListRow
+            title={item.label}
+            style={[disabled && styles.rowDisabled, isLast && styles.rowLast]}
+            trailing={
+              <Checkbox
+                checked={isSelected}
+                onCheckedChange={() => onToggle(item.key)}
+                disabled={disabled}
+                accessibilityLabel={item.label}
               />
-            );
-          })}
-        </List>
-      </View>
-    </View>
+            }
+            onPress={disabled ? undefined : () => onToggle(item.key)}
+            accessibilityLabel={item.label}
+          />
+        );
+      }}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  list: {
+    flex: 1,
+  },
+  content: {
+    paddingTop: spacing[1],
+    paddingBottom: spacing[4],
+    paddingHorizontal: spacing[4],
+  },
+  header: {
     gap: spacing[3],
+    marginBottom: spacing[3],
   },
   title: {
     fontWeight: '700',
   },
-  group: {
-    borderWidth: 1,
-    borderRadius: radius.md,
-    overflow: 'hidden',
-    paddingHorizontal: spacing[2],
-  },
   rowDisabled: {
     opacity: 0.4,
+  },
+  rowLast: {
+    borderBottomWidth: 0,
   },
 });

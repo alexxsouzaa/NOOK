@@ -4,7 +4,6 @@ import { useFocusEffect } from 'expo-router';
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
-  BottomSheetScrollView,
   BottomSheetView,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
@@ -78,13 +77,7 @@ function BottomSheet({ title, openOnFocus = true, onClose, footer, children }: B
           </Text>
         ) : null}
       </BottomSheetView>
-      <BottomSheetScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        {children}
-      </BottomSheetScrollView>
+      {children}
       {footer ? <BottomSheetView style={styles.footer}>{footer}</BottomSheetView> : null}
     </BottomSheetModal>
   );
@@ -104,14 +97,6 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingTop: spacing[1.5],
-    paddingHorizontal: spacing[4],
-  },
-  scroll: {
-    flex: 1,
-  },
-  content: {
-    paddingTop: spacing[1],
-    paddingBottom: spacing[4],
     paddingHorizontal: spacing[4],
   },
   footer: {
