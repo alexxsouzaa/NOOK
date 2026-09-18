@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useMemo, useRef } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
   BottomSheetBackdrop,
@@ -77,7 +77,7 @@ function BottomSheet({ title, openOnFocus = true, onClose, footer, children }: B
           </Text>
         ) : null}
       </BottomSheetView>
-      {children}
+      <View style={styles.body}>{children}</View>
       {footer ? <BottomSheetView style={styles.footer}>{footer}</BottomSheetView> : null}
     </BottomSheetModal>
   );
@@ -98,6 +98,9 @@ const styles = StyleSheet.create({
   header: {
     paddingTop: spacing[1.5],
     paddingHorizontal: spacing[4],
+  },
+  body: {
+    flex: 1,
   },
   footer: {
     paddingTop: spacing[2],
