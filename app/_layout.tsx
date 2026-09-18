@@ -1,7 +1,6 @@
 import '../global.css';
 import React, { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
@@ -94,11 +93,9 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <ThemeProvider>
-              <BottomSheetModalProvider>
-                <SelectedAquariumProvider>
-                  <RootNavigator />
-                </SelectedAquariumProvider>
-              </BottomSheetModalProvider>
+              <SelectedAquariumProvider>
+                <RootNavigator />
+              </SelectedAquariumProvider>
               <PortalHost />
             </ThemeProvider>
           </AuthProvider>

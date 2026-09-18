@@ -99,9 +99,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     gap: spacing[3],
-    paddingTop: spacing[1],
-    paddingBottom: spacing[4],
-    paddingHorizontal: spacing[4],
   },
   title: {
     fontWeight: '700',

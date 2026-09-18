@@ -1,16 +1,10 @@
-import React, { memo, useCallback, useMemo, useRef } from 'react';
+import React, { memo, useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import {
-  BottomSheetBackdrop,
-  BottomSheetModal,
-  BottomSheetView,
-  type BottomSheetBackdropProps,
-} from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomSheet as ExpoBottomSheet, Column, RNHostView } from '@expo/ui';
 import { Text } from './Text';
 import { useTheme } from '../../theme/ThemeContext';
-import { radius, shadows, spacing } from '../../theme';
+import { spacing } from '../../theme';
 
 interface BottomSheetProps {
   title?: string;
@@ -23,89 +17,55 @@ interface BottomSheetProps {
   children?: React.ReactNode;
 }
 
-const BACKDROP_OPACITY = 0.4;
-const SHEET_CORNER_RADIUS = radius.xl;
-const SHEET_SNAP_POINT = '50%';
+const SHEET_HEIGHT = 400;
 
+/**
+ * Bottom sheet baseado no padrão FlexRNContentExample do @expo/ui:
+ * Column com altura fixa e padding, RNHostView envolvendo o conteúdo
+ * React Native com flex: 1.
+ */
 function BottomSheet({ title, openOnFocus = true, onClose, footer, children }: BottomSheetProps) {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const sheetRef = useRef<BottomSheetModal>(null);
+  const [isPresented, setIsPresented] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
-      if (openOnFocus) sheetRef.current?.present();
-      return () => sheetRef.current?.dismiss();
+      if (openOnFocus) setIsPresented(true);
+      return () => setIsPresented(false);
     }, [openOnFocus])
   );
 
-  const renderBackdrop = useCallback(
-    (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop
-        {...props}
-        appearsOnIndex={0}
-        disappearsOnIndex={-1}
-        opacity={BACKDROP_OPACITY}
-        pressBehavior="close"
-      />
-    ),
-    []
-  );
-
-  const bottomInset = useMemo(() => insets.bottom, [insets.bottom]);
+  const handleDismiss = useCallback(() => {
+    setIsPresented(false);
+    onClose?.();
+  }, [onClose]);
 
   return (
-    <BottomSheetModal
-      ref={sheetRef}
-      detached
-      bottomInset={bottomInset}
-      enablePanDownToClose
-      snapPoints={[SHEET_SNAP_POINT]}
-      keyboardBehavior="interactive"
-      keyboardBlurBehavior="restore"
-      android_keyboardInputMode="adjustResize"
-      onDismiss={onClose}
-      backdropComponent={renderBackdrop}
-      handleIndicatorStyle={[styles.handleIndicator, { backgroundColor: colors.borderStrong }]}
-      backgroundStyle={[styles.background, { backgroundColor: colors.surface }]}
-      style={styles.sheet}
+    <ExpoBottomSheet
+      isPresented={isPresented}
+      onDismiss={handleDismiss}
+      showDragIndicator
+      containerColor={colors.surface}
     >
-      <BottomSheetView style={styles.header}>
+      <Column style={styles.column}>
         {title ? (
           <Text variant="body" color={colors.textPrimary} numberOfLines={1} style={styles.title}>
             {title}
           </Text>
         ) : null}
-      </BottomSheetView>
-      <View style={styles.body}>{children}</View>
-      {footer ? <BottomSheetView style={styles.footer}>{footer}</BottomSheetView> : null}
-    </BottomSheetModal>
+        <RNHostView>
+          <View style={styles.content}>{children}</View>
+        </RNHostView>
+        {footer ? <View style={styles.footer}>{footer}</View> : null}
+      </Column>
+    </ExpoBottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  sheet: {
-    ...shadows.xl,
-  },
-  background: {
-    borderTopLeftRadius: SHEET_CORNER_RADIUS,
-    borderTopRightRadius: SHEET_CORNER_RADIUS,
-  },
-  handleIndicator: {
-    width: 34,
-    height: 4,
-  },
-  header: {
-    paddingTop: spacing[1.5],
-    paddingHorizontal: spacing[4],
-  },
-  body: {
-    flex: 1,
-  },
-  footer: {
-    paddingTop: spacing[2],
-    paddingBottom: spacing[6],
-    paddingHorizontal: spacing[4],
+  column: {
+    height: SHEET_HEIGHT,
+    padding: spacing[4],
   },
   title: {
     fontSize: 20,
@@ -113,6 +73,14 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: -0.4,
     marginBottom: spacing[3],
+  },
+  content: {
+    flex: 1,
+  },
+  footer: {
+    flexDirection: 'row',
+    gap: spacing[2],
+    marginTop: spacing[2],
   },
 });
 
