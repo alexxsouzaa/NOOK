@@ -1,7 +1,6 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
-import { List, ListRow } from './List';
 import { Checkbox } from './Checkbox';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme';
@@ -30,7 +29,7 @@ export interface TaskListProps<K extends string = string> {
 
 /**
  * Lista de seleção com checkbox — título, caption descritiva e linhas com
- * checkbox. Preenche o corpo do BottomSheet (View com flex: 1).
+ * checkbox ao lado do texto (padrão CheckboxRow da referência).
  * Respeita limites mínimo/máximo de seleção: linhas bloqueadas recebem
  * opacidade reduzida e ficam não-interativas.
  */
@@ -58,29 +57,38 @@ export function TaskList<K extends string = string>({
         </Text>
       ) : null}
 
-      <List>
-        {options.map((option) => {
+      <View style={styles.list}>
+        {options.map((option, index) => {
           const isSelected = selected.includes(option.key);
           const disabled = isSelected ? atMin : atMax;
+          const isLast = index === options.length - 1;
           return (
-            <ListRow
+            <Pressable
               key={option.key}
-              title={option.label}
-              style={disabled && styles.rowDisabled}
-              trailing={
-                <Checkbox
-                  checked={isSelected}
-                  onCheckedChange={() => onToggle(option.key)}
-                  disabled={disabled}
-                  accessibilityLabel={option.label}
-                />
-              }
-              onPress={disabled ? undefined : () => onToggle(option.key)}
+              accessibilityRole="checkbox"
               accessibilityLabel={option.label}
-            />
+              accessibilityState={{ checked: isSelected, disabled }}
+              onPress={disabled ? undefined : () => onToggle(option.key)}
+              style={({ pressed }) => [
+                styles.row,
+                !isLast && { borderBottomWidth: 1, borderBottomColor: colors.border },
+                pressed && !disabled && { backgroundColor: colors.surfaceHover },
+                disabled && styles.rowDisabled,
+              ]}
+            >
+              <Checkbox
+                checked={isSelected}
+                onCheckedChange={() => onToggle(option.key)}
+                disabled={disabled}
+                accessibilityLabel={option.label}
+              />
+              <Text variant="body" color={colors.textPrimary} style={styles.rowText}>
+                {option.label}
+              </Text>
+            </Pressable>
           );
         })}
-      </List>
+      </View>
     </View>
   );
 }
@@ -95,6 +103,19 @@ const styles = StyleSheet.create({
   },
   title: {
     fontWeight: '700',
+  },
+  list: {
+    gap: spacing[0.5],
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[3],
+    paddingVertical: spacing[3],
+  },
+  rowText: {
+    flex: 1,
+    fontWeight: '600',
   },
   rowDisabled: {
     opacity: 0.4,
