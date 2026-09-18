@@ -4,6 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
+  BottomSheetScrollView,
   BottomSheetView,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
@@ -18,13 +19,16 @@ interface BottomSheetProps {
   openOnFocus?: boolean;
   /** Chamado quando o sheet é dispensado (swipe para baixo ou toque no backdrop). */
   onClose?: () => void;
+  /** Conteúdo fixo no rodapé (não rola com o conteúdo). */
+  footer?: React.ReactNode;
   children?: React.ReactNode;
 }
 
 const BACKDROP_OPACITY = 0.4;
 const SHEET_CORNER_RADIUS = radius.xl;
+const SHEET_SNAP_POINT = '90%';
 
-function BottomSheet({ title, openOnFocus = true, onClose, children }: BottomSheetProps) {
+function BottomSheet({ title, openOnFocus = true, onClose, footer, children }: BottomSheetProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
@@ -57,7 +61,7 @@ function BottomSheet({ title, openOnFocus = true, onClose, children }: BottomShe
       detached
       bottomInset={bottomInset}
       enablePanDownToClose
-      enableDynamicSizing
+      snapPoints={[SHEET_SNAP_POINT]}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustResize"
@@ -67,14 +71,21 @@ function BottomSheet({ title, openOnFocus = true, onClose, children }: BottomShe
       backgroundStyle={[styles.background, { backgroundColor: colors.surface }]}
       style={styles.sheet}
     >
-      <BottomSheetView style={styles.content}>
+      <BottomSheetView style={styles.header}>
         {title ? (
           <Text variant="body" color={colors.textPrimary} numberOfLines={1} style={styles.title}>
             {title}
           </Text>
         ) : null}
-        {children}
       </BottomSheetView>
+      <BottomSheetScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {children}
+      </BottomSheetScrollView>
+      {footer ? <BottomSheetView style={styles.footer}>{footer}</BottomSheetView> : null}
     </BottomSheetModal>
   );
 }
@@ -91,9 +102,20 @@ const styles = StyleSheet.create({
     width: 34,
     height: 4,
   },
-  content: {
-    alignSelf: 'stretch',
+  header: {
     paddingTop: spacing[1.5],
+    paddingHorizontal: spacing[4],
+  },
+  scroll: {
+    flex: 1,
+  },
+  content: {
+    paddingTop: spacing[1],
+    paddingBottom: spacing[4],
+    paddingHorizontal: spacing[4],
+  },
+  footer: {
+    paddingTop: spacing[2],
     paddingBottom: spacing[6],
     paddingHorizontal: spacing[4],
   },

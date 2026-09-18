@@ -23,7 +23,7 @@ import {
   MAX_WEEKLY_SUMMARY_PARAMS,
   MIN_WEEKLY_SUMMARY_PARAMS,
 } from '../../types/weeklySummary';
-import type { WeeklySummaryConfig, WeeklySummaryParam } from '../../types/weeklySummary';
+import type { WeeklySummaryParam } from '../../types/weeklySummary';
 import type { Measurement } from '../../types/measurement';
 
 interface WeeklySummaryCardProps {
@@ -36,6 +36,7 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
   const { colors: themeColors } = useTheme();
   const router = useRouter();
   const [customizeVisible, setCustomizeVisible] = useState(false);
+  const [draftSelected, setDraftSelected] = useState<WeeklySummaryParam[] | null>(null);
 
   const effectiveLimits = useEffectiveLimits(aquariumId);
   const { data: config } = useWeeklySummaryConfig(aquariumId);
@@ -49,6 +50,24 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
   const hasData = series.some((s) => s.values.some((v) => v !== null));
 
   const openWeekly = () => router.push(`/(app)/aquarium/${aquariumId}/weekly`);
+
+  const openCustomize = () => {
+    setDraftSelected(config?.params ?? DEFAULT_WEEKLY_SUMMARY_PARAMS);
+    setCustomizeVisible(true);
+  };
+
+  const toggle = (key: WeeklySummaryParam) => {
+    setDraftSelected((prev) => {
+      if (!prev) return prev;
+      return prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key];
+    });
+  };
+
+  const handleSave = () => {
+    if (draftSelected) {
+      saveConfig.mutate({ params: draftSelected }, { onSuccess: () => setCustomizeVisible(false) });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -79,7 +98,7 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
             accessibilityRole="button"
             accessibilityLabel="Personalizar resumo"
             hitSlop={8}
-            onPress={() => setCustomizeVisible(true)}
+            onPress={openCustomize}
             style={({ pressed }) => [styles.moreButton, pressed && styles.moreButtonPressed]}
           >
             <MoreH size={18} color={themeColors.textMuted} weight="Filled" />
@@ -108,51 +127,32 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
       </Card>
 
       {customizeVisible ? (
-        <BottomSheet title="Personalizar resumo" onClose={() => setCustomizeVisible(false)}>
-          <CustomizeContent
-            config={config}
-            onSave={(next) => {
-              saveConfig.mutate({ params: next }, { onSuccess: () => setCustomizeVisible(false) });
-            }}
-            onCancel={() => setCustomizeVisible(false)}
+        <BottomSheet
+          title="Personalizar resumo"
+          onClose={() => setCustomizeVisible(false)}
+          footer={
+            <View style={styles.footer}>
+              <Button
+                variant="ghost"
+                title="Cancelar"
+                onPress={() => setCustomizeVisible(false)}
+                style={styles.footerButton}
+              />
+              <Button title="Salvar" onPress={handleSave} style={styles.footerButton} />
+            </View>
+          }
+        >
+          <TaskList<WeeklySummaryParam>
+            title="Parâmetros"
+            options={WEEKLY_PARAM_ORDER.map((p) => ({ key: p, label: WEEKLY_PARAM_META[p].label }))}
+            selected={draftSelected ?? []}
+            onToggle={toggle}
+            min={MIN_WEEKLY_SUMMARY_PARAMS}
+            max={MAX_WEEKLY_SUMMARY_PARAMS}
           />
         </BottomSheet>
       ) : null}
     </>
-  );
-}
-
-interface CustomizeContentProps {
-  config?: WeeklySummaryConfig;
-  onSave: (params: WeeklySummaryParam[]) => void;
-  onCancel: () => void;
-}
-
-function CustomizeContent({ config, onSave, onCancel }: CustomizeContentProps) {
-  const [selected, setSelected] = useState<WeeklySummaryParam[]>(
-    config?.params ?? DEFAULT_WEEKLY_SUMMARY_PARAMS
-  );
-
-  const toggle = (key: WeeklySummaryParam) => {
-    setSelected((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
-  };
-
-  return (
-    <View style={styles.customizeBody}>
-      <TaskList<WeeklySummaryParam>
-        title="Parâmetros"
-        options={WEEKLY_PARAM_ORDER.map((p) => ({ key: p, label: WEEKLY_PARAM_META[p].label }))}
-        selected={selected}
-        onToggle={toggle}
-        min={MIN_WEEKLY_SUMMARY_PARAMS}
-        max={MAX_WEEKLY_SUMMARY_PARAMS}
-      />
-
-      <View style={styles.footer}>
-        <Button variant="ghost" title="Cancelar" onPress={onCancel} style={styles.footerButton} />
-        <Button title="Salvar" onPress={() => onSave(selected)} style={styles.footerButton} />
-      </View>
-    </View>
   );
 }
 
@@ -202,13 +202,9 @@ const styles = StyleSheet.create({
     gap: spacing[3],
     marginTop: spacing[2],
   },
-  customizeBody: {
-    gap: spacing[2],
-  },
   footer: {
     flexDirection: 'row',
     gap: spacing[2],
-    marginTop: spacing[4],
   },
   footerButton: {
     flex: 1,
