@@ -245,13 +245,6 @@ export default function DashboardScreen() {
                     value={noFauna ? '—' : bioPct}
                     valueSuffix={noFauna ? undefined : 'de 100%'}
                     footnote={noFauna ? 'Cadastre a fauna para estimar' : (bioMeta?.label ?? '')}
-                    footnoteColor={
-                      noFauna
-                        ? colors.textMuted
-                        : bioMeta
-                          ? colors[bioMeta.color]
-                          : colors.textMuted
-                    }
                     onPress={() => router.push(`/aquarium/${selected.id}`)}
                   />
                   <StatCard
@@ -264,13 +257,6 @@ export default function DashboardScreen() {
                         : paramStats.badCount > 0
                           ? `${paramStats.badCount} fora do ideal`
                           : 'Todos no ideal'
-                    }
-                    footnoteColor={
-                      paramStats.noData
-                        ? colors.textMuted
-                        : paramStats.badCount > 0
-                          ? colors.danger
-                          : colors.success
                     }
                     onPress={() => router.push('/parametros')}
                   />
