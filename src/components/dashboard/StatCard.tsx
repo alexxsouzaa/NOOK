@@ -97,10 +97,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   cardLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
-    textTransform: 'uppercase',
-    paddingBottom: 6,
+    paddingBottom: spacing[2],
   },
   valueRow: {
     flexDirection: 'row',
