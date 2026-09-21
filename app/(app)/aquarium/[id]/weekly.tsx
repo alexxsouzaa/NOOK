@@ -60,7 +60,7 @@ export default function WeeklySummaryScreen(): React.ReactNode {
 
   return (
     <Screen scroll>
-      <TopBar title="Resumo semanal" subtitle={aquarium?.name} />
+      <TopBar title="Resumo semanal" subtitle={aquarium?.name} titleSize="lg" />
 
       {isLoading ? (
         <Card style={{ backgroundColor: colors.surfaceSecondary }}>
