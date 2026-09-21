@@ -37,7 +37,16 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
   );
   const hasData = series.some((s) => s.values.some((v) => v !== null));
 
-  const openWeekly = () => router.push(`/(app)/aquarium/${aquariumId}/weekly`);
+  // Temporário: o card abre o detalhe do último teste registrado.
+  // Sem medições, cai na tela de nova medição.
+  const latestMeasurement = measurements[0];
+  const openTest = () => {
+    if (latestMeasurement) {
+      router.push(`/(app)/aquarium/${aquariumId}/measurement/${latestMeasurement.id}`);
+    } else {
+      router.push(`/(app)/aquarium/${aquariumId}/measurements`);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -55,9 +64,9 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
 
   return (
     <Card
-      onPress={openWeekly}
+      onPress={openTest}
       style={{ backgroundColor: themeColors.surfaceSecondary }}
-      accessibilityLabel="Abrir resumo semanal"
+      accessibilityLabel="Abrir último teste"
     >
       <View style={styles.header}>
         <Text variant="body" color={themeColors.textPrimary} style={styles.title}>
