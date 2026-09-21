@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Screen } from '~/components/ui/Screen';
 import { TopBar } from '~/components/ui/TopBar';
@@ -59,70 +59,75 @@ export default function WeeklySummaryScreen(): React.ReactNode {
   const isLoading = aquariumLoading || measurementsLoading || configLoading;
 
   return (
-    <Screen scroll>
+    <Screen safeArea={false} padding={false}>
       <TopBar title="Resumo semanal" subtitle={aquarium?.name} titleSize="lg" />
 
-      {isLoading ? (
-        <Card style={{ backgroundColor: colors.surfaceSecondary }}>
-          <Skeleton width="40%" height={16} borderRadius={4} />
-          <Skeleton width="100%" height={132} borderRadius={12} style={styles.chartSkeleton} />
-          <View style={styles.skeletonLegend}>
-            {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} width={40} height={10} borderRadius={4} />
-            ))}
-          </View>
-        </Card>
-      ) : (
-        <>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {isLoading ? (
           <Card style={{ backgroundColor: colors.surfaceSecondary }}>
-            <Text variant="body" color={colors.textPrimary} style={styles.cardTitle}>
-              Resumo semanal
-            </Text>
-            {hasData ? (
-              <>
-                <WeeklyTrendChart series={series} dayLabels={dayLabels} height={132} />
-                <CardFooter style={styles.legendRow}>
-                  {series.map((s) => (
-                    <View key={s.key} style={styles.legendItem}>
-                      <View style={[styles.legendDot, { backgroundColor: s.color }]} />
-                      <Text variant="caption" color={colors.textMuted}>
-                        {s.label}
-                      </Text>
-                    </View>
-                  ))}
-                </CardFooter>
-              </>
-            ) : (
-              <Text variant="bodySmall" color={colors.textMuted} style={styles.emptyText}>
-                Sem medições nesta semana. Registre uma medição para ver a tendência.
-              </Text>
-            )}
+            <Skeleton width="40%" height={16} borderRadius={4} />
+            <Skeleton width="100%" height={132} borderRadius={12} style={styles.chartSkeleton} />
+            <View style={styles.skeletonLegend}>
+              {[0, 1, 2, 3].map((i) => (
+                <Skeleton key={i} width={40} height={10} borderRadius={4} />
+              ))}
+            </View>
           </Card>
+        ) : (
+          <>
+            <Card style={{ backgroundColor: colors.surfaceSecondary }}>
+              <Text variant="body" color={colors.textPrimary} style={styles.cardTitle}>
+                Resumo semanal
+              </Text>
+              {hasData ? (
+                <>
+                  <WeeklyTrendChart series={series} dayLabels={dayLabels} height={132} />
+                  <CardFooter style={styles.legendRow}>
+                    {series.map((s) => (
+                      <View key={s.key} style={styles.legendItem}>
+                        <View style={[styles.legendDot, { backgroundColor: s.color }]} />
+                        <Text variant="caption" color={colors.textMuted}>
+                          {s.label}
+                        </Text>
+                      </View>
+                    ))}
+                  </CardFooter>
+                </>
+              ) : (
+                <Text variant="bodySmall" color={colors.textMuted} style={styles.emptyText}>
+                  Sem medições nesta semana. Registre uma medição para ver a tendência.
+                </Text>
+              )}
+            </Card>
 
-          <SectionHeader title="Personalizar resumo" style={styles.sectionHeader} />
-          <ListCard>
-            <ListCard.Body>
-              <TaskList<WeeklySummaryParam>
-                title="Parâmetros"
-                itemLabel="parâmetros"
-                options={WEEKLY_PARAM_ORDER.map((p) => ({
-                  key: p,
-                  label: WEEKLY_PARAM_META[p].label,
-                }))}
-                selected={params}
-                onToggle={toggle}
-                min={MIN_WEEKLY_SUMMARY_PARAMS}
-                max={MAX_WEEKLY_SUMMARY_PARAMS}
-              />
-            </ListCard.Body>
-          </ListCard>
-        </>
-      )}
+            <SectionHeader title="Personalizar resumo" style={styles.sectionHeader} />
+            <ListCard>
+              <ListCard.Body>
+                <TaskList<WeeklySummaryParam>
+                  title="Parâmetros"
+                  itemLabel="parâmetros"
+                  options={WEEKLY_PARAM_ORDER.map((p) => ({
+                    key: p,
+                    label: WEEKLY_PARAM_META[p].label,
+                  }))}
+                  selected={params}
+                  onToggle={toggle}
+                  min={MIN_WEEKLY_SUMMARY_PARAMS}
+                  max={MAX_WEEKLY_SUMMARY_PARAMS}
+                />
+              </ListCard.Body>
+            </ListCard>
+          </>
+        )}
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  content: {
+    padding: spacing[4],
+  },
   cardTitle: {
     fontSize: 11,
     fontWeight: '500',
