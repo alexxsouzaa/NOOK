@@ -1,29 +1,16 @@
-import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MoreH } from 'reicon-react-native';
 import { Card, CardFooter } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
-import { Button } from './Button';
-import { BottomSheet } from './BottomSheet';
-import { TaskList } from './TaskList';
 import { WeeklyTrendChart } from './WeeklyTrendChart';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme';
 import { useEffectiveLimits } from '../../hooks/useParameterLimits';
-import { useWeeklySummaryConfig, useSaveWeeklySummaryConfig } from '../../hooks/useWeeklySummary';
-import {
-  buildWeeklySeries,
-  WEEKLY_PARAM_META,
-  WEEKLY_PARAM_ORDER,
-} from '../../utils/weeklySummary';
-import {
-  DEFAULT_WEEKLY_SUMMARY_PARAMS,
-  MAX_WEEKLY_SUMMARY_PARAMS,
-  MIN_WEEKLY_SUMMARY_PARAMS,
-} from '../../types/weeklySummary';
-import type { WeeklySummaryParam } from '../../types/weeklySummary';
+import { useWeeklySummaryConfig } from '../../hooks/useWeeklySummary';
+import { buildWeeklySeries } from '../../utils/weeklySummary';
+import { DEFAULT_WEEKLY_SUMMARY_PARAMS } from '../../types/weeklySummary';
 import type { Measurement } from '../../types/measurement';
 
 interface WeeklySummaryCardProps {
@@ -32,15 +19,16 @@ interface WeeklySummaryCardProps {
   isLoading: boolean;
 }
 
+/**
+ * Card teaser do Resumo semanal — apenas abre a tela de Resumo.
+ * A personalização dos parâmetros acontece na própria tela de Resumo.
+ */
 export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: WeeklySummaryCardProps) {
   const { colors: themeColors } = useTheme();
   const router = useRouter();
-  const [customizeVisible, setCustomizeVisible] = useState(false);
-  const [draftSelected, setDraftSelected] = useState<WeeklySummaryParam[] | null>(null);
 
   const effectiveLimits = useEffectiveLimits(aquariumId);
   const { data: config } = useWeeklySummaryConfig(aquariumId);
-  const saveConfig = useSaveWeeklySummaryConfig(aquariumId);
 
   const params = config?.params ?? DEFAULT_WEEKLY_SUMMARY_PARAMS;
   const { series, dayLabels } = useMemo(
@@ -50,24 +38,6 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
   const hasData = series.some((s) => s.values.some((v) => v !== null));
 
   const openWeekly = () => router.push(`/(app)/aquarium/${aquariumId}/weekly`);
-
-  const openCustomize = () => {
-    setDraftSelected(config?.params ?? DEFAULT_WEEKLY_SUMMARY_PARAMS);
-    setCustomizeVisible(true);
-  };
-
-  const toggle = (key: WeeklySummaryParam) => {
-    setDraftSelected((prev) => {
-      if (!prev) return prev;
-      return prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key];
-    });
-  };
-
-  const handleSave = () => {
-    if (draftSelected) {
-      saveConfig.mutate({ params: draftSelected }, { onSuccess: () => setCustomizeVisible(false) });
-    }
-  };
 
   if (isLoading) {
     return (
@@ -84,75 +54,37 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
   }
 
   return (
-    <>
-      <Card
-        onPress={openWeekly}
-        style={{ backgroundColor: themeColors.surfaceSecondary }}
-        accessibilityLabel="Abrir resumo semanal"
-      >
-        <View style={styles.header}>
-          <Text variant="body" color={themeColors.textPrimary} style={styles.title}>
-            Resumo semanal
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Personalizar resumo"
-            hitSlop={8}
-            onPress={openCustomize}
-            style={({ pressed }) => [styles.moreButton, pressed && styles.moreButtonPressed]}
-          >
-            <MoreH size={18} color={themeColors.textMuted} weight="Filled" />
-          </Pressable>
-        </View>
+    <Card
+      onPress={openWeekly}
+      style={{ backgroundColor: themeColors.surfaceSecondary }}
+      accessibilityLabel="Abrir resumo semanal"
+    >
+      <View style={styles.header}>
+        <Text variant="body" color={themeColors.textPrimary} style={styles.title}>
+          Resumo semanal
+        </Text>
+      </View>
 
-        {hasData ? (
-          <>
-            <WeeklyTrendChart series={series} dayLabels={dayLabels} height={132} />
-            <CardFooter style={styles.legendRow}>
-              {series.map((s) => (
-                <View key={s.key} style={styles.legendItem}>
-                  <View style={[styles.legendDot, { backgroundColor: s.color }]} />
-                  <Text variant="caption" color={themeColors.textMuted}>
-                    {s.label}
-                  </Text>
-                </View>
-              ))}
-            </CardFooter>
-          </>
-        ) : (
-          <Text variant="bodySmall" color={themeColors.textMuted} style={styles.emptyText}>
-            Sem medições nesta semana. Registre uma medição para ver a tendência.
-          </Text>
-        )}
-      </Card>
-
-      {customizeVisible ? (
-        <BottomSheet
-          onClose={() => setCustomizeVisible(false)}
-          footer={
-            <View style={styles.footer}>
-              <Button
-                variant="ghost"
-                title="Cancelar"
-                onPress={() => setCustomizeVisible(false)}
-                style={styles.footerButton}
-              />
-              <Button title="Salvar" onPress={handleSave} style={styles.footerButton} />
-            </View>
-          }
-        >
-          <TaskList<WeeklySummaryParam>
-            title="Parâmetros"
-            itemLabel="parâmetros"
-            options={WEEKLY_PARAM_ORDER.map((p) => ({ key: p, label: WEEKLY_PARAM_META[p].label }))}
-            selected={draftSelected ?? []}
-            onToggle={toggle}
-            min={MIN_WEEKLY_SUMMARY_PARAMS}
-            max={MAX_WEEKLY_SUMMARY_PARAMS}
-          />
-        </BottomSheet>
-      ) : null}
-    </>
+      {hasData ? (
+        <>
+          <WeeklyTrendChart series={series} dayLabels={dayLabels} height={132} />
+          <CardFooter style={styles.legendRow}>
+            {series.map((s) => (
+              <View key={s.key} style={styles.legendItem}>
+                <View style={[styles.legendDot, { backgroundColor: s.color }]} />
+                <Text variant="caption" color={themeColors.textMuted}>
+                  {s.label}
+                </Text>
+              </View>
+            ))}
+          </CardFooter>
+        </>
+      ) : (
+        <Text variant="bodySmall" color={themeColors.textMuted} style={styles.emptyText}>
+          Sem medições nesta semana. Registre uma medição para ver a tendência.
+        </Text>
+      )}
+    </Card>
   );
 }
 
@@ -167,12 +99,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '500',
     textTransform: 'uppercase',
-  },
-  moreButton: {
-    padding: 2,
-  },
-  moreButtonPressed: {
-    opacity: 0.6,
   },
   legendRow: {
     flexDirection: 'row',
@@ -201,12 +127,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing[3],
     marginTop: spacing[2],
-  },
-  footer: {
-    flexDirection: 'row',
-    gap: spacing[2],
-  },
-  footerButton: {
-    flex: 1,
   },
 });

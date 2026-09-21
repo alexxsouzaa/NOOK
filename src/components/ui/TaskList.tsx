@@ -104,7 +104,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   list: {
+    flex: 1,
+    justifyContent: 'space-between',
     gap: spacing[0.5],
+    paddingBottom: spacing[1],
   },
   row: {
     flexDirection: 'row',
@@ -113,6 +116,7 @@ const styles = StyleSheet.create({
   },
   checkboxWrap: {
     marginRight: spacing[3],
+    flexShrink: 0,
   },
   rowText: {
     flex: 1,
