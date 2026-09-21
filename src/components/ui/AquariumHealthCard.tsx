@@ -36,7 +36,7 @@ const STATUS_META: Record<HealthStatus, { label: string }> = {
   empty: { label: 'Sem medições' },
 };
 
-const CHART_SIZE = 133;
+const CHART_SIZE = 116;
 
 /** Máximo do anel "Novos dados": 1 medição por dia na janela de 2 semanas. */
 const RECENT_MAX = 14;
@@ -174,7 +174,7 @@ export function AquariumHealthCard({
     <Card
       onPress={onPress}
       gap={spacing[1]}
-      style={style}
+      style={[{ padding: spacing[4] }, style]}
       accessibilityLabel={onPress ? a11yLabel : undefined}
     >
       <CardHeader>
@@ -204,7 +204,7 @@ export function AquariumHealthCard({
           maxValue={100}
           radius={CHART_SIZE / 2 - 8}
           barWidth={8}
-          gap={4}
+          gap={6}
           enableGesture={false}
           animate={!reduced}
           style={styles.chart}
@@ -225,11 +225,10 @@ export function AquariumHealthCard({
 
 const styles = StyleSheet.create({
   cardLabel: {
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 11,
     fontWeight: '500',
-    textTransform: 'uppercase',
-    paddingBottom: 6,
+    paddingBottom: spacing[1],
   },
   heroRow: {
     flexDirection: 'row',

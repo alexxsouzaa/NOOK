@@ -39,7 +39,7 @@ export function Checkbox({
         styles.box,
         {
           borderColor: checked ? colors.primary : colors.borderStrong,
-          backgroundColor: checked ? colors.primary : colors.surfaceSecondary,
+          backgroundColor: checked ? colors.success : colors.surfaceSecondary,
         },
         pressed && !disabled && styles.pressed,
       ]}
@@ -59,6 +59,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: {
-    opacity: 0.7,
+    backgroundColor: '#fff',
   },
 });

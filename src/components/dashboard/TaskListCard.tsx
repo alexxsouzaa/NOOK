@@ -81,7 +81,7 @@ export function TaskListCard({
                 {summary}
               </Text>
             ) : null}
-            {progress !== undefined ? <ProgressBar value={progress} height={5} animated /> : null}
+            {progress !== undefined ? <ProgressBar value={progress} height={8} animated /> : null}
           </View>
         ) : null}
       </ListCard.Header>
