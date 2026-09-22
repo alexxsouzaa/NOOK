@@ -50,9 +50,9 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
 
   if (isLoading) {
     return (
-      <Card style={{ backgroundColor: themeColors.surfaceSecondary }}>
+      <Card>
         <Skeleton width="40%" height={16} borderRadius={4} />
-        <Skeleton width="100%" height={132} borderRadius={12} style={styles.chartSkeleton} />
+        <Skeleton width="100%" height={112} borderRadius={12} style={styles.chartSkeleton} />
         <View style={styles.skeletonLegend}>
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} width={40} height={10} borderRadius={4} />
@@ -65,18 +65,19 @@ export function WeeklySummaryCard({ aquariumId, measurements, isLoading }: Weekl
   return (
     <Card
       onPress={openTest}
-      style={{ backgroundColor: themeColors.surfaceSecondary }}
+      gap={spacing[1]}
+      style={[{ padding: spacing[4] }]}
       accessibilityLabel="Abrir último teste"
     >
       <View style={styles.header}>
-        <Text variant="body" color={themeColors.textPrimary} style={styles.title}>
+        <Text variant="body" style={styles.title}>
           Resumo semanal
         </Text>
       </View>
 
       {hasData ? (
         <>
-          <WeeklyTrendChart series={series} dayLabels={dayLabels} height={132} />
+          <WeeklyTrendChart series={series} dayLabels={dayLabels} height={112} />
           <CardFooter style={styles.legendRow}>
             {series.map((s) => (
               <View key={s.key} style={styles.legendItem}>
@@ -105,16 +106,17 @@ const styles = StyleSheet.create({
     marginBottom: spacing[3],
   },
   title: {
-    fontSize: 11,
-    fontWeight: '500',
-    textTransform: 'uppercase',
+    fontSize: 12,
+    fontWeight: '700',
   },
   legendRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing[2],
-    marginTop: spacing[4],
+    gap: spacing[3],
+    marginTop: spacing[3],
     paddingHorizontal: spacing[4],
+    paddingVertical: spacing[1.5],
+    borderRadius: 8,
   },
   legendItem: {
     flexDirection: 'row',
@@ -122,19 +124,19 @@ const styles = StyleSheet.create({
     gap: spacing[1.5],
   },
   legendDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
   },
   emptyText: {
-    paddingVertical: spacing[4],
+    paddingVertical: spacing[3],
   },
   chartSkeleton: {
-    marginTop: spacing[2],
+    marginTop: spacing[1.5],
   },
   skeletonLegend: {
     flexDirection: 'row',
-    gap: spacing[3],
-    marginTop: spacing[2],
+    gap: spacing[2],
+    marginTop: spacing[1.5],
   },
 });
