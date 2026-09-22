@@ -200,11 +200,12 @@ export function RecentActivitiesSectionDetail({ aquarium }: RecentActivitiesSect
         ) : (
           activities.map((activity, i) => {
             const Icon = activity.icon;
+            const timeLabel = relativeTime(new Date(activity.at).toISOString());
             return (
               <TouchableOpacity
                 key={activity.id}
                 accessibilityRole="button"
-                accessibilityLabel={`${activity.title}${activity.subtitle ? `. ${activity.subtitle}` : ''}. ${relativeTime(new Date(activity.at).toISOString())}. Toque para abrir.`}
+                accessibilityLabel={`${activity.title}${activity.subtitle ? `. ${activity.subtitle}` : ''}. ${timeLabel}. Toque para abrir.`}
                 onPress={activity.onPress}
                 style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}
               >
@@ -222,9 +223,7 @@ export function RecentActivitiesSectionDetail({ aquarium }: RecentActivitiesSect
                   ) : null}
                 </View>
                 <View style={styles.rowTrailingWrap}>
-                  <Text style={[styles.rowTrailing, { color: colors.textMuted }]}>
-                    {relativeTime(new Date(activity.at).toISOString())}
-                  </Text>
+                  <Text style={[styles.rowTrailing, { color: colors.textMuted }]}>{timeLabel}</Text>
                   <ChevronRight size={14} color={colors.textMuted} />
                 </View>
               </TouchableOpacity>
