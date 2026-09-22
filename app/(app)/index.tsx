@@ -13,7 +13,8 @@ import { TaskListCard } from '../../src/components/dashboard/TaskListCard';
 import type { TaskItemData } from '../../src/components/dashboard/TaskListCard';
 import { FabActionSheet, type FabAction } from '../../src/components/dashboard/FabActionSheet';
 import { AquariumHealthCard } from '../../src/components/ui/AquariumHealthCard';
-import { WeeklySummaryCard } from '../../src/components/ui/WeeklySummaryCard';
+// TEMP: card de resumo removido temporariamente
+// import { WeeklySummaryCard } from '../../src/components/ui/WeeklySummaryCard';
 import { Button } from '../../src/components/ui/Button';
 import { Fab } from '../../src/components/ui/Fab';
 import { Skeleton } from '../../src/components/ui/Skeleton';
@@ -68,7 +69,8 @@ export default function DashboardScreen() {
     healthSummary,
     paramStats,
     bioload,
-    measurements,
+    // TEMP: measurements usado apenas pelo card de resumo (removido temporariamente)
+    // measurements,
     recentCount,
     stability,
     isLoading: healthLoading,
@@ -264,6 +266,7 @@ export default function DashboardScreen() {
               </View>
             ) : null}
 
+            {/* TEMP: card de resumo removido temporariamente
             {selected ? (
               <WeeklySummaryCard
                 aquariumId={selected.id}
@@ -271,6 +274,7 @@ export default function DashboardScreen() {
                 isLoading={healthLoading}
               />
             ) : null}
+            */}
 
             {selected ? (
               <TaskListCard
