@@ -3,7 +3,6 @@ import { View, StyleProp, ViewStyle, StyleSheet } from 'react-native';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
-import { Button } from './Button';
 import { RadialChart } from '../charts/radial-chart';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing } from '../../theme';
@@ -25,10 +24,7 @@ export interface AquariumHealthCardProps {
   isLoading?: boolean;
   /** Exibe mensagem de erro quando a consulta de medições falha. */
   isError?: boolean;
-  /** Ação ao tocar no card (detalhes do aquário ou nova medição quando vazio). */
   onPress?: () => void;
-  /** Ação de "Tentar novamente" no estado de erro. */
-  onRetry?: () => void;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -45,6 +41,15 @@ const CHART_SIZE = 116;
 /** Máximo do anel "Novos dados": 1 medição por dia na janela de 2 semanas. */
 const RECENT_MAX = 14;
 
+interface MetricRow {
+  key: string;
+  value: string;
+  label: string;
+  color: string;
+  chartValue: number;
+  max: number;
+}
+
 export function AquariumHealthCard({
   score,
   status = 'empty',
@@ -54,7 +59,6 @@ export function AquariumHealthCard({
   isLoading = false,
   isError = false,
   onPress,
-  onRetry,
   style,
 }: AquariumHealthCardProps) {
   const { colors } = useTheme();
@@ -66,45 +70,69 @@ export function AquariumHealthCard({
   const stabilityLevel: StabilityLevel = stability?.level ?? 'empty';
   const hasRecent = recentCount != null;
 
-  const recentText = hasRecent
-    ? `${recentCount} ${recentCount === 1 ? 'medição recente' : 'medições recentes'}`
-    : 'sem medições recentes';
-  const stabilityText =
-    stabilityLevel === 'empty' ? '— estabilidade' : `${stability?.score ?? 0}% estabilidade`;
-  const secondaryLine = `${recentText} · ${stabilityText}`;
-
-  // As três medidas alimentam os três anéis do gráfico. Tons neutros fixos
-  // por métrica (branco/cinza) fazem o gráfico ler como um único conjunto
-  // complementar — a hierarquia textual mantém a saúde como protagonista.
-  const chartData = useMemo(
+  // As três medidas alimentam tanto as linhas da lista quanto os três anéis
+  // do gráfico — "saúde" volta a fazer parte da lista, sem duplicar o valor
+  // como texto central do anel. Tons neutros fixos por métrica (branco/cinza),
+  // que não mudam conforme o estado.
+  const rows = useMemo<MetricRow[]>(
     () => [
       {
-        label: 'saúde',
-        value: displayScore,
-        max: 100,
+        key: 'saude',
+        value: noData ? '—' : `${displayScore}%`,
+        label: 'de saúde',
         color: colors.textPrimary,
-      },
-      {
-        label: 'novos-dados',
-        value: recentCount ?? 0,
-        max: RECENT_MAX,
-        color: colors.textSecondary,
-      },
-      {
-        label: 'estabilidade',
-        value: stability?.score ?? 0,
+        chartValue: displayScore,
         max: 100,
+      },
+      {
+        key: 'novos-dados',
+        value: hasRecent ? `${recentCount}` : '—',
+        label: hasRecent
+          ? recentCount === 1
+            ? 'medição recente'
+            : 'medições recentes'
+          : 'sem medições recentes',
+        color: colors.textSecondary,
+        chartValue: hasRecent ? recentCount! : 0,
+        max: RECENT_MAX,
+      },
+      {
+        key: 'estabilidade',
+        value: stabilityLevel === 'empty' ? '—' : `${stability?.score ?? 0}%`,
+        label: stability?.label ?? 'Sem histórico de estabilidade',
         color: colors.neutral,
+        chartValue: stability?.score ?? 0,
+        max: 100,
       },
     ],
-    [colors, displayScore, recentCount, stability?.score]
+    [
+      colors,
+      displayScore,
+      hasRecent,
+      noData,
+      recentCount,
+      stability?.label,
+      stability?.score,
+      stabilityLevel,
+    ]
+  );
+
+  const chartData = useMemo(
+    () =>
+      rows.map((row) => ({
+        label: row.key,
+        value: row.chartValue,
+        max: row.max,
+        color: row.color,
+      })),
+    [rows]
   );
 
   const a11yLabel = [
     `Saúde do aquário: ${meta.label}`,
-    noData ? 'ainda não avaliado' : `${displayScore}% de saúde geral`,
-    recentText,
-    stabilityLevel === 'empty' ? 'Sem histórico de estabilidade' : stabilityText,
+    noData ? 'sem medições' : `${displayScore} de 100`,
+    `Novos dados: ${hasRecent ? `${recentCount} ${recentCount === 1 ? 'medição' : 'medições'}` : 'sem medições'}`,
+    `Estabilidade: ${stability?.label ?? 'Sem histórico'}`,
     detail ?? '',
   ]
     .filter(Boolean)
@@ -112,38 +140,32 @@ export function AquariumHealthCard({
 
   if (isLoading) {
     return (
-      <Card gap={spacing[2]} style={style}>
+      <Card gap={spacing[1]} style={style}>
         <CardHeader>
           <Skeleton width="40%" height={11} borderRadius={4} />
         </CardHeader>
         <CardContent style={styles.heroRow}>
           <View style={styles.infoColumn}>
-            <Skeleton width={96} height={44} borderRadius={8} />
-            <Skeleton width="55%" height={12} borderRadius={4} />
+            {[0, 1, 2].map((i) => (
+              <View key={i} style={styles.paramRow}>
+                <Skeleton width={8} height={8} borderRadius={4} />
+                <Skeleton width="70%" height={16} borderRadius={4} />
+              </View>
+            ))}
           </View>
           <Skeleton width={CHART_SIZE} height={CHART_SIZE} borderRadius={CHART_SIZE / 2} />
         </CardContent>
-        <Skeleton width="75%" height={12} borderRadius={4} />
       </Card>
     );
   }
 
   if (isError) {
     return (
-      <Card gap={spacing[2]} style={style}>
+      <Card gap={spacing[1]} style={style}>
         <CardHeader>
           <CardDescription style={styles.cardLabel}>Saúde do Aquário</CardDescription>
         </CardHeader>
-        <CardDescription>Não foi possível carregar os dados.</CardDescription>
-        {onRetry ? (
-          <Button
-            title="Tentar novamente"
-            variant="outline"
-            size="sm"
-            onPress={onRetry}
-            style={styles.retryButton}
-          />
-        ) : null}
+        <CardDescription>Não foi possível carregar os dados de saúde.</CardDescription>
       </Card>
     );
   }
@@ -151,7 +173,7 @@ export function AquariumHealthCard({
   return (
     <Card
       onPress={onPress}
-      gap={spacing[2]}
+      gap={spacing[1]}
       style={[{ padding: spacing[4] }, style]}
       accessibilityLabel={onPress ? a11yLabel : undefined}
     >
@@ -161,10 +183,20 @@ export function AquariumHealthCard({
 
       <CardContent style={styles.heroRow}>
         <View style={styles.infoColumn}>
-          <Text style={styles.score}>{noData ? '—' : `${displayScore}%`}</Text>
-          <Text variant="bodySmall" color={colors.textMuted}>
-            {noData ? 'Ainda não avaliado' : 'Saúde geral'}
-          </Text>
+          {rows.map((row) => (
+            <View key={row.key} style={styles.paramRow}>
+              <View style={[styles.dot, { backgroundColor: row.color }]} />
+              <Text style={[styles.paramValue, { color: colors.textPrimary }]}>{row.value}</Text>
+              <Text
+                variant="caption"
+                color={colors.textMuted}
+                numberOfLines={2}
+                style={styles.paramLabel}
+              >
+                {row.label}
+              </Text>
+            </View>
+          ))}
         </View>
 
         <RadialChart
@@ -182,11 +214,7 @@ export function AquariumHealthCard({
         </RadialChart>
       </CardContent>
 
-      <Text variant="caption" color={colors.textMuted}>
-        {noData ? 'Registre uma medição para acompanhar a saúde do aquário.' : secondaryLine}
-      </Text>
-
-      {detail && !noData ? (
+      {detail ? (
         <CardFooter
           style={{
             backgroundColor: colors.surfaceSecondary,
@@ -218,17 +246,26 @@ const styles = StyleSheet.create({
   },
   infoColumn: {
     flex: 1,
-    gap: spacing[1.5],
+    gap: spacing[2.5],
   },
-  score: {
-    fontSize: 44,
+  paramRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  paramValue: {
+    fontSize: 16,
     fontWeight: '800',
-    lineHeight: 48,
-    letterSpacing: -1.2,
-    fontVariant: ['tabular-nums'],
+    lineHeight: 20,
+    letterSpacing: -0.3,
   },
-  retryButton: {
-    alignSelf: 'flex-start',
+  paramLabel: {
+    flexShrink: 1,
   },
   detail: {
     marginTop: spacing[0.5],

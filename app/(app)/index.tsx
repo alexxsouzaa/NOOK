@@ -75,7 +75,6 @@ export default function DashboardScreen() {
     stability,
     isLoading: healthLoading,
     isError: healthError,
-    refetch: refetchHealth,
   } = useAquariumHealth(selected);
   const bioPct = bioload ? Math.min(bioload.percentage, 100) : 0;
   const bioMeta = bioload ? BIOLOAD_STATUS_META[bioload.status] : null;
@@ -232,7 +231,6 @@ export default function DashboardScreen() {
                   stability={stability}
                   isLoading={healthLoading}
                   isError={healthError}
-                  onRetry={refetchHealth}
                   onPress={
                     selected?.id
                       ? healthSummary.noData
