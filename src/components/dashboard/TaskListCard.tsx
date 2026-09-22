@@ -157,8 +157,6 @@ const styles = StyleSheet.create({
     marginTop: spacing[2],
     gap: spacing[2],
     paddingBottom: spacing[2],
-    // Alinha com o título: ícone (16 + padding 8×2 = 32) + gap do headerTitleGroup (8).
-    paddingLeft: 40,
   },
   row: {
     flexDirection: 'row',
