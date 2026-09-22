@@ -1,50 +1,24 @@
 import React from 'react';
-import { View } from 'react-native';
 import { router } from 'expo-router';
-import { Screen } from '../../src/components/ui/Screen';
-import { Text } from '../../src/components/ui/Text';
-import { Heading } from '../../src/components/ui/Heading';
-import { Button } from '../../src/components/ui/Button';
-import { useTheme } from '../../src/theme/ThemeContext';
 import { Drops } from 'reicon-react-native';
+import { WelcomeScreenV2 } from '../../src/components/blocks/welcome-v2';
 
 export default function WelcomeScreen() {
-  const { colors } = useTheme();
-
   return (
-    <Screen safeArea={false} padding={false}>
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 32 }}>
-        <View
-          style={{
-            width: 96,
-            height: 96,
-            borderRadius: 24,
-            backgroundColor: colors.primary,
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginBottom: 32,
-          }}
-        >
-          <Drops size={48} color="#FFFFFF" />
-        </View>
-
-        <Heading level={1} align="center">
-          Bem-vindo ao AquaMonitor
-        </Heading>
-
-        <Text variant="body" color={colors.textSecondary} align="center" style={{ marginTop: 16 }}>
-          Monitore seus aquários de forma simples e eficiente. Acompanhe parâmetros, registre
-          medições e mantenha seus peixes saudáveis.
-        </Text>
-
-        <Button
-          title="Começar"
-          onPress={() => router.push('/(onboarding)/aquarium-setup')}
-          variant="primary"
-          size="lg"
-          style={{ marginTop: 48, width: '100%' }}
-        />
-      </View>
-    </Screen>
+    <WelcomeScreenV2
+      logo={<Drops size={46} color="#ffffff" />}
+      title="Bem-vindo ao AquaMonitor"
+      subtitle="Monitore seus aquários de forma simples e eficiente. Acompanhe parâmetros, registre medições e mantenha seus peixes saudáveis."
+      actionLabel="Começar"
+      onActionPress={() => router.push('/(onboarding)/aquarium-setup')}
+      footerPrompt="Já tem uma conta?"
+      footerActionLabel="Entrar"
+      onFooterPress={() => router.push('/(auth)/login')}
+      legalPrefix="Ao continuar, você concorda com os"
+      termsLabel="Termos de Uso"
+      legalSeparator="e a"
+      privacyLabel="Política de Privacidade"
+      legalSuffix="."
+    />
   );
 }
