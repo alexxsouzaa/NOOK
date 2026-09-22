@@ -65,6 +65,7 @@ uniform float domeFade;
 uniform float exposure;
 uniform float grain;
 uniform float grainScale;
+uniform float uTime;
 
 float hash1(float2 p) {
   return fract(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453);
@@ -104,7 +105,10 @@ float lobe(float2 dir, float deg, float spread) {
 }
 
 half4 main(float2 fragCoord) {
-  float2 q = (fragCoord - center * resolution) / (orbScale * resolution.x);
+  float pulse = sin(uTime * 1.2);
+  float scalePulse = 1.0 + 0.025 * pulse;
+  float glowPulse = 1.0 + 0.08 * pulse;
+  float2 q = (fragCoord - center * resolution) / (orbScale * resolution.x * scalePulse);
   float base = length(q);
   float2 dir = base > 0.0001 ? q / base : float2(0.0, -1.0);
 
@@ -121,7 +125,7 @@ half4 main(float2 fragCoord) {
   float haze = band(base, hazeRing, hazeWidth) * hazeGain;
 
   float3 glow = blueColor * blue + warmColor * (warm + haze);
-  float3 color = backdrop + glow * dome;
+  float3 color = backdrop + glow * dome * glowPulse;
 
   color = 1.0 - exp(-color * exposure);
 

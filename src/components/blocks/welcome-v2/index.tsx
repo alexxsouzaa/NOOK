@@ -1,6 +1,7 @@
 import { Canvas, Fill, Shader, Skia } from '@shopify/react-native-skia';
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useDerivedValue, useFrameCallback, useSharedValue } from 'react-native-reanimated';
 import {
   ACTION_HEIGHT,
   ACTION_RADIUS,
@@ -69,38 +70,41 @@ const WelcomeScreenV2: React.FC<IWelcomeScreenV2> = ({
 
   const effect = useMemo(() => Skia.RuntimeEffect.Make(ORB_SHADER), []);
 
-  const uniforms = useMemo(
-    () => ({
-      resolution: [width, height],
-      center: ORB_CENTER,
-      orbScale: ORB_SCALE,
-      backdrop: ORB_BACKDROP,
-      warmColor: ORB_WARM,
-      blueColor: ORB_BLUE,
-      warmOffset: ORB_WARM_OFFSET,
-      warmRing: ORB_WARM_RING,
-      warmWidth: ORB_WARM_WIDTH,
-      warmGain: ORB_WARM_GAIN,
-      warmAngle: ORB_WARM_ANGLE,
-      warmSpread: ORB_WARM_SPREAD,
-      blueOffset: ORB_BLUE_OFFSET,
-      blueRing: ORB_BLUE_RING,
-      blueWidth: ORB_BLUE_WIDTH,
-      blueGain: ORB_BLUE_GAIN,
-      blueAngle: ORB_BLUE_ANGLE,
-      blueSpread: ORB_BLUE_SPREAD,
-      hazeRing: ORB_HAZE_RING,
-      hazeWidth: ORB_HAZE_WIDTH,
-      hazeGain: ORB_HAZE_GAIN,
-      cloud: ORB_CLOUD,
-      cloudScale: ORB_CLOUD_SCALE,
-      domeFade: ORB_DOME_FADE,
-      exposure: ORB_EXPOSURE,
-      grain: ORB_GRAIN,
-      grainScale: ORB_GRAIN_SCALE,
-    }),
-    [height, width]
-  );
+  const time = useSharedValue(0);
+  useFrameCallback((frameInfo) => {
+    time.value = frameInfo.timeSinceFirstFrame / 1000;
+  });
+
+  const uniforms = useDerivedValue(() => ({
+    resolution: [width, height],
+    center: ORB_CENTER,
+    orbScale: ORB_SCALE,
+    backdrop: ORB_BACKDROP,
+    warmColor: ORB_WARM,
+    blueColor: ORB_BLUE,
+    warmOffset: ORB_WARM_OFFSET,
+    warmRing: ORB_WARM_RING,
+    warmWidth: ORB_WARM_WIDTH,
+    warmGain: ORB_WARM_GAIN,
+    warmAngle: ORB_WARM_ANGLE,
+    warmSpread: ORB_WARM_SPREAD,
+    blueOffset: ORB_BLUE_OFFSET,
+    blueRing: ORB_BLUE_RING,
+    blueWidth: ORB_BLUE_WIDTH,
+    blueGain: ORB_BLUE_GAIN,
+    blueAngle: ORB_BLUE_ANGLE,
+    blueSpread: ORB_BLUE_SPREAD,
+    hazeRing: ORB_HAZE_RING,
+    hazeWidth: ORB_HAZE_WIDTH,
+    hazeGain: ORB_HAZE_GAIN,
+    cloud: ORB_CLOUD,
+    cloudScale: ORB_CLOUD_SCALE,
+    domeFade: ORB_DOME_FADE,
+    exposure: ORB_EXPOSURE,
+    grain: ORB_GRAIN,
+    grainScale: ORB_GRAIN_SCALE,
+    uTime: time.value,
+  }));
 
   const handlePressIn = useCallback(() => setPressed(true), []);
   const handlePressOut = useCallback(() => setPressed(false), []);
