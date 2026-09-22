@@ -479,7 +479,7 @@ export default function AquariumDetailScreen(): React.ReactNode {
               tasks={upcomingTasks}
               actionLabel={hasMore ? 'Ver todas' : undefined}
               onPressAction={hasMore ? () => router.push('/(app)/rotinas') : undefined}
-              emptyLabel="Nenhuma tarefa pendente."
+              emptyLabel="Nenhuma tarefa pendente. Crie uma rotina para manter a manutenção em dia."
             />
 
             <View style={{ marginBottom: insets.bottom + 32 }}>

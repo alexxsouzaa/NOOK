@@ -45,7 +45,7 @@ export function TaskListCard({
   tasks,
   actionLabel,
   onPressAction,
-  emptyLabel = 'Nenhuma tarefa pendente',
+  emptyLabel = 'Nenhuma tarefa pendente. Crie uma rotina para manter a manutenção em dia.',
   summary,
   progress,
 }: TaskListCardProps) {
@@ -68,9 +68,10 @@ export function TaskListCard({
           {actionLabel && onPressAction ? (
             <Pressable
               onPress={onPressAction}
-              hitSlop={10}
+              hitSlop={14}
               accessibilityRole="button"
               accessibilityLabel={actionLabel}
+              style={({ pressed }) => pressed && { opacity: 0.6 }}
             >
               <Text variant="caption" style={[styles.actionLabel, { color: colors.textMuted }]}>
                 {actionLabel}
@@ -86,7 +87,7 @@ export function TaskListCard({
                 {summary}
               </Text>
             ) : null}
-            {progress !== undefined ? <ProgressBar value={progress} height={8} animated /> : null}
+            {progress !== undefined ? <ProgressBar value={progress} height={6} animated /> : null}
           </View>
         ) : null}
       </ListCard.Header>
@@ -101,6 +102,7 @@ export function TaskListCard({
               accessibilityRole="button"
               accessibilityLabel={item.subtitle ? `${item.title}. ${item.subtitle}` : item.title}
               onPress={item.onPress}
+              activeOpacity={0.6}
               style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}
             >
               <View style={styles.rowIcon}>{item.icon}</View>
@@ -139,8 +141,7 @@ const styles = StyleSheet.create({
     gap: spacing[2],
   },
   headerIcon: {
-    width: 32,
-    height: 32,
+    padding: spacing[2],
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -155,15 +156,16 @@ const styles = StyleSheet.create({
   summaryBlock: {
     marginTop: spacing[2],
     gap: spacing[2],
+    paddingBottom: spacing[2],
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing[2],
     paddingVertical: 12,
   },
   rowIcon: {
-    width: 20,
+    width: 32,
     alignItems: 'center',
   },
   rowLines: {
@@ -171,14 +173,14 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   rowTitle: {
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: 14,
+    fontWeight: '600',
     lineHeight: 20,
   },
   rowSubtitle: {
     fontSize: 12,
     fontWeight: '500',
-    lineHeight: 20,
+    lineHeight: 16,
   },
   rowTrailingWrap: {
     flexDirection: 'row',

@@ -280,7 +280,7 @@ export default function DashboardScreen() {
                 progress={progress}
                 actionLabel={hasMore ? 'Ver todas' : undefined}
                 onPressAction={hasMore ? () => router.push('/(app)/rotinas') : undefined}
-                emptyLabel="Nenhuma tarefa pendente."
+                emptyLabel="Nenhuma tarefa pendente. Crie uma rotina para manter a manutenção em dia."
               />
             ) : null}
 
