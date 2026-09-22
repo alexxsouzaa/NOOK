@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     gap: spacing[1.5],
   },
   title: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
     lineHeight: 21.6,
     letterSpacing: -0.4,

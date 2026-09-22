@@ -215,7 +215,14 @@ export function AquariumHealthCard({
       </CardContent>
 
       {detail ? (
-        <CardFooter>
+        <CardFooter
+          style={{
+            backgroundColor: colors.surfaceSecondary,
+            paddingHorizontal: spacing[4],
+            paddingVertical: spacing[2],
+            borderRadius: 8,
+          }}
+        >
           <CardDescription style={styles.detail}>{detail}</CardDescription>
         </CardFooter>
       ) : null}
@@ -226,9 +233,7 @@ export function AquariumHealthCard({
 const styles = StyleSheet.create({
   cardLabel: {
     fontSize: 12,
-    lineHeight: 11,
-    fontWeight: '500',
-    paddingBottom: spacing[1],
+    fontWeight: '700',
   },
   heroRow: {
     flexDirection: 'row',

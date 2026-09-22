@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   },
   cardLabel: {
     fontSize: 12,
-    fontWeight: '500',
+    fontWeight: '700',
     paddingBottom: spacing[2],
   },
   valueRow: {
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   },
   value: {
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: 'bold',
     lineHeight: 28,
   },
   footer: {

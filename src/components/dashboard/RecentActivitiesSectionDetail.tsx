@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontWeight: '600',
-    fontSize: 16,
+    fontSize: 14,
   },
   actionLabel: {
     fontWeight: '500',
