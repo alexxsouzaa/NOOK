@@ -3,9 +3,9 @@ import { View, TouchableOpacity, Pressable, StyleSheet } from 'react-native';
 import { Text } from '../ui/Text';
 import { ListCard } from '../ui/ListCard';
 import { ProgressBar } from '../ui/ProgressBar';
-import { ChevronRight } from 'reicon-react-native';
+import { ChevronRight, Checklist } from 'reicon-react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
+import { spacing, radius } from '../../theme';
 
 export interface TaskItemData {
   id: string;
@@ -57,9 +57,14 @@ export function TaskListCard({
     <ListCard>
       <ListCard.Header>
         <View style={styles.headerRow}>
-          <Text variant="body" style={styles.headerTitle}>
-            {title}
-          </Text>
+          <View style={styles.headerTitleGroup}>
+            <View style={[styles.headerIcon, { backgroundColor: colors.surfaceSecondary }]}>
+              <Checklist size={16} color={colors.textPrimary} />
+            </View>
+            <Text variant="body" style={styles.headerTitle}>
+              {title}
+            </Text>
+          </View>
           {actionLabel && onPressAction ? (
             <Pressable
               onPress={onPressAction}
@@ -128,6 +133,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  headerTitleGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+  },
+  headerIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   headerTitle: {
     fontWeight: '600',
     fontSize: 16,
@@ -136,7 +153,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   summaryBlock: {
-    marginTop: spacing[1.5],
+    marginTop: spacing[2],
     gap: spacing[2],
   },
   row: {
@@ -154,12 +171,13 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   rowTitle: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '500',
     lineHeight: 20,
   },
   rowSubtitle: {
-    fontSize: 13,
+    fontSize: 12,
+    fontWeight: '500',
     lineHeight: 20,
   },
   rowTrailingWrap: {
