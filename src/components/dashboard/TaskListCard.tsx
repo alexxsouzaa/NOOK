@@ -70,12 +70,16 @@ export function TaskListCard({
       <ListCard.Header>
         <View style={styles.headerRow}>
           <View style={styles.headerTitleGroup}>
-            <View style={[styles.headerIcon, { backgroundColor: colors.surfaceSecondary }]}>
-              <Checklist size={32} color={colors.textPrimary} />
+            <View style={styles.headerTitleLines}>
+              <Text variant="body" style={styles.headerTitle}>
+                {title}
+              </Text>
+              {showSummary ? (
+                <Text variant="caption" style={{ color: colors.textMuted }}>
+                  {summary}
+                </Text>
+              ) : null}
             </View>
-            <Text variant="body" style={styles.headerTitle}>
-              {title}
-            </Text>
           </View>
           {actionLabel && onPressAction ? (
             <Pressable
@@ -91,14 +95,6 @@ export function TaskListCard({
             </Pressable>
           ) : null}
         </View>
-
-        {showSummary ? (
-          <View style={styles.summaryBlock}>
-            <Text variant="caption" style={{ color: colors.textMuted }}>
-              {summary}
-            </Text>
-          </View>
-        ) : null}
       </ListCard.Header>
 
       <ListCard.Body>
@@ -171,19 +167,24 @@ export function TaskListCard({
 const styles = StyleSheet.create({
   headerRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
   },
   headerTitleGroup: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: spacing[2],
+    flex: 1,
   },
   headerIcon: {
     padding: spacing[2],
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  headerTitleLines: {
+    flex: 1,
+    gap: 2,
   },
   headerTitle: {
     fontWeight: '600',
@@ -191,10 +192,6 @@ const styles = StyleSheet.create({
   },
   actionLabel: {
     fontWeight: '500',
-  },
-  summaryBlock: {
-    marginTop: spacing[2],
-    paddingBottom: spacing[2],
   },
   row: {
     flexDirection: 'row',
