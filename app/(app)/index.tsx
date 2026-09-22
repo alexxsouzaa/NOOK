@@ -292,7 +292,9 @@ export default function DashboardScreen() {
               />
             ) : null}
 
-            {selected ? <AdCard /> : null}
+            {selected ? (
+              <AdCard image={require('../../assets/Banner.png')} imageSize="wide" />
+            ) : null}
 
             {selected ? <RecentActivitiesSectionDetail aquarium={selected} /> : null}
 

@@ -18,8 +18,8 @@ const IMAGE_ASPECT: Record<AdImageSize, number> = {
 export interface AdCardProps {
   /** Rótulo discreto do card (ex.: "Publicidade"). */
   label?: string;
-  /** URI da imagem do anúncio (suporta GIF). Quando ausente, exibe placeholder. */
-  image?: string;
+  /** Imagem do anúncio: URI (string, suporta GIF) ou asset local via require(). Quando ausente, exibe placeholder. */
+  image?: string | number;
   /** Padrão de proporção da imagem. */
   imageSize?: AdImageSize;
   /** Rótulo de ação exibido visualmente (ex.: "Saiba mais"). Sem interação. */
@@ -52,7 +52,11 @@ export function AdCard({
 
       {image ? (
         <View style={[styles.imageBox, { aspectRatio: aspect }]}>
-          <Image source={{ uri: image }} style={styles.image} resizeMode="cover" />
+          <Image
+            source={typeof image === 'string' ? { uri: image } : image}
+            style={styles.image}
+            resizeMode="cover"
+          />
         </View>
       ) : (
         <View
