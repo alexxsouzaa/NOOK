@@ -3,9 +3,9 @@ import { View, TouchableOpacity, Pressable, StyleSheet } from 'react-native';
 import { Text } from '../ui/Text';
 import { ListCard } from '../ui/ListCard';
 import { Button } from '../ui/Button';
-import { ChevronRight, Checklist } from 'reicon-react-native';
+import { ChevronRight } from 'reicon-react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
+import { spacing } from '../../theme';
 
 export interface TaskItemData {
   id: string;
@@ -175,12 +175,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: spacing[2],
     flex: 1,
-  },
-  headerIcon: {
-    padding: spacing[2],
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   headerTitleLines: {
     flex: 1,
