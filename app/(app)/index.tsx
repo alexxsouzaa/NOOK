@@ -20,6 +20,7 @@ import { Fab } from '../../src/components/ui/Fab';
 import { Skeleton } from '../../src/components/ui/Skeleton';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { ErrorState } from '../../src/components/ui/ErrorState';
+import { AdCard } from '../../src/components/ui/AdCard';
 import { Text } from '../../src/components/ui/Text';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { radius, spacing } from '../../src/theme';
@@ -289,6 +290,10 @@ export default function DashboardScreen() {
                 emptyActionLabel="Criar rotina"
                 onEmptyAction={() => router.push('/criar-rotina')}
               />
+            ) : null}
+
+            {selected ? (
+              <AdCard title="Espaço publicitário" description="Seu anúncio pode aparecer aqui." />
             ) : null}
 
             {selected ? <RecentActivitiesSectionDetail aquarium={selected} /> : null}
