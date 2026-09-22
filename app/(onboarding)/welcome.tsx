@@ -10,7 +10,7 @@ export default function WelcomeScreen() {
       title="Bem-vindo ao AquaMonitor"
       subtitle="Monitore seus aquários de forma simples e eficiente. Acompanhe parâmetros, registre medições e mantenha seus peixes saudáveis."
       actionLabel="Começar"
-      onActionPress={() => router.push('/(onboarding)/aquarium-setup')}
+      onActionPress={() => router.push('/(auth)/register')}
       footerPrompt="Já tem uma conta?"
       footerActionLabel="Entrar"
       onFooterPress={() => router.push('/(auth)/login')}
