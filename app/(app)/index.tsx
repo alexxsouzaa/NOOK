@@ -292,9 +292,7 @@ export default function DashboardScreen() {
               />
             ) : null}
 
-            {selected ? (
-              <AdCard title="Espaço publicitário" description="Seu anúncio pode aparecer aqui." />
-            ) : null}
+            {selected ? <AdCard /> : null}
 
             {selected ? <RecentActivitiesSectionDetail aquarium={selected} /> : null}
 

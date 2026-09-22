@@ -1,20 +1,27 @@
 import React from 'react';
-import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { Card, CardContent, CardFooter, CardHeader } from './Card';
+import { View, Image, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { Card, CardFooter, CardHeader } from './Card';
 import { Text } from './Text';
 import { Bullhorn } from 'reicon-react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme';
 
+export type AdImageSize = 'banner' | 'square' | 'wide';
+
+/** Proporção (largura/altura) de cada padrão de imagem do anúncio. */
+const IMAGE_ASPECT: Record<AdImageSize, number> = {
+  banner: 16 / 5,
+  square: 1,
+  wide: 4 / 1,
+};
+
 export interface AdCardProps {
   /** Rótulo discreto do card (ex.: "Publicidade"). */
   label?: string;
-  /** Título do anúncio. */
-  title: string;
-  /** Descrição do anúncio. */
-  description?: string;
-  /** Ilustração/imagem opcional (ReactNode). Quando ausente, exibe placeholder. */
-  image?: React.ReactNode;
+  /** URI da imagem do anúncio (suporta GIF). Quando ausente, exibe placeholder. */
+  image?: string;
+  /** Padrão de proporção da imagem. */
+  imageSize?: AdImageSize;
   /** Rótulo de ação exibido visualmente (ex.: "Saiba mais"). Sem interação. */
   actionLabel?: string;
   style?: StyleProp<ViewStyle>;
@@ -27,36 +34,37 @@ export interface AdCardProps {
  */
 export function AdCard({
   label = 'Publicidade',
-  title,
-  description,
   image,
+  imageSize = 'banner',
   actionLabel,
   style,
 }: AdCardProps) {
   const { colors } = useTheme();
+  const aspect = IMAGE_ASPECT[imageSize];
 
   return (
     <Card gap={spacing[1]} style={style}>
       <CardHeader>
-        <Text variant="microCaps" color={colors.textMuted}>
+        <Text variant="microCaps" color={colors.textMuted} style={styles.label}>
           {label}
         </Text>
       </CardHeader>
 
-      {image ?? (
-        <View style={[styles.imagePlaceholder, { backgroundColor: colors.surfaceSecondary }]}>
+      {image ? (
+        <View style={[styles.imageBox, { aspectRatio: aspect }]}>
+          <Image source={{ uri: image }} style={styles.image} resizeMode="cover" />
+        </View>
+      ) : (
+        <View
+          style={[
+            styles.imageBox,
+            styles.imagePlaceholder,
+            { aspectRatio: aspect, backgroundColor: colors.surfaceSecondary },
+          ]}
+        >
           <Bullhorn size={28} color={colors.textFaint} />
         </View>
       )}
-
-      <CardContent gap={spacing[1]}>
-        <Text variant="h3">{title}</Text>
-        {description ? (
-          <Text variant="bodySmall" color={colors.textMuted}>
-            {description}
-          </Text>
-        ) : null}
-      </CardContent>
 
       {actionLabel ? (
         <CardFooter>
@@ -70,9 +78,19 @@ export function AdCard({
 }
 
 const styles = StyleSheet.create({
-  imagePlaceholder: {
-    height: 120,
+  label: {
+    paddingBottom: spacing[2],
+  },
+  imageBox: {
+    width: '100%',
     borderRadius: radius.md,
+    overflow: 'hidden',
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+  imagePlaceholder: {
     alignItems: 'center',
     justifyContent: 'center',
   },
