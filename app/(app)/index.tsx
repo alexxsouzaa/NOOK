@@ -88,8 +88,6 @@ export default function DashboardScreen() {
     .sort((a, b) => new Date(a.nextDate).getTime() - new Date(b.nextDate).getTime());
   const upcoming = pendingRoutines.slice(0, 3);
   const hasMore = pendingRoutines.length > 3;
-  const completedCount = aquariumRoutines.filter((r) => r.status === 'concluida').length;
-  const progress = aquariumRoutines.length > 0 ? completedCount / aquariumRoutines.length : 0;
   const overdueCount = pendingRoutines.filter((r) => {
     const d = new Date(r.nextDate);
     const today = new Date();
@@ -245,7 +243,6 @@ export default function DashboardScreen() {
                   <StatCard
                     title="Biomassa"
                     value={noFauna ? '—' : bioPct}
-                    valueSuffix={noFauna ? undefined : 'de 100%'}
                     footnote={noFauna ? 'Cadastre a fauna para estimar' : (bioMeta?.label ?? '')}
                     onPress={() => router.push(`/aquarium/${selected.id}`)}
                   />
@@ -281,7 +278,6 @@ export default function DashboardScreen() {
                 title="Próximas tarefas"
                 tasks={upcomingTasks}
                 summary={summary}
-                progress={progress}
                 actionLabel={hasMore ? 'Ver todas' : undefined}
                 onPressAction={hasMore ? () => router.push('/(app)/rotinas') : undefined}
                 emptyLabel="Nenhuma tarefa pendente. Crie uma rotina para manter a manutenção em dia."
