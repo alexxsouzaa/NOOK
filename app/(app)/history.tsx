@@ -32,6 +32,7 @@ import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
 import { useTopBarScroll } from '../../src/hooks/useTopBarScroll';
 import { healthScore } from '../../src/utils/healthScore';
 import { trendInterpretation } from '../../src/utils/trendInterpretation';
+import { periodBounds, groupByPeriod } from '../../src/utils/timeGrouping';
 import { Measurement } from '../../src/types/measurement';
 import {
   Plus,
@@ -93,49 +94,6 @@ function trendLabel(key: TrendParamKey): string {
 
 function trendUnit(key: TrendParamKey): string {
   return key === 'health' ? 'pts' : PARAM_UI[key].unit;
-}
-
-type Section = { title: string; data: Measurement[] };
-
-function startOfDay(d: Date): number {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-}
-
-interface PeriodBounds {
-  startToday: number;
-  startWeek: number;
-  startLastWeek: number;
-}
-
-/** Bordas dos períodos usadas no agrupamento. `now` é a data de referência. */
-function periodBounds(now: Date): PeriodBounds {
-  const startToday = startOfDay(now);
-  const monday = new Date(now);
-  monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-  const startWeek = startOfDay(monday);
-  return { startToday, startWeek, startLastWeek: startWeek - 7 * 86400000 };
-}
-
-/** Rótulo do agrupamento temporal de uma medição. */
-function sectionTitle(date: Date, bounds: PeriodBounds): string {
-  const startD = startOfDay(date);
-  const days = Math.round((bounds.startToday - startD) / 86400000);
-  if (days === 0) return 'Hoje';
-  if (days === 1) return 'Ontem';
-  if (startD >= bounds.startWeek) return 'Esta semana';
-  if (startD >= bounds.startLastWeek) return 'Semana passada';
-  return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
-}
-
-function groupByPeriod(measurements: Measurement[], bounds: PeriodBounds): Section[] {
-  const sections: Section[] = [];
-  for (const m of measurements) {
-    const title = sectionTitle(new Date(m.measuredAt), bounds);
-    const last = sections[sections.length - 1];
-    if (last && last.title === title) last.data.push(m);
-    else sections.push({ title, data: [m] });
-  }
-  return sections;
 }
 
 function MeasurementListItem({ item, onPress }: { item: Measurement; onPress: () => void }) {
@@ -411,7 +369,9 @@ export default function HistoryScreen() {
     const refDate = new Date(measurements[0]?.measuredAt ?? 0);
     const bounds = periodBounds(refDate);
     // Limita a seção de histórico às medições mais recentes (o restante fica em "Ver completo").
-    const sections = groupByPeriod(measurements.slice(0, HISTORY_LIMIT), bounds);
+    const sections = groupByPeriod(measurements.slice(0, HISTORY_LIMIT), bounds, (m) =>
+      new Date(m.measuredAt).getTime()
+    );
     return { sections, bounds };
   }, [measurements]);
   const { sections } = trendMemo;

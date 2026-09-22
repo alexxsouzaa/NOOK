@@ -4,6 +4,8 @@ import { router } from 'expo-router';
 import { ListCard } from '../ui/ListCard';
 import { Text } from '../ui/Text';
 import { Skeleton } from '../ui/Skeleton';
+import { Button } from '../ui/Button';
+import { ErrorState } from '../ui/ErrorState';
 import {
   ChevronRight,
   Drops,
@@ -11,16 +13,23 @@ import {
   Leaf,
   Filter,
   Settings2,
+  Paw,
+  Home,
+  Inbox,
   IconComponent,
 } from 'reicon-react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { useAquariumHealth } from '../../hooks/useAquariumHealth';
+import { useMeasurements } from '../../hooks/useMeasurements';
 import { useRoutineExecutions } from '../../hooks/useRoutineExecutions';
 import { useMaintenance } from '../../hooks/useMaintenance';
+import { useLivestock } from '../../hooks/useLivestock';
+import { usePlants } from '../../hooks/usePlants';
 import { routineLabel, routineIcon } from '../../utils/routineMeta';
+import { periodBounds, groupByPeriod } from '../../utils/timeGrouping';
 import { Aquarium } from '../../types/aquarium';
 import { Maintenance } from '../../types/maintenance';
 import { Measurement } from '../../types/measurement';
+import { spacing, radius } from '../../theme';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -46,6 +55,16 @@ const PARAM_LABEL: Record<ParamKey, string> = {
   tds: 'TDS',
 };
 
+/** Rótulo do tipo de manutenção (subtítulo quando não há descrição). */
+const MAINTENANCE_LABEL: Record<Maintenance['type'], string> = {
+  water_change: 'Troca de água',
+  filter_cleaning: 'Limpeza do filtro',
+  substrate_cleaning: 'Limpeza do substrato',
+  glass_cleaning: 'Limpeza do vidro',
+  equipment_check: 'Verificação de equipamento',
+  other: 'Manutenção',
+};
+
 function trimNum(value: number): string {
   return String(Math.round(value * 100) / 100);
 }
@@ -58,20 +77,12 @@ function paramSummary(m: Measurement): string {
   return parts.length > 0 ? parts.join(' · ') : 'Sem parâmetros registrados';
 }
 
-/** Tempo relativo em pt-BR ("agora mesmo", "há 5 min", "há 2 h", "ontem"...). */
-function relativeTime(iso: string): string {
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return '';
-  const diff = Date.now() - then;
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return 'agora mesmo';
-  if (minutes < 60) return `há ${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `há ${hours} h`;
-  const days = Math.floor(hours / 24);
-  if (days === 1) return 'ontem';
-  if (days < 7) return `há ${days} dias`;
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+/** Data e hora completas em pt-BR: "26/09 14:30". */
+function formatDateTime(ts: number): string {
+  const d = new Date(ts);
+  const date = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  const time = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return `${date} ${time}`;
 }
 
 function maintenanceIcon(type: Maintenance['type']): IconComponent {
@@ -94,6 +105,7 @@ type Activity = {
   title: string;
   subtitle?: string;
   icon: IconComponent;
+  iconColor: string;
   onPress: () => void;
 };
 
@@ -107,12 +119,49 @@ export function RecentActivitiesSectionDetail({ aquarium }: RecentActivitiesSect
   const { colors } = useTheme();
   const aquariumId = aquarium.id;
 
-  const { measurements, isLoading: loadingMeasurements } = useAquariumHealth(aquarium);
-  const { data: executions, isLoading: loadingExecutions } = useRoutineExecutions();
-  const { data: maintenance, isLoading: loadingMaintenance } = useMaintenance(aquariumId);
+  const {
+    data: measurements,
+    isLoading: loadingMeasurements,
+    isError: errorMeasurements,
+    refetch: refetchMeasurements,
+  } = useMeasurements(aquariumId, 10);
+  const {
+    data: executions,
+    isLoading: loadingExecutions,
+    isError: errorExecutions,
+    refetch: refetchExecutions,
+  } = useRoutineExecutions();
+  const {
+    data: maintenance,
+    isLoading: loadingMaintenance,
+    isError: errorMaintenance,
+    refetch: refetchMaintenance,
+  } = useMaintenance(aquariumId);
+  const {
+    data: livestock,
+    isLoading: loadingLivestock,
+    isError: errorLivestock,
+    refetch: refetchLivestock,
+  } = useLivestock(aquariumId);
+  const {
+    data: plants,
+    isLoading: loadingPlants,
+    isError: errorPlants,
+    refetch: refetchPlants,
+  } = usePlants(aquariumId);
 
   const activities = React.useMemo<Activity[]>(() => {
     const list: Activity[] = [];
+
+    list.push({
+      id: 'aquarium-created',
+      at: new Date(aquarium.createdAt).getTime(),
+      title: 'Aquário criado',
+      subtitle: aquarium.name,
+      icon: Home,
+      iconColor: colors.primary,
+      onPress: () => router.push(`/(app)/aquarium/${aquariumId}`),
+    });
 
     for (const m of measurements ?? []) {
       list.push({
@@ -121,6 +170,7 @@ export function RecentActivitiesSectionDetail({ aquarium }: RecentActivitiesSect
         title: 'Medição registrada',
         subtitle: paramSummary(m),
         icon: Flask,
+        iconColor: colors.info,
         onPress: () => router.push(`/(app)/aquarium/${aquariumId}/measurement/${m.id}`),
       });
     }
@@ -136,6 +186,7 @@ export function RecentActivitiesSectionDetail({ aquarium }: RecentActivitiesSect
         title: routineLabel(e),
         subtitle: valueLabel,
         icon: routineIcon(e.type),
+        iconColor: colors.success,
         onPress: () => router.push('/(app)/rotinas'),
       });
     }
@@ -145,15 +196,61 @@ export function RecentActivitiesSectionDetail({ aquarium }: RecentActivitiesSect
         id: `mt-${mt.id}`,
         at: (mt.completedAt ?? mt.createdAt).getTime(),
         title: mt.title,
+        subtitle: mt.description ?? MAINTENANCE_LABEL[mt.type],
         icon: maintenanceIcon(mt.type),
+        iconColor: colors.warning,
         onPress: () => router.push(`/(app)/aquarium/${aquariumId}/maintenance`),
       });
     }
 
-    return list.sort((a, b) => b.at - a.at).slice(0, MAX_ACTIVITIES);
-  }, [measurements, executions, maintenance, aquariumId]);
+    for (const lv of livestock ?? []) {
+      list.push({
+        id: `lv-${lv.id}`,
+        at: new Date(lv.addedAt).getTime(),
+        title: 'Espécie adicionada',
+        subtitle: `${lv.name}${lv.quantity > 1 ? ` (×${lv.quantity})` : ''}`,
+        icon: Paw,
+        iconColor: colors.success,
+        onPress: () => router.push(`/(app)/aquarium/${aquariumId}`),
+      });
+    }
 
-  const loading = loadingMeasurements || loadingExecutions || loadingMaintenance;
+    for (const pl of plants ?? []) {
+      list.push({
+        id: `pl-${pl.id}`,
+        at: new Date(pl.addedAt).getTime(),
+        title: 'Planta adicionada',
+        subtitle: `${pl.name}${pl.quantity > 1 ? ` (×${pl.quantity})` : ''}`,
+        icon: Leaf,
+        iconColor: colors.success,
+        onPress: () => router.push(`/(app)/aquarium/${aquariumId}`),
+      });
+    }
+
+    return list.sort((a, b) => b.at - a.at).slice(0, MAX_ACTIVITIES);
+  }, [measurements, executions, maintenance, livestock, plants, aquarium, aquariumId, colors]);
+
+  const loading =
+    loadingMeasurements ||
+    loadingExecutions ||
+    loadingMaintenance ||
+    loadingLivestock ||
+    loadingPlants;
+  const hasError =
+    errorMeasurements || errorExecutions || errorMaintenance || errorLivestock || errorPlants;
+
+  const retryAll = () => {
+    refetchMeasurements();
+    refetchExecutions();
+    refetchMaintenance();
+    refetchLivestock();
+    refetchPlants();
+  };
+
+  const sections = React.useMemo(() => {
+    const bounds = periodBounds(new Date());
+    return groupByPeriod(activities, bounds, (a) => a.at);
+  }, [activities]);
 
   return (
     <ListCard>
@@ -177,61 +274,105 @@ export function RecentActivitiesSectionDetail({ aquarium }: RecentActivitiesSect
 
       <ListCard.Body>
         {loading ? (
-          <View style={styles.skeletonList}>
-            {[0, 1, 2].map((i) => (
-              <View
-                key={i}
-                style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}
-              >
-                <View style={styles.rowIcon}>
-                  <Skeleton width={16} height={16} borderRadius={8} />
-                </View>
-                <View style={styles.rowLines}>
-                  <Skeleton width="55%" height={13} borderRadius={4} />
-                  <Skeleton width="35%" height={11} borderRadius={4} />
-                </View>
-              </View>
-            ))}
-          </View>
+          <ActivitySkeleton />
+        ) : hasError ? (
+          <ErrorState
+            title="Erro ao carregar atividades"
+            message="Não foi possível carregar as atividades recentes."
+            onRetry={retryAll}
+          />
         ) : activities.length === 0 ? (
-          <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-            Nenhuma atividade recente registrada ainda.
-          </Text>
+          <View style={styles.emptyBlock}>
+            <View style={[styles.emptyIcon, { backgroundColor: colors.surfaceSecondary }]}>
+              <Inbox size={20} color={colors.textMuted} />
+            </View>
+            <Text style={[styles.emptyText, { color: colors.textPrimary }]}>
+              Nenhuma atividade recente registrada ainda.
+            </Text>
+            <Text style={[styles.emptyHint, { color: colors.textMuted }]}>
+              Registre uma medição ou conclua uma rotina para começar.
+            </Text>
+            <Button
+              title="Registrar medição"
+              onPress={() => router.push(`/(app)/aquarium/${aquariumId}/measurements`)}
+              variant="secondary"
+              size="sm"
+              style={styles.emptyAction}
+            />
+          </View>
         ) : (
-          activities.map((activity, i) => {
-            const Icon = activity.icon;
-            const timeLabel = relativeTime(new Date(activity.at).toISOString());
-            return (
-              <TouchableOpacity
-                key={activity.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${activity.title}${activity.subtitle ? `. ${activity.subtitle}` : ''}. ${timeLabel}. Toque para abrir.`}
-                onPress={activity.onPress}
-                style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}
+          sections.map((section) => (
+            <View key={section.title} style={styles.sectionGroup}>
+              <Text
+                variant="caption"
+                style={[styles.sectionTitle, { color: colors.textSecondary }]}
               >
-                <View style={styles.rowIcon}>
-                  <Icon size={16} color={colors.textMuted} />
-                </View>
-                <View style={styles.rowLines}>
-                  <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>
-                    {activity.title}
-                  </Text>
-                  {activity.subtitle ? (
-                    <Text style={[styles.rowSubtitle, { color: colors.textMuted }]}>
-                      {activity.subtitle}
-                    </Text>
-                  ) : null}
-                </View>
-                <View style={styles.rowTrailingWrap}>
-                  <Text style={[styles.rowTrailing, { color: colors.textMuted }]}>{timeLabel}</Text>
-                  <ChevronRight size={14} color={colors.textMuted} />
-                </View>
-              </TouchableOpacity>
-            );
-          })
+                {section.title}
+              </Text>
+              {section.data.map((activity, i) => {
+                const Icon = activity.icon;
+                const timeLabel = formatDateTime(activity.at);
+                return (
+                  <TouchableOpacity
+                    key={activity.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${activity.title}${activity.subtitle ? `. ${activity.subtitle}` : ''}. ${timeLabel}. Toque para abrir.`}
+                    onPress={activity.onPress}
+                    style={[
+                      styles.row,
+                      i > 0 && { borderTopWidth: 1, borderTopColor: colors.border },
+                    ]}
+                  >
+                    <View style={styles.rowIcon}>
+                      <Icon size={16} color={activity.iconColor} />
+                    </View>
+                    <View style={styles.rowLines}>
+                      <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>
+                        {activity.title}
+                      </Text>
+                      {activity.subtitle ? (
+                        <Text style={[styles.rowSubtitle, { color: colors.textMuted }]}>
+                          {activity.subtitle}
+                        </Text>
+                      ) : null}
+                    </View>
+                    <View style={styles.rowTrailingWrap}>
+                      <Text style={[styles.rowTrailing, { color: colors.textMuted }]}>
+                        {timeLabel}
+                      </Text>
+                      <ChevronRight size={14} color={colors.textMuted} />
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          ))
         )}
       </ListCard.Body>
     </ListCard>
+  );
+}
+
+function ActivitySkeleton() {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.skeletonList}>
+      {[0, 1, 2, 3].map((i) => (
+        <View
+          key={i}
+          style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}
+        >
+          <View style={styles.rowIcon}>
+            <Skeleton width={16} height={16} borderRadius={8} />
+          </View>
+          <View style={styles.rowLines}>
+            <Skeleton width="55%" height={13} borderRadius={4} />
+            <Skeleton width="35%" height={11} borderRadius={4} />
+          </View>
+          <Skeleton width={64} height={11} borderRadius={4} />
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -243,19 +384,26 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: 16,
   },
   actionLabel: {
     fontWeight: '500',
   },
+  sectionGroup: {
+    gap: 0,
+  },
+  sectionTitle: {
+    fontWeight: '600',
+    paddingVertical: 6,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing[2],
     paddingVertical: 12,
   },
   rowIcon: {
-    width: 20,
+    width: 32,
     alignItems: 'center',
   },
   rowLines: {
@@ -268,8 +416,9 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   rowSubtitle: {
-    fontSize: 13,
-    lineHeight: 20,
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 16,
   },
   rowTrailingWrap: {
     flexDirection: 'row',
@@ -277,14 +426,38 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   rowTrailing: {
-    fontSize: 13,
-    fontWeight: '600',
-    fontVariant: ['tabular-nums'],
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 16,
+    maxWidth: 120,
+  },
+  emptyBlock: {
+    paddingVertical: 12,
+    gap: 4,
+    alignItems: 'center',
+  },
+  emptyIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing[1],
   },
   emptyText: {
     fontSize: 13,
     lineHeight: 20,
-    paddingVertical: 12,
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+  emptyHint: {
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: 'center',
+  },
+  emptyAction: {
+    alignSelf: 'center',
+    marginTop: spacing[2],
   },
   skeletonList: {
     paddingVertical: 4,
