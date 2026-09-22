@@ -35,12 +35,10 @@ function RootNavigator() {
     const inAuthGroup = segments[0] === '(auth)';
     const inOnboardingGroup = segments[0] === '(onboarding)';
 
-    if (!user && !inAuthGroup) {
-      router.replace('/(auth)/login');
-    } else if (user && inAuthGroup) {
+    if (!user && !inAuthGroup && !inOnboardingGroup) {
+      router.replace('/(onboarding)/welcome');
+    } else if (user && (inAuthGroup || inOnboardingGroup)) {
       router.replace('/(app)');
-    } else if (user && inOnboardingGroup) {
-      // stays in onboarding
     }
   }, [user, loading, segments, router]);
 
