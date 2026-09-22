@@ -33,11 +33,11 @@ import {
   routineLabel,
   routineCategory,
   CATEGORY_ICONS,
-  formatDate,
+  CATEGORY_LABELS,
   isCriticalRoutine,
   routineDue,
 } from '../../src/utils/routineMeta';
-import { Plus, Drops, TestTube } from 'reicon-react-native';
+import { Plus, Drops, TestTube, Checklist } from 'reicon-react-native';
 import { AquariumType } from '../../src/types/aquarium';
 
 const TYPE_LABELS: Record<AquariumType, string> = {
@@ -75,6 +75,7 @@ export default function DashboardScreen() {
     stability,
     isLoading: healthLoading,
     isError: healthError,
+    refetch: refetchHealth,
   } = useAquariumHealth(selected);
   const bioPct = bioload ? Math.min(bioload.percentage, 100) : 0;
   const bioMeta = bioload ? BIOLOAD_STATUS_META[bioload.status] : null;
@@ -105,8 +106,9 @@ export default function DashboardScreen() {
     return {
       id: r.id,
       title: routineLabel(r),
-      subtitle: `${formatDate(r.nextDate)} · ${due.text}`,
-      subtitleColor: due.color,
+      subtitle: CATEGORY_LABELS[routineCategory(r.type)],
+      trailing: due.text,
+      trailingColor: due.color,
       icon: <CatIcon size={16} color={colors.textMuted} />,
       onPress: () => router.push(`/rotina?id=${r.id}`),
     };
@@ -180,14 +182,14 @@ export default function DashboardScreen() {
       },
     },
     {
-      key: 'aquario',
-      icon: Drops,
-      label: 'Novo aquário',
-      desc: 'Adicionar ao monitoramento',
+      key: 'rotina',
+      icon: Checklist,
+      label: 'Nova rotina',
+      desc: 'Criar uma rotina de manutenção',
       tint: { bg: colors.secondary, fg: colors.textPrimary },
       onPress: () => {
         setFabOpen(false);
-        router.push('/criar-aquario');
+        router.push('/criar-rotina');
       },
     },
   ];
@@ -230,6 +232,7 @@ export default function DashboardScreen() {
                   stability={stability}
                   isLoading={healthLoading}
                   isError={healthError}
+                  onRetry={refetchHealth}
                   onPress={
                     selected?.id
                       ? healthSummary.noData
@@ -238,6 +241,10 @@ export default function DashboardScreen() {
                       : undefined
                   }
                 />
+
+                <Text variant="body" color={colors.textSecondary} style={styles.sectionTitle}>
+                  Visão geral
+                </Text>
 
                 <View style={styles.statsRow}>
                   <StatCard
@@ -248,8 +255,9 @@ export default function DashboardScreen() {
                   />
                   <StatCard
                     title="Parâmetros"
-                    value={paramStats.noData ? '—' : paramStats.okCount}
-                    valueSuffix={paramStats.noData ? undefined : `de ${paramStats.presentCount}`}
+                    value={
+                      paramStats.noData ? '—' : `${paramStats.okCount}/${paramStats.presentCount}`
+                    }
                     footnote={
                       paramStats.noData
                         ? 'Sem medições recentes'
@@ -280,7 +288,8 @@ export default function DashboardScreen() {
                 summary={summary}
                 actionLabel={hasMore ? 'Ver todas' : undefined}
                 onPressAction={hasMore ? () => router.push('/(app)/rotinas') : undefined}
-                emptyLabel="Nenhuma tarefa pendente. Crie uma rotina para manter a manutenção em dia."
+                emptyActionLabel="Criar rotina"
+                onEmptyAction={() => router.push('/criar-rotina')}
               />
             ) : null}
 
@@ -377,7 +386,12 @@ const styles = StyleSheet.create({
   content: {
     paddingTop: 16,
     paddingHorizontal: 16,
-    gap: 24,
+    gap: 20,
+  },
+  sectionTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: 4,
   },
   statsRow: {
     flexDirection: 'row',
