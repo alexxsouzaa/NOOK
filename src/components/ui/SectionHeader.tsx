@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleProp, ViewStyle, StyleSheet } from 'react-native';
-import { Text } from './Text';
+import { Text, TextVariant } from './Text';
 import { spacing } from '../../theme';
 
 interface SectionHeaderProps {
@@ -8,7 +8,9 @@ interface SectionHeaderProps {
   /** Conteúdo à direita do título (ex.: Badge de contagem). */
   trailing?: React.ReactNode;
   /** Variante de tipografia do título (padrão: body). */
-  variant?: 'body' | 'bodySmall';
+  variant?: TextVariant;
+  /** Cor do título (padrão: cor do tema). */
+  color?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -16,10 +18,16 @@ interface SectionHeaderProps {
  * Cabeçalho de seção reutilizável — padrão visual compacto do app.
  * Substitui o `sectionHeader`/`sectionTitle` duplicado em cada tela.
  */
-export function SectionHeader({ title, trailing, variant = 'body', style }: SectionHeaderProps) {
+export function SectionHeader({
+  title,
+  trailing,
+  variant = 'body',
+  color,
+  style,
+}: SectionHeaderProps) {
   return (
     <View style={[styles.container, style]}>
-      <Text variant={variant} style={styles.title}>
+      <Text variant={variant} style={styles.title} color={color}>
         {title}
       </Text>
       {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
