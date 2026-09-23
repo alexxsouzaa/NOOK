@@ -67,7 +67,7 @@ export function BioloadCard({ volumeLiters, fauna, type = 'freshwater' }: Bioloa
       <CardHeader style={styles.bioHeader}>
         <Text
           variant="bodySmall"
-          color={colors.textPrimary}
+          color={colors.textMuted}
           style={[styles.sectionTitle, styles.bioTitleFlex]}
         >
           Biomassa
@@ -130,7 +130,9 @@ export function BioloadCard({ volumeLiters, fauna, type = 'freshwater' }: Bioloa
 
 const styles = StyleSheet.create({
   sectionTitle: {
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '500',
+    letterSpacing: 0.6,
   },
   bioTitleFlex: {
     flex: 1,
@@ -157,7 +159,7 @@ const styles = StyleSheet.create({
   },
   speciesFooter: {
     gap: spacing[1],
-    marginTop: spacing[3],
+    marginTop: spacing[6],
   },
   estimateNote: {
     fontStyle: 'italic',

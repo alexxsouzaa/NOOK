@@ -17,8 +17,6 @@ import { Skeleton } from '~/components/ui/Skeleton';
 import { ErrorState } from '~/components/ui/ErrorState';
 import { BioloadCard } from '~/components/ui/BioloadCard';
 import { Card, CardHeader } from '~/components/ui/Card';
-import { TaskListCard } from '~/components/dashboard/TaskListCard';
-import type { TaskItemData } from '~/components/dashboard/TaskListCard';
 import {
   AnimatedScrollView,
   AnimatedScrollViewTitleWrapper,
@@ -28,17 +26,8 @@ import {
 import { useAquarium } from '~/hooks/useAquariums';
 import { useMeasurements } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
-import { useRotinas } from '~/hooks/useRotinas';
 import { formatLiter } from '~/utils/aquariumCapacity';
 import { evaluateAllParameters } from '~/utils/parameterRules';
-import {
-  routineLabel,
-  routineCategory,
-  CATEGORY_ICONS,
-  formatDate as formatRoutineDate,
-  isCriticalRoutine,
-  routineDue,
-} from '~/utils/routineMeta';
 import { AquariumType } from '~/types/aquarium';
 import type { Measurement, ParameterLimits } from '~/types/measurement';
 import { useTheme } from '~/theme/ThemeContext';
@@ -54,6 +43,7 @@ import {
   Calendar3,
   Layers,
   Flask,
+  HeartPulse,
   Thermometer,
   Image as ImageIcon,
   Setting2,
@@ -128,27 +118,6 @@ export default function AquariumDetailScreen(): React.ReactNode {
   const temperature = latest?.temperature != null ? `${latest.temperature.toFixed(1)}°C` : '—';
 
   const styles = React.useMemo(() => createStyles(colors), [colors]);
-
-  // Próximas tarefas: rotinas pendentes deste aquário, mais próximas primeiro.
-  const { data: routines = [] } = useRotinas();
-  const pendingRoutines = routines
-    .filter((r) => r.aquariumId === id && r.status === 'pendente')
-    .sort((a, b) => new Date(a.nextDate).getTime() - new Date(b.nextDate).getTime());
-  const upcoming = pendingRoutines.slice(0, 3);
-  const hasMore = pendingRoutines.length > 3;
-
-  const upcomingTasks: TaskItemData[] = upcoming.map((r) => {
-    const CatIcon = CATEGORY_ICONS[routineCategory(r.type)];
-    const due = routineDue(r.nextDate, isCriticalRoutine(r.type), colors);
-    return {
-      id: r.id,
-      title: routineLabel(r),
-      subtitle: `${formatRoutineDate(r.nextDate)} · ${due.text}`,
-      subtitleColor: due.color,
-      icon: <CatIcon size={16} color={colors.textMuted} />,
-      onPress: () => router.push(`/rotina?id=${r.id}`),
-    };
-  });
 
   React.useEffect(() => {
     let mounted = true;
@@ -320,6 +289,7 @@ export default function AquariumDetailScreen(): React.ReactNode {
                 </View>
               ))}
             </Card>
+            <Skeleton width="30%" height={13} borderRadius={4} />
             <View style={styles.cards}>
               {ROWS.slice(0, 3).map((c) => (
                 <Skeleton key={c} height={84} borderRadius={16} style={styles.card} />
@@ -448,40 +418,33 @@ export default function AquariumDetailScreen(): React.ReactNode {
               )}
             </Card>
 
+            <Text style={styles.sectionTitle}>Visão rápida</Text>
+
             <View style={styles.cards}>
               <View style={styles.card}>
+                <HeartPulse size={18} color={health.color} />
                 <Text style={styles.cardLabel}>Saúde</Text>
-                <View style={styles.cardHealthRow}>
-                  <View style={[styles.cardDot, { backgroundColor: health.color }]} />
-                  <Text
-                    style={[styles.cardHealthValue, { color: health.color }]}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.7}
-                  >
-                    {health.label}
-                  </Text>
-                </View>
+                <Text
+                  style={[styles.cardHealthValue, { color: health.color }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                >
+                  {health.label}
+                </Text>
               </View>
               <View style={styles.card}>
+                <Flask size={18} color={colors.textMuted} />
                 <Text style={styles.cardLabel}>Parâmetros</Text>
                 <Text style={styles.cardValue}>{measuredParams}</Text>
                 <Text style={styles.cardHint}>medidos</Text>
               </View>
               <View style={styles.card}>
+                <Thermometer size={18} color={colors.textMuted} />
                 <Text style={styles.cardLabel}>Temperatura</Text>
                 <Text style={styles.cardValue}>{temperature}</Text>
               </View>
             </View>
-
-            <TaskListCard
-              title="Próximas tarefas"
-              tasks={upcomingTasks}
-              actionLabel={hasMore ? 'Ver todas' : undefined}
-              onPressAction={hasMore ? () => router.push('/(app)/rotinas') : undefined}
-              emptyLabel="Nenhuma tarefa pendente."
-              emptyHint="Crie uma rotina para manter a manutenção em dia."
-            />
 
             <View style={{ marginBottom: insets.bottom + 32 }}>
               <BioloadCard
@@ -561,7 +524,7 @@ function createStyles(colors: ColorTheme) {
       paddingHorizontal: 20,
       paddingTop: 24,
       paddingBottom: 0,
-      gap: 24,
+      gap: 16,
     },
     meta: {
       gap: 6,
@@ -611,9 +574,8 @@ function createStyles(colors: ColorTheme) {
     sectionLabel: {
       color: colors.textMuted,
       fontSize: 12,
-      fontWeight: '600',
+      fontWeight: '500',
       letterSpacing: 0.6,
-      textTransform: 'uppercase',
     },
     countBadge: {
       backgroundColor: colors.surfaceSecondary,
@@ -683,7 +645,7 @@ function createStyles(colors: ColorTheme) {
     cards: {
       flexDirection: 'row',
       alignItems: 'stretch',
-      gap: 12,
+      gap: 16,
     },
     card: {
       flex: 1,
@@ -698,24 +660,13 @@ function createStyles(colors: ColorTheme) {
     cardLabel: {
       color: colors.textMuted,
       fontSize: 12,
-      fontWeight: '600',
+      fontWeight: '500',
       letterSpacing: 0.6,
-      textTransform: 'uppercase',
-    },
-    cardHealthRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-    },
-    cardDot: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
     },
     cardHealthValue: {
-      flex: 1,
       fontSize: 16,
       fontWeight: '700',
+      lineHeight: 20,
     },
     cardValue: {
       color: colors.textPrimary,
@@ -726,6 +677,12 @@ function createStyles(colors: ColorTheme) {
     cardHint: {
       color: colors.textMuted,
       fontSize: 12,
+    },
+    sectionTitle: {
+      color: colors.textSecondary,
+      fontSize: 13,
+      fontWeight: '600',
+      marginTop: 4,
     },
   });
 }
