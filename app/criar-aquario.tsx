@@ -76,7 +76,11 @@ export default function CriarAquarioScreen() {
 
   return (
     <Screen padding={false} safeArea={false}>
-      <TopBar title="Novo aquário" scrolled={scrolled} />
+      <TopBar
+        title="Novo aquário"
+        scrolled={scrolled}
+        onBack={() => router.navigate('/(app)/aquariums')}
+      />
       <AquariumForm
         initial={null}
         submitLabel="Criar aquário"
