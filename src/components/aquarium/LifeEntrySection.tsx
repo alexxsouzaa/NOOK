@@ -3,11 +3,10 @@ import { View, StyleSheet } from 'react-native';
 import { Control, Controller } from 'react-hook-form';
 import { Plus, X } from 'reicon-react-native';
 import { Button } from '../ui/Button';
-import { Card, CardContent } from '../ui/Card';
+import { Card, CardContent, CardHeader } from '../ui/Card';
 import { IconButton } from '../ui/IconButton';
 import { Input } from '../ui/Input';
 import { Text } from '../ui/Text';
-import { SectionHeader } from '../ui/SectionHeader';
 import { useTheme } from '../../theme/ThemeContext';
 import type { AquariumFormValues } from '../../schemas/aquariumSchema';
 
@@ -148,62 +147,64 @@ export function LifeEntrySection({
   const atCap = fields.length >= MAX_ENTRIES;
 
   return (
-    <View>
-      <SectionHeader
-        title={title}
-        variant="h4"
-        color={colors.primary}
-        style={styles.sectionHeader}
-      />
-      <Card>
-        <CardContent>
-          {fields.length === 0 && !atCap ? (
-            <Text variant="caption" color={colors.textFaint} style={styles.emptyHint}>
-              {emptyHint}
-            </Text>
-          ) : null}
-          {fields.map((field, i) => (
-            <LifeEntryRow
-              key={field.id}
-              index={i}
-              control={control}
-              arrayName={arrayName}
-              valueKey={valueKey}
-              fieldLabel={fieldLabel}
-              placeholder={placeholder}
-              quantityLabel={quantityLabel}
-              removeLabel={removeLabel}
-              onRemove={onRemove}
-              nameError={nameError(i)}
-              quantityError={quantityError(i)}
-            />
-          ))}
-          {atCap ? (
-            <Text variant="caption" color={colors.textFaint} style={styles.capHint}>
-              Limite de {MAX_ENTRIES} entradas atingido.
-            </Text>
-          ) : null}
-          {renderAdd ? (
-            renderAdd({ disabled: atCap })
-          ) : (
-            <Button
-              variant="secondary"
-              title={addLabel}
-              icon={<Plus size={16} color={colors.primary} />}
-              onPress={onAppend}
-              disabled={atCap}
-              style={{ alignSelf: 'flex-start' }}
-            />
-          )}
-        </CardContent>
-      </Card>
-    </View>
+    <Card>
+      <CardHeader style={styles.sectionHeader}>
+        <Text color={colors.primary} style={styles.sectionLabel}>
+          {title}
+        </Text>
+      </CardHeader>
+      <CardContent>
+        {fields.length === 0 && !atCap ? (
+          <Text variant="caption" color={colors.textFaint} style={styles.emptyHint}>
+            {emptyHint}
+          </Text>
+        ) : null}
+        {fields.map((field, i) => (
+          <LifeEntryRow
+            key={field.id}
+            index={i}
+            control={control}
+            arrayName={arrayName}
+            valueKey={valueKey}
+            fieldLabel={fieldLabel}
+            placeholder={placeholder}
+            quantityLabel={quantityLabel}
+            removeLabel={removeLabel}
+            onRemove={onRemove}
+            nameError={nameError(i)}
+            quantityError={quantityError(i)}
+          />
+        ))}
+        {atCap ? (
+          <Text variant="caption" color={colors.textFaint} style={styles.capHint}>
+            Limite de {MAX_ENTRIES} entradas atingido.
+          </Text>
+        ) : null}
+        {renderAdd ? (
+          renderAdd({ disabled: atCap })
+        ) : (
+          <Button
+            variant="secondary"
+            title={addLabel}
+            icon={<Plus size={16} color={colors.primary} />}
+            onPress={onAppend}
+            disabled={atCap}
+            style={{ alignSelf: 'flex-start' }}
+          />
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
+  sectionLabel: {
+    fontSize: 16,
+    fontWeight: '500',
+    letterSpacing: 0.6,
+  },
   sectionHeader: {
-    marginBottom: 16,
+    paddingBottom: 16,
   },
   entryCard: {
     borderRadius: 12,
