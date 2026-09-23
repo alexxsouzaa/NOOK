@@ -149,11 +149,11 @@ export function LifeEntrySection({
   return (
     <Card>
       <CardHeader>
-        <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
+        <Text color={colors.primary} style={styles.sectionLabel}>
           {title}
         </Text>
       </CardHeader>
-      <CardContent>
+      <CardContent style={styles.sectionContent}>
         {fields.length === 0 && !atCap ? (
           <Text variant="caption" color={colors.textFaint} style={styles.emptyHint}>
             {emptyHint}
@@ -199,8 +199,12 @@ export function LifeEntrySection({
 
 const styles = StyleSheet.create({
   sectionLabel: {
+    fontSize: 16,
     fontWeight: '500',
     letterSpacing: 0.6,
+  },
+  sectionContent: {
+    paddingBottom: 16,
   },
   entryCard: {
     borderRadius: 12,

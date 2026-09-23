@@ -144,11 +144,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <Card>
       <CardHeader>
-        <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
+        <Text color={colors.primary} style={styles.sectionLabel}>
           {title}
         </Text>
       </CardHeader>
-      <CardContent>{children}</CardContent>
+      <CardContent style={styles.sectionContent}>{children}</CardContent>
     </Card>
   );
 }
@@ -568,8 +568,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   sectionLabel: {
+    fontSize: 16,
     fontWeight: '500',
     letterSpacing: 0.6,
+  },
+  sectionContent: {
+    paddingBottom: 16,
   },
   capacityCard: {
     marginTop: 4,
