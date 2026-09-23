@@ -143,12 +143,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   const { colors } = useTheme();
   return (
     <Card>
-      <CardHeader>
+      <CardHeader style={styles.sectionHeader}>
         <Text color={colors.primary} style={styles.sectionLabel}>
           {title}
         </Text>
       </CardHeader>
-      <CardContent style={styles.sectionContent}>{children}</CardContent>
+      <CardContent>{children}</CardContent>
     </Card>
   );
 }
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     letterSpacing: 0.6,
   },
-  sectionContent: {
+  sectionHeader: {
     paddingBottom: 16,
   },
   capacityCard: {
