@@ -10,9 +10,16 @@ interface ErrorStateProps {
   title?: string;
   message: string;
   onRetry?: () => void;
+  /** Rótulo do botão de ação. Padrão: "Tentar novamente". */
+  actionLabel?: string;
 }
 
-export function ErrorState({ title = 'Algo deu errado', message, onRetry }: ErrorStateProps) {
+export function ErrorState({
+  title = 'Algo deu errado',
+  message,
+  onRetry,
+  actionLabel = 'Tentar novamente',
+}: ErrorStateProps) {
   const { colors } = useTheme();
 
   return (
@@ -26,7 +33,7 @@ export function ErrorState({ title = 'Algo deu errado', message, onRetry }: Erro
       </Text>
       {onRetry ? (
         <View style={styles.action}>
-          <Button title="Tentar novamente" onPress={onRetry} variant="primary" size="md" />
+          <Button title={actionLabel} onPress={onRetry} variant="primary" size="md" />
         </View>
       ) : null}
     </View>

@@ -12,8 +12,15 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X, Camera, Image as ImageIcon } from 'reicon-react-native';
 import { Input } from '../ui/Input';
-import { SelectOption } from '../ui/Select';
-import { Switch } from '../ui/switch';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectOption,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/Select';
+import { Toggle } from '../ui/Toggle';
 import { Button } from '../ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
 import { List, ListRow } from '../ui/List';
@@ -67,7 +74,7 @@ function buildDefaultValues(initial?: Aquarium | null): AquariumFormValues {
     length: dim ? String(dim.length ?? '') : '',
     width: dim ? String(dim.width ?? '') : '',
     height: dim ? String(dim.height ?? '') : '',
-    substrateHeight: dim ? String(dim.substrateHeight ?? 0) : '',
+    substrateHeight: dim && dim.substrateHeight ? String(dim.substrateHeight) : '',
     hasFilter: !!initial?.filtration,
     filtration: initial?.filtration ?? 'Interno',
     hasLight: !!initial?.lighting,
@@ -159,7 +166,7 @@ function EquipSection({
       render={({ field: { value, onChange } }) => (
         <ListRow
           title={label}
-          trailing={<Switch checked={value} onCheckedChange={onChange} accessibilityLabel={a11y} />}
+          trailing={<Toggle value={value} onValueChange={onChange} accessibilityLabel={a11y} />}
         />
       )}
     />
@@ -350,40 +357,28 @@ export function AquariumForm({
         <Controller
           control={control}
           name="type"
-          render={({ field: { onChange, value } }) => {
-            const selected = AQUARIUM_TYPE_OPTIONS.find((o) => o.value === value);
-            return (
-              <Pressable
-                onPress={() =>
-                  Alert.alert(
-                    'Tipo de aquário',
-                    undefined,
-                    AQUARIUM_TYPE_OPTIONS.map((o) => ({
-                      text: o.label,
-                      onPress: () => onChange(o.value),
-                    }))
-                  )
-                }
-                style={{
-                  marginBottom: spacing[4],
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  borderRadius: 10,
-                  backgroundColor: colors.surfaceElevated,
-                  paddingHorizontal: 12,
-                  height: 42,
-                  justifyContent: 'center',
-                }}
+          render={({ field: { onChange, value } }) => (
+            <View style={styles.typeField}>
+              <Text variant="bodySmall" color={colors.textSecondary}>
+                Tipo de aquário
+              </Text>
+              <Select
+                value={AQUARIUM_TYPE_OPTIONS.find((o) => o.value === value)}
+                onValueChange={(opt) => opt && onChange(opt.value)}
               >
-                <Text variant="bodySmall" color={colors.textSecondary} style={{ marginBottom: 2 }}>
-                  Tipo de aquário
-                </Text>
-                <Text variant="body" color={selected ? colors.textPrimary : colors.textMuted}>
-                  {selected?.label ?? 'Selecione o tipo'}
-                </Text>
-              </Pressable>
-            );
-          }}
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione o tipo" />
+                </SelectTrigger>
+                <SelectContent>
+                  {AQUARIUM_TYPE_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value} label={o.label}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </View>
+          )}
         />
       </Section>
 
@@ -564,6 +559,10 @@ const styles = StyleSheet.create({
   twoCol: {
     flexDirection: 'row',
     gap: 8,
+  },
+  typeField: {
+    marginBottom: spacing[4],
+    gap: 6,
   },
   capacityCard: {
     marginTop: 4,

@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Save, Trash2 } from 'reicon-react-native';
 import { Screen } from '../../../src/components/ui/Screen';
 import { TopBar } from '../../../src/components/ui/TopBar';
+import { ErrorState } from '../../../src/components/ui/ErrorState';
 import { AquariumForm } from '../../../src/components/aquarium/AquariumForm';
 import { useAquarium, useUpdateAquarium, useDeleteAquarium } from '../../../src/hooks/useAquariums';
 import { useTopBarScroll } from '../../../src/hooks/useTopBarScroll';
@@ -24,6 +25,20 @@ export default function EditarAquarioScreen() {
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           <ActivityIndicator color={colors.primary} size="large" />
         </View>
+      </Screen>
+    );
+  }
+
+  if (!aquarium) {
+    return (
+      <Screen padding={false} safeArea={false}>
+        <TopBar title="Editar aquário" scrolled={scrolled} />
+        <ErrorState
+          title="Aquário não encontrado"
+          message="Não foi possível carregar este aquário. Ele pode ter sido excluído."
+          onRetry={() => router.back()}
+          actionLabel="Voltar"
+        />
       </Screen>
     );
   }
