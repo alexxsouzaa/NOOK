@@ -459,8 +459,9 @@ export default function AquariumDetailScreen(): React.ReactNode {
 
       <HeaderNavBar
         headerHeight={100}
-        intensity={50}
-        tint={isDark ? 'systemUltraThinMaterialDark' : 'systemUltraThinMaterialLight'}
+        gradientColors={
+          isDark ? ['#09090B', 'rgba(9, 9, 11, 0)'] : ['#FFFFFF', 'rgba(255, 255, 255, 0)']
+        }
       >
         <TouchableOpacity
           accessibilityRole="button"

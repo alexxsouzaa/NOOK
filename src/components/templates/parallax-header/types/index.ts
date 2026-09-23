@@ -1,5 +1,11 @@
-import { BlurTint } from 'expo-blur';
-import type { ImageStyle, ScrollViewProps, StyleProp, TextStyle, ViewStyle } from 'react-native';
+import type {
+  ColorValue,
+  ImageStyle,
+  ScrollViewProps,
+  StyleProp,
+  TextStyle,
+  ViewStyle,
+} from 'react-native';
 import { Animated, type ImageSourcePropType } from 'react-native';
 import type { JSX } from 'react';
 
@@ -106,7 +112,11 @@ export interface HeaderComponentWrapperProps extends ViewStyle {
 export interface HeaderNavBarProps extends ViewStyle {
   children: React.ReactNode;
   headerHeight?: number | 100;
-  intensity?: number | 50;
-  tint?: BlurTint;
+  /**
+   * Cores do gradiente vertical (topo → base). O topo deve ser opaco
+   * para manter os ícones legíveis e a base transparente para fundir
+   * com o conteúdo abaixo.
+   */
+  gradientColors?: readonly [ColorValue, ColorValue, ...ColorValue[]];
   style?: StyleProp<ViewStyle>;
 }

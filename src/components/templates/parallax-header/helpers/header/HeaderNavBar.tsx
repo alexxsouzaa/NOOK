@@ -1,15 +1,14 @@
 import { View, StyleSheet, Dimensions, SafeAreaView } from 'react-native';
 import React, { isValidElement } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { HeaderNavBarProps } from '../../types';
-import { BlurView } from 'expo-blur';
 
 const WIDTH = Dimensions.get('window').width;
 
 export const HeaderNavBar: React.FC<HeaderNavBarProps> = ({
   children,
   headerHeight = 100,
-  intensity = 50,
-  tint = 'systemUltraThinMaterialDark',
+  gradientColors = ['rgba(0, 0, 0, 0.6)', 'rgba(0, 0, 0, 0)'] as const,
 }) => {
   const childrenArray = React.Children.toArray(children).filter((child) => isValidElement(child));
   const childCount = childrenArray.length;
@@ -56,21 +55,11 @@ export const HeaderNavBar: React.FC<HeaderNavBarProps> = ({
   };
 
   return (
-    <BlurView
-      style={[
-        styles.container,
-        {
-          height: headerHeight,
-          backgroundColor: 'transparent',
-        },
-      ]}
-      intensity={intensity}
-      tint={tint}
-    >
+    <LinearGradient colors={gradientColors} style={[styles.container, { height: headerHeight }]}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.contentContainer}>{renderChildren()}</View>
       </SafeAreaView>
-    </BlurView>
+    </LinearGradient>
   );
 };
 
