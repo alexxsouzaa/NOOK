@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   AccessibilityInfo,
-  Alert,
   Image,
   StatusBar,
   StyleSheet,
@@ -33,8 +32,7 @@ import type { Measurement, ParameterLimits } from '~/types/measurement';
 import { useTheme } from '~/theme/ThemeContext';
 import type { ColorTheme } from '~/theme/colors';
 import {
-  ArrowLeft,
-  MoreH,
+  ArrowLeft2,
   Pen,
   Drops,
   Leaf,
@@ -180,15 +178,6 @@ export default function AquariumDetailScreen(): React.ReactNode {
   const overlayColors: [string, string, string] = isDark
     ? ['transparent', 'rgba(8, 8, 8, 0.1)', 'rgba(8, 8, 8)']
     : ['transparent', 'rgba(255, 255, 255, 0.06)', 'rgb(243, 243, 243)'];
-
-  const openMoreOptions = () => {
-    if (!id) return;
-    Alert.alert('Ações do aquário', undefined, [
-      { text: 'Editar aquário', onPress: () => router.push(`/aquario/${id}/editar`) },
-      { text: 'Ver manutenções', onPress: () => router.push(`/(app)/aquarium/${id}/maintenance`) },
-      { text: 'Cancelar', style: 'cancel' },
-    ]);
-  };
 
   return (
     <View style={styles.container}>
@@ -469,19 +458,12 @@ export default function AquariumDetailScreen(): React.ReactNode {
           hitSlop={12}
           onPress={() => router.back()}
         >
-          <ArrowLeft size={18} color={colors.textPrimary} />
+          <ArrowLeft2 size={18} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.topNavTitle} numberOfLines={1}>
           {aquarium?.name ?? ''}
         </Text>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Mais opções"
-          hitSlop={12}
-          onPress={openMoreOptions}
-        >
-          <MoreH size={18} color={colors.textPrimary} />
-        </TouchableOpacity>
+        <View />
       </HeaderNavBar>
     </View>
   );
