@@ -22,7 +22,7 @@ import {
 } from '../ui/Select';
 import { Toggle } from '../ui/Toggle';
 import { Button } from '../ui/Button';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
+import { Card, CardContent, CardHeader } from '../ui/Card';
 import { List, ListRow } from '../ui/List';
 import { Chip } from '../ui/Chip';
 import { Text } from '../ui/Text';
@@ -140,10 +140,13 @@ function toAquariumInput(values: AquariumFormValues, photo: string): AquariumInp
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const { colors } = useTheme();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
+          {title}
+        </Text>
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
@@ -552,9 +555,9 @@ export function AquariumForm({
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 80,
-    gap: 12,
+    paddingTop: 8,
+    paddingBottom: 48,
+    gap: 16,
   },
   twoCol: {
     flexDirection: 'row',
@@ -564,12 +567,16 @@ const styles = StyleSheet.create({
     marginBottom: spacing[4],
     gap: 6,
   },
+  sectionLabel: {
+    fontWeight: '500',
+    letterSpacing: 0.6,
+  },
   capacityCard: {
     marginTop: 4,
     borderRadius: 12,
     borderWidth: 1,
-    padding: 12,
-    gap: 6,
+    padding: 16,
+    gap: 8,
   },
   capacityRow: {
     flexDirection: 'row',
@@ -583,7 +590,7 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   photoWrap: {
-    gap: 12,
+    gap: 16,
   },
   photoPreview: {
     width: '100%',
@@ -602,7 +609,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'dashed',
     borderRadius: 12,
-    padding: 12,
+    padding: 16,
   },
   submitBtn: {
     marginTop: 24,

@@ -3,7 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { Control, Controller } from 'react-hook-form';
 import { Plus, X } from 'reicon-react-native';
 import { Button } from '../ui/Button';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
+import { Card, CardContent, CardHeader } from '../ui/Card';
 import { IconButton } from '../ui/IconButton';
 import { Input } from '../ui/Input';
 import { Text } from '../ui/Text';
@@ -149,7 +149,9 @@ export function LifeEntrySection({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <Text variant="caption" color={colors.textMuted} style={styles.sectionLabel}>
+          {title}
+        </Text>
       </CardHeader>
       <CardContent>
         {fields.length === 0 && !atCap ? (
@@ -196,6 +198,10 @@ export function LifeEntrySection({
 }
 
 const styles = StyleSheet.create({
+  sectionLabel: {
+    fontWeight: '500',
+    letterSpacing: 0.6,
+  },
   entryCard: {
     borderRadius: 12,
     borderWidth: 1,
