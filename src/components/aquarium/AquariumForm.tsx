@@ -243,7 +243,7 @@ function EquipSection({
         {row('CO₂', 'co2', 'CO2')}
       </List>
       <Text variant="caption" color={colors.textFaint} className="px-2">
-        Toque em um item para ligar/desligar. Filtragem e iluminação têm opções quando ativas.
+        Use o interruptor para ligar/desligar. Filtragem e iluminação têm opções quando ativas.
       </Text>
     </View>
   );
@@ -574,7 +574,7 @@ export function AquariumForm({
         onPress={handleSubmit((values) => onSubmit(toAquariumInput(values, photo)))}
         loading={loading}
         size="lg"
-        style={styles.submitBtn}
+        style={[styles.submitBtn, { width: '100%' }]}
       >
         {submitIcon}
         <Text>{submitLabel}</Text>
@@ -652,6 +652,7 @@ const styles = StyleSheet.create({
   selectWrap: {
     marginVertical: 8,
     gap: 6,
+    paddingLeft: spacing[2],
   },
   photoWrap: {
     gap: 16,

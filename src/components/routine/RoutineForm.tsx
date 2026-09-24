@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from '../ui/Select';
 import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
 import { Text } from '../ui/Text';
 import { EmptyState } from '../ui/EmptyState';
 import { useTheme } from '../../theme/ThemeContext';
@@ -120,7 +121,7 @@ export function RoutineForm({
         </View>
       ) : null}
 
-      <View style={styles.field}>
+      <Card gap={12}>
         <Text variant="bodySmall" color={colors.textSecondary}>
           Tipo de rotina
         </Text>
@@ -147,7 +148,7 @@ export function RoutineForm({
             {errors.type}
           </Text>
         ) : null}
-      </View>
+      </Card>
 
       {type === 'custom' ? (
         <>
@@ -165,7 +166,7 @@ export function RoutineForm({
         </>
       ) : null}
 
-      <View style={styles.field}>
+      <Card gap={12}>
         <Text variant="bodySmall" color={colors.textSecondary}>
           Frequência
         </Text>
@@ -187,7 +188,7 @@ export function RoutineForm({
             {errors.frequency}
           </Text>
         ) : null}
-      </View>
+      </Card>
 
       {frequency === 'custom' ? (
         <>
@@ -252,7 +253,12 @@ export function RoutineForm({
         </Text>
       </View>
 
-<Button onPress={handleSubmit} loading={loading} size="lg" style={{ marginTop: 8 }}>
+<Button
+        onPress={handleSubmit}
+        loading={loading}
+        size="lg"
+        style={{ marginTop: 8, width: '100%' }}
+      >
         <Text>Salvar rotina</Text>
       </Button>
     </ScrollView>
@@ -268,10 +274,6 @@ const styles = StyleSheet.create({
   formBody: {
     padding: 16,
     paddingBottom: 28,
-  },
-  field: {
-    gap: 6,
-    marginBottom: 16,
   },
   freqRow: {
     flexDirection: 'row',
