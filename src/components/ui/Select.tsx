@@ -76,12 +76,15 @@ function SelectContent({
   position = 'popper',
   portalHost,
   matchTriggerWidth = true,
+  sideOffset = 4,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content> & {
   className?: string;
   portalHost?: string;
   /** Faz o conteúdo do dropdown ter a mesma largura do trigger. */
   matchTriggerWidth?: boolean;
+  /** Espaçamento vertical entre o trigger e o dropdown. */
+  sideOffset?: number;
 }) {
   const { colors } = useTheme();
   const { triggerPosition } = SelectPrimitive.useRootContext();
@@ -127,6 +130,7 @@ function SelectContent({
                     : null),
                 }}
                 position={position}
+                sideOffset={sideOffset}
                 {...props}
               >
                 <SelectScrollUpButton />
