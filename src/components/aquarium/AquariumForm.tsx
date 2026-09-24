@@ -25,7 +25,6 @@ import { Button } from '../ui/Button';
 import { Sheet } from '../ui/Sheet';
 import { Card, CardContent, CardHeader } from '../ui/Card';
 import { List, ListRow } from '../ui/List';
-import { ToggleGroup, ToggleGroupItem } from '../ui/ToggleGroup';
 import { Text } from '../ui/Text';
 import { LifeEntrySection } from './LifeEntrySection';
 import { useTheme } from '../../theme/ThemeContext';
@@ -47,8 +46,19 @@ export const AQUARIUM_TYPE_OPTIONS: SelectOption[] = [
   { label: 'Vivário', value: 'vivarium' },
 ];
 
-const FILTRATION_OPTIONS = ['Interno', 'Hang-on', 'Canister', 'Esponja', 'Sump'];
-const LIGHTING_OPTIONS = ['LED', 'RGB', 'T5', 'HQI'];
+const FILTRATION_OPTIONS: SelectOption[] = [
+  { label: 'Interno', value: 'Interno' },
+  { label: 'Hang-on', value: 'Hang-on' },
+  { label: 'Canister', value: 'Canister' },
+  { label: 'Esponja', value: 'Esponja' },
+  { label: 'Sump', value: 'Sump' },
+];
+const LIGHTING_OPTIONS: SelectOption[] = [
+  { label: 'LED', value: 'LED' },
+  { label: 'RGB', value: 'RGB' },
+  { label: 'T5', value: 'T5' },
+  { label: 'HQI', value: 'HQI' },
+];
 
 interface AquariumFormProps {
   initial?: Aquarium | null;
@@ -176,17 +186,31 @@ function EquipSection({
     />
   );
 
-  const toggleGroup = (name: 'filtration' | 'lighting', options: string[]) => (
+  const selectField = (
+    name: 'filtration' | 'lighting',
+    options: SelectOption[],
+    placeholder: string
+  ) => (
     <Controller
       control={control}
       name={name}
       render={({ field: { value, onChange } }) => (
-        <View style={styles.toggleGroupWrap}>
-          <ToggleGroup type="single" value={value} onValueChange={(v) => onChange(v as string)}>
-            {options.map((opt) => (
-              <ToggleGroupItem key={opt} value={opt} label={opt} />
-            ))}
-          </ToggleGroup>
+        <View style={styles.selectWrap}>
+          <Select
+            value={options.find((o) => o.value === value)}
+            onValueChange={(opt) => opt && onChange(opt.value)}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder={placeholder} />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((o) => (
+                <SelectItem key={o.value} value={o.value} label={o.label}>
+                  {o.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </View>
       )}
     />
@@ -196,9 +220,13 @@ function EquipSection({
     <View>
       <List gap={0}>
         {row('Filtragem', 'hasFilter', 'Filtragem')}
-        {watch('hasFilter') ? toggleGroup('filtration', FILTRATION_OPTIONS) : null}
+        {watch('hasFilter')
+          ? selectField('filtration', FILTRATION_OPTIONS, 'Selecione a filtragem')
+          : null}
         {row('Iluminação', 'hasLight', 'Iluminação')}
-        {watch('hasLight') ? toggleGroup('lighting', LIGHTING_OPTIONS) : null}
+        {watch('hasLight')
+          ? selectField('lighting', LIGHTING_OPTIONS, 'Selecione a iluminação')
+          : null}
         {row('Aquecedor / Termostato', 'heater', 'Aquecedor')}
         {row('CO₂', 'co2', 'CO2')}
       </List>
@@ -611,7 +639,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  toggleGroupWrap: {
+  selectWrap: {
     marginVertical: 8,
   },
   photoWrap: {
