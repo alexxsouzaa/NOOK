@@ -149,9 +149,7 @@ export default function CriarAquarioScreen() {
                           </SelectTrigger>
                           <SelectContent>
                             {ROUTINE_FREQUENCY_OPTIONS.map((opt) => (
-                              <SelectItem key={opt.value} value={opt.value} label={opt.label}>
-                                {opt.label}
-                              </SelectItem>
+                              <SelectItem key={opt.value} value={opt.value} label={opt.label} />
                             ))}
                           </SelectContent>
                         </Select>

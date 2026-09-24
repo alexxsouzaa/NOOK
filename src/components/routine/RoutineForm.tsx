@@ -132,9 +132,7 @@ export function RoutineForm({
             <SelectGroup key={group.label}>
               <SelectLabel>{group.label}</SelectLabel>
               {group.options.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value} label={opt.label}>
-                  {opt.label}
-                </SelectItem>
+                <SelectItem key={opt.value} value={opt.value} label={opt.label} />
               ))}
             </SelectGroup>
           ))}
@@ -171,9 +169,7 @@ export function RoutineForm({
         </SelectTrigger>
         <SelectContent>
           {ROUTINE_FREQUENCY_OPTIONS.map((opt) => (
-            <SelectItem key={opt.value} value={opt.value} label={opt.label}>
-              {opt.label}
-            </SelectItem>
+            <SelectItem key={opt.value} value={opt.value} label={opt.label} />
           ))}
         </SelectContent>
       </Select>

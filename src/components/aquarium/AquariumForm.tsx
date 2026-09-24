@@ -205,9 +205,7 @@ function EquipSection({
             </SelectTrigger>
             <SelectContent>
               {options.map((o) => (
-                <SelectItem key={o.value} value={o.value} label={o.label}>
-                  {o.label}
-                </SelectItem>
+                <SelectItem key={o.value} value={o.value} label={o.label} />
               ))}
             </SelectContent>
           </Select>
@@ -401,9 +399,7 @@ export function AquariumForm({
                 </SelectTrigger>
                 <SelectContent>
                   {AQUARIUM_TYPE_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value} label={o.label}>
-                      {o.label}
-                    </SelectItem>
+                    <SelectItem key={o.value} value={o.value} label={o.label} />
                   ))}
                 </SelectContent>
               </Select>
