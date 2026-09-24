@@ -1,80 +1,35 @@
-import React, { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
+import React from 'react';
+import { cn } from '../../lib/utils';
+import * as SwitchPrimitives from '@rn-primitives/switch';
+import { Platform } from 'react-native';
 
-interface SwitchProps {
-  /** Estado ligado/desligado. */
-  checked?: boolean;
-  onCheckedChange?: (checked: boolean) => void;
-  disabled?: boolean;
-  accessibilityLabel?: string;
-}
-
-const TRACK_WIDTH = 32;
-const TRACK_HEIGHT = 18;
-const THUMB_SIZE = 16;
-const THUMB_OFF = 0;
-const THUMB_ON = TRACK_WIDTH - THUMB_SIZE;
-
-export function Switch({
-  checked = false,
-  onCheckedChange,
-  disabled = false,
-  accessibilityLabel,
-}: SwitchProps) {
-  const { colors } = useTheme();
-  const [translateX] = useState(() => new Animated.Value(checked ? THUMB_ON : THUMB_OFF));
-
-  useEffect(() => {
-    Animated.spring(translateX, {
-      toValue: checked ? THUMB_ON : THUMB_OFF,
-      useNativeDriver: true,
-      damping: 18,
-      stiffness: 240,
-      mass: 0.6,
-    }).start();
-  }, [checked, translateX]);
-
+function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitives.Root>) {
   return (
-    <Pressable
-      disabled={disabled}
-      onPress={() => onCheckedChange?.(!checked)}
-      accessibilityRole="switch"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ checked, disabled }}
-      style={[
-        styles.track,
-        {
-          backgroundColor: checked ? colors.primary : colors.border,
-        },
-        disabled && styles.disabled,
-      ]}
+    <SwitchPrimitives.Root
+      className={cn(
+        'flex h-[1.15rem] w-8 shrink-0 flex-row items-center rounded-full border border-transparent shadow-sm shadow-black/5',
+        Platform.select({
+          web: 'focus-visible:border-ring focus-visible:ring-ring/50 peer inline-flex outline-none transition-all focus-visible:ring-[3px] disabled:cursor-not-allowed',
+        }),
+        props.checked ? 'bg-primary' : 'bg-input dark:bg-input/80',
+        props.disabled && 'opacity-50',
+        className
+      )}
+      {...props}
     >
-      <Animated.View
-        style={[
-          styles.thumb,
-          { backgroundColor: colors.background },
-          { transform: [{ translateX }] },
-        ]}
+      <SwitchPrimitives.Thumb
+        className={cn(
+          'bg-background size-4 rounded-full transition-transform',
+          Platform.select({
+            web: 'pointer-events-none block ring-0',
+          }),
+          props.checked
+            ? 'dark:bg-primary-foreground translate-x-3.5'
+            : 'dark:bg-foreground translate-x-0'
+        )}
       />
-    </Pressable>
+    </SwitchPrimitives.Root>
   );
 }
 
-const styles = StyleSheet.create({
-  track: {
-    width: TRACK_WIDTH,
-    height: TRACK_HEIGHT,
-    borderRadius: 999,
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  thumb: {
-    width: THUMB_SIZE,
-    height: THUMB_SIZE,
-    borderRadius: 999,
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-});
+export { Switch };

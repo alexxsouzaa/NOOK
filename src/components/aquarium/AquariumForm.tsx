@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/Select';
-import { Toggle } from '../ui/Toggle';
+import { Switch } from '../ui/switch';
 import { Button } from '../ui/Button';
 import { Sheet } from '../ui/Sheet';
 import { Card, CardContent, CardHeader } from '../ui/Card';
@@ -170,7 +170,7 @@ function EquipSection({
       render={({ field: { value, onChange } }) => (
         <ListRow
           title={label}
-          trailing={<Toggle value={value} onValueChange={onChange} accessibilityLabel={a11y} />}
+          trailing={<Switch checked={value} onCheckedChange={onChange} accessibilityLabel={a11y} />}
         />
       )}
     />
