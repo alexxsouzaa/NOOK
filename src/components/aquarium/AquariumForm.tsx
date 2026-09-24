@@ -22,7 +22,15 @@ import {
 } from '../ui/Select';
 import { Toggle } from '../ui/Toggle';
 import { Button } from '../ui/Button';
-import { Dialog } from '../ui/Dialog';
+import {
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../ui/Dialog';
 import { Card, CardContent, CardHeader } from '../ui/Card';
 import { List, ListRow } from '../ui/List';
 import { Chip } from '../ui/Chip';
@@ -546,37 +554,38 @@ export function AquariumForm({
         style={styles.submitBtn}
       />
 
-      <Dialog
-        visible={photoDialogVisible}
-        onClose={() => setPhotoDialogVisible(false)}
-        title="Adicionar foto"
-        description="Escolha uma foto da galeria ou tire uma nova."
-        footer={
-          <Button variant="ghost" title="Cancelar" onPress={() => setPhotoDialogVisible(false)} />
-        }
-      >
-        <View style={styles.dialogOptions}>
-          <Button
-            variant="outline"
-            title="Galeria"
-            icon={<ImageIcon size={18} color={colors.primary} />}
-            onPress={() => {
-              setPhotoDialogVisible(false);
-              pickFromLibrary();
-            }}
-            style={styles.dialogOption}
-          />
-          <Button
-            variant="outline"
-            title="Câmera"
-            icon={<Camera size={18} color={colors.primary} />}
-            onPress={() => {
-              setPhotoDialogVisible(false);
-              takePhoto();
-            }}
-            style={styles.dialogOption}
-          />
-        </View>
+      <Dialog open={photoDialogVisible} onOpenChange={setPhotoDialogVisible}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Adicionar foto</DialogTitle>
+            <DialogDescription>Escolha uma foto da galeria ou tire uma nova.</DialogDescription>
+          </DialogHeader>
+          <View style={styles.dialogOptions}>
+            <Button
+              variant="outline"
+              title="Galeria"
+              icon={<ImageIcon size={18} color={colors.primary} />}
+              onPress={() => {
+                setPhotoDialogVisible(false);
+                pickFromLibrary();
+              }}
+              style={styles.dialogOption}
+            />
+            <Button
+              variant="outline"
+              title="Câmera"
+              icon={<Camera size={18} color={colors.primary} />}
+              onPress={() => {
+                setPhotoDialogVisible(false);
+                takePhoto();
+              }}
+              style={styles.dialogOption}
+            />
+          </View>
+          <DialogFooter>
+            <DialogCancel title="Cancelar" />
+          </DialogFooter>
+        </DialogContent>
       </Dialog>
     </ScrollView>
   );

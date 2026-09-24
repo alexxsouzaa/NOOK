@@ -1,30 +1,107 @@
-import React, { useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Modal, Pressable, Animated, StyleSheet, View, ViewStyle, StyleProp } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { X } from 'reicon-react-native';
 import { Text } from './Text';
+import { Button } from './Button';
 import { IconButton } from './IconButton';
 import { useTheme } from '../../theme/ThemeContext';
 import { motion, radius, shadows, spacing } from '../../theme';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
+/* ------------------------------------------------------------------ */
+/* Contexto                                                            */
+/* ------------------------------------------------------------------ */
+
+interface DialogContextValue {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}
+
+const DialogContext = createContext<DialogContextValue | null>(null);
+
+function useDialogContext() {
+  const ctx = useContext(DialogContext);
+  if (!ctx) throw new Error('Componentes do Dialog devem ser usados dentro de <Dialog>.');
+  return ctx;
+}
+
+/* ------------------------------------------------------------------ */
+/* Root                                                                */
+/* ------------------------------------------------------------------ */
+
 interface DialogProps {
-  visible: boolean;
-  onClose: () => void;
-  title?: string;
-  description?: string;
-  children?: React.ReactNode;
-  /** Ações do rodapé (ex.: botões Cancelar/Confirmar). */
-  footer?: React.ReactNode;
+  /** Modo controlado: define se o diálogo está aberto. */
+  open?: boolean;
+  /** Modo controlado: chamado quando o diálogo pede para abrir/fechar. */
+  onOpenChange?: (open: boolean) => void;
+  /** Modo não controlado: estado inicial. */
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}
+
+/**
+ * Raiz do diálogo (padrão shadcn `AlertDialog`, otimizado para mobile).
+ * Suporta modo controlado (`open`/`onOpenChange`) e não controlado
+ * (`defaultOpen` + `DialogTrigger`).
+ */
+export function Dialog({ open, onOpenChange, defaultOpen = false, children }: DialogProps) {
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const isControlled = open !== undefined;
+  const isOpen = isControlled ? open : internalOpen;
+
+  const setOpen = (next: boolean) => {
+    if (!isControlled) setInternalOpen(next);
+    onOpenChange?.(next);
+  };
+
+  return (
+    <DialogContext.Provider value={{ open: isOpen, setOpen }}>{children}</DialogContext.Provider>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Trigger                                                             */
+/* ------------------------------------------------------------------ */
+
+interface DialogTriggerProps {
+  /** Repassa o `onPress` ao filho em vez de envolver em um Pressable. */
+  asChild?: boolean;
+  children: React.ReactNode;
+}
+
+export function DialogTrigger({ asChild, children }: DialogTriggerProps) {
+  const { setOpen } = useDialogContext();
+
+  if (asChild && React.isValidElement(children)) {
+    return React.cloneElement(children as React.ReactElement<{ onPress?: () => void }>, {
+      onPress: () => {
+        (children.props as { onPress?: () => void }).onPress?.();
+        setOpen(true);
+      },
+    });
+  }
+
+  return <Pressable onPress={() => setOpen(true)}>{children}</Pressable>;
+}
+
+/* ------------------------------------------------------------------ */
+/* Content                                                             */
+/* ------------------------------------------------------------------ */
+
+type Phase = 'closed' | 'opening' | 'open' | 'closing';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+interface DialogContentProps {
+  children: React.ReactNode;
   /** Rótulo de acessibilidade do backdrop e do botão fechar. */
   closeLabel?: string;
   containerStyle?: StyleProp<ViewStyle>;
 }
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 /**
- * Diálogo centralizado em Modal nativo (padrão shadcn dialog, otimizado p/ mobile).
+ * Painel do diálogo em Modal nativo.
  *
  * Padrão de abertura: fade do backdrop + fade/scale do painel (zoom-in 95%).
  * O fechamento reproduz o movimento inverso. Com redução de movimento, o
@@ -33,27 +110,21 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
  * O estado de "montado" + "animando" é derivado por enum (`phase`) para evitar
  * chamadas de setState síncronas dentro de effects (regras react-hooks).
  */
-type Phase = 'closed' | 'opening' | 'open' | 'closing';
-
-export function Dialog({
-  visible,
-  onClose,
-  title,
-  description,
+export function DialogContent({
   children,
-  footer,
   closeLabel = 'Fechar',
   containerStyle,
-}: DialogProps) {
+}: DialogContentProps) {
+  const { open, setOpen } = useDialogContext();
   const { colors } = useTheme();
   const reduced = useReducedMotion();
 
-  const [phase, setPhase] = useState<Phase>(visible ? 'open' : 'closed');
-  const [opacity] = useState(() => new Animated.Value(reduced && visible ? 1 : 0));
-  const [scale] = useState(() => new Animated.Value(reduced && visible ? 1 : 0.95));
+  const [phase, setPhase] = useState<Phase>(open ? 'open' : 'closed');
+  const [opacity] = useState(() => new Animated.Value(reduced && open ? 1 : 0));
+  const [scale] = useState(() => new Animated.Value(reduced && open ? 1 : 0.95));
 
   useEffect(() => {
-    if (visible) {
+    if (open) {
       if (phase === 'closed') {
         const raf = requestAnimationFrame(() => setPhase('opening'));
         return () => cancelAnimationFrame(raf);
@@ -68,7 +139,7 @@ export function Dialog({
       const raf = requestAnimationFrame(() => setPhase('closing'));
       return () => cancelAnimationFrame(raf);
     }
-  }, [visible, phase, reduced]);
+  }, [open, phase, reduced]);
 
   useEffect(() => {
     if (phase === 'closed' || phase === 'open') return;
@@ -110,14 +181,14 @@ export function Dialog({
       transparent
       statusBarTranslucent
       animationType="none"
-      onRequestClose={onClose}
+      onRequestClose={() => setOpen(false)}
     >
       <View style={styles.root}>
         <AnimatedPressable
           accessibilityRole="button"
           accessibilityLabel={closeLabel}
           style={[StyleSheet.absoluteFill, styles.backdrop, { opacity }]}
-          onPress={onClose}
+          onPress={() => setOpen(false)}
         />
         <SafeAreaView style={styles.safe} pointerEvents="box-none">
           <Animated.View
@@ -135,28 +206,81 @@ export function Dialog({
           >
             <IconButton
               icon={<X size={18} color={colors.textMuted} />}
-              onPress={onClose}
+              onPress={() => setOpen(false)}
               accessibilityLabel={closeLabel}
               style={styles.close}
             />
-            {title ? (
-              <Text variant="h3" color={colors.textPrimary} style={styles.title}>
-                {title}
-              </Text>
-            ) : null}
-            {description ? (
-              <Text variant="bodySmall" color={colors.textSecondary} style={styles.description}>
-                {description}
-              </Text>
-            ) : null}
-            {children ? <View style={styles.content}>{children}</View> : null}
-            {footer ? <View style={styles.footer}>{footer}</View> : null}
+            {children}
           </Animated.View>
         </SafeAreaView>
       </View>
     </Modal>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Header / Title / Description                                        */
+/* ------------------------------------------------------------------ */
+
+export function DialogHeader({ children }: { children: React.ReactNode }) {
+  return <View style={styles.header}>{children}</View>;
+}
+
+export function DialogTitle({ children }: { children: React.ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <Text variant="h3" color={colors.textPrimary} style={styles.title}>
+      {children}
+    </Text>
+  );
+}
+
+export function DialogDescription({ children }: { children: React.ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <Text variant="bodySmall" color={colors.textSecondary} style={styles.description}>
+      {children}
+    </Text>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer / Cancel / Action                                            */
+/* ------------------------------------------------------------------ */
+
+export function DialogFooter({ children }: { children: React.ReactNode }) {
+  return <View style={styles.footer}>{children}</View>;
+}
+
+interface DialogCancelProps {
+  title: string;
+  variant?:
+    'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'success' | 'danger' | 'link';
+  style?: StyleProp<ViewStyle>;
+}
+
+/** Botão que fecha o diálogo (equivalente ao `AlertDialogCancel`). */
+export function DialogCancel({ title, variant = 'ghost', style }: DialogCancelProps) {
+  const { setOpen } = useDialogContext();
+  return <Button variant={variant} title={title} onPress={() => setOpen(false)} style={style} />;
+}
+
+interface DialogActionProps {
+  title: string;
+  variant?:
+    'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'success' | 'danger' | 'link';
+  onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+}
+
+/** Botão de ação principal (equivalente ao `AlertDialogAction`). */
+export function DialogAction({ title, variant = 'primary', onPress, style }: DialogActionProps) {
+  return <Button variant={variant} title={title} onPress={onPress} style={style} />;
+}
+
+/* ------------------------------------------------------------------ */
+/* Estilos                                                             */
+/* ------------------------------------------------------------------ */
 
 const styles = StyleSheet.create({
   root: {
@@ -185,16 +309,16 @@ const styles = StyleSheet.create({
     top: spacing[3],
     right: spacing[3],
   },
+  header: {
+    alignItems: 'center',
+    gap: spacing[1.5],
+  },
   title: {
     textAlign: 'center',
     paddingRight: spacing[8],
   },
   description: {
     textAlign: 'center',
-    marginTop: spacing[1.5],
-  },
-  content: {
-    marginTop: spacing[4],
   },
   footer: {
     marginTop: spacing[5],
