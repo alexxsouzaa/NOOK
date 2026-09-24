@@ -554,7 +554,7 @@ export function AquariumForm({
             }}
             style={styles.sheetOption}
           >
-            <ImageIcon size={16} color={colors.primary} />
+            <ImageIcon size={16} color={colors.onPrimary} />
             <Text>Galeria</Text>
           </Button>
           <Button
@@ -565,7 +565,7 @@ export function AquariumForm({
             }}
             style={styles.sheetOption}
           >
-            <Camera size={16} color={colors.primary} />
+            <Camera size={16} color={colors.onPrimary} />
             <Text>Câmera</Text>
           </Button>
         </View>
