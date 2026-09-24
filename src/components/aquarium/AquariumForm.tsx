@@ -22,15 +22,7 @@ import {
 } from '../ui/Select';
 import { Toggle } from '../ui/Toggle';
 import { Button } from '../ui/Button';
-import {
-  Dialog,
-  DialogCancel,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '../ui/Dialog';
+import { Sheet } from '../ui/Sheet';
 import { Card, CardContent, CardHeader } from '../ui/Card';
 import { List, ListRow } from '../ui/List';
 import { Chip } from '../ui/Chip';
@@ -269,7 +261,7 @@ export function AquariumForm({
 }: AquariumFormProps) {
   const { colors } = useTheme();
   const [photo, setPhoto] = useState(initial?.photo ?? '');
-  const [photoDialogVisible, setPhotoDialogVisible] = useState(false);
+  const [photoSheetVisible, setPhotoSheetVisible] = useState(false);
   const defaults = useMemo(() => buildDefaultValues(initial), [initial]);
 
   const {
@@ -324,7 +316,7 @@ export function AquariumForm({
     if (!result.canceled && result.assets[0]?.uri) setPhoto(result.assets[0].uri);
   };
 
-  const pickPhoto = () => setPhotoDialogVisible(true);
+  const pickPhoto = () => setPhotoSheetVisible(true);
 
   const faunaError = (i: number, key: 'species' | 'quantity') =>
     (
@@ -554,39 +546,34 @@ export function AquariumForm({
         style={styles.submitBtn}
       />
 
-      <Dialog open={photoDialogVisible} onOpenChange={setPhotoDialogVisible}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Adicionar foto</DialogTitle>
-            <DialogDescription>Escolha uma foto da galeria ou tire uma nova.</DialogDescription>
-          </DialogHeader>
-          <View style={styles.dialogOptions}>
-            <Button
-              variant="outline"
-              title="Galeria"
-              icon={<ImageIcon size={18} color={colors.primary} />}
-              onPress={() => {
-                setPhotoDialogVisible(false);
-                pickFromLibrary();
-              }}
-              style={styles.dialogOption}
-            />
-            <Button
-              variant="outline"
-              title="Câmera"
-              icon={<Camera size={18} color={colors.primary} />}
-              onPress={() => {
-                setPhotoDialogVisible(false);
-                takePhoto();
-              }}
-              style={styles.dialogOption}
-            />
-          </View>
-          <DialogFooter>
-            <DialogCancel title="Cancelar" />
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <Sheet
+        visible={photoSheetVisible}
+        onClose={() => setPhotoSheetVisible(false)}
+        title="Adicionar foto"
+      >
+        <View style={styles.sheetOptions}>
+          <Button
+            variant="outline"
+            title="Galeria"
+            icon={<ImageIcon size={18} color={colors.primary} />}
+            onPress={() => {
+              setPhotoSheetVisible(false);
+              pickFromLibrary();
+            }}
+            style={styles.sheetOption}
+          />
+          <Button
+            variant="outline"
+            title="Câmera"
+            icon={<Camera size={18} color={colors.primary} />}
+            onPress={() => {
+              setPhotoSheetVisible(false);
+              takePhoto();
+            }}
+            style={styles.sheetOption}
+          />
+        </View>
+      </Sheet>
     </ScrollView>
   );
 }
@@ -654,10 +641,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
   },
-  dialogOptions: {
-    gap: 8,
+  sheetOptions: {
+    padding: spacing[5],
+    gap: spacing[2],
   },
-  dialogOption: {
+  sheetOption: {
     width: '100%',
   },
   submitBtn: {
