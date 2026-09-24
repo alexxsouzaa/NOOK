@@ -25,7 +25,7 @@ import { Button } from '../ui/Button';
 import { Sheet } from '../ui/Sheet';
 import { Card, CardContent, CardHeader } from '../ui/Card';
 import { List, ListRow } from '../ui/List';
-import { Chip } from '../ui/Chip';
+import { ToggleGroup, ToggleGroupItem } from '../ui/ToggleGroup';
 import { Text } from '../ui/Text';
 import { LifeEntrySection } from './LifeEntrySection';
 import { useTheme } from '../../theme/ThemeContext';
@@ -176,15 +176,17 @@ function EquipSection({
     />
   );
 
-  const chips = (name: 'filtration' | 'lighting', options: string[]) => (
+  const toggleGroup = (name: 'filtration' | 'lighting', options: string[]) => (
     <Controller
       control={control}
       name={name}
       render={({ field: { value, onChange } }) => (
-        <View style={styles.chipsRow}>
-          {options.map((opt) => (
-            <Chip key={opt} label={opt} selected={value === opt} onPress={() => onChange(opt)} />
-          ))}
+        <View style={styles.toggleGroupWrap}>
+          <ToggleGroup type="single" value={value} onValueChange={(v) => onChange(v as string)}>
+            {options.map((opt) => (
+              <ToggleGroupItem key={opt} value={opt} label={opt} />
+            ))}
+          </ToggleGroup>
         </View>
       )}
     />
@@ -194,9 +196,9 @@ function EquipSection({
     <View>
       <List gap={0}>
         {row('Filtragem', 'hasFilter', 'Filtragem')}
-        {watch('hasFilter') ? chips('filtration', FILTRATION_OPTIONS) : null}
+        {watch('hasFilter') ? toggleGroup('filtration', FILTRATION_OPTIONS) : null}
         {row('Iluminação', 'hasLight', 'Iluminação')}
-        {watch('hasLight') ? chips('lighting', LIGHTING_OPTIONS) : null}
+        {watch('hasLight') ? toggleGroup('lighting', LIGHTING_OPTIONS) : null}
         {row('Aquecedor / Termostato', 'heater', 'Aquecedor')}
         {row('CO₂', 'co2', 'CO2')}
       </List>
@@ -609,10 +611,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  chipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
+  toggleGroupWrap: {
     marginVertical: 8,
   },
   photoWrap: {
