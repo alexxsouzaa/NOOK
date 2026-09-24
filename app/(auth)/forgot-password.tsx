@@ -53,13 +53,14 @@ export default function ForgotPasswordScreen() {
       >
         <ScrollView contentContainerStyle={{ flex: 1, justifyContent: 'center', padding: 24 }}>
           <Button
-            title="Voltar"
             onPress={() => router.back()}
             variant="ghost"
             size="sm"
-            icon={<ArrowLeft size={16} color={colors.primary} />}
             style={{ alignSelf: 'flex-start', marginBottom: 24 }}
-          />
+          >
+            <ArrowLeft size={16} color={colors.primary} />
+            <Text>Voltar</Text>
+          </Button>
 
           <Heading level={2}>Esqueceu a senha?</Heading>
           <Text variant="bodySmall" color={colors.textMuted} style={{ marginTop: 8 }}>
@@ -89,13 +90,13 @@ export default function ForgotPasswordScreen() {
             />
 
             <Button
-              title="Enviar link de redefinição"
               onPress={handleResetPassword}
               loading={loading}
-              variant="primary"
               size="lg"
               style={{ marginTop: 8 }}
-            />
+            >
+              <Text>Enviar link de redefinição</Text>
+            </Button>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

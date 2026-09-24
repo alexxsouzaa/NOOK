@@ -113,25 +113,17 @@ export default function RegisterScreen() {
               leftIcon={<Lock size={20} color={colors.textMuted} />}
             />
 
-            <Button
-              title="Criar conta"
-              onPress={handleRegister}
-              loading={loading}
-              variant="primary"
-              size="lg"
-              style={{ marginTop: 8 }}
-            />
+            <Button onPress={handleRegister} loading={loading} size="lg" style={{ marginTop: 8 }}>
+              <Text>Criar conta</Text>
+            </Button>
 
             <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 24 }}>
               <Text variant="bodySmall" color={colors.textMuted}>
                 Já tem uma conta?{' '}
               </Text>
-              <Button
-                title="Fazer login"
-                onPress={() => router.push('/(auth)/login')}
-                variant="ghost"
-                size="sm"
-              />
+              <Button onPress={() => router.push('/(auth)/login')} variant="ghost" size="sm">
+                <Text>Fazer login</Text>
+              </Button>
             </View>
           </View>
         </ScrollView>

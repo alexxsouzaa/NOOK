@@ -246,15 +246,9 @@ export function RoutineForm({
         </Text>
       </View>
 
-      <Button
-        title={submitLabel}
-        onPress={handleSubmit}
-        loading={loading}
-        variant="primary"
-        size="lg"
-        icon={submitIcon}
-        style={{ marginTop: 8 }}
-      />
+<Button onPress={handleSubmit} loading={loading} size="lg" style={{ marginTop: 8 }}>
+        <Text>Salvar rotina</Text>
+      </Button>
     </ScrollView>
   );
 }

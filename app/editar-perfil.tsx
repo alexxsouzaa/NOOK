@@ -6,6 +6,7 @@ import { SectionHeader } from '../src/components/ui/SectionHeader';
 import { TopBar } from '../src/components/ui/TopBar';
 import { Input } from '../src/components/ui/Input';
 import { Button } from '../src/components/ui/Button';
+import { Text } from '../src/components/ui/Text';
 import { useTheme } from '../src/theme/ThemeContext';
 import { useAuth } from '../src/hooks/useAuth';
 import { useTopBarScroll } from '../src/hooks/useTopBarScroll';
@@ -78,14 +79,14 @@ export default function EditarPerfilScreen() {
         </View>
 
         <Button
-          title="Salvar alterações"
           onPress={handleSave}
           loading={saving}
-          variant="primary"
           size="lg"
-          icon={<Save size={18} color={colors.onPrimary} />}
           style={{ marginTop: 8, width: '100%' }}
-        />
+        >
+          <Save size={18} color={colors.onPrimary} />
+          <Text>Salvar alterações</Text>
+        </Button>
       </ScrollView>
     </Screen>
   );

@@ -391,20 +391,14 @@ export function AquariumForm({
               resizeMode="cover"
             />
             <View style={styles.photoActions}>
-              <Button
-                variant="ghost"
-                title="Trocar"
-                icon={<Camera size={16} color={colors.primary} />}
-                onPress={pickPhoto}
-                textStyle={{ color: colors.primary }}
-              />
-              <Button
-                variant="ghost"
-                title="Remover"
-                icon={<X size={16} color={colors.danger} />}
-                onPress={() => setPhoto('')}
-                textStyle={{ color: colors.danger }}
-              />
+              <Button variant="ghost" onPress={pickPhoto}>
+                <Camera size={16} color={colors.primary} />
+                <Text color={colors.primary}>Trocar</Text>
+              </Button>
+              <Button variant="ghost" onPress={() => setPhoto('')}>
+                <X size={16} color={colors.danger} />
+                <Text color={colors.danger}>Remover</Text>
+              </Button>
             </View>
           </View>
         ) : (
@@ -537,14 +531,14 @@ export function AquariumForm({
       </Section>
 
       <Button
-        title={submitLabel}
         onPress={handleSubmit((values) => onSubmit(toAquariumInput(values, photo)))}
         loading={loading}
-        variant="primary"
         size="lg"
-        icon={submitIcon}
         style={styles.submitBtn}
-      />
+      >
+        {submitIcon}
+        <Text>{submitLabel}</Text>
+      </Button>
 
       <Sheet
         visible={photoSheetVisible}
@@ -553,25 +547,27 @@ export function AquariumForm({
       >
         <View style={styles.sheetOptions}>
           <Button
-            variant="outline"
-            title="Galeria"
-            icon={<ImageIcon size={18} color={colors.primary} />}
+            variant="default"
             onPress={() => {
               setPhotoSheetVisible(false);
               pickFromLibrary();
             }}
             style={styles.sheetOption}
-          />
+          >
+            <ImageIcon size={16} color={colors.primary} />
+            <Text>Galeria</Text>
+          </Button>
           <Button
-            variant="outline"
-            title="Câmera"
-            icon={<Camera size={18} color={colors.primary} />}
+            variant="default"
             onPress={() => {
               setPhotoSheetVisible(false);
               takePhoto();
             }}
             style={styles.sheetOption}
-          />
+          >
+            <Camera size={16} color={colors.primary} />
+            <Text>Câmera</Text>
+          </Button>
         </View>
       </Sheet>
     </ScrollView>
@@ -644,6 +640,8 @@ const styles = StyleSheet.create({
   sheetOptions: {
     padding: spacing[5],
     gap: spacing[2],
+    flexDirection: 'column',
+    alignItems: 'stretch',
   },
   sheetOption: {
     width: '100%',

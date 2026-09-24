@@ -1,6 +1,8 @@
 import React from 'react';
 import { Text as RNText, TextProps as RNTextProps, StyleSheet } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
+import { TextClassContext } from './text-class-context';
+import { cn } from '../../lib/utils';
 
 export type TextVariant =
   | 'display'
@@ -21,6 +23,7 @@ interface AquaTextProps extends RNTextProps {
   variant?: TextVariant;
   color?: string;
   align?: 'left' | 'center' | 'right';
+  className?: string;
 }
 
 const styles = StyleSheet.create({
@@ -104,14 +107,25 @@ const VARIANT_STYLE: Record<TextVariant, keyof typeof styles> = {
   default: 'body',
 };
 
-function Text({ variant = 'default', color, align, style, children, ...props }: AquaTextProps) {
+function Text({
+  variant = 'default',
+  color,
+  align,
+  style,
+  children,
+  className,
+  ...props
+}: AquaTextProps) {
   const { colors } = useTheme();
+  const textClass = React.useContext(TextClassContext);
+  const resolvedColor = color ?? (textClass ? undefined : colors.textPrimary);
 
   return (
     <RNText
+      className={cn(textClass, className)}
       style={[
         styles[VARIANT_STYLE[variant]],
-        { color: color ?? colors.textPrimary },
+        resolvedColor ? { color: resolvedColor } : null,
         align ? { textAlign: align } : null,
         style,
       ]}

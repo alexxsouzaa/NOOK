@@ -279,23 +279,18 @@ function LimitsFormBody({
 
       <View style={{ marginTop: 8 }}>
         <Button
-          title="Salvar limites"
           onPress={handleSave}
           loading={saveMutation.isPending}
-          variant="primary"
           size="lg"
-          icon={<Save size={18} color={colors.onPrimary} />}
           style={{ width: '100%' }}
-        />
-        <Button
-          title="Restaurar padrões"
-          onPress={handleReset}
-          variant="ghost"
-          size="md"
-          icon={<RotateLeft size={16} color={colors.primary} />}
-          style={{ marginTop: 8, width: '100%' }}
-          textStyle={{ color: colors.primary }}
-        />
+        >
+          <Save size={18} color={colors.onPrimary} />
+          <Text>Salvar limites</Text>
+        </Button>
+        <Button onPress={handleReset} variant="ghost" style={{ marginTop: 8, width: '100%' }}>
+          <RotateLeft size={16} color={colors.primary} />
+          <Text color={colors.primary}>Restaurar padrões</Text>
+        </Button>
       </View>
 
       <View style={styles.footerNote}>
@@ -351,11 +346,9 @@ export default function ParametrosScreen() {
           title="Nenhum aquário cadastrado"
           message="Cadastre um aquário para configurar as faixas ideais de cada parâmetro."
           action={
-            <Button
-              title="Criar aquário"
-              onPress={() => router.push('/criar-aquario')}
-              variant="primary"
-            />
+            <Button onPress={() => router.push('/criar-aquario')}>
+              <Text>Criar aquário</Text>
+            </Button>
           }
         />
       ) : (

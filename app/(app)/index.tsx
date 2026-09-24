@@ -157,12 +157,10 @@ export default function DashboardScreen() {
           title="Nenhum aquário cadastrado"
           message="Adicione seu primeiro aquário para começar a monitorar seus parâmetros."
           action={
-            <Button
-              title="Criar primeiro aquário"
-              onPress={() => router.push('/criar-aquario')}
-              variant="primary"
-              icon={<Plus size={18} color={colors.onPrimary} />}
-            />
+            <Button onPress={() => router.push('/criar-aquario')}>
+              <Plus size={18} color={colors.onPrimary} />
+              <Text>Criar primeiro aquário</Text>
+            </Button>
           }
         />
       </Screen>

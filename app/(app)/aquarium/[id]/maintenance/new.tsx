@@ -203,15 +203,15 @@ export default function NewMaintenanceScreen() {
 
         <View style={[styles.footer, { borderTopColor: colors.borderSubtle }]}>
           <Button
-            title="Salvar manutenção"
             onPress={handleSave}
             loading={createMaintenance.isPending}
             disabled={!title.trim()}
-            variant="primary"
             size="lg"
-            icon={<CheckCircle size={18} color={colors.onPrimary} />}
             style={{ width: '100%' }}
-          />
+          >
+            <CheckCircle size={18} color={colors.onPrimary} />
+            <Text>Salvar manutenção</Text>
+          </Button>
         </View>
       </KeyboardAvoidingView>
     </Screen>

@@ -476,11 +476,9 @@ export default function HistoryScreen() {
             title="Nenhum aquário cadastrado"
             message="Cadastre um aquário para registrar e acompanhar seus testes."
             action={
-              <Button
-                title="Criar aquário"
-                onPress={() => router.push('/criar-aquario')}
-                variant="primary"
-              />
+              <Button onPress={() => router.push('/criar-aquario')}>
+                <Text>Criar aquário</Text>
+              </Button>
             }
           />
         </Screen>

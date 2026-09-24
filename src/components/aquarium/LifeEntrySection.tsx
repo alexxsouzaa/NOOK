@@ -185,12 +185,13 @@ export function LifeEntrySection({
         ) : (
           <Button
             variant="secondary"
-            title={addLabel}
-            icon={<Plus size={16} color={colors.primary} />}
             onPress={onAppend}
             disabled={atCap}
             style={{ alignSelf: 'flex-start' }}
-          />
+          >
+            <Plus size={16} color={colors.primary} />
+            <Text>{addLabel}</Text>
+          </Button>
         )}
       </CardContent>
     </Card>

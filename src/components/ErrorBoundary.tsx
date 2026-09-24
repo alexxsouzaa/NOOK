@@ -42,7 +42,9 @@ function ErrorFallback({ onRetry }: { onRetry: () => void }) {
       <Text variant="bodySmall" color={colors.textMuted} align="center" style={styles.message}>
         Ocorreu um erro inesperado. Tente novamente em instantes.
       </Text>
-      <Button title="Tentar novamente" onPress={onRetry} variant="primary" size="md" />
+      <Button onPress={onRetry}>
+        <Text>Tentar novamente</Text>
+      </Button>
     </View>
   );
 }

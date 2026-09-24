@@ -401,15 +401,15 @@ export default function NovaMedicaoScreen() {
 
         <View style={[styles.footer, { borderTopColor: colors.borderSubtle }]}>
           <Button
-            title="Salvar medição"
             onPress={handleSave}
             loading={mutation.isPending}
             disabled={filledCount === 0}
-            variant="primary"
             size="lg"
-            icon={<CheckCircle size={18} color={colors.onPrimary} />}
             style={{ width: '100%' }}
-          />
+          >
+            <CheckCircle size={18} color={colors.onPrimary} />
+            <Text>Salvar medição</Text>
+          </Button>
         </View>
       </KeyboardAvoidingView>
     </Screen>

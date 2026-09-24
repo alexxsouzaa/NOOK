@@ -217,12 +217,13 @@ export function SpeciesCombobox({
     <>
       <Button
         variant="secondary"
-        title={triggerLabel}
-        icon={searchIcon}
         disabled={disabled}
         onPress={openSheet}
         style={{ alignSelf: 'flex-start' }}
-      />
+      >
+        {searchIcon}
+        <Text>{triggerLabel}</Text>
+      </Button>
       <Sheet
         visible={open}
         onClose={handleClose}
@@ -469,19 +470,20 @@ export function SpeciesCombobox({
               <View style={styles.actions}>
                 <Button
                   variant="ghost"
-                  title="Cancelar"
                   onPress={cancelConfig}
                   disabled={submitting}
-                  textStyle={{ color: colors.textSecondary }}
                   style={styles.actionBtn}
-                />
+                >
+                  <Text color={colors.textSecondary}>Cancelar</Text>
+                </Button>
                 <Button
-                  title="Adicionar"
                   onPress={confirmAdd}
                   loading={submitting}
                   disabled={submitting}
                   style={styles.actionBtn}
-                />
+                >
+                  <Text>Adicionar</Text>
+                </Button>
               </View>
             </ScrollView>
           )}

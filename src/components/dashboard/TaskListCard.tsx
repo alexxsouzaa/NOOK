@@ -106,12 +106,13 @@ export function TaskListCard({
             ) : null}
             {showEmptyAction ? (
               <Button
-                title={emptyActionLabel}
                 onPress={onEmptyAction}
                 variant="secondary"
                 size="sm"
                 style={styles.emptyAction}
-              />
+              >
+                <Text>{emptyActionLabel}</Text>
+              </Button>
             ) : null}
           </View>
         ) : (

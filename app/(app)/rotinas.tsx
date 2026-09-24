@@ -425,12 +425,12 @@ export default function RotinasScreen() {
             message="Crie um aquário para começar a gerenciar suas rotinas de manutenção."
             action={
               <Button
-                title="Criar aquário"
                 onPress={() => router.push('/criar-aquario')}
-                variant="primary"
                 size="lg"
                 style={{ width: '100%' }}
-              />
+              >
+                <Text>Criar aquário</Text>
+              </Button>
             }
           />
         </Screen>
@@ -449,13 +449,9 @@ export default function RotinasScreen() {
             title="Selecione um aquário"
             message="Selecione um aquário no Dashboard para ver e gerenciar as rotinas dele."
             action={
-              <Button
-                title="Ir para o Dashboard"
-                onPress={() => router.push('/')}
-                variant="primary"
-                size="lg"
-                style={{ width: '100%' }}
-              />
+              <Button onPress={() => router.push('/')} size="lg" style={{ width: '100%' }}>
+                <Text>Ir para o Dashboard</Text>
+              </Button>
             }
           />
         </Screen>
@@ -575,7 +571,6 @@ export default function RotinasScreen() {
               action={
                 <>
                   <Button
-                    title="Adicionar rotinas padrão"
                     onPress={() =>
                       bulkCreate.mutate(
                         DEFAULT_ROUTINE_SUGGESTIONS.map((s) =>
@@ -584,15 +579,17 @@ export default function RotinasScreen() {
                       )
                     }
                     loading={bulkCreate.isPending}
-                    variant="primary"
                     style={{ width: '100%' }}
-                  />
+                  >
+                    <Text>Adicionar rotinas padrão</Text>
+                  </Button>
                   <Button
-                    title="Criar rotina personalizada"
                     onPress={() => setCreateOpen(true)}
                     variant="outline"
                     style={{ width: '100%' }}
-                  />
+                  >
+                    <Text>Criar rotina personalizada</Text>
+                  </Button>
                 </>
               }
             />
@@ -673,9 +670,7 @@ export default function RotinasScreen() {
               <ValueHistory routine={valueModal} executions={executions} width={windowWidth - 64} />
 
               <Button
-                title="Concluir e salvar"
                 size="lg"
-                variant="primary"
                 style={{ width: '100%', marginTop: 8 }}
                 onPress={() => {
                   const parsed = parseFloat(valueInput.replace(',', '.'));
@@ -686,7 +681,9 @@ export default function RotinasScreen() {
                   registerExecution(valueModal, parsed);
                   setValueModal(null);
                 }}
-              />
+              >
+                <Text>Concluir e salvar</Text>
+              </Button>
             </View>
           )}
         </Sheet>

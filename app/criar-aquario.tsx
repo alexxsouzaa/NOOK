@@ -165,20 +165,16 @@ export default function CriarAquarioScreen() {
           <Card style={{ padding: spacing[4] }}>
             <CardContent style={{ gap: spacing[2] }}>
               <Button
-                title="Criar rotinas selecionadas"
-                variant="primary"
                 size="lg"
                 style={{ width: '100%' }}
                 loading={bulkCreate.isPending}
                 onPress={() => finish(true)}
-              />
-              <Button
-                title="Agora não"
-                variant="ghost"
-                size="md"
-                style={{ width: '100%' }}
-                onPress={() => finish(false)}
-              />
+              >
+                <Text>Criar rotinas selecionadas</Text>
+              </Button>
+              <Button variant="ghost" style={{ width: '100%' }} onPress={() => finish(false)}>
+                <Text>Agora não</Text>
+              </Button>
             </CardContent>
           </Card>
         </View>

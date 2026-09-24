@@ -293,12 +293,13 @@ export function RecentActivitiesSectionDetail({ aquarium }: RecentActivitiesSect
               Registre uma medição ou conclua uma rotina para começar.
             </Text>
             <Button
-              title="Registrar medição"
               onPress={() => router.push(`/(app)/aquarium/${aquariumId}/measurements`)}
               variant="secondary"
               size="sm"
               style={styles.emptyAction}
-            />
+            >
+              <Text>Registrar medição</Text>
+            </Button>
           </View>
         ) : (
           sections.map((section) => (

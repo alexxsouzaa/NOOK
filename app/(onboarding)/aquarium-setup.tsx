@@ -91,21 +91,17 @@ export default function AquariumSetupScreen() {
           />
 
           <Button
-            title="Criar aquário"
             onPress={handleSubmit(onSubmit)}
             loading={createAquarium.isPending}
-            variant="primary"
             size="lg"
             style={{ marginTop: 16, width: '100%' }}
-          />
+          >
+            <Text>Criar aquário</Text>
+          </Button>
 
-          <Button
-            title="Pular por agora"
-            onPress={() => router.replace('/(app)')}
-            variant="ghost"
-            size="md"
-            style={{ marginTop: 8 }}
-          />
+          <Button onPress={() => router.replace('/(app)')} variant="ghost" style={{ marginTop: 8 }}>
+            <Text>Pular por agora</Text>
+          </Button>
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>

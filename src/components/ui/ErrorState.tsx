@@ -33,7 +33,9 @@ export function ErrorState({
       </Text>
       {onRetry ? (
         <View style={styles.action}>
-          <Button title={actionLabel} onPress={onRetry} variant="primary" size="md" />
+          <Button onPress={onRetry}>
+            <Text>{actionLabel}</Text>
+          </Button>
         </View>
       ) : null}
     </View>

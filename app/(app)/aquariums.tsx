@@ -145,13 +145,9 @@ function AquariumCardItem({
         </Text>
         {isGrid ? null : (
           <View style={styles.cardActions}>
-            <Button
-              title="Ver aquário"
-              variant="outline"
-              size="sm"
-              style={{ flex: 1 }}
-              onPress={onPress}
-            />
+            <Button variant="outline" size="sm" style={{ flex: 1 }} onPress={onPress}>
+              <Text>Ver aquário</Text>
+            </Button>
           </View>
         )}
       </View>
@@ -247,12 +243,10 @@ export default function AquariumsScreen() {
       title="Nenhum aquário cadastrado"
       message="Adicione seu primeiro tanque para acompanhar parâmetros, rotinas e manutenções."
       action={
-        <Button
-          title="Criar primeiro aquário"
-          onPress={() => router.push('/criar-aquario')}
-          variant="primary"
-          icon={<Plus size={18} color={onPrimary} />}
-        />
+        <Button onPress={() => router.push('/criar-aquario')}>
+          <Plus size={18} color={onPrimary} />
+          <Text>Criar primeiro aquário</Text>
+        </Button>
       }
     />
   );
