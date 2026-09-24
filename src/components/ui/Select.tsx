@@ -75,7 +75,7 @@ function SelectContent({
   children,
   position = 'popper',
   portalHost,
-  matchTriggerWidth = false,
+  matchTriggerWidth = true,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content> & {
   className?: string;
