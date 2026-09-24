@@ -120,29 +120,34 @@ export function RoutineForm({
         </View>
       ) : null}
 
-      <Select
-        value={ROUTINE_TYPE_OPTIONS.find((o) => o.value === type)}
-        onValueChange={(opt) => opt && setType(opt.value as RoutineType)}
-      >
-        <SelectTrigger>
-          <SelectValue placeholder="Selecione o tipo" />
-        </SelectTrigger>
-        <SelectContent>
-          {ROUTINE_TYPE_GROUPS.map((group) => (
-            <SelectGroup key={group.label}>
-              <SelectLabel>{group.label}</SelectLabel>
-              {group.options.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value} label={opt.label} />
-              ))}
-            </SelectGroup>
-          ))}
-        </SelectContent>
-      </Select>
-      {errors.type ? (
-        <Text variant="caption" color={colors.dangerText}>
-          {errors.type}
+      <View style={styles.field}>
+        <Text variant="bodySmall" color={colors.textSecondary}>
+          Tipo de rotina
         </Text>
-      ) : null}
+        <Select
+          value={ROUTINE_TYPE_OPTIONS.find((o) => o.value === type)}
+          onValueChange={(opt) => opt && setType(opt.value as RoutineType)}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Selecione o tipo" />
+          </SelectTrigger>
+          <SelectContent>
+            {ROUTINE_TYPE_GROUPS.map((group) => (
+              <SelectGroup key={group.label}>
+                <SelectLabel>{group.label}</SelectLabel>
+                {group.options.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value} label={opt.label} />
+                ))}
+              </SelectGroup>
+            ))}
+          </SelectContent>
+        </Select>
+        {errors.type ? (
+          <Text variant="caption" color={colors.dangerText}>
+            {errors.type}
+          </Text>
+        ) : null}
+      </View>
 
       {type === 'custom' ? (
         <>
@@ -160,24 +165,29 @@ export function RoutineForm({
         </>
       ) : null}
 
-      <Select
-        value={ROUTINE_FREQUENCY_OPTIONS.find((o) => o.value === frequency)}
-        onValueChange={(opt) => opt && setFrequency(opt.value as RoutineFrequency)}
-      >
-        <SelectTrigger>
-          <SelectValue placeholder="Selecione a frequência" />
-        </SelectTrigger>
-        <SelectContent>
-          {ROUTINE_FREQUENCY_OPTIONS.map((opt) => (
-            <SelectItem key={opt.value} value={opt.value} label={opt.label} />
-          ))}
-        </SelectContent>
-      </Select>
-      {errors.frequency ? (
-        <Text variant="caption" color={colors.dangerText}>
-          {errors.frequency}
+      <View style={styles.field}>
+        <Text variant="bodySmall" color={colors.textSecondary}>
+          Frequência
         </Text>
-      ) : null}
+        <Select
+          value={ROUTINE_FREQUENCY_OPTIONS.find((o) => o.value === frequency)}
+          onValueChange={(opt) => opt && setFrequency(opt.value as RoutineFrequency)}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Selecione a frequência" />
+          </SelectTrigger>
+          <SelectContent>
+            {ROUTINE_FREQUENCY_OPTIONS.map((opt) => (
+              <SelectItem key={opt.value} value={opt.value} label={opt.label} />
+            ))}
+          </SelectContent>
+        </Select>
+        {errors.frequency ? (
+          <Text variant="caption" color={colors.dangerText}>
+            {errors.frequency}
+          </Text>
+        ) : null}
+      </View>
 
       {frequency === 'custom' ? (
         <>
@@ -258,6 +268,10 @@ const styles = StyleSheet.create({
   formBody: {
     padding: 16,
     paddingBottom: 28,
+  },
+  field: {
+    gap: 6,
+    marginBottom: 16,
   },
   freqRow: {
     flexDirection: 'row',

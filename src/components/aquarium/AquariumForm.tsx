@@ -189,13 +189,17 @@ function EquipSection({
   const selectField = (
     name: 'filtration' | 'lighting',
     options: SelectOption[],
-    placeholder: string
+    placeholder: string,
+    label: string
   ) => (
     <Controller
       control={control}
       name={name}
       render={({ field: { value, onChange } }) => (
         <View style={styles.selectWrap}>
+          <Text variant="bodySmall" color={colors.textSecondary}>
+            {label}
+          </Text>
           <Select
             value={options.find((o) => o.value === value)}
             onValueChange={(opt) => opt && onChange(opt.value)}
@@ -219,11 +223,21 @@ function EquipSection({
       <List gap={0}>
         {row('Filtragem', 'hasFilter', 'Filtragem')}
         {watch('hasFilter')
-          ? selectField('filtration', FILTRATION_OPTIONS, 'Selecione a filtragem')
+          ? selectField(
+              'filtration',
+              FILTRATION_OPTIONS,
+              'Selecione a filtragem',
+              'Tipo de filtragem'
+            )
           : null}
         {row('Iluminação', 'hasLight', 'Iluminação')}
         {watch('hasLight')
-          ? selectField('lighting', LIGHTING_OPTIONS, 'Selecione a iluminação')
+          ? selectField(
+              'lighting',
+              LIGHTING_OPTIONS,
+              'Selecione a iluminação',
+              'Tipo de iluminação'
+            )
           : null}
         {row('Aquecedor / Termostato', 'heater', 'Aquecedor')}
         {row('CO₂', 'co2', 'CO2')}
@@ -637,6 +651,7 @@ const styles = StyleSheet.create({
   },
   selectWrap: {
     marginVertical: 8,
+    gap: 6,
   },
   photoWrap: {
     gap: 16,
