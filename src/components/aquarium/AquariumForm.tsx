@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View, ScrollView, Pressable, StyleSheet, Image as RNImage, Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   useForm,
   Controller,
@@ -446,15 +447,17 @@ export function AquariumForm({
             accessibilityRole="button"
             accessibilityLabel="Adicionar foto"
             onPress={pickPhoto}
-            style={[
-              styles.photoEmpty,
-              { borderColor: colors.border, backgroundColor: colors.surfaceSecondary },
-            ]}
+            style={styles.photoEmpty}
           >
-            <ImageIcon size={28} color={colors.textMuted} />
-            <Text variant="bodySmall" color={colors.textSecondary} style={{ marginTop: 8 }}>
-              Adicionar uma foto
-            </Text>
+            <LinearGradient
+              colors={[colors.surfaceSecondary, colors.surfaceHover]}
+              style={styles.photoEmptyGradient}
+            >
+              <ImageIcon size={28} color={colors.textMuted} />
+              <Text variant="bodySmall" color={colors.textSecondary} style={{ marginTop: 8 }}>
+                Adicionar uma foto
+              </Text>
+            </LinearGradient>
           </Pressable>
         )}
       </Section>
@@ -583,31 +586,32 @@ export function AquariumForm({
       <Sheet
         visible={photoSheetVisible}
         onClose={() => setPhotoSheetVisible(false)}
-        title="Adicionar foto"
+        title="Adicionar foto do aquário"
       >
-        <View style={styles.sheetOptions}>
-          <Button
-            variant="default"
-            onPress={() => {
-              setPhotoSheetVisible(false);
-              pickFromLibrary();
-            }}
-            style={styles.sheetOption}
-          >
-            <ImageIcon size={16} color={colors.onPrimary} />
-            <Text>Galeria</Text>
-          </Button>
-          <Button
-            variant="default"
-            onPress={() => {
-              setPhotoSheetVisible(false);
-              takePhoto();
-            }}
-            style={styles.sheetOption}
-          >
-            <Camera size={16} color={colors.onPrimary} />
-            <Text>Câmera</Text>
-          </Button>
+        <View style={styles.sheetListWrap}>
+          <List gap={0}>
+            <ListRow
+              title="Importar da galeria"
+              onPress={() => {
+                setPhotoSheetVisible(false);
+                pickFromLibrary();
+              }}
+            />
+            <ListRow
+              title="Câmera"
+              onPress={() => {
+                setPhotoSheetVisible(false);
+                takePhoto();
+              }}
+            />
+            <ListRow
+              title="Sem foto"
+              onPress={() => {
+                setPhotoSheetVisible(false);
+                setPhoto('');
+              }}
+            />
+          </List>
         </View>
       </Sheet>
     </ScrollView>
@@ -667,6 +671,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   photoEmpty: {
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  photoEmptyGradient: {
     minHeight: 120,
     alignItems: 'center',
     justifyContent: 'center',
