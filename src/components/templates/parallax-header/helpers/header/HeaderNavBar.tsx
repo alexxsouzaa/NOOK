@@ -1,4 +1,5 @@
-import { View, StyleSheet, Dimensions, SafeAreaView } from 'react-native';
+import { View, StyleSheet, Dimensions } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { isValidElement } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { HeaderNavBarProps } from '../../types';
