@@ -587,41 +587,34 @@ export function AquariumForm({
         visible={photoSheetVisible}
         onClose={() => setPhotoSheetVisible(false)}
         title="Adicionar foto do aquário"
-        maxHeight="80%"
       >
         <View style={styles.sheetListWrap}>
-          <ScrollView
-            style={styles.sheetListScroll}
-            keyboardShouldPersistTaps="always"
-            showsVerticalScrollIndicator={false}
-          >
-            <List gap={0}>
-              <ListRow
-                key="gallery"
-                title="Importar da galeria"
-                onPress={() => {
-                  setPhotoSheetVisible(false);
-                  pickFromLibrary();
-                }}
-              />
-              <ListRow
-                key="camera"
-                title="Câmera"
-                onPress={() => {
-                  setPhotoSheetVisible(false);
-                  takePhoto();
-                }}
-              />
-              <ListRow
-                key="none"
-                title="Sem foto"
-                onPress={() => {
-                  setPhotoSheetVisible(false);
-                  setPhoto('');
-                }}
-              />
-            </List>
-          </ScrollView>
+          <List gap={0}>
+            <ListRow
+              key="gallery"
+              title="Importar da galeria"
+              onPress={() => {
+                setPhotoSheetVisible(false);
+                pickFromLibrary();
+              }}
+            />
+            <ListRow
+              key="camera"
+              title="Câmera"
+              onPress={() => {
+                setPhotoSheetVisible(false);
+                takePhoto();
+              }}
+            />
+            <ListRow
+              key="none"
+              title="Sem foto"
+              onPress={() => {
+                setPhotoSheetVisible(false);
+                setPhoto('');
+              }}
+            />
+          </List>
         </View>
       </Sheet>
     </ScrollView>
@@ -692,9 +685,6 @@ const styles = StyleSheet.create({
   },
   sheetListWrap: {
     paddingHorizontal: spacing[2],
-  },
-  sheetListScroll: {
-    flexShrink: 1,
   },
   submitBtn: {
     marginTop: 24,
