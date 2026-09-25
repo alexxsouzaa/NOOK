@@ -93,6 +93,12 @@ export const typography = {
       fontWeight: '600' as const,
       lineHeight: 1.4,
     },
+    sectionLabel: {
+      fontSize: 16,
+      fontWeight: '500' as const,
+      lineHeight: 1.3,
+      letterSpacing: 0.6,
+    },
     mono: {
       fontSize: 13,
       fontWeight: '500' as const,

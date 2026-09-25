@@ -28,7 +28,7 @@ import { List, ListRow } from '../ui/List';
 import { Text } from '../ui/Text';
 import { LifeEntrySection } from './LifeEntrySection';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
+import { spacing, typography } from '../../theme';
 import { Aquarium, AquariumInput, FaunaEntry, FloraEntry } from '../../types/aquarium';
 import { aquariumFormSchema, AquariumFormValues } from '../../schemas/aquariumSchema';
 import {
@@ -630,16 +630,14 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   sectionLabel: {
-    fontSize: 16,
-    fontWeight: '500',
-    letterSpacing: 0.6,
+    ...typography.tokens.sectionLabel,
   },
   sectionHeader: {
     paddingBottom: 16,
   },
   capacityCard: {
     marginTop: 4,
-    borderRadius: 12,
+    borderRadius: 8,
     borderWidth: 1,
     padding: 16,
     gap: 8,

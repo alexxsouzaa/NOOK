@@ -16,6 +16,7 @@ import { Card } from '../ui/Card';
 import { Text } from '../ui/Text';
 import { EmptyState } from '../ui/EmptyState';
 import { useTheme } from '../../theme/ThemeContext';
+import { spacing } from '../../theme';
 import { useSelectedAquarium } from '../../hooks/useSelectedAquarium';
 import { Routine, RoutineInput, RoutineType, RoutineFrequency } from '../../types/rotina';
 import {
@@ -253,7 +254,7 @@ export function RoutineForm({
         </Text>
       </View>
 
-<Button
+      <Button
         onPress={handleSubmit}
         loading={loading}
         size="lg"
@@ -281,7 +282,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   daysBox: {
-    paddingBottom: 14,
+    height: 42,
+    justifyContent: 'center',
+    marginBottom: spacing[4],
   },
   nextBox: {
     borderRadius: 12,

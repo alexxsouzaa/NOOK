@@ -8,6 +8,7 @@ import { IconButton } from '../ui/IconButton';
 import { Input } from '../ui/Input';
 import { Text } from '../ui/Text';
 import { useTheme } from '../../theme/ThemeContext';
+import { typography } from '../../theme';
 import type { AquariumFormValues } from '../../schemas/aquariumSchema';
 
 export const MAX_ENTRIES = 30;
@@ -200,15 +201,13 @@ export function LifeEntrySection({
 
 const styles = StyleSheet.create({
   sectionLabel: {
-    fontSize: 16,
-    fontWeight: '500',
-    letterSpacing: 0.6,
+    ...typography.tokens.sectionLabel,
   },
   sectionHeader: {
     paddingBottom: 16,
   },
   entryCard: {
-    borderRadius: 12,
+    borderRadius: 8,
     borderWidth: 1,
     padding: 12,
     paddingBottom: 4,
