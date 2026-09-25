@@ -51,7 +51,12 @@ const LifeEntryRow = React.memo(function LifeEntryRow({
   const quantityPath = `${arrayName}.${index}.quantity` as LifePath;
 
   return (
-    <View style={[styles.entryCard, { borderColor: colors.border }]}>
+    <View
+      style={[
+        styles.entryCard,
+        { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+      ]}
+    >
       <View style={styles.entryHeader}>
         <Text variant="caption" color={colors.textFaint}>
           #{String(index + 1).padStart(2, '0')}

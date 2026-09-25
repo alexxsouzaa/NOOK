@@ -546,7 +546,7 @@ export function AquariumForm({
         placeholder="Ex.: Mato Grosso"
         control={control}
         fields={faunaFields}
-        onAppend={() => appendFauna({ species: '', quantity: '1' })}
+        onAppend={() => appendFauna({ species: '', quantity: '' })}
         onRemove={removeFauna}
         nameError={(i) => faunaError(i, 'species')}
         quantityError={(i) => faunaError(i, 'quantity')}
@@ -563,7 +563,7 @@ export function AquariumForm({
         placeholder="Ex.: Anubias"
         control={control}
         fields={floraFields}
-        onAppend={() => appendFlora({ plant: '', quantity: '1' })}
+        onAppend={() => appendFlora({ plant: '', quantity: '' })}
         onRemove={removeFlora}
         nameError={(i) => floraError(i, 'plant')}
         quantityError={(i) => floraError(i, 'quantity')}
