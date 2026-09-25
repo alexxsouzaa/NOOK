@@ -202,6 +202,7 @@ export function LifeEntrySection({
 const styles = StyleSheet.create({
   sectionLabel: {
     ...typography.tokens.sectionLabel,
+    lineHeight: typography.tokens.sectionLabel.fontSize * typography.tokens.sectionLabel.lineHeight,
   },
   sectionHeader: {
     paddingBottom: 16,
