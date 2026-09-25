@@ -587,31 +587,41 @@ export function AquariumForm({
         visible={photoSheetVisible}
         onClose={() => setPhotoSheetVisible(false)}
         title="Adicionar foto do aquário"
+        maxHeight="80%"
       >
         <View style={styles.sheetListWrap}>
-          <List gap={0}>
-            <ListRow
-              title="Importar da galeria"
-              onPress={() => {
-                setPhotoSheetVisible(false);
-                pickFromLibrary();
-              }}
-            />
-            <ListRow
-              title="Câmera"
-              onPress={() => {
-                setPhotoSheetVisible(false);
-                takePhoto();
-              }}
-            />
-            <ListRow
-              title="Sem foto"
-              onPress={() => {
-                setPhotoSheetVisible(false);
-                setPhoto('');
-              }}
-            />
-          </List>
+          <ScrollView
+            style={styles.sheetListScroll}
+            keyboardShouldPersistTaps="always"
+            showsVerticalScrollIndicator={false}
+          >
+            <List gap={0}>
+              <ListRow
+                key="gallery"
+                title="Importar da galeria"
+                onPress={() => {
+                  setPhotoSheetVisible(false);
+                  pickFromLibrary();
+                }}
+              />
+              <ListRow
+                key="camera"
+                title="Câmera"
+                onPress={() => {
+                  setPhotoSheetVisible(false);
+                  takePhoto();
+                }}
+              />
+              <ListRow
+                key="none"
+                title="Sem foto"
+                onPress={() => {
+                  setPhotoSheetVisible(false);
+                  setPhoto('');
+                }}
+              />
+            </List>
+          </ScrollView>
         </View>
       </Sheet>
     </ScrollView>
@@ -678,19 +688,13 @@ const styles = StyleSheet.create({
     minHeight: 120,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderRadius: 12,
     padding: 16,
   },
-  sheetOptions: {
-    padding: spacing[5],
-    gap: spacing[2],
-    flexDirection: 'column',
-    alignItems: 'stretch',
+  sheetListWrap: {
+    paddingHorizontal: spacing[2],
   },
-  sheetOption: {
-    width: '100%',
+  sheetListScroll: {
+    flexShrink: 1,
   },
   submitBtn: {
     marginTop: 24,
