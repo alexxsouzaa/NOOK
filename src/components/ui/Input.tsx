@@ -66,6 +66,7 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
           onBlur={() => setIsFocused(false)}
           editable={editable}
           accessibilityLabel={label}
+          accessibilityHint={error ?? hint}
           {...props}
         />
         {rightIcon ? <View style={{ marginLeft: spacing[2] }}>{rightIcon}</View> : null}
