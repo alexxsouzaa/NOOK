@@ -234,7 +234,7 @@ export default function DashboardScreen() {
                     selected?.id
                       ? healthSummary.noData
                         ? () => router.push(`/(app)/aquarium/${selected.id}/measurements`)
-                        : () => router.push(`/aquarium/${selected.id}`)
+                        : () => router.push(`/(app)/aquarium/${selected.id}`)
                       : undefined
                   }
                 />
@@ -248,7 +248,7 @@ export default function DashboardScreen() {
                     title="Biomassa"
                     value={noFauna ? '—' : bioPct}
                     footnote={noFauna ? 'Cadastre a fauna para estimar' : (bioMeta?.label ?? '')}
-                    onPress={() => router.push(`/aquarium/${selected.id}`)}
+                    onPress={() => router.push(`/(app)/aquarium/${selected.id}`)}
                   />
                   <StatCard
                     title="Parâmetros"
