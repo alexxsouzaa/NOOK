@@ -111,27 +111,27 @@ export default function ProfileScreen() {
     {
       icon: <User size={16} color={colors.primary} />,
       label: 'Editar perfil',
-      onPress: () => router.push('/editar-perfil'),
+      onPress: () => router.push('/(app)/editar-perfil'),
     },
     {
       icon: <Settings size={16} color={colors.textSecondary} />,
       label: 'Configurações',
-      onPress: () => router.push('/configuracoes'),
+      onPress: () => router.push('/(app)/configuracoes'),
     },
     {
       icon: <Sliders size={16} color={colors.success} />,
       label: 'Limites ideais',
-      onPress: () => router.push('/parametros'),
+      onPress: () => router.push('/(app)/parametros'),
     },
     {
       icon: <Bell size={16} color={colors.warning} />,
       label: 'Notificações',
-      onPress: () => router.push('/notificacoes'),
+      onPress: () => router.push('/(app)/notificacoes'),
     },
     {
       icon: <BellRing size={16} color={colors.danger} />,
       label: 'Alertas',
-      onPress: () => router.push('/alertas'),
+      onPress: () => router.push('/(app)/alertas'),
     },
   ];
 
@@ -212,7 +212,7 @@ export default function ProfileScreen() {
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="Editar perfil"
-                onPress={() => router.push('/editar-perfil')}
+                onPress={() => router.push('/(app)/editar-perfil')}
                 style={[styles.avatarEdit, { backgroundColor: colors.primary }]}
               >
                 <Pen size={13} color={colors.onPrimary} />

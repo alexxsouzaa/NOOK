@@ -110,7 +110,7 @@ export default function DashboardScreen() {
       trailing: due.text,
       trailingColor: due.color,
       icon: <CatIcon size={16} color={colors.textMuted} />,
-      onPress: () => router.push(`/rotina?id=${r.id}`),
+      onPress: () => router.push(`/(app)/rotina?id=${r.id}`),
     };
   });
 
@@ -217,7 +217,7 @@ export default function DashboardScreen() {
                   : ''
               }
               onPressSelector={() => setPickerOpen(true)}
-              onPressNotifications={() => router.push('/notificacoes')}
+              onPressNotifications={() => router.push('/(app)/notificacoes')}
             />
 
             {selected ? (
@@ -262,7 +262,7 @@ export default function DashboardScreen() {
                           ? `${paramStats.badCount} fora do ideal`
                           : 'Todos no ideal'
                     }
-                    onPress={() => router.push('/parametros')}
+                    onPress={() => router.push('/(app)/parametros')}
                   />
                 </View>
               </View>
@@ -286,7 +286,7 @@ export default function DashboardScreen() {
                 actionLabel={hasMore ? 'Ver todas' : undefined}
                 onPressAction={hasMore ? () => router.push('/(app)/rotinas') : undefined}
                 emptyActionLabel="Criar rotina"
-                onEmptyAction={() => router.push('/criar-rotina')}
+                onEmptyAction={() => router.push('/(app)/criar-rotina')}
               />
             ) : null}
 
@@ -335,7 +335,7 @@ export default function DashboardScreen() {
           }}
           onAddNew={() => {
             setPickerOpen(false);
-            router.push('/criar-aquario');
+            router.push('/(app)/criar-aquario');
           }}
         />
       </Screen>

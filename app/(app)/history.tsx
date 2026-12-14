@@ -404,7 +404,7 @@ export default function HistoryScreen() {
       <TouchableOpacity
         accessibilityRole="button"
         accessibilityLabel="Limites ideais"
-        onPress={() => router.push('/parametros')}
+        onPress={() => router.push('/(app)/parametros')}
         style={[
           styles.headerAction,
           { backgroundColor: colors.surface, borderColor: colors.border },
@@ -476,7 +476,7 @@ export default function HistoryScreen() {
             title="Nenhum aquário cadastrado"
             message="Cadastre um aquário para registrar e acompanhar seus testes."
             action={
-              <Button onPress={() => router.push('/criar-aquario')}>
+              <Button onPress={() => router.push('/(app)/criar-aquario')}>
                 <Text>Criar aquário</Text>
               </Button>
             }

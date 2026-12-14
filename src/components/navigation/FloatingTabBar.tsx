@@ -37,7 +37,15 @@ export function FloatingTabBar({ state }: FloatingTabBarProps) {
   const reduced = useReducedMotion();
 
   const activeName = state.routes[state.index]?.name;
-  const activeTabIndex = TABS.findIndex((t) => t.name === activeName);
+
+  // Detecta se está em uma sub-rota do aquário (ex: aquarium/[id]/measurements)
+  // para manter a tab "Aquários" como ativa.
+  const isInAquariumSubroute =
+    activeName?.startsWith('aquarium/') ?? false;
+
+  const activeTabIndex = isInAquariumSubroute
+    ? TABS.findIndex((t) => t.name === 'aquariums')
+    : TABS.findIndex((t) => t.name === activeName);
 
   const [progress] = useState(() => new Animated.Value(0));
   const [pop] = useState(() => new Animated.Value(1));

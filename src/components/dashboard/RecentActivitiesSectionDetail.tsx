@@ -260,7 +260,7 @@ export function RecentActivitiesSectionDetail({ aquarium }: RecentActivitiesSect
             Atividades recentes
           </Text>
           <Pressable
-            onPress={() => router.push('/(app)/history')}
+            onPress={() => router.push('/(app)/historico')}
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel="Ver todas"

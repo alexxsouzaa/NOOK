@@ -224,7 +224,7 @@ export default function HistoricoScreen() {
       subtitle={activeAquarium?.name}
       titleSize="lg"
       showBack
-      onBack={() => router.navigate('/(app)/history')}
+      onBack={() => router.navigate('/(app)/historico')}
       scrolled={scrolled}
     />
   );

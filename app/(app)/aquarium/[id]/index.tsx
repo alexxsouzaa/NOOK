@@ -310,7 +310,7 @@ export default function AquariumDetailScreen(): React.ReactNode {
                 accessibilityRole="button"
                 accessibilityLabel="Editar aquário"
                 hitSlop={8}
-                onPress={() => router.push(`/aquario/${id}/editar`)}
+                onPress={() => router.push(`/(app)/aquarium/${id}/editar`)}
                 style={styles.circle}
               >
                 <Pen size={18} color={colors.textPrimary} />

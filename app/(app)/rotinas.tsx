@@ -342,7 +342,7 @@ export default function RotinasScreen() {
         title={routineLabel(routine)}
         icon={<CatIcon size={18} color={colors.primary} />}
         iconBg={colors.primarySubtle}
-        onPress={() => router.push(`/rotina?id=${routine.id}`)}
+        onPress={() => router.push(`/(app)/rotina?id=${routine.id}`)}
         accessibilityLabel={`Abrir detalhes de ${routineLabel(routine)}`}
         subtitle={
           <View style={styles.rowMeta}>
@@ -365,7 +365,7 @@ export default function RotinasScreen() {
             <TouchableOpacity
               accessibilityRole="button"
               accessibilityLabel="Editar rotina"
-              onPress={() => router.push(`/editar-rotina?id=${routine.id}`)}
+              onPress={() => router.push(`/(app)/editar-rotina?id=${routine.id}`)}
               style={[
                 styles.smallAction,
                 { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
@@ -425,7 +425,7 @@ export default function RotinasScreen() {
             message="Crie um aquário para começar a gerenciar suas rotinas de manutenção."
             action={
               <Button
-                onPress={() => router.push('/criar-aquario')}
+                onPress={() => router.push('/(app)/criar-aquario')}
                 size="lg"
                 style={{ width: '100%' }}
               >
@@ -449,7 +449,7 @@ export default function RotinasScreen() {
             title="Selecione um aquário"
             message="Selecione um aquário no Dashboard para ver e gerenciar as rotinas dele."
             action={
-              <Button onPress={() => router.push('/')} size="lg" style={{ width: '100%' }}>
+              <Button onPress={() => router.push('/(app)')} size="lg" style={{ width: '100%' }}>
                 <Text>Ir para o Dashboard</Text>
               </Button>
             }

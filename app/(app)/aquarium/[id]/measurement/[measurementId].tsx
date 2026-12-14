@@ -190,7 +190,7 @@ export default function MeasurementDetailScreen() {
         onPress: () =>
           remove.mutate(
             { aquariumId: id!, measurementId: measurementId! },
-            { onSuccess: () => router.navigate('/(app)/history') }
+            { onSuccess: () => router.navigate('/(app)/historico') }
           ),
       },
     ]);
@@ -395,7 +395,7 @@ export default function MeasurementDetailScreen() {
           activeOpacity={0.7}
           accessibilityRole="link"
           accessibilityLabel="Ver histórico completo"
-          onPress={() => router.navigate('/(app)/history')}
+          onPress={() => router.navigate('/(app)/historico')}
         >
           <Text variant="bodySmall" color={colors.primary} style={styles.moreLink}>
             Ver histórico completo
