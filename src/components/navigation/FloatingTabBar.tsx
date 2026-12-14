@@ -2,6 +2,7 @@ import React, { ComponentType, useState, useEffect, useRef } from 'react';
 import { View, Pressable, Text, StyleSheet, Animated, LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
+import { router } from 'expo-router';
 import { useTheme } from '../../theme/ThemeContext';
 import { useBlurTarget } from './blurTarget';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -26,15 +27,9 @@ type Rect = { x: number; width: number };
 
 export interface FloatingTabBarProps {
   state: { index: number; routes: readonly { key: string; name: string }[] };
-  navigation: {
-    navigate: (name: string) => void;
-    emit: (event: { type: 'tabPress'; target?: string; canPreventDefault?: boolean }) => {
-      defaultPrevented: boolean;
-    };
-  };
 }
 
-export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
+export function FloatingTabBar({ state }: FloatingTabBarProps) {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const { target } = useBlurTarget();
@@ -76,8 +71,9 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
   const activeColor = isDark ? colors.primary : colors.primaryDark;
 
   const handlePress = (tab: TabDef, routeKey: string, focused: boolean) => {
-    const event = navigation.emit({ type: 'tabPress', target: routeKey, canPreventDefault: true });
-    if (!focused && !event.defaultPrevented) navigation.navigate(tab.name);
+    if (!focused) {
+      router.push(`/(app)/${tab.name}`);
+    }
   };
 
   const onItemLayout = (index: number) => (e: LayoutChangeEvent) => {
