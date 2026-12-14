@@ -59,16 +59,13 @@ function RootNavigator() {
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(onboarding)" />
       <Stack.Screen name="(app)" />
-      <Stack.Screen name="index" />
-      <Stack.Screen name="aquariums" />
-      <Stack.Screen name="rotinas" />
-      <Stack.Screen name="historico" />
-      <Stack.Screen name="history" />
-      <Stack.Screen name="profile" />
-      <Stack.Screen name="aquarium/[id]" />
-      <Stack.Screen name="aquarium/[id]/measurements" />
-      <Stack.Screen name="aquarium/[id]/maintenance" />
-      <Stack.Screen name="aquarium/[id]/weekly" />
+      <Stack.Screen name="alertas" />
+      <Stack.Screen name="configuracoes" />
+      <Stack.Screen name="criar-aquario" />
+      <Stack.Screen name="criar-rotina" />
+      <Stack.Screen name="editar-perfil" />
+      <Stack.Screen name="notificacoes" />
+      <Stack.Screen name="parametros" />
     </Stack>
   );
 }
