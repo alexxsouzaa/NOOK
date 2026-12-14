@@ -72,7 +72,7 @@ export function FloatingTabBar({ state }: FloatingTabBarProps) {
 
   const handlePress = (tab: TabDef, routeKey: string, focused: boolean) => {
     if (!focused) {
-      router.push(`/(app)/${tab.name}`);
+      router.replace(`/(app)/${tab.name}`);
     }
   };
 
