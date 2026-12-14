@@ -54,7 +54,7 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
       >
         {leftIcon ? <View style={{ marginRight: spacing[2] }}>{leftIcon}</View> : null}
         <TextInput
-          ref={ref}
+          ref={ref as unknown as React.Ref<any>}
           style={[
             styles.input,
             { color: colors.textPrimary },

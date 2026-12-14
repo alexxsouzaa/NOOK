@@ -27,15 +27,15 @@ export function BlurredScreen({ children }: { children: React.ReactNode }) {
   const { setTarget } = useBlurTarget();
   const isFocused = useIsFocused();
 
-  const ref = useCallback(
-    (node: View | null) => {
+  const ref = useCallback<React.RefCallback<View | null>>(
+    (node) => {
       if (isFocused && node) setTarget(node);
     },
     [isFocused, setTarget]
   );
 
   return (
-    <BlurTargetView ref={ref as unknown as React.RefObject<View | null>} style={{ flex: 1 }}>
+    <BlurTargetView ref={ref as any} style={{ flex: 1 }}>
       {children}
     </BlurTargetView>
   );

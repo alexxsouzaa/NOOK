@@ -164,7 +164,7 @@ export function SpeciesCombobox({
     !isCustom && selected ? speciesCompatibility(selected, aquariumType) === 'caution' : false;
 
   const selectSpecies = (species: Species) => {
-    searchInputRef.current?.blur();
+    (searchInputRef.current as any)?.blur();
     Keyboard.dismiss();
     setSelected(species);
     setCustomEntry(null);
@@ -174,7 +174,7 @@ export function SpeciesCombobox({
   };
 
   const selectCustom = (name: string) => {
-    searchInputRef.current?.blur();
+    (searchInputRef.current as any)?.blur();
     Keyboard.dismiss();
     setSelected(null);
     setCustomEntry(name);

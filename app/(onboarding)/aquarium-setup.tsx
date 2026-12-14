@@ -91,7 +91,7 @@ export default function AquariumSetupScreen() {
           />
 
           <Button
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => handleSubmit(onSubmit)()}
             loading={createAquarium.isPending}
             size="lg"
             style={{ marginTop: 16, width: '100%' }}

@@ -279,7 +279,7 @@ export default function AquariumsScreen() {
               </View>
             )}
             contentContainerStyle={isGrid ? styles.gridContent : styles.listContent}
-            ItemSeparatorComponent={isGrid ? null : () => <View style={{ height: 12 }} />}
+            ItemSeparatorComponent={isGrid ? undefined : () => <View style={{ height: 12 }} />}
             refreshControl={
               <RefreshControl
                 refreshing={isRefetching}

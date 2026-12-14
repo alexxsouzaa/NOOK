@@ -38,6 +38,7 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const { target } = useBlurTarget();
+  const blurTargetRef = useRef<any>(null);
   const reduced = useReducedMotion();
 
   const activeName = state.routes[state.index]?.name;
@@ -47,6 +48,10 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
   const [pop] = useState(() => new Animated.Value(1));
   const [rects, setRects] = useState<(Rect | undefined)[]>([]);
   const itemXs = useRef<Record<number, number>>({});
+
+  useEffect(() => {
+    blurTargetRef.current = target;
+  }, [target]);
 
   useEffect(() => {
     if (activeTabIndex < 0) return;
@@ -122,7 +127,7 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
         intensity={70}
         tint={isDark ? 'dark' : 'light'}
         blurMethod={target ? 'dimezisBlurViewSdk31Plus' : 'none'}
-        blurTarget={target ? { current: target } : undefined}
+        blurTarget={blurTargetRef}
         style={[
           styles.container,
           {
