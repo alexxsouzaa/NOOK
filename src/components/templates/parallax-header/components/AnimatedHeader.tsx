@@ -1,8 +1,6 @@
-import { Animated, ImageBackground, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
 import React from 'react';
 import type { AnimatedHeaderProps } from '../types';
-
-const AnimatedImageBackground = Animated.createAnimatedComponent(ImageBackground);
 
 export const AnimatedHeader = ({
   HeaderComponent,
@@ -41,22 +39,32 @@ export const AnimatedHeader = ({
       {HeaderComponent ? (
         <>
           {headerImage ? (
-            <AnimatedImageBackground
-              source={headerImage}
+            <View
               style={[
-                { height: imageHeight, width: width * 1.2 },
                 {
-                  transform: [
-                    { scale: scale },
-                    { translateY: translateYUp },
-                    { translateY: translateYDown },
-                  ],
+                  height: imageHeight,
+                  width: width * 1.2,
+                  position: 'relative',
+                  overflow: 'hidden',
                 },
                 imageStyle,
               ]}
             >
+              <Animated.Image
+                source={headerImage}
+                style={[
+                  { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+                  {
+                    transform: [
+                      { scale: scale },
+                      { translateY: translateYUp },
+                      { translateY: translateYDown },
+                    ],
+                  },
+                ]}
+              />
               {HeaderComponent}
-            </AnimatedImageBackground>
+            </View>
           ) : (
             <>
               <Animated.View
