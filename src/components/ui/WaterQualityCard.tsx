@@ -166,6 +166,7 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
       metrics={statusMetrics}
       visual={visual}
       visualSize={RING_SIZE}
+      gap={spacing[3]}
       detail={detail}
     />
   );

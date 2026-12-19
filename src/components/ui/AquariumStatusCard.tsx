@@ -28,6 +28,8 @@ export interface AquariumStatusCardProps {
   visual: React.ReactNode;
   /** Usado também no skeleton para reservar o mesmo espaço do visual. */
   visualSize?: number;
+  /** Espaçamento entre cabeçalho, conteúdo e rodapé (padrão: spacing[1]). */
+  gap?: number;
   detail?: string;
   isLoading?: boolean;
   isError?: boolean;
@@ -49,6 +51,7 @@ export function AquariumStatusCard({
   metrics,
   visual,
   visualSize = 116,
+  gap = spacing[1],
   detail,
   isLoading = false,
   isError = false,
@@ -61,7 +64,7 @@ export function AquariumStatusCard({
 
   if (isLoading) {
     return (
-      <Card gap={spacing[1]} style={style}>
+      <Card gap={gap} style={style}>
         <CardHeader>
           <Skeleton width="40%" height={11} borderRadius={radius['2xs']} />
         </CardHeader>
@@ -82,7 +85,7 @@ export function AquariumStatusCard({
 
   if (isError) {
     return (
-      <Card gap={spacing[1]} style={style}>
+      <Card gap={gap} style={style}>
         <CardHeader>
           <CardDescription style={styles.cardLabel} numberOfLines={1}>
             {title}
@@ -96,7 +99,7 @@ export function AquariumStatusCard({
   return (
     <Card
       onPress={onPress}
-      gap={spacing[1]}
+      gap={gap}
       style={[{ padding: spacing[4] }, style]}
       accessibilityLabel={onPress ? accessibilityLabel : undefined}
     >
