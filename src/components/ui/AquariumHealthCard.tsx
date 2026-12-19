@@ -1,11 +1,8 @@
 import React, { useMemo } from 'react';
-import { View, StyleProp, ViewStyle, StyleSheet } from 'react-native';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader } from './Card';
-import { Text } from './Text';
-import { Skeleton } from './Skeleton';
+import { StyleProp, ViewStyle } from 'react-native';
 import { RadialChart } from '../charts/radial-chart';
+import { AquariumStatusCard } from './AquariumStatusCard';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import type { StabilityLevel, StabilitySummary } from '../../utils/aquariumTrends';
 
@@ -138,136 +135,35 @@ export function AquariumHealthCard({
     .filter(Boolean)
     .join('. ');
 
-  if (isLoading) {
-    return (
-      <Card gap={spacing[1]} style={style}>
-        <CardHeader>
-          <Skeleton width="40%" height={11} borderRadius={4} />
-        </CardHeader>
-        <CardContent style={styles.heroRow}>
-          <View style={styles.infoColumn}>
-            {[0, 1, 2].map((i) => (
-              <View key={i} style={styles.paramRow}>
-                <Skeleton width={8} height={8} borderRadius={4} />
-                <Skeleton width="70%" height={16} borderRadius={4} />
-              </View>
-            ))}
-          </View>
-          <Skeleton width={CHART_SIZE} height={CHART_SIZE} borderRadius={CHART_SIZE / 2} />
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (isError) {
-    return (
-      <Card gap={spacing[1]} style={style}>
-        <CardHeader>
-          <CardDescription style={styles.cardLabel}>Saúde do Aquário</CardDescription>
-        </CardHeader>
-        <CardDescription>Não foi possível carregar os dados de saúde.</CardDescription>
-      </Card>
-    );
-  }
+  const visual = (
+    <RadialChart
+      data={chartData}
+      maxValue={100}
+      radius={CHART_SIZE / 2 - 8}
+      barWidth={8}
+      gap={6}
+      enableGesture={false}
+      animate={!reduced}
+      style={{ width: CHART_SIZE, height: CHART_SIZE }}
+    >
+      <RadialChart.Tracks color={colors.border} opacity={1} />
+      <RadialChart.Bars cap="round" />
+    </RadialChart>
+  );
 
   return (
-    <Card
+    <AquariumStatusCard
+      title="Saúde do Aquário"
+      metrics={rows}
+      visual={visual}
+      visualSize={CHART_SIZE}
+      detail={detail}
+      isLoading={isLoading}
+      isError={isError}
+      errorMessage="Não foi possível carregar os dados de saúde."
       onPress={onPress}
-      gap={spacing[1]}
-      style={[{ padding: spacing[4] }, style]}
-      accessibilityLabel={onPress ? a11yLabel : undefined}
-    >
-      <CardHeader>
-        <CardDescription style={styles.cardLabel}>Saúde do Aquário</CardDescription>
-      </CardHeader>
-
-      <CardContent style={styles.heroRow}>
-        <View style={styles.infoColumn}>
-          {rows.map((row) => (
-            <View key={row.key} style={styles.paramRow}>
-              <View style={[styles.dot, { backgroundColor: row.color }]} />
-              <Text style={[styles.paramValue, { color: colors.textPrimary }]}>{row.value}</Text>
-              <Text
-                variant="caption"
-                color={colors.textMuted}
-                numberOfLines={2}
-                style={styles.paramLabel}
-              >
-                {row.label}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        <RadialChart
-          data={chartData}
-          maxValue={100}
-          radius={CHART_SIZE / 2 - 8}
-          barWidth={8}
-          gap={6}
-          enableGesture={false}
-          animate={!reduced}
-          style={styles.chart}
-        >
-          <RadialChart.Tracks color={colors.border} opacity={1} />
-          <RadialChart.Bars cap="round" />
-        </RadialChart>
-      </CardContent>
-
-      {detail ? (
-        <CardFooter
-          style={{
-            backgroundColor: colors.surfaceSecondary,
-            paddingHorizontal: spacing[4],
-            paddingVertical: spacing[2],
-            borderRadius: 8,
-          }}
-        >
-          <CardDescription style={styles.detail}>{detail}</CardDescription>
-        </CardFooter>
-      ) : null}
-    </Card>
+      accessibilityLabel={a11yLabel}
+      style={style}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  cardLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  heroRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[4],
-  },
-  chart: {
-    width: CHART_SIZE,
-    height: CHART_SIZE,
-  },
-  infoColumn: {
-    flex: 1,
-    gap: spacing[2.5],
-  },
-  paramRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[2],
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  paramValue: {
-    fontSize: 16,
-    fontWeight: '800',
-    lineHeight: 20,
-    letterSpacing: -0.3,
-  },
-  paramLabel: {
-    flexShrink: 1,
-  },
-  detail: {
-    marginTop: spacing[0.5],
-  },
-});

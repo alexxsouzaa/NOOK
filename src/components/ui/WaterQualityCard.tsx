@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
-import { View, StyleSheet, Text as RNText } from 'react-native';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './Card';
+import { View, StyleSheet } from 'react-native';
+import { Card, CardDescription } from './Card';
+import { Text } from './Text';
 import { ScoreRing } from './ScoreRing';
-import { ProgressBar } from './ProgressBar';
+import { AquariumStatusCard, type AquariumStatusMetric } from './AquariumStatusCard';
 import { useTheme } from '../../theme/ThemeContext';
 import { evaluateAllParameters } from '../../utils/parameterRules';
 import { healthScore } from '../../utils/healthScore';
@@ -51,9 +52,10 @@ export interface WaterQualityCardProps {
 
 /**
  * Indicador de estado da água do aquário baseado na última medição.
- * Reúne o anel de pontuação (estabilidade) + barras por grupo de parâmetros,
- * seguindo o padrão visual do card de estabilidade. Consome apenas dados de
- * domínio (`evaluateAllParameters` + `limits`), sem regras hardcoded na tela.
+ * Usa o mesmo layout do card de saúde da Home (via AquariumStatusCard),
+ * com o anel de pontuação e as barras por grupo de parâmetros.
+ * Consome apenas dados de domínio (`evaluateAllParameters` + `limits`),
+ * sem regras hardcoded na tela.
  */
 export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQualityCardProps) {
   const { colors } = useTheme();
@@ -89,104 +91,74 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
     );
   }
 
-  const ringColor = colors[score >= 80 ? 'success' : score >= 50 ? 'warning' : 'danger'];
+  // A cor acompanha o estado já classificado pelas regras de negócio;
+  // "Sem dados" usa neutro para não sugerir criticidade sem medições.
+  const ringColor =
+    status === 'Estável'
+      ? colors.success
+      : status === 'Atenção'
+        ? colors.warning
+        : status === 'Crítico'
+          ? colors.danger
+          : colors.neutral;
+  const idealCount = metrics.reduce((sum, m) => sum + m.value, 0);
+  const measuredCount = metrics.reduce((sum, m) => sum + m.max, 0);
+  const detail =
+    measuredCount > 0
+      ? `${idealCount} de ${measuredCount} parâmetros dentro do ideal`
+      : 'Nenhum parâmetro medido nesta medição.';
+
+  const statusMetrics: AquariumStatusMetric[] = metrics.map((m) => ({
+    key: m.label,
+    value: `${m.value}/${m.max}`,
+    label: m.label,
+    color: colors[m.colorKey],
+    progress: { value: m.value, max: m.max, color: colors[m.colorKey] },
+  }));
+
+  const visual = (
+    <ScoreRing
+      size={116}
+      strokeWidth={9}
+      value={score}
+      color={ringColor}
+      trackColor={colors.border}
+      accessibilityLabel={`Estado da água: ${status}. Pontuação ${score} de 100.`}
+    >
+      <View style={styles.ringCenter}>
+        <Text style={[styles.score, { color: colors.textPrimary }]}>{score}</Text>
+        <Text variant="caption" style={[styles.status, { color: ringColor }]}>
+          {status}
+        </Text>
+      </View>
+    </ScoreRing>
+  );
 
   return (
-    <Card>
-      <CardHeader style={styles.header}>
-        <CardTitle style={styles.headerTitle}>{displayTitle}</CardTitle>
-        <RNText style={[styles.count, { color: colors.textMuted }]}>
-          {count}/{PARAM_KEYS.length}
-        </RNText>
-      </CardHeader>
-
-      <CardContent style={styles.content}>
-        <ScoreRing size={104} strokeWidth={9} value={score} color={ringColor}>
-          <View style={styles.ringCenter}>
-            <RNText style={[styles.score, { color: colors.textPrimary }]}>{score}</RNText>
-            <RNText style={[styles.status, { color: ringColor }]}>{status}</RNText>
-          </View>
-        </ScoreRing>
-
-        <View style={styles.metrics}>
-          {metrics.map((m, i) => {
-            const pct = m.max > 0 ? Math.max(0, Math.min(1, m.value / m.max)) : 0;
-            return (
-              <View key={`${m.label}-${i}`} style={styles.metric}>
-                <View style={styles.metricHeader}>
-                  <RNText style={[styles.metricLabel, { color: colors.textMuted }]}>
-                    {m.label}
-                  </RNText>
-                  <RNText style={[styles.metricValue, { color: colors.textMuted }]}>
-                    {m.value}/{m.max}
-                  </RNText>
-                </View>
-                <ProgressBar value={pct} height={3} color={colors[m.colorKey]} animated />
-              </View>
-            );
-          })}
-          {metrics.length === 0 ? (
-            <RNText style={[styles.metricLabel, { color: colors.textMuted }]}>
-              — nenhum parâmetro medido —
-            </RNText>
-          ) : null}
-        </View>
-      </CardContent>
-    </Card>
+    <AquariumStatusCard
+      title={displayTitle}
+      trailing={`${count}/${PARAM_KEYS.length}`}
+      metrics={statusMetrics}
+      visual={visual}
+      visualSize={116}
+      detail={detail}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing[3],
-  },
-  headerTitle: {
-    flex: 1,
-    marginRight: spacing[2],
-    fontSize: 14,
-  },
-  count: {
-    fontSize: 12,
-  },
-  content: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
   ringCenter: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   score: {
-    fontSize: 24,
-    fontWeight: '700',
-    lineHeight: 31,
+    fontSize: 20,
+    fontWeight: '800',
+    lineHeight: 24,
+    letterSpacing: -0.4,
   },
   status: {
-    fontSize: 12,
     fontWeight: '600',
-    lineHeight: 16,
     marginTop: spacing[0.5],
-  },
-  metrics: {
-    flex: 1,
-    marginLeft: spacing[4],
-  },
-  metric: {
-    marginBottom: spacing[2],
-  },
-  metricHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: spacing[0.5],
-  },
-  metricLabel: {
-    fontSize: 12,
-  },
-  metricValue: {
-    fontSize: 12,
-    fontWeight: '600',
   },
 });
