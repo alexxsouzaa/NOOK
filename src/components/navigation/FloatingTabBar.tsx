@@ -27,9 +27,10 @@ type Rect = { x: number; width: number };
 
 export interface FloatingTabBarProps {
   state: { index: number; routes: readonly { key: string; name: string }[] };
+  navigation?: { navigate: (name: string) => void };
 }
 
-export function FloatingTabBar({ state }: FloatingTabBarProps) {
+export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const { target } = useBlurTarget();
@@ -38,14 +39,14 @@ export function FloatingTabBar({ state }: FloatingTabBarProps) {
 
   const activeName = state.routes[state.index]?.name;
 
-  // Detecta se está em uma sub-rota do aquário (ex: aquarium/[id]/measurements)
-  // para manter a tab "Aquários" como ativa.
-  const isInAquariumSubroute =
-    activeName?.startsWith('aquarium/') ?? false;
+  // Mapeia rotas aninhadas/ocultas para a aba "dona" para manter o indicador
+  // e o estado visual (ícone/label) consistentes.
+  const isInAquariumSubroute = activeName?.startsWith('aquarium/') ?? false;
+  const isHistorico = activeName === 'historico';
 
-  const activeTabIndex = isInAquariumSubroute
-    ? TABS.findIndex((t) => t.name === 'aquariums')
-    : TABS.findIndex((t) => t.name === activeName);
+  const resolvedTabName = isInAquariumSubroute ? 'aquariums' : isHistorico ? 'history' : activeName;
+
+  const activeTabIndex = TABS.findIndex((t) => t.name === resolvedTabName);
 
   const [progress] = useState(() => new Animated.Value(0));
   const [pop] = useState(() => new Animated.Value(1));
@@ -78,10 +79,17 @@ export function FloatingTabBar({ state }: FloatingTabBarProps) {
 
   const activeColor = isDark ? colors.primary : colors.primaryDark;
 
-  const handlePress = (tab: TabDef, routeKey: string, focused: boolean) => {
-    if (!focused) {
-      router.replace(`/(app)/${tab.name}`);
+  const handlePress = (tab: TabDef, focused: boolean) => {
+    if (focused) return;
+
+    // Usa a navegação nativa de tabs quando disponível (mantém o histórico
+    // e o estado do navigator consistentes). Fallback para router.replace
+    // caso a prop não seja fornecida.
+    if (navigation?.navigate) {
+      navigation.navigate(tab.name);
+      return;
     }
+    router.replace(tab.name === 'index' ? '/(app)' : `/(app)/${tab.name}`);
   };
 
   const onItemLayout = (index: number) => (e: LayoutChangeEvent) => {
@@ -148,18 +156,18 @@ export function FloatingTabBar({ state }: FloatingTabBarProps) {
         )}
 
         {TABS.map((tab, index) => {
-          const focused = activeName === tab.name;
-          const route = state.routes.find((r) => r.name === tab.name);
-          const color = focused ? activeColor : colors.textSecondary;
+          const isExactRoute = activeName === tab.name;
+          const isActiveTab = tab.name === resolvedTabName;
+          const color = isActiveTab ? activeColor : colors.textSecondary;
           const Icon = tab.icon;
 
           return (
             <Pressable
               key={tab.name}
-              onPress={() => handlePress(tab, route?.key ?? tab.name, focused)}
+              onPress={() => handlePress(tab, isExactRoute)}
               onLayout={onItemLayout(index)}
               accessibilityRole="tab"
-              accessibilityState={{ selected: focused }}
+              accessibilityState={{ selected: isActiveTab }}
               accessibilityLabel={tab.label}
               style={styles.item}
             >
@@ -172,15 +180,15 @@ export function FloatingTabBar({ state }: FloatingTabBarProps) {
                   paddingHorizontal: 14,
                   transform: [
                     {
-                      scale: focused
+                      scale: isActiveTab
                         ? pop.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] })
                         : 1,
                     },
                   ],
                 }}
               >
-                <Icon size={22} color={color} weight={focused ? 'Filled' : 'Outline'} />
-                {focused && (
+                <Icon size={22} color={color} weight={isActiveTab ? 'Filled' : 'Outline'} />
+                {isActiveTab && (
                   <Text style={[styles.label, { color, fontWeight: '600' }]}>{tab.label}</Text>
                 )}
               </Animated.View>
