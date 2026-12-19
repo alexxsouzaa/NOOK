@@ -25,6 +25,9 @@ const PARAM_KEYS: ParamKey[] = [
   'tds',
 ];
 
+/** Diâmetro do anel: deixa espaço para os rótulos dos grupos no card. */
+const RING_SIZE = 104;
+
 /** Grupos apresentados como porcentagem de parâmetros dentro do ideal. */
 const GROUP_META: { keys: ParamKey[]; label: string }[] = [
   { keys: ['temperature', 'ph'], label: 'Temperatura e pH' },
@@ -141,7 +144,7 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
   // mais visíveis e alinhados aos traços do card.
   const visual = (
     <ScoreRing
-      size={116}
+      size={RING_SIZE}
       value={score}
       color={ringColor}
       accessibilityLabel={`Estado da água: ${status}. Pontuação ${score} de 100.`}
@@ -162,7 +165,7 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
       trailingAccessibilityLabel={`${count} de ${PARAM_KEYS.length} parâmetros medidos`}
       metrics={statusMetrics}
       visual={visual}
-      visualSize={116}
+      visualSize={RING_SIZE}
       detail={detail}
     />
   );
