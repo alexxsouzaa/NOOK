@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleProp, ViewStyle, StyleSheet, Text as RNText } from 'react-native';
+import { Pressable, StyleProp, ViewStyle, StyleSheet, Text as RNText, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius } from '../../theme';
 
@@ -9,16 +9,28 @@ interface ChipProps {
   onPress: () => void;
   count?: number;
   style?: StyleProp<ViewStyle>;
+  /** Substitui o rótulo visível na leitura por leitor de tela. */
+  accessibilityLabel?: string;
+  /** Conteúdo opcional após o rótulo (ex.: ícone de abertura). */
+  trailing?: React.ReactNode;
 }
 
-export function Chip({ label, selected, onPress, count, style }: ChipProps) {
+export function Chip({
+  label,
+  selected,
+  onPress,
+  count,
+  style,
+  accessibilityLabel,
+  trailing,
+}: ChipProps) {
   const { colors } = useTheme();
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected }}
       style={({ pressed }) => [
         styles.chip,
@@ -37,6 +49,7 @@ export function Chip({ label, selected, onPress, count, style }: ChipProps) {
           {count}
         </RNText>
       ) : null}
+      {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
     </Pressable>
   );
 }
@@ -59,5 +72,10 @@ const styles = StyleSheet.create({
   count: {
     fontSize: 12,
     opacity: 0.7,
+  },
+  trailing: {
+    flexShrink: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 });

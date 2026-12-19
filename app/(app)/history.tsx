@@ -1,12 +1,5 @@
 import React, { useState } from 'react';
-import {
-  View,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-  StyleSheet,
-  useWindowDimensions,
-} from 'react-native';
+import { View, ScrollView, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
@@ -14,6 +7,9 @@ import { Text } from '../../src/components/ui/Text';
 import { TopBar } from '../../src/components/ui/TopBar';
 import { Button } from '../../src/components/ui/Button';
 import { Chip } from '../../src/components/ui/Chip';
+import { Card } from '../../src/components/ui/Card';
+import { ListCard } from '../../src/components/ui/ListCard';
+import { Input } from '../../src/components/ui/Input';
 import { Skeleton } from '../../src/components/ui/Skeleton';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { ErrorState } from '../../src/components/ui/ErrorState';
@@ -36,11 +32,12 @@ import { periodBounds, groupByPeriod } from '../../src/utils/timeGrouping';
 import { Measurement } from '../../src/types/measurement';
 import {
   Plus,
+  Drops,
   ChevronDown,
   Settings2,
   Check,
   Flask,
-  ArrowRight2,
+  ChevronRight,
   ArrowUp,
   ArrowDown,
   Minus,
@@ -118,18 +115,13 @@ function MeasurementListItem({ item, onPress }: { item: Measurement; onPress: ()
 
   return (
     <ListRow
-      icon={<Flask size={18} color={colors.textMuted} />}
-      iconBg={colors.surfaceSecondary}
+      icon={<Flask size={16} color={colors.textMuted} />}
       title={`${fullDate} · ${dateLabel}`}
-      subtitle={
-        <Text variant="caption" color={colors.textSecondary}>
-          {subtitle}
-        </Text>
-      }
-      trailing={<ArrowRight2 size={18} color={colors.textMuted} aria-hidden />}
+      subtitle={subtitle}
+      trailing={<ChevronRight size={14} color={colors.textMuted} />}
       accessibilityLabel={`Teste em ${fullDate} às ${dateLabel}. ${subtitle}. Toque para ver detalhes.`}
       onPress={onPress}
-      style={{ minHeight: 56 }}
+      style={{ paddingHorizontal: 0, minHeight: 56 }}
     />
   );
 }
@@ -160,56 +152,29 @@ function IconTrend({ icon, color }: { icon: 'up' | 'down' | 'flat'; color?: stri
 }
 
 function HistorySkeleton() {
-  const { colors } = useTheme();
   return (
-    <View style={{ padding: 16, gap: 12 }}>
-      <Skeleton width="100%" height={48} borderRadius={8} />
-      <Skeleton width="100%" height={140} borderRadius={12} />
-      <Skeleton width={120} height={24} borderRadius={8} />
-      <Skeleton width="100%" height={120} borderRadius={12} />
-      {Array.from({ length: 3 }).map((_, i) => (
-        <View
-          key={i}
-          style={{
-            borderRadius: 12,
-            borderWidth: 1,
-            borderColor: colors.border,
-            padding: 14,
-            gap: 8,
-          }}
-        >
-          <Skeleton width="30%" height={12} borderRadius={6} />
-          <Skeleton width="70%" height={14} borderRadius={6} />
-        </View>
-      ))}
-    </View>
-  );
-}
-
-// Input compacto de data (dd/mm/aaaa) para o período personalizado, com máscara automática.
-function InputCustom({
-  value,
-  onChangeText,
-  placeholder,
-  invalid,
-}: {
-  value: string;
-  onChangeText: (t: string) => void;
-  placeholder?: string;
-  invalid?: boolean;
-}) {
-  const { colors } = useTheme();
-  return (
-    <View style={[styles.customInput, { borderColor: invalid ? colors.danger : colors.border }]}>
-      <TextInput
-        value={value}
-        onChangeText={(raw) => onChangeText(maskDate(raw))}
-        placeholder={placeholder}
-        placeholderTextColor={colors.textMuted}
-        keyboardType="number-pad"
-        maxLength={10}
-        style={{ color: colors.textPrimary, fontSize: 13, flex: 1, paddingVertical: 0 }}
-      />
+    <View style={styles.skeletonContent}>
+      <Card gap={spacing[2]}>
+        <Skeleton width="45%" height={12} borderRadius={radius.xs} />
+        <Skeleton width="100%" height={96} borderRadius={radius.card} />
+      </Card>
+      <Card gap={spacing[3]}>
+        <Skeleton width="35%" height={14} borderRadius={radius.xs} />
+        <Skeleton width="100%" height={32} borderRadius={radius.full} />
+        <Skeleton width="100%" height={140} borderRadius={radius.card} />
+      </Card>
+      <Card gap={spacing[3]}>
+        <Skeleton width="30%" height={12} borderRadius={radius.xs} />
+        {Array.from({ length: 3 }).map((_, i) => (
+          <View key={i} style={styles.skeletonRow}>
+            <Skeleton width={16} height={16} borderRadius={radius.xs} />
+            <View style={styles.skeletonRowLines}>
+              <Skeleton width="45%" height={12} borderRadius={radius.xs} />
+              <Skeleton width="70%" height={11} borderRadius={radius.xs} />
+            </View>
+          </View>
+        ))}
+      </Card>
     </View>
   );
 }
@@ -224,7 +189,12 @@ function maskDate(raw: string): string {
 
 export default function HistoryScreen() {
   const { colors } = useTheme();
-  const { data: aquariums, isLoading: loadingAquariums, isError: aquariumsError } = useAquariums();
+  const {
+    data: aquariums,
+    isLoading: loadingAquariums,
+    isError: aquariumsError,
+    refetch: refetchAquariums,
+  } = useAquariums();
   const { selectedId } = useSelectedAquarium();
   const [trendParam, setTrendParam] = useState<TrendParamKey>('health');
   const [period, setPeriod] = useState<PeriodKey>('30d');
@@ -339,6 +309,13 @@ export default function HistoryScreen() {
         trendTruncated: allFiltered.length > 100,
       };
     }, [measurements, period, customStart, customEnd, trendParam, effectiveLimits]);
+  // Só sinaliza erro com a data completa, para não acusar erro durante a digitação.
+  const startInvalid =
+    customStart.length === 10 &&
+    (customStartTs === null || (customEndTs !== null && customStartTs > customEndTs));
+  const endInvalid =
+    customEnd.length === 10 &&
+    (customEndTs === null || (customStartTs !== null && customEndTs < customStartTs));
   const showChart = customValid && trendData.length >= 2;
   const interpretation = showChart
     ? trendInterpretation(
@@ -399,23 +376,6 @@ export default function HistoryScreen() {
     </ScrollView>
   );
 
-  const headerRight = (
-    <View style={styles.headerRight}>
-      <TouchableOpacity
-        accessibilityRole="button"
-        accessibilityLabel="Limites ideais"
-        onPress={() => router.push('/parametros')}
-        style={[
-          styles.headerAction,
-          { backgroundColor: colors.surface, borderColor: colors.border },
-        ]}
-        hitSlop={8}
-      >
-        <Settings2 size={22} color={colors.primary} />
-      </TouchableOpacity>
-    </View>
-  );
-
   const topBar = (
     <TopBar
       title="Testes"
@@ -423,7 +383,11 @@ export default function HistoryScreen() {
       titleSize="lg"
       showBack={false}
       scrolled={scrolled}
-      right={headerRight}
+      action={{
+        icon: <Settings2 size={20} color={colors.textPrimary} />,
+        label: 'Limites ideais',
+        onPress: () => router.push('/parametros'),
+      }}
     />
   );
 
@@ -445,6 +409,7 @@ export default function HistoryScreen() {
           <ErrorState
             title="Erro ao carregar aquários"
             message="Não foi possível carregar seus aquários. Tente novamente."
+            onRetry={refetchAquariums}
           />
         </Screen>
       </BlurredScreen>
@@ -472,12 +437,13 @@ export default function HistoryScreen() {
         <Screen padding={false} safeArea={false}>
           {topBar}
           <EmptyState
-            icon={<Plus size={40} color={colors.textMuted} />}
+            icon={<Drops size={30} color={colors.primary} />}
             title="Nenhum aquário cadastrado"
             message="Cadastre um aquário para registrar e acompanhar seus testes."
             action={
               <Button onPress={() => router.push('/criar-aquario')}>
-                <Text>Criar aquário</Text>
+                <Plus size={18} color={colors.onPrimary} />
+                <Text>Criar primeiro aquário</Text>
               </Button>
             }
           />
@@ -486,8 +452,12 @@ export default function HistoryScreen() {
     );
   }
 
-  const listHeader = (
-    <View>
+  const historyTitle = `Histórico${measurements.length > HISTORY_LIMIT ? ` · ${HISTORY_LIMIT}` : ''}`;
+  // 16px de margem da tela + 16px de padding do Card + 1px de borda de cada lado.
+  const chartWidth = Math.max(windowWidth - 66, 200);
+
+  const content = (
+    <View style={styles.content}>
       <WaterQualityCard
         measurement={lastMeasurement}
         limits={effectiveLimits}
@@ -496,25 +466,19 @@ export default function HistoryScreen() {
         aquariumVolume={activeAquarium?.volume}
       />
 
-      <View style={styles.trendSection}>
+      <Card gap={spacing[3]}>
         <SectionHeader
           title="Tendências"
-          variant="bodySmall"
+          variant="body"
           trailing={
-            <TouchableOpacity
-              accessibilityRole="button"
+            <Chip
+              label={trendLabel(trendParam)}
               accessibilityLabel={`Parâmetro: ${trendLabel(trendParam)}`}
+              selected={false}
               onPress={() => setParamModalOpen(true)}
-              style={[
-                styles.paramButton,
-                { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
-              ]}
-            >
-              <Text variant="caption" color={colors.textSecondary} style={styles.paramButtonText}>
-                {trendLabel(trendParam)}
-              </Text>
-              <ChevronDown size={14} color={colors.textSecondary} />
-            </TouchableOpacity>
+              style={{ backgroundColor: colors.surfaceSecondary }}
+              trailing={<ChevronDown size={14} color={colors.textMuted} />}
+            />
           }
         />
 
@@ -522,45 +486,42 @@ export default function HistoryScreen() {
 
         {period === 'custom' ? (
           <View style={styles.customRow}>
-            <Text variant="caption" color={colors.textMuted}>
-              De
-            </Text>
-            <InputCustom
+            <Input
+              label="De"
               value={customStart}
-              onChangeText={setCustomStart}
+              onChangeText={(raw) => setCustomStart(maskDate(raw))}
               placeholder="dd/mm/aaaa"
-              invalid={
-                customStart.trim().length > 0 &&
-                (customStartTs === null || (customEndTs !== null && customStartTs > customEndTs))
-              }
+              keyboardType="number-pad"
+              maxLength={10}
+              error={startInvalid ? 'Data inválida' : undefined}
+              containerStyle={styles.customInput}
             />
-            <Text variant="caption" color={colors.textMuted}>
-              até
-            </Text>
-            <InputCustom
+            <Input
+              label="Até"
               value={customEnd}
-              onChangeText={setCustomEnd}
+              onChangeText={(raw) => setCustomEnd(maskDate(raw))}
               placeholder="dd/mm/aaaa"
-              invalid={
-                customEnd.trim().length > 0 &&
-                (customEndTs === null || (customStartTs !== null && customEndTs < customStartTs))
-              }
+              keyboardType="number-pad"
+              maxLength={10}
+              error={endInvalid ? 'Data inválida' : undefined}
+              containerStyle={styles.customInput}
             />
           </View>
         ) : null}
 
         {!customValid ? (
           <View
-            style={[styles.chart, { backgroundColor: colors.surface, borderColor: colors.border }]}
+            style={[
+              styles.chartState,
+              { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+            ]}
           >
             <Text variant="bodySmall" color={colors.textSecondary} style={styles.chartEmpty}>
               Informe um período válido (data final após a inicial) para ver a tendência.
             </Text>
           </View>
         ) : showChart ? (
-          <View
-            style={[styles.chart, { backgroundColor: colors.surface, borderColor: colors.border }]}
-          >
+          <View style={styles.chartWrap}>
             <View style={styles.chartHeadWrap}>
               <Text variant="bodySmall" color={colors.textPrimary} style={styles.chartHeader}>
                 {chartTitle}
@@ -573,7 +534,7 @@ export default function HistoryScreen() {
             </View>
             <TrendChart
               data={trendData}
-              width={Math.max(windowWidth - 48, 200)}
+              width={chartWidth}
               height={140}
               accessibilityLabel={`Gráfico de ${chartTitle}`}
             />
@@ -589,15 +550,13 @@ export default function HistoryScreen() {
                   color={trendToneColor(interpretation.tone, colors)}
                 />
                 <View style={styles.trendInterpretBody}>
-                  <View style={styles.trendInterpretHead}>
-                    <Text
-                      variant="bodySmall"
-                      color={trendToneColor(interpretation.tone, colors)}
-                      style={{ fontWeight: '600' }}
-                    >
-                      {interpretation.title}
-                    </Text>
-                  </View>
+                  <Text
+                    variant="bodySmall"
+                    color={trendToneColor(interpretation.tone, colors)}
+                    style={styles.trendInterpretTitle}
+                  >
+                    {interpretation.title}
+                  </Text>
                   <Text variant="caption" color={colors.textSecondary}>
                     {interpretation.detail}
                   </Text>
@@ -612,7 +571,10 @@ export default function HistoryScreen() {
           </View>
         ) : (
           <View
-            style={[styles.chart, { backgroundColor: colors.surface, borderColor: colors.border }]}
+            style={[
+              styles.chartState,
+              { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+            ]}
           >
             <Text variant="bodySmall" color={colors.textSecondary} style={styles.chartEmpty}>
               Não existem dados suficientes para {trendLabel(trendParam)} no período selecionado.
@@ -620,23 +582,46 @@ export default function HistoryScreen() {
             </Text>
           </View>
         )}
-      </View>
+      </Card>
 
-      <SectionHeader
-        title={`Histórico${measurements.length > HISTORY_LIMIT ? ` · ${HISTORY_LIMIT}` : ''}`}
-        variant="bodySmall"
-        trailing={
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Ver histórico completo"
-            onPress={() => router.push('/(app)/historico')}
-          >
-            <Text variant="bodySmall" color={colors.primary} style={{ fontWeight: '500' }}>
-              Ver completo
+      <ListCard>
+        <ListCard.Header>
+          <View style={styles.cardHeaderRow}>
+            <Text variant="body" style={styles.cardTitle}>
+              {historyTitle}
             </Text>
-          </TouchableOpacity>
-        }
-      />
+            <Pressable
+              onPress={() => router.push('/(app)/historico')}
+              hitSlop={14}
+              accessibilityRole="button"
+              accessibilityLabel="Ver histórico completo"
+              style={({ pressed }) => pressed && styles.pressed}
+            >
+              <Text variant="caption" color={colors.textMuted} style={styles.actionLabel}>
+                Ver completo
+              </Text>
+            </Pressable>
+          </View>
+        </ListCard.Header>
+        <ListCard.Body>
+          {sections.map((section) => (
+            <View key={section.title} style={styles.sectionGroup}>
+              <SectionHeader title={section.title} variant="bodySmall" />
+              <List>
+                {section.data.map((item) => (
+                  <MeasurementListItem
+                    key={item.id}
+                    item={item}
+                    onPress={() =>
+                      router.push(`/(app)/aquarium/${activeId}/measurement/${item.id}`)
+                    }
+                  />
+                ))}
+              </List>
+            </View>
+          ))}
+        </ListCard.Body>
+      </ListCard>
     </View>
   );
 
@@ -647,8 +632,15 @@ export default function HistoryScreen() {
         {measurements.length === 0 ? (
           <View style={styles.emptyWrap}>
             <EmptyState
+              icon={<Flask size={30} color={colors.textMuted} />}
               title="Nenhum teste realizado ainda"
               message="Registre seu primeiro teste para começar a acompanhar a qualidade da água."
+              action={
+                <Button onPress={registerTest}>
+                  <Plus size={18} color={colors.onPrimary} />
+                  <Text>Registrar primeiro teste</Text>
+                </Button>
+              }
             />
           </View>
         ) : (
@@ -659,31 +651,13 @@ export default function HistoryScreen() {
             onScroll={onScroll}
             scrollEventThrottle={32}
           >
-            <View style={styles.listInner}>
-              {listHeader}
-              {sections.map((section) => (
-                <View key={section.title} style={styles.sectionGroup}>
-                  <Text variant="bodySmall" color={colors.textPrimary} style={styles.dateHeader}>
-                    {section.title}
-                  </Text>
-                  <List>
-                    {section.data.map((item) => (
-                      <MeasurementListItem
-                        key={item.id}
-                        item={item}
-                        onPress={() =>
-                          router.push(`/(app)/aquarium/${activeId}/measurement/${item.id}`)
-                        }
-                      />
-                    ))}
-                  </List>
-                </View>
-              ))}
-            </View>
+            {content}
           </ScrollView>
         )}
 
-        <Fab onPress={registerTest} accessibilityLabel="Nova medição" />
+        {measurements.length > 0 ? (
+          <Fab onPress={registerTest} accessibilityLabel="Nova medição" />
+        ) : null}
       </Screen>
 
       {/* Modal de seleção de parâmetro da tendência */}
@@ -699,40 +673,25 @@ export default function HistoryScreen() {
               Registre medições para escolher um parâmetro.
             </Text>
           ) : (
-            selectableParams.map((key) => {
-              const active = key === trendParam;
-              return (
-                <TouchableOpacity
-                  key={key}
-                  accessibilityRole="button"
-                  accessibilityLabel={trendLabel(key)}
-                  accessibilityState={{ selected: active }}
-                  onPress={() => {
-                    setTrendParam(key);
-                    setParamModalOpen(false);
-                  }}
-                  style={[
-                    styles.paramItem,
-                    {
-                      backgroundColor: colors.surface,
-                      borderColor: active ? colors.primary : colors.border,
-                    },
-                  ]}
-                >
-                  <View style={styles.paramItemInfo}>
-                    <Text variant="body" color={colors.textPrimary} style={styles.paramItemName}>
-                      {trendLabel(key)}
-                    </Text>
-                    {key !== 'health' ? (
-                      <Text variant="caption" color={colors.textMuted}>
-                        {trendUnit(key)}
-                      </Text>
-                    ) : null}
-                  </View>
-                  {active && <Check size={20} color={colors.primary} />}
-                </TouchableOpacity>
-              );
-            })
+            <List>
+              {selectableParams.map((key) => {
+                const active = key === trendParam;
+                return (
+                  <ListRow
+                    key={key}
+                    title={trendLabel(key)}
+                    subtitle={key !== 'health' ? trendUnit(key) : undefined}
+                    trailing={active ? <Check size={20} color={colors.primary} /> : undefined}
+                    onPress={() => {
+                      setTrendParam(key);
+                      setParamModalOpen(false);
+                    }}
+                    accessibilityLabel={`${trendLabel(key)}${active ? ', selecionado' : ''}`}
+                    style={{ paddingHorizontal: 0, minHeight: 56 }}
+                  />
+                );
+              })}
+            </List>
           )}
         </ScrollView>
       </Sheet>
@@ -745,80 +704,52 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    padding: 16,
-    paddingBottom: 100,
+    paddingHorizontal: spacing[4],
+    paddingTop: spacing[4],
+    paddingBottom: 110,
   },
-  listInner: {
-    gap: 12,
+  content: {
+    gap: spacing[4],
   },
   sectionGroup: {
-    gap: 6,
+    gap: spacing[2],
   },
   emptyWrap: {
     flex: 1,
   },
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flexShrink: 0,
-  },
-  headerAction: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  trendSection: {
-    marginBottom: 16,
+  pressed: {
+    opacity: 0.6,
   },
   trendChips: {
-    marginTop: 4,
-    marginBottom: 8,
+    marginTop: spacing[1],
+    marginBottom: spacing[1],
   },
   trendRow: {
-    gap: 8,
-    paddingRight: 16,
-  },
-  paramButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 9999,
-    borderWidth: 1,
-  },
-  paramButtonText: {
-    fontWeight: '600',
-    maxWidth: 160,
+    gap: spacing[2],
+    paddingRight: spacing[4],
   },
   customRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 12,
+    alignItems: 'flex-start',
+    gap: spacing[2],
   },
   customInput: {
     flex: 1,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+    marginBottom: 0,
   },
-  chart: {
-    padding: 16,
-    borderRadius: spacing[4],
+  chartWrap: {
+    gap: spacing[3],
+  },
+  chartState: {
+    padding: spacing[4],
+    borderRadius: radius.md,
     borderWidth: 1,
   },
   chartHeadWrap: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
-    gap: 8,
-    marginBottom: 12,
+    gap: spacing[2],
   },
   chartHeader: {
     fontWeight: '600',
@@ -828,53 +759,56 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   chartEmpty: {
-    paddingVertical: 20,
+    paddingVertical: spacing[5],
     textAlign: 'center',
   },
   chartTruncated: {
-    marginTop: 10,
+    marginTop: spacing[2],
     textAlign: 'center',
   },
   trendInterpret: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 8,
-    marginTop: 12,
-    padding: 10,
-    borderRadius: radius.sm,
+    gap: spacing[2],
+    padding: spacing[3],
+    borderRadius: radius.md,
     borderWidth: 1,
   },
   trendInterpretBody: {
     flex: 1,
-    gap: 2,
+    gap: spacing[0.5],
   },
-  trendInterpretHead: {
+  trendInterpretTitle: {
+    fontWeight: '600',
+  },
+  cardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'space-between',
+    gap: spacing[3],
+  },
+  cardTitle: {
+    fontWeight: '600',
+    flexShrink: 1,
+  },
+  actionLabel: {
+    fontWeight: '500',
   },
   sheetBody: {
-    padding: 20,
-    gap: 8,
+    padding: spacing[4],
   },
-  paramItem: {
+  skeletonContent: {
+    paddingHorizontal: spacing[4],
+    paddingTop: spacing[4],
+    gap: spacing[4],
+  },
+  skeletonRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    padding: 12,
-    borderRadius: 16,
-    borderWidth: 1,
+    gap: spacing[3],
   },
-  paramItemInfo: {
+  skeletonRowLines: {
     flex: 1,
-  },
-  paramItemName: {
-    fontWeight: '600',
-  },
-  dateHeader: {
-    fontWeight: '600',
-    paddingVertical: 6,
-    textTransform: 'none',
-    letterSpacing: 0,
+    gap: spacing[1],
   },
 });

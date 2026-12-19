@@ -81,7 +81,7 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
 
   if (!measurement) {
     return (
-      <Card style={styles.card}>
+      <Card>
         <CardDescription>
           Realize um teste para ver a interpretação do estado da água.
         </CardDescription>
@@ -92,7 +92,7 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
   const ringColor = colors[score >= 80 ? 'success' : score >= 50 ? 'warning' : 'danger'];
 
   return (
-    <Card style={styles.card}>
+    <Card>
       <CardHeader style={styles.header}>
         <CardTitle style={styles.headerTitle}>{displayTitle}</CardTitle>
         <RNText style={[styles.count, { color: colors.textMuted }]}>
@@ -137,9 +137,6 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
 }
 
 const styles = StyleSheet.create({
-  card: {
-    marginBottom: spacing[4],
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
