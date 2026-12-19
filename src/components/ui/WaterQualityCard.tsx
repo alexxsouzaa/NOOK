@@ -137,13 +137,13 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
     color: colors[m.colorKey],
   }));
 
+  // Mantém os padrões do primitivo: stroke de 8px e trilho em borderStrong,
+  // mais visíveis e alinhados aos traços do card.
   const visual = (
     <ScoreRing
       size={116}
-      strokeWidth={9}
       value={score}
       color={ringColor}
-      trackColor={colors.border}
       accessibilityLabel={`Estado da água: ${status}. Pontuação ${score} de 100.`}
     >
       <View style={styles.ringCenter}>
