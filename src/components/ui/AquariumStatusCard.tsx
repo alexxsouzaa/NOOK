@@ -3,30 +3,26 @@ import { View, StyleProp, ViewStyle, StyleSheet } from 'react-native';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
-import { ProgressBar } from './ProgressBar';
 import { useTheme } from '../../theme/ThemeContext';
 import { radius, spacing } from '../../theme';
 
 /**
- * Linha de informação do card de status.
- *
- * Sem `progress`, segue exatamente o padrão do card de saúde da Home:
- * ponto de cor, valor em destaque e rótulo secundário na mesma linha.
- * Com `progress`, mantém essa mesma hierarquia e acrescenta uma barra
- * proporcional abaixo da linha (usada pelos grupos de parâmetros).
+ * Linha de informação do card de status: ponto de cor, valor em destaque
+ * (por exemplo, uma porcentagem) e rótulo secundário na mesma linha.
  */
 export interface AquariumStatusMetric {
   key: string;
   value: string;
   label: string;
   color?: string;
-  progress?: { value: number; max: number; color: string };
 }
 
 export interface AquariumStatusCardProps {
   title: string;
   /** Informação complementar no cabeçalho (ex.: "8/8"). */
   trailing?: string;
+  /** Nome acessível da informação complementar, quando ela for uma contagem. */
+  trailingAccessibilityLabel?: string;
   metrics: AquariumStatusMetric[];
   /** Visual circular à direita (anel de saúde ou de pontuação). */
   visual: React.ReactNode;
@@ -49,6 +45,7 @@ export interface AquariumStatusCardProps {
 export function AquariumStatusCard({
   title,
   trailing,
+  trailingAccessibilityLabel,
   metrics,
   visual,
   visualSize = 116,
@@ -106,7 +103,12 @@ export function AquariumStatusCard({
       <CardHeader style={styles.header}>
         <CardDescription style={styles.cardLabel}>{title}</CardDescription>
         {trailing ? (
-          <Text variant="caption" color={colors.textMuted} style={styles.trailing}>
+          <Text
+            variant="caption"
+            color={colors.textMuted}
+            accessibilityLabel={trailingAccessibilityLabel}
+            style={styles.trailing}
+          >
             {trailing}
           </Text>
         ) : null}
@@ -115,32 +117,21 @@ export function AquariumStatusCard({
       <CardContent style={styles.heroRow}>
         <View style={styles.infoColumn}>
           {metrics.map((metric) => (
-            <View key={metric.key} style={styles.metricBlock}>
-              <View style={styles.metricRow}>
-                {metric.color ? (
-                  <View style={[styles.dot, { backgroundColor: metric.color }]} />
-                ) : null}
-                <Text style={[styles.metricValue, { color: colors.textPrimary }]} numberOfLines={1}>
-                  {metric.value}
-                </Text>
-                <Text
-                  variant="caption"
-                  color={colors.textMuted}
-                  numberOfLines={2}
-                  style={styles.metricLabel}
-                >
-                  {metric.label}
-                </Text>
-              </View>
-              {metric.progress ? (
-                <ProgressBar
-                  value={metric.progress.max > 0 ? metric.progress.value / metric.progress.max : 0}
-                  height={4}
-                  color={metric.progress.color}
-                  animated
-                  style={styles.progress}
-                />
+            <View key={metric.key} style={styles.metricRow}>
+              {metric.color ? (
+                <View style={[styles.dot, { backgroundColor: metric.color }]} />
               ) : null}
+              <Text style={[styles.metricValue, { color: colors.textPrimary }]} numberOfLines={1}>
+                {metric.value}
+              </Text>
+              <Text
+                variant="caption"
+                color={colors.textMuted}
+                numberOfLines={2}
+                style={styles.metricLabel}
+              >
+                {metric.label}
+              </Text>
             </View>
           ))}
         </View>
@@ -181,9 +172,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: spacing[2.5],
   },
-  metricBlock: {
-    gap: spacing[1],
-  },
   metricRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -202,9 +190,6 @@ const styles = StyleSheet.create({
   },
   metricLabel: {
     flexShrink: 1,
-  },
-  progress: {
-    marginLeft: spacing[2] + 8,
   },
   footer: {
     paddingHorizontal: spacing[4],

@@ -12,7 +12,7 @@ import type { AquariumType } from '../../types/aquarium';
 import { spacing } from '../../theme';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
-type MetricColorKey = 'success' | 'warning' | 'danger' | 'neutral';
+type MetricColorKey = 'success' | 'warning' | 'danger';
 
 const PARAM_KEYS: ParamKey[] = [
   'temperature',
@@ -25,18 +25,17 @@ const PARAM_KEYS: ParamKey[] = [
   'tds',
 ];
 
-/** Grupos apresentados como barras de proporção "dentro do ideal" por grupo. */
-const GROUP_META: { keys: ParamKey[]; label: string; colorKey: MetricColorKey }[] = [
-  { keys: ['temperature', 'ph'], label: 'Temperatura e pH', colorKey: 'success' },
-  { keys: ['ammonia', 'nitrite', 'nitrate'], label: 'Ciclo do N', colorKey: 'warning' },
-  { keys: ['kh', 'gh'], label: 'Dureza (KH/GH)', colorKey: 'neutral' },
-  { keys: ['tds'], label: 'TDS', colorKey: 'danger' },
+/** Grupos apresentados como porcentagem de parâmetros dentro do ideal. */
+const GROUP_META: { keys: ParamKey[]; label: string }[] = [
+  { keys: ['temperature', 'ph'], label: 'Temperatura e pH' },
+  { keys: ['ammonia', 'nitrite', 'nitrate'], label: 'Ciclo do N' },
+  { keys: ['kh', 'gh'], label: 'Dureza (KH/GH)' },
+  { keys: ['tds'], label: 'TDS' },
 ];
 
 interface WaterMetric {
   label: string;
-  value: number;
-  max: number;
+  percent: number;
   colorKey: MetricColorKey;
 }
 
@@ -53,16 +52,25 @@ export interface WaterQualityCardProps {
 /**
  * Indicador de estado da água do aquário baseado na última medição.
  * Usa o mesmo layout do card de saúde da Home (via AquariumStatusCard),
- * com o anel de pontuação e as barras por grupo de parâmetros.
- * Consome apenas dados de domínio (`evaluateAllParameters` + `limits`),
- * sem regras hardcoded na tela.
+ * com o anel de pontuação geral e a porcentagem de parâmetros dentro do ideal
+ * por grupo. Consome apenas dados de domínio (`evaluateAllParameters` +
+ * `limits`), sem regras hardcoded na tela.
  */
 export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQualityCardProps) {
   const { colors } = useTheme();
 
-  const { score, status, metrics, count } = useMemo(() => {
-    if (!measurement)
-      return { score: 0, status: 'Sem dados', metrics: [] as WaterMetric[], count: 0 };
+  const { score, status, metrics, count, idealCount, measuredCount } = useMemo(() => {
+    if (!measurement) {
+      return {
+        score: 0,
+        status: 'Sem dados',
+        metrics: [] as WaterMetric[],
+        count: 0,
+        idealCount: 0,
+        measuredCount: 0,
+      };
+    }
+
     const statuses = evaluateAllParameters(measurement, limits);
     const has = (k: ParamKey) => measurement[k] !== undefined && measurement[k] !== null;
     const count = PARAM_KEYS.filter(has).length;
@@ -70,13 +78,28 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
     const status =
       count === 0 ? 'Sem dados' : score >= 80 ? 'Estável' : score >= 50 ? 'Atenção' : 'Crítico';
 
-    const metrics: WaterMetric[] = GROUP_META.map(({ keys, label, colorKey }) => {
-      const measured = keys.filter(has);
-      const ok = measured.filter((k) => statuses[k] === 'normal').length;
-      return { label, value: ok, max: measured.length, colorKey };
-    }).filter((m) => m.max > 0);
+    const metrics: WaterMetric[] = [];
+    let idealCount = 0;
+    let measuredCount = 0;
 
-    return { score, status, metrics, count };
+    for (const { keys, label } of GROUP_META) {
+      const measured = keys.filter(has);
+      if (measured.length === 0) continue;
+
+      const ok = measured.filter((k) => statuses[k] === 'normal').length;
+      idealCount += ok;
+      measuredCount += measured.length;
+
+      // A porcentagem é a informação de estado; a cor apenas a reforça.
+      const percent = Math.round((ok / measured.length) * 100);
+      metrics.push({
+        label,
+        percent,
+        colorKey: percent === 100 ? 'success' : percent === 0 ? 'danger' : 'warning',
+      });
+    }
+
+    return { score, status, metrics, count, idealCount, measuredCount };
   }, [measurement, limits]);
 
   const displayTitle = aquariumName ? `${aquariumName} · Estado` : 'Estado da água';
@@ -101,8 +124,7 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
         : status === 'Crítico'
           ? colors.danger
           : colors.neutral;
-  const idealCount = metrics.reduce((sum, m) => sum + m.value, 0);
-  const measuredCount = metrics.reduce((sum, m) => sum + m.max, 0);
+
   const detail =
     measuredCount > 0
       ? `${idealCount} de ${measuredCount} parâmetros dentro do ideal`
@@ -110,10 +132,9 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
 
   const statusMetrics: AquariumStatusMetric[] = metrics.map((m) => ({
     key: m.label,
-    value: `${m.value}/${m.max}`,
+    value: `${m.percent}%`,
     label: m.label,
     color: colors[m.colorKey],
-    progress: { value: m.value, max: m.max, color: colors[m.colorKey] },
   }));
 
   const visual = (
@@ -138,6 +159,7 @@ export function WaterQualityCard({ measurement, limits, aquariumName }: WaterQua
     <AquariumStatusCard
       title={displayTitle}
       trailing={`${count}/${PARAM_KEYS.length}`}
+      trailingAccessibilityLabel={`${count} de ${PARAM_KEYS.length} parâmetros medidos`}
       metrics={statusMetrics}
       visual={visual}
       visualSize={116}
