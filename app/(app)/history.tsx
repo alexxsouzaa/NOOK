@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, ScrollView, Pressable, StyleSheet, useWindowDimensions, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
 import { Text } from '../../src/components/ui/Text';
 import { TopBar } from '../../src/components/ui/TopBar';
-import { AquariumPicker } from '../../src/components/aquarium/AquariumPicker';
-import { AquariumHeader } from '../../src/components/dashboard/AquariumHeader';
 import { Button } from '../../src/components/ui/Button';
 import { Chip } from '../../src/components/ui/Chip';
 import { Card } from '../../src/components/ui/Card';
@@ -27,12 +25,10 @@ import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useMeasurements } from '../../src/hooks/useMeasurements';
 import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
-import { useTopBarScroll } from '../../src/hooks/useTopBarScroll';
 import { healthScore } from '../../src/utils/healthScore';
 import { trendInterpretation } from '../../src/utils/trendInterpretation';
 import { periodBounds, groupByPeriod } from '../../src/utils/timeGrouping';
 import { Measurement } from '../../src/types/measurement';
-import { AquariumType } from '../../src/types/aquarium';
 import {
   Plus,
   Drops,
@@ -51,15 +47,6 @@ type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' 
 type TrendParamKey = ParamKey | 'health';
 
 type PeriodKey = '24h' | '7d' | '30d' | '1y' | 'custom' | 'all';
-
-const TYPE_LABELS: Record<AquariumType, string> = {
-  freshwater: 'Água doce',
-  saltwater: 'Água salgada',
-  brackish: 'Salobra',
-  paludarium: 'Paludário',
-  riparium: 'Ripário',
-  vivarium: 'Vivário',
-};
 
 /** Quantidade máxima de medições exibida na seção de histórico (o restante fica em "Ver completo"). */
 const HISTORY_LIMIT = 20;
@@ -207,15 +194,13 @@ export default function HistoryScreen() {
     isError: aquariumsError,
     refetch: refetchAquariums,
   } = useAquariums();
-  const { selectedId, setSelectedId } = useSelectedAquarium();
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const { selectedId } = useSelectedAquarium();
   const [trendParam, setTrendParam] = useState<TrendParamKey>('health');
   const [period, setPeriod] = useState<PeriodKey>('30d');
   const [paramModalOpen, setParamModalOpen] = useState(false);
   const [customStart, setCustomStart] = useState('');
   const [customEnd, setCustomEnd] = useState('');
   const { width: windowWidth } = useWindowDimensions();
-  const { scrolled, onScroll } = useTopBarScroll();
 
   const activeId =
     selectedId && aquariums?.some((a) => a.id === selectedId)
@@ -392,15 +377,22 @@ export default function HistoryScreen() {
   const topBar = (
     <TopBar
       title="Testes"
-      subtitle={activeAquarium?.name}
       titleSize="lg"
+      subtitle="Gerencie seus testes"
       showBack={false}
-      scrolled={scrolled}
-      action={{
-        icon: <Settings2 size={20} color={colors.textPrimary} />,
-        label: 'Limites ideais',
-        onPress: () => router.push('/parametros'),
-      }}
+      right={
+        <View style={styles.headerActions}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Limites ideais"
+            onPress={() => router.push('/parametros')}
+            style={[styles.headerAction, { backgroundColor: colors.surface }]}
+            hitSlop={8}
+          >
+            <Settings2 size={20} color={colors.textPrimary} />
+          </TouchableOpacity>
+        </View>
+      }
     />
   );
 
@@ -471,18 +463,6 @@ export default function HistoryScreen() {
 
   const content = (
     <View style={styles.content}>
-      <AquariumHeader
-        name={activeAquarium?.name ?? ''}
-        photo={activeAquarium?.photo}
-        subtitle={
-          activeAquarium
-            ? `${TYPE_LABELS[activeAquarium.type] ?? 'Aquário'} · ${Math.round(activeAquarium.volume)} L`
-            : ''
-        }
-        onPressSelector={() => setPickerOpen(true)}
-        onPressNotifications={() => router.push('/notificacoes')}
-      />
-
       <WaterQualityCard
         measurement={lastMeasurement}
         limits={effectiveLimits}
@@ -673,8 +653,6 @@ export default function HistoryScreen() {
             style={styles.list}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
-            onScroll={onScroll}
-            scrollEventThrottle={32}
           >
             {content}
           </ScrollView>
@@ -684,18 +662,6 @@ export default function HistoryScreen() {
           <Fab onPress={registerTest} accessibilityLabel="Nova medição" />
         ) : null}
       </Screen>
-
-      <AquariumPicker
-        aquariums={aquariums ?? []}
-        selectedId={activeId}
-        onSelect={(id) => setSelectedId(id)}
-        visible={pickerOpen}
-        onClose={() => setPickerOpen(false)}
-        onAddNew={() => {
-          setPickerOpen(false);
-          router.push('/criar-aquario');
-        }}
-      />
 
       {/* Modal de seleção de parâmetro da tendência */}
       <Sheet
@@ -756,6 +722,18 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+  },
+  headerAction: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   trendChips: {
     marginTop: spacing[1],
