@@ -5,6 +5,8 @@ import { Screen } from '../../src/components/ui/Screen';
 import { BlurredScreen } from '../../src/components/navigation/blurTarget';
 import { Text } from '../../src/components/ui/Text';
 import { TopBar } from '../../src/components/ui/TopBar';
+import { AquariumPicker } from '../../src/components/aquarium/AquariumPicker';
+import { AquariumHeader } from '../../src/components/dashboard/AquariumHeader';
 import { Button } from '../../src/components/ui/Button';
 import { Chip } from '../../src/components/ui/Chip';
 import { Card } from '../../src/components/ui/Card';
@@ -30,6 +32,7 @@ import { healthScore } from '../../src/utils/healthScore';
 import { trendInterpretation } from '../../src/utils/trendInterpretation';
 import { periodBounds, groupByPeriod } from '../../src/utils/timeGrouping';
 import { Measurement } from '../../src/types/measurement';
+import { AquariumType } from '../../src/types/aquarium';
 import {
   Plus,
   Drops,
@@ -48,6 +51,15 @@ type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' 
 type TrendParamKey = ParamKey | 'health';
 
 type PeriodKey = '24h' | '7d' | '30d' | '1y' | 'custom' | 'all';
+
+const TYPE_LABELS: Record<AquariumType, string> = {
+  freshwater: 'Água doce',
+  saltwater: 'Água salgada',
+  brackish: 'Salobra',
+  paludarium: 'Paludário',
+  riparium: 'Ripário',
+  vivarium: 'Vivário',
+};
 
 /** Quantidade máxima de medições exibida na seção de histórico (o restante fica em "Ver completo"). */
 const HISTORY_LIMIT = 20;
@@ -195,7 +207,8 @@ export default function HistoryScreen() {
     isError: aquariumsError,
     refetch: refetchAquariums,
   } = useAquariums();
-  const { selectedId } = useSelectedAquarium();
+  const { selectedId, setSelectedId } = useSelectedAquarium();
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [trendParam, setTrendParam] = useState<TrendParamKey>('health');
   const [period, setPeriod] = useState<PeriodKey>('30d');
   const [paramModalOpen, setParamModalOpen] = useState(false);
@@ -458,6 +471,18 @@ export default function HistoryScreen() {
 
   const content = (
     <View style={styles.content}>
+      <AquariumHeader
+        name={activeAquarium?.name ?? ''}
+        photo={activeAquarium?.photo}
+        subtitle={
+          activeAquarium
+            ? `${TYPE_LABELS[activeAquarium.type] ?? 'Aquário'} · ${Math.round(activeAquarium.volume)} L`
+            : ''
+        }
+        onPressSelector={() => setPickerOpen(true)}
+        onPressNotifications={() => router.push('/notificacoes')}
+      />
+
       <WaterQualityCard
         measurement={lastMeasurement}
         limits={effectiveLimits}
@@ -659,6 +684,18 @@ export default function HistoryScreen() {
           <Fab onPress={registerTest} accessibilityLabel="Nova medição" />
         ) : null}
       </Screen>
+
+      <AquariumPicker
+        aquariums={aquariums ?? []}
+        selectedId={activeId}
+        onSelect={(id) => setSelectedId(id)}
+        visible={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onAddNew={() => {
+          setPickerOpen(false);
+          router.push('/criar-aquario');
+        }}
+      />
 
       {/* Modal de seleção de parâmetro da tendência */}
       <Sheet
