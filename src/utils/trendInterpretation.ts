@@ -85,18 +85,20 @@ export function trendInterpretation(
 
   if (improving !== null) {
     const magnitude = Math.round(Math.abs(delta) * 100) / 100;
+    // O ícone representa a direção da série (sinal de delta), não o juízo de valor.
+    const icon = delta > 0 ? 'up' : 'down';
     return improving
       ? {
           verdict: 'melhorando',
           tone: 'success',
-          icon: 'down',
+          icon,
           title: 'Melhorando',
           detail: detailForImproving(label, unit, delta, magnitude),
         }
       : {
           verdict: 'piorando',
           tone: 'danger',
-          icon: 'up',
+          icon,
           title: 'Piorando',
           detail: detailForWorsening(label, unit, delta, magnitude),
         };
