@@ -22,8 +22,8 @@ export const colors = {
     textFaint: '#6E6E77',
     border: '#E4E4E7',
     borderSubtle: '#E4E4E7',
-    /** Bordas de UI mantêm ≥3:1 sobre fundo branco. */
-    borderStrong: '#8E8E99',
+    /** Bordas de UI mantêm ≥3:1 sobre surface, surfaceSecondary e surfaceHover. */
+    borderStrong: '#7C7C86',
     divider: 'rgba(9, 9, 11, 0.06)',
     cardBorder: '#E4E4E7',
     success: '#27272A',
@@ -70,7 +70,7 @@ export const colors = {
     textFaint: '#8E8E99',
     border: '#222223',
     borderSubtle: '#222223',
-    borderStrong: '#6B6B74',
+    borderStrong: '#7E7E88',
     divider: 'rgba(250, 250, 250, 0.08)',
     cardBorder: '#2E2E30',
     success: '#D4D4D8',

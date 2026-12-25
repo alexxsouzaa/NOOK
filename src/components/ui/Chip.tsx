@@ -39,8 +39,8 @@ export function Chip({
         styles.chip,
         selected
           ? { borderColor: 'transparent', backgroundColor: colors.primary }
-          : { borderColor: colors.borderStrong, backgroundColor: colors.background },
-        pressed && !selected && { backgroundColor: colors.accentLight },
+          : { borderColor: colors.borderStrong, backgroundColor: colors.surfaceSecondary },
+        pressed && !selected && { backgroundColor: colors.surfaceHover },
         style,
       ]}
     >
@@ -74,7 +74,6 @@ const styles = StyleSheet.create({
   },
   count: {
     fontSize: typography.sizes.xs,
-    opacity: 0.7,
   },
   trailing: {
     flexShrink: 0,

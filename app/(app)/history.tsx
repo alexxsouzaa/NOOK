@@ -32,7 +32,6 @@ import { Measurement } from '../../src/types/measurement';
 import {
   Plus,
   Drops,
-  ChevronDown,
   Settings2,
   Check,
   Flask,
@@ -41,6 +40,7 @@ import {
   ArrowDown,
   Minus,
 } from 'reicon-react-native';
+import { ChevronsUpDown } from 'lucide-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -346,9 +346,11 @@ export default function HistoryScreen() {
             }
       )
     : null;
-  const chartTitle = trendParam
-    ? `${trendLabel(trendParam)}${trendUnit(trendParam) ? ` (${trendUnit(trendParam)})` : ''} · ${PERIODS.find((p) => p.key === period)?.label ?? ''}`
-    : '';
+  // O parâmetro já aparece no seletor do cabeçalho; aqui repetir apenas o período.
+  const chartTitle = PERIODS.find((p) => p.key === period)?.label ?? '';
+  const chartAccessibleTitle = `${trendLabel(trendParam)}${
+    trendUnit(trendParam) ? ` (${trendUnit(trendParam)})` : ''
+  } · ${chartTitle}`;
   const chartLimits = trendParam === 'health' ? undefined : effectiveLimits[trendParam];
   const unitText = trendUnit(trendParam) ? ` ${trendUnit(trendParam)}` : '';
   const lastValue = trendData[trendData.length - 1]?.value;
@@ -360,7 +362,7 @@ export default function HistoryScreen() {
         : chartLimits?.warningMin !== undefined
           ? ` Limite mínimo ideal: ${trimNum(chartLimits.warningMin)}${unitText}.`
           : '';
-  const chartA11yLabel = `Gráfico de ${chartTitle}. ${trendData.length} registros.${
+  const chartA11yLabel = `Gráfico de ${chartAccessibleTitle}. ${trendData.length} registros.${
     lastValue !== undefined ? ` Último valor: ${trimNum(lastValue)}${unitText}.` : ''
   }${idealBandText}`;
 
@@ -510,7 +512,7 @@ export default function HistoryScreen() {
               label={trendLabel(trendParam)}
               accessibilityLabel={`Selecionar parâmetro de tendência: ${trendLabel(trendParam)}`}
               onPress={() => setParamModalOpen(true)}
-              trailing={<ChevronDown size={14} color={colors.textMuted} />}
+              trailing={<ChevronsUpDown size={16} strokeWidth={2} color={colors.textSecondary} />}
             />
           }
         />
