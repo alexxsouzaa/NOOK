@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleProp, ViewStyle, StyleSheet, Text as RNText, View } from 'react-native';
+import { Pressable, StyleProp, ViewStyle, StyleSheet, Text as RNText } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { spacing, radius, typography } from '../../theme';
 
@@ -55,7 +55,7 @@ export function Chip({
           {count}
         </RNText>
       ) : null}
-      {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
+      {trailing}
     </Pressable>
   );
 }
@@ -80,11 +80,5 @@ const styles = StyleSheet.create({
   },
   count: {
     fontSize: typography.sizes.xs,
-  },
-  trailing: {
-    flexShrink: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

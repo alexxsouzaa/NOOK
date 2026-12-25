@@ -504,18 +504,21 @@ export default function HistoryScreen() {
       />
 
       <Card gap={spacing[3]}>
-        <SectionHeader
-          title="Tendências"
-          variant="body"
-          trailing={
-            <Chip
-              label={trendLabel(trendParam)}
-              accessibilityLabel={`Selecionar parâmetro de tendência: ${trendLabel(trendParam)}`}
-              onPress={() => setParamModalOpen(true)}
-              trailing={<ChevronsUpDown size={16} strokeWidth={2} color={colors.textSecondary} />}
-            />
-          }
-        />
+        <View style={styles.cardHeaderRow}>
+          <Text variant="body" style={styles.cardTitle}>
+            Tendências
+          </Text>
+          <Chip
+            label={trendLabel(trendParam)}
+            accessibilityLabel={`Selecionar parâmetro de tendência: ${trendLabel(trendParam)}`}
+            onPress={() => setParamModalOpen(true)}
+            trailing={
+              <View style={styles.paramChevron}>
+                <ChevronsUpDown size={16} strokeWidth={2} color={colors.textSecondary} />
+              </View>
+            }
+          />
+        </View>
 
         <View style={styles.trendChips}>{renderPeriodPills()}</View>
 
@@ -819,6 +822,13 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontWeight: typography.weights.semibold,
     flexShrink: 1,
+  },
+  paramChevron: {
+    width: 16,
+    height: 16,
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   actionLabel: {
     fontWeight: typography.weights.medium,
