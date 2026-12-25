@@ -41,5 +41,7 @@ const styles = StyleSheet.create({
   },
   trailing: {
     flexShrink: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 });

@@ -44,7 +44,10 @@ export function Chip({
         style,
       ]}
     >
-      <RNText style={[styles.label, { color: selected ? colors.onPrimary : colors.textPrimary }]}>
+      <RNText
+        numberOfLines={1}
+        style={[styles.label, { color: selected ? colors.onPrimary : colors.textPrimary }]}
+      >
         {label}
       </RNText>
       {count !== undefined && count !== null ? (
@@ -61,6 +64,8 @@ const styles = StyleSheet.create({
   chip: {
     height: 32,
     flexDirection: 'row',
+    flexWrap: 'nowrap',
+    flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing[1.5],
@@ -69,6 +74,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[3.5],
   },
   label: {
+    flexShrink: 1,
     fontSize: typography.sizes.sm,
     fontWeight: typography.weights.medium,
   },
@@ -79,5 +85,6 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
   },
 });
