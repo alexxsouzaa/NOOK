@@ -1,11 +1,12 @@
 import React from 'react';
 import { Pressable, StyleProp, ViewStyle, StyleSheet, Text as RNText, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
+import { spacing, radius, typography } from '../../theme';
 
 interface ChipProps {
   label: string;
-  selected: boolean;
+  /** Estado de seleção; omitir em controles que abrem opções (não são selecionáveis). */
+  selected?: boolean;
   onPress: () => void;
   count?: number;
   style?: StyleProp<ViewStyle>;
@@ -31,12 +32,14 @@ export function Chip({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ selected }}
+      accessibilityState={selected !== undefined ? { selected } : undefined}
+      // Preserva a altura visual de 32px e amplia o alvo de toque para 44px.
+      hitSlop={{ top: 6, bottom: 6, left: 0, right: 0 }}
       style={({ pressed }) => [
         styles.chip,
         selected
           ? { borderColor: 'transparent', backgroundColor: colors.primary }
-          : { borderColor: colors.border, backgroundColor: colors.background },
+          : { borderColor: colors.borderStrong, backgroundColor: colors.background },
         pressed && !selected && { backgroundColor: colors.accentLight },
         style,
       ]}
@@ -66,11 +69,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[3.5],
   },
   label: {
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.medium,
   },
   count: {
-    fontSize: 12,
+    fontSize: typography.sizes.xs,
     opacity: 0.7,
   },
   trailing: {
