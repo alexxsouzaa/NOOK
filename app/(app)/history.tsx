@@ -20,7 +20,7 @@ import { List, ListRow } from '../../src/components/ui/List';
 import { SectionHeader } from '../../src/components/ui/SectionHeader';
 import { Sheet } from '../../src/components/ui/Sheet';
 import { useTheme } from '../../src/theme/ThemeContext';
-import { radius, spacing } from '../../src/theme';
+import { radius, spacing, typography } from '../../src/theme';
 import { useAquariums } from '../../src/hooks/useAquariums';
 import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
 import { useMeasurements } from '../../src/hooks/useMeasurements';
@@ -129,6 +129,18 @@ function trimNum(value: number): string {
   return String(Math.round(value * 100) / 100);
 }
 
+/** Rótulo do eixo X com granularidade compatível com o período. */
+function formatPointLabel(ts: number, period: PeriodKey): string {
+  const d = new Date(ts);
+  if (period === '24h') {
+    return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+  if (period === '1y' || period === 'all') {
+    return d.toLocaleDateString('pt-BR', { month: '2-digit', year: '2-digit' });
+  }
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+}
+
 /** Cor do tom de um veredito de tendência. */
 function trendToneColor(
   tone: 'success' | 'danger' | 'warning' | 'neutral',
@@ -231,8 +243,15 @@ export default function HistoryScreen() {
       const parseBR = (v: string): number | null => {
         const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v.trim());
         if (!m) return null;
-        const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-        return Number.isNaN(d.getTime()) ? null : d.getTime();
+        const day = Number(m[1]);
+        const month = Number(m[2]);
+        const year = Number(m[3]);
+        const d = new Date(year, month - 1, day);
+        // Rejeita datas que o Date normaliza silenciosamente (ex.: 31/02/2026 → 03/03).
+        if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) {
+          return null;
+        }
+        return d.getTime();
       };
       const customStartTsValue = customStart.trim() ? parseBR(customStart) : null;
       const customEndTsValue = customEnd.trim() ? parseBR(customEnd) : null;
@@ -284,10 +303,7 @@ export default function HistoryScreen() {
 
       const allFiltered = filteredMs.map((m) => ({
         value: valueFor(m, trendParam) as number,
-        label: new Date(m.measuredAt).toLocaleTimeString('pt-BR', {
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
+        label: formatPointLabel(new Date(m.measuredAt).getTime(), period),
       }));
 
       const data = allFiltered.reverse().slice(-100);
@@ -333,6 +349,20 @@ export default function HistoryScreen() {
   const chartTitle = trendParam
     ? `${trendLabel(trendParam)}${trendUnit(trendParam) ? ` (${trendUnit(trendParam)})` : ''} · ${PERIODS.find((p) => p.key === period)?.label ?? ''}`
     : '';
+  const chartLimits = trendParam === 'health' ? undefined : effectiveLimits[trendParam];
+  const unitText = trendUnit(trendParam) ? ` ${trendUnit(trendParam)}` : '';
+  const lastValue = trendData[trendData.length - 1]?.value;
+  const idealBandText =
+    chartLimits?.warningMin !== undefined && chartLimits?.warningMax !== undefined
+      ? ` Faixa ideal: ${trimNum(chartLimits.warningMin)} a ${trimNum(chartLimits.warningMax)}${unitText}.`
+      : chartLimits?.warningMax !== undefined
+        ? ` Limite máximo ideal: ${trimNum(chartLimits.warningMax)}${unitText}.`
+        : chartLimits?.warningMin !== undefined
+          ? ` Limite mínimo ideal: ${trimNum(chartLimits.warningMin)}${unitText}.`
+          : '';
+  const chartA11yLabel = `Gráfico de ${chartTitle}. ${trendData.length} registros.${
+    lastValue !== undefined ? ` Último valor: ${trimNum(lastValue)}${unitText}.` : ''
+  }${idealBandText}`;
 
   // --- Parâmetros disponíveis para seleção no modal (respeita o que já foi medido). ---
   const measuredParams = PARAM_KEYS.filter((k) =>
@@ -478,10 +508,8 @@ export default function HistoryScreen() {
           trailing={
             <Chip
               label={trendLabel(trendParam)}
-              accessibilityLabel={`Parâmetro: ${trendLabel(trendParam)}`}
-              selected={false}
+              accessibilityLabel={`Selecionar parâmetro de tendência: ${trendLabel(trendParam)}`}
               onPress={() => setParamModalOpen(true)}
-              style={{ backgroundColor: colors.surfaceSecondary }}
               trailing={<ChevronDown size={14} color={colors.textMuted} />}
             />
           }
@@ -518,21 +546,22 @@ export default function HistoryScreen() {
           <View
             style={[
               styles.chartState,
-              { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+              { backgroundColor: colors.surfaceSecondary, borderColor: colors.borderStrong },
             ]}
           >
             <Text variant="bodySmall" color={colors.textSecondary} style={styles.chartEmpty}>
-              Informe um período válido (data final após a inicial) para ver a tendência.
+              Informe um período válido (data final igual ou posterior à inicial) para ver a
+              tendência.
             </Text>
           </View>
         ) : showChart ? (
           <View style={styles.chartWrap}>
             <View style={styles.chartHeadWrap}>
-              <Text variant="bodySmall" color={colors.textPrimary} style={styles.chartHeader}>
+              <Text variant="label" color={colors.textPrimary} numberOfLines={2}>
                 {chartTitle}
               </Text>
               {trendRange ? (
-                <Text variant="caption" color={colors.textMuted} style={styles.chartRange}>
+                <Text variant="caption" color={colors.textMuted}>
                   {trendRange}
                 </Text>
               ) : null}
@@ -541,25 +570,20 @@ export default function HistoryScreen() {
               data={trendData}
               width={chartWidth}
               height={140}
-              accessibilityLabel={`Gráfico de ${chartTitle}`}
+              limits={chartLimits}
+              minSpan={trendParam === 'health' ? 20 : undefined}
+              showAxis
+              formatValue={trimNum}
+              accessibilityLabel={chartA11yLabel}
             />
             {interpretation ? (
-              <View
-                style={[
-                  styles.trendInterpret,
-                  { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
-                ]}
-              >
+              <View style={[styles.trendInterpret, { backgroundColor: colors.surfaceSecondary }]}>
                 <IconTrend
                   icon={interpretation.icon}
                   color={trendToneColor(interpretation.tone, colors)}
                 />
                 <View style={styles.trendInterpretBody}>
-                  <Text
-                    variant="bodySmall"
-                    color={trendToneColor(interpretation.tone, colors)}
-                    style={styles.trendInterpretTitle}
-                  >
+                  <Text variant="label" color={trendToneColor(interpretation.tone, colors)}>
                     {interpretation.title}
                   </Text>
                   <Text variant="caption" color={colors.textSecondary}>
@@ -578,7 +602,7 @@ export default function HistoryScreen() {
           <View
             style={[
               styles.chartState,
-              { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+              { backgroundColor: colors.surfaceSecondary, borderColor: colors.borderStrong },
             ]}
           >
             <Text variant="bodySmall" color={colors.textSecondary} style={styles.chartEmpty}>
@@ -757,21 +781,13 @@ const styles = StyleSheet.create({
   },
   chartState: {
     padding: spacing[4],
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: 1,
   },
   chartHeadWrap: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: spacing[2],
-  },
-  chartHeader: {
-    fontWeight: '600',
-    flexShrink: 1,
-  },
-  chartRange: {
-    flexShrink: 0,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: spacing[0.5],
   },
   chartEmpty: {
     paddingVertical: spacing[5],
@@ -786,15 +802,11 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: spacing[2],
     padding: spacing[3],
-    borderRadius: radius.md,
-    borderWidth: 1,
+    borderRadius: radius.sm,
   },
   trendInterpretBody: {
     flex: 1,
     gap: spacing[0.5],
-  },
-  trendInterpretTitle: {
-    fontWeight: '600',
   },
   cardHeaderRow: {
     flexDirection: 'row',
@@ -803,11 +815,11 @@ const styles = StyleSheet.create({
     gap: spacing[3],
   },
   cardTitle: {
-    fontWeight: '600',
+    fontWeight: typography.weights.semibold,
     flexShrink: 1,
   },
   actionLabel: {
-    fontWeight: '500',
+    fontWeight: typography.weights.medium,
   },
   sheetBody: {
     padding: spacing[4],
