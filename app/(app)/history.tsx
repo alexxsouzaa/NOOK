@@ -600,7 +600,7 @@ export default function HistoryScreen() {
               >
                 <TrendChart
                   data={trendData}
-                  width={Math.max(chartWidth, trendData.length * 24)}
+                  width={Math.max(chartWidth, trendData.length * 32)}
                   height={140}
                   color={colors.primary}
                   limits={chartLimits}
