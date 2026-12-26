@@ -1,10 +1,10 @@
 import { Animated, ScrollView } from 'react-native';import React, { forwardRef } from 'react';
-import { HEADER_HEIGHT, IMG_HEADER_HEIGHT } from '../constants';
-import { useAnimateScrollView } from '../hooks/useAnimatedScrollView';
+import { HEADER_HEIGHT, IMG_HEADER_HEIGHT } from './constants';
+import { useAnimateScrollView } from './useAnimatedScrollView';
 import { AnimatedHeader } from './AnimatedHeader';
 import AnimatedNavbar from './AnimatedNavBar';
 
-import type { AnimatedScrollViewProps } from '../types/index';
+import type { AnimatedScrollViewProps } from './types';
 
 export const AnimatedScrollView = forwardRef<ScrollView, AnimatedScrollViewProps>(
   (

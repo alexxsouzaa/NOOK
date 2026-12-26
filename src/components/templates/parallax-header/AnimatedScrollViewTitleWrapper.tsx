@@ -1,6 +1,6 @@
 import { View, StyleSheet } from 'react-native';
 import React from 'react';
-import { AnimatedScrollViewTitleProps } from '../../types';
+import { AnimatedScrollViewTitleProps } from './types';
 
 export const AnimatedScrollViewTitleWrapper: React.FC<AnimatedScrollViewTitleProps> = ({
   children,

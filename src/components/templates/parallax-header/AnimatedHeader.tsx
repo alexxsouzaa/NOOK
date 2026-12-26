@@ -1,6 +1,6 @@
 import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
 import React from 'react';
-import type { AnimatedHeaderProps } from '../types';
+import type { AnimatedHeaderProps } from './types';
 
 export const AnimatedHeader = ({
   HeaderComponent,

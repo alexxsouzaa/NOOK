@@ -1,6 +1,6 @@
 import { View, StyleSheet, ViewStyle } from 'react-native';
 import React from 'react';
-import type { HeaderComponentWrapperProps } from '../../types';
+import type { HeaderComponentWrapperProps } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
 
 export const HeaderComponentWrapper: React.FC<HeaderComponentWrapperProps> = ({

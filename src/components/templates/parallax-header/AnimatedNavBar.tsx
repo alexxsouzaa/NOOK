@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Animated } from 'react-native';
-import { useAnimateNavbar } from '../hooks/useAnimatedNavBar';
-import type { AnimatedNavbarProps } from '../types/index';
+import { useAnimateNavbar } from './useAnimatedNavBar';
+import type { AnimatedNavbarProps } from './types';
 
 const AnimatedNavbar = ({
   scroll,

@@ -2,7 +2,7 @@ import { View, StyleSheet, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { isValidElement } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import type { HeaderNavBarProps } from '../../types';
+import type { HeaderNavBarProps } from './types';
 
 const WIDTH = Dimensions.get('window').width;
 
