@@ -599,6 +599,7 @@ export default function HistoryScreen() {
               color={colors.primary}
               limits={chartLimits}
               minSpan={20}
+              showAxis
               formatValue={trimNum}
               accessibilityLabel={chartA11yLabel}
             />
