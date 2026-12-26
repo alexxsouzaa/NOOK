@@ -5,13 +5,13 @@ import { Card, CardFooter } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
 import { WeeklyTrendChart } from './WeeklyTrendChart';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
-import { useEffectiveLimits } from '../../hooks/useParameterLimits';
-import { useWeeklySummaryConfig } from '../../hooks/useWeeklySummary';
-import { buildWeeklySeries } from '../../utils/weeklySummary';
-import { DEFAULT_WEEKLY_SUMMARY_PARAMS } from '../../types/weeklySummary';
-import type { Measurement } from '../../types/measurement';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing } from '~/theme';
+import { useEffectiveLimits } from '~/hooks/useParameterLimits';
+import { useWeeklySummaryConfig } from '~/hooks/useWeeklySummary';
+import { buildWeeklySeries } from '~/utils/weeklySummary';
+import { DEFAULT_WEEKLY_SUMMARY_PARAMS } from '~/types/weeklySummary';
+import type { Measurement } from '~/types/measurement';
 
 interface WeeklySummaryCardProps {
   aquariumId: string;

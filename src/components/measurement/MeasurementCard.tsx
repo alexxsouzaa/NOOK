@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { Measurement, ParameterLimits } from '../../types/measurement';
-import { evaluateAllParameters } from '../../utils/parameterRules';
-import { StatusBadge } from '../ui/StatusBadge';
+import { useTheme } from '~/theme/ThemeContext';
+import { Measurement, ParameterLimits } from '~/types/measurement';
+import { evaluateAllParameters } from '~/utils/parameterRules';
+import { StatusBadge } from '~/components/ui/StatusBadge';
 import { Thermometer, Flask, Drops } from 'reicon-react-native';
 
 interface MeasurementCardProps {

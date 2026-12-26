@@ -1,10 +1,10 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
+import { useTheme } from '~/theme/ThemeContext';
 import { Text } from './Text';
 import { AlertCircle } from 'reicon-react-native';
 import { Button } from './Button';
-import { spacing } from '../../theme';
+import { spacing } from '~/theme';
 
 interface ErrorStateProps {
   title?: string;

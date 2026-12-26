@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, ViewProps, ViewStyle, StyleProp, StyleSheet } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing, radius } from '~/theme';
 
 export interface ListCardProps {
   children: React.ReactNode;

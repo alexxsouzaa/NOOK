@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from './useAuth';
 import { useAquariums } from './useAquariums';
-import * as measurementRepo from '../services/repositories/measurementRepository';
-import * as limitsRepo from '../services/repositories/parameterLimitsRepository';
-import { getEffectiveLimits } from '../services/repositories/parameterLimitsRepository';
-import { evaluateAllParameters } from '../utils/parameterRules';
-import { ParameterLimits } from '../types/measurement';
+import * as measurementRepo from '~/services/repositories/measurementRepository';
+import * as limitsRepo from '~/services/repositories/parameterLimitsRepository';
+import { getEffectiveLimits } from '~/services/repositories/parameterLimitsRepository';
+import { evaluateAllParameters } from '~/utils/parameterRules';
+import { ParameterLimits } from '~/types/measurement';
 
 export type RealAlert = {
   aquariumId: string;

@@ -10,11 +10,11 @@ import Svg, {
   Stop,
   Text as SvgText,
 } from 'react-native-svg';
-import { useTheme } from '../../theme/ThemeContext';
-import { motion, radius, typography } from '../../theme';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useTheme } from '~/theme/ThemeContext';
+import { motion, radius, typography } from '~/theme';
+import { useReducedMotion } from '~/hooks/useReducedMotion';
 import { Text } from './Text';
-import type { ParameterLimits } from '../../types/measurement';
+import type { ParameterLimits } from '~/types/measurement';
 
 export interface TrendPoint {
   value: number;

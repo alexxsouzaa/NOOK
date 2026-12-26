@@ -3,8 +3,8 @@ import { View, StyleProp, ViewStyle, StyleSheet } from 'react-native';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from './Card';
 import { Text } from './Text';
 import { Skeleton } from './Skeleton';
-import { useTheme } from '../../theme/ThemeContext';
-import { radius, spacing } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { radius, spacing } from '~/theme';
 
 /**
  * Linha de informação do card de status: ponto de cor, valor em destaque

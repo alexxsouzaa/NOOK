@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
+import { useTheme } from '~/theme/ThemeContext';
 import { Text } from './Text';
 import { Inbox } from 'reicon-react-native';
-import { spacing, radius } from '../../theme';
+import { spacing, radius } from '~/theme';
 
 interface EmptyStateProps {
   icon?: React.ReactNode;

@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './useAuth';
-import * as atividadeRepo from '../services/repositories/atividadeRepository';
-import { ActivityInput } from '../types/atividade';
+import * as atividadeRepo from '~/services/repositories/atividadeRepository';
+import { ActivityInput } from '~/types/atividade';
 
 export function useAtividades() {
   const { user } = useAuth();

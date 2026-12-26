@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './useAuth';
-import * as measurementRepo from '../services/repositories/measurementRepository';
-import { MeasurementInput } from '../types/measurement';
+import * as measurementRepo from '~/services/repositories/measurementRepository';
+import { MeasurementInput } from '~/types/measurement';
 
 export function useMeasurements(aquariumId: string, maxLimit?: number) {
   const { user } = useAuth();

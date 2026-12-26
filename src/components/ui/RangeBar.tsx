@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Text } from './Text';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing, radius } from '~/theme';
 
 interface RangeBarProps {
   /** Valor medido. */

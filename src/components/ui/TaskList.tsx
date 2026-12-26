@@ -2,8 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 import { Checkbox } from './Checkbox';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing } from '~/theme';
 
 export interface TaskListOption<K extends string = string> {
   key: K;

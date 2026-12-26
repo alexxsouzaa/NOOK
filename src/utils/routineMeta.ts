@@ -1,5 +1,5 @@
-import { SelectOption } from '../components/ui/Select';
-import { RoutineType, RoutineFrequency, RoutineInput } from '../types/rotina';
+import { SelectOption } from '~/components/ui/Select';
+import { RoutineType, RoutineFrequency, RoutineInput } from '~/types/rotina';
 import {
   Drops,
   Settings2,

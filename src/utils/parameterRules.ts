@@ -1,5 +1,5 @@
-import { colors, type ColorTheme } from '../theme';
-import { ParameterStatus, ParameterLimits, defaultParameterLimits } from '../types/measurement';
+import { colors, type ColorTheme } from '~/theme';
+import { ParameterStatus, ParameterLimits, defaultParameterLimits } from '~/types/measurement';
 
 export function evaluateParameter(
   value: number | undefined,

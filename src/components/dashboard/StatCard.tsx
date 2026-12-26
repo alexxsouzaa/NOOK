@@ -1,9 +1,9 @@
 import { View, ViewStyle, StyleSheet } from 'react-native';
-import { Text } from '../ui/Text';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '../ui/Card';
+import { Text } from '~/components/ui/Text';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '~/components/ui/Card';
 import { ArrowUp, ArrowDown } from 'reicon-react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { radius, spacing } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { radius, spacing } from '~/theme';
 
 export interface StatCardProps {
   title: string;

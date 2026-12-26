@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { View } from 'react-native';
 import { Text } from './Text';
-import { useTheme } from '../../theme/ThemeContext';
-import { cn } from '../../lib/utils';
+import { useTheme } from '~/theme/ThemeContext';
+import { cn } from '~/lib/utils';
 
 function Item({
   className,

@@ -1,6 +1,6 @@
-import { ColorTheme } from '../theme/colors';
-import { Measurement, ParameterLimits } from '../types/measurement';
-import { WeeklySummaryParam, WeeklySummaryParamKey } from '../types/weeklySummary';
+import { ColorTheme } from '~/theme/colors';
+import { Measurement, ParameterLimits } from '~/types/measurement';
+import { WeeklySummaryParam, WeeklySummaryParamKey } from '~/types/weeklySummary';
 import { deriveHealthSummary } from './healthSummary';
 import { evaluateParameter, getStatusLabel } from './parameterRules';
 import { healthScore } from './healthScore';

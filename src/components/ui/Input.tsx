@@ -1,8 +1,8 @@
 import React, { forwardRef, useState } from 'react';
 import { View, TextInput, ViewStyle, TextInputProps, StyleProp, StyleSheet } from 'react-native';
 import { Text } from './Text';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing, radius } from '~/theme';
 
 function withAlpha(hex: string, alpha: number): string {
   const full =

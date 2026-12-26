@@ -4,8 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Text } from './Text';
 import { ArrowLeft2 } from 'reicon-react-native';
-import { motion, spacing } from '../../theme';
-import { useTheme } from '../../theme/ThemeContext';
+import { motion, spacing } from '~/theme';
+import { useTheme } from '~/theme/ThemeContext';
 
 /**
  * Altura da faixa de conteúdo da TopBar (excluindo a área segura superior).

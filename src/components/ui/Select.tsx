@@ -1,14 +1,14 @@
 import { Icon } from './icon';
 import { NativeOnlyAnimatedView } from './native-only-animated-view';
 import { TextClassContext } from './text-class-context';
-import { cn } from '../../lib/utils';
+import { cn } from '~/lib/utils';
 import * as SelectPrimitive from '@rn-primitives/select';
 import { Check, ChevronDown, ChevronDownIcon, ChevronUpIcon } from 'lucide-react-native';
 import * as React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
-import { useTheme } from '../../theme/ThemeContext';
+import { useTheme } from '~/theme/ThemeContext';
 
 type Option = SelectPrimitive.Option;
 

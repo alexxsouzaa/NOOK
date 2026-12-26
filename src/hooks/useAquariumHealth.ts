@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { useMeasurements } from './useMeasurements';
 import { useEffectiveLimits } from './useParameterLimits';
-import { deriveHealthSummary } from '../utils/healthSummary';
-import { deriveParamStats } from '../utils/paramStats';
-import { calculateBioload } from '../utils/bioload';
-import { countRecentMeasurements, deriveStability } from '../utils/aquariumTrends';
-import { Aquarium } from '../types/aquarium';
+import { deriveHealthSummary } from '~/utils/healthSummary';
+import { deriveParamStats } from '~/utils/paramStats';
+import { calculateBioload } from '~/utils/bioload';
+import { countRecentMeasurements, deriveStability } from '~/utils/aquariumTrends';
+import { Aquarium } from '~/types/aquarium';
 
 /**
  * Estado de saúde de um aquário — fonte única para a Home e demais seções

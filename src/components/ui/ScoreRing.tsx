@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo } from 'react';
 import { View, StyleProp, ViewStyle, Animated as RNAnimated } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { useTheme } from '../../theme/ThemeContext';
-import { motion } from '../../theme';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useTheme } from '~/theme/ThemeContext';
+import { motion } from '~/theme';
+import { useReducedMotion } from '~/hooks/useReducedMotion';
 
 interface ScoreRingProps {
   size?: number;

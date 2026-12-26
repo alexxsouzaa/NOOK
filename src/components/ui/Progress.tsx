@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View, ViewStyle, StyleProp } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
+import { useTheme } from '~/theme/ThemeContext';
 
 export interface ProgressProps {
   /** Valor atual (0–max). */

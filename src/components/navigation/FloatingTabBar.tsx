@@ -3,10 +3,10 @@ import { View, Pressable, Text, StyleSheet, Animated, LayoutChangeEvent } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { router } from 'expo-router';
-import { useTheme } from '../../theme/ThemeContext';
+import { useTheme } from '~/theme/ThemeContext';
 import { useBlurTarget } from './blurTarget';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { motion } from '../../theme';
+import { useReducedMotion } from '~/hooks/useReducedMotion';
+import { motion } from '~/theme';
 import { Home, Droplet, Chart, CalendarCheck, User } from 'reicon-react-native';
 
 type TabDef = {

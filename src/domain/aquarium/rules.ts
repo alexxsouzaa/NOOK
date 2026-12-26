@@ -1,5 +1,5 @@
-import { evaluateAllParameters } from '../../utils/parameterRules';
-import type { Measurement, ParameterLimits } from '../../types/measurement';
+import { evaluateAllParameters } from '~/utils/parameterRules';
+import type { Measurement, ParameterLimits } from '~/types/measurement';
 
 /** Avalia o status geral do aquário com base na medição mais recente e limites. */
 export function evaluateOverall(

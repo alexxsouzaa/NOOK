@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { AquariumType } from '../types/aquarium';
+import type { AquariumType } from '~/types/aquarium';
 
 export const faunaEntrySchema = z.object({
   species: z.string().min(1, 'Informe a espécie.').max(80, 'Nome muito longo.'),

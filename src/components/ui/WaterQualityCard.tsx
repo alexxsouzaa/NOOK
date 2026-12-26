@@ -4,12 +4,12 @@ import { Card, CardDescription } from './Card';
 import { Text } from './Text';
 import { ScoreRing } from './ScoreRing';
 import { AquariumStatusCard, type AquariumStatusMetric } from './AquariumStatusCard';
-import { useTheme } from '../../theme/ThemeContext';
-import { evaluateAllParameters } from '../../utils/parameterRules';
-import { healthScore } from '../../utils/healthScore';
-import type { Measurement, ParameterLimits } from '../../types/measurement';
-import type { AquariumType } from '../../types/aquarium';
-import { spacing } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { evaluateAllParameters } from '~/utils/parameterRules';
+import { healthScore } from '~/utils/healthScore';
+import type { Measurement, ParameterLimits } from '~/types/measurement';
+import type { AquariumType } from '~/types/aquarium';
+import { spacing } from '~/theme';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 type MetricColorKey = 'success' | 'warning' | 'danger';

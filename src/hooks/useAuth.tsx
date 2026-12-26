@@ -7,7 +7,7 @@ import {
   localGetCurrentUser,
   localEnsureTestUser,
   LocalUser,
-} from '../services/local/localAuth';
+} from '~/services/local/localAuth';
 
 interface AuthContextType {
   user: LocalUser | null;

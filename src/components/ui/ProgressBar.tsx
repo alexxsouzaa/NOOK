@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import { View, StyleProp, ViewStyle, StyleSheet, Animated as RNAnimated } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { motion } from '../../theme';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useTheme } from '~/theme/ThemeContext';
+import { motion } from '~/theme';
+import { useReducedMotion } from '~/hooks/useReducedMotion';
 
 interface ProgressBarProps {
   value: number; // 0..1

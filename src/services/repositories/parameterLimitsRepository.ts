@@ -1,5 +1,5 @@
-import { localGetDocs, localAddDoc, localUpdateDoc } from '../local/localDb';
-import { defaultParameterLimits, ParameterLimits } from '../../types/measurement';
+import { localGetDocs, localAddDoc, localUpdateDoc } from '~/services/local/localDb';
+import { defaultParameterLimits, ParameterLimits } from '~/types/measurement';
 
 export interface IdealRangeOverride {
   idealMin?: number;

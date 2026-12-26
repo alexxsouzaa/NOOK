@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './useAuth';
-import * as weeklySummaryRepo from '../services/repositories/weeklySummaryRepository';
-import { WeeklySummaryConfig } from '../types/weeklySummary';
+import * as weeklySummaryRepo from '~/services/repositories/weeklySummaryRepository';
+import { WeeklySummaryConfig } from '~/types/weeklySummary';
 
 export function useWeeklySummaryConfig(aquariumId: string) {
   const { user } = useAuth();

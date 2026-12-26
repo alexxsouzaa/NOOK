@@ -1,18 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Search, X, Minus, Plus, Leaf, Droplet, AlertTriangle } from 'lucide-react-native';
-import { Button } from '../ui/Button';
-import { IconButton } from '../ui/IconButton';
-import { Input } from '../ui/Input';
-import { TextArea } from '../ui/TextArea';
-import { Text } from '../ui/Text';
-import { Badge } from '../ui/Badge';
-import { Spinner } from '../ui/Spinner';
-import { EmptyState } from '../ui/EmptyState';
-import { List, ListRow } from '../ui/List';
-import { Sheet } from '../ui/Sheet';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
+import { Button } from '~/components/ui/Button';
+import { IconButton } from '~/components/ui/IconButton';
+import { Input } from '~/components/ui/Input';
+import { TextArea } from '~/components/ui/TextArea';
+import { Text } from '~/components/ui/Text';
+import { Badge } from '~/components/ui/Badge';
+import { Spinner } from '~/components/ui/Spinner';
+import { EmptyState } from '~/components/ui/EmptyState';
+import { List, ListRow } from '~/components/ui/List';
+import { Sheet } from '~/components/ui/Sheet';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing } from '~/theme';
 import {
   Species,
   isWaterCompatible,
@@ -20,8 +20,8 @@ import {
   searchSpecies,
   speciesCompatibility,
   SPECIES_CATALOG,
-} from '../../utils/speciesCatalog';
-import type { AquariumType } from '../../types/aquarium';
+} from '~/utils/speciesCatalog';
+import type { AquariumType } from '~/types/aquarium';
 
 export interface SpeciesEntryPicked {
   /** Nome gravado no registro (commonName da espécie). */

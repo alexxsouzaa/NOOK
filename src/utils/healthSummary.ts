@@ -1,5 +1,5 @@
 import { healthScore } from './healthScore';
-import { Measurement, ParameterLimits } from '../types/measurement';
+import { Measurement, ParameterLimits } from '~/types/measurement';
 
 export type HealthStatus = 'ok' | 'attention' | 'empty';
 

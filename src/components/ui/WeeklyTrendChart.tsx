@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle, LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { Text } from './Text';
-import { useTheme } from '../../theme/ThemeContext';
-import type { WeeklySeries } from '../../utils/weeklySummary';
+import { useTheme } from '~/theme/ThemeContext';
+import type { WeeklySeries } from '~/utils/weeklySummary';
 
 interface WeeklyTrendChartProps {
   series: WeeklySeries[];

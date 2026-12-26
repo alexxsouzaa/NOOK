@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
+import { useTheme } from '~/theme/ThemeContext';
 import { InfoCircle, AlertTriangle, XCircle, CheckCircle } from 'reicon-react-native';
 import { Text } from './Text';
-import { spacing, radius } from '../../theme';
+import { spacing, radius } from '~/theme';
 
 type AlertVariant = 'info' | 'warning' | 'danger' | 'success';
 

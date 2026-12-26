@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleProp, ViewStyle, StyleSheet } from 'react-native';
 import { Text } from './Text';
-import { spacing } from '../../theme';
+import { spacing } from '~/theme';
 
 interface SectionHeaderProps {
   title: string;

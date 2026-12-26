@@ -1,9 +1,9 @@
-import { localGetDocs, localAddDoc, localUpdateDoc } from '../local/localDb';
+import { localGetDocs, localAddDoc, localUpdateDoc } from '~/services/local/localDb';
 import {
   WeeklySummaryConfig,
   WeeklySummaryParam,
   DEFAULT_WEEKLY_SUMMARY_CONFIG,
-} from '../../types/weeklySummary';
+} from '~/types/weeklySummary';
 
 function weeklySummaryPath(userId: string, aquariumId: string): string {
   return `users/${userId}/aquariums/${aquariumId}/weeklySummary`;

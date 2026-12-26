@@ -1,5 +1,5 @@
 import { evaluateAllParameters } from './parameterRules';
-import type { Measurement, ParameterLimits } from '../types/measurement';
+import type { Measurement, ParameterLimits } from '~/types/measurement';
 
 type HealthParamKey =
   'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';

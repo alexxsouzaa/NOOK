@@ -1,11 +1,11 @@
 import React from 'react';
 import { View, TouchableOpacity, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { ListCard } from '../ui/ListCard';
-import { Text } from '../ui/Text';
-import { Skeleton } from '../ui/Skeleton';
-import { Button } from '../ui/Button';
-import { ErrorState } from '../ui/ErrorState';
+import { ListCard } from '~/components/ui/ListCard';
+import { Text } from '~/components/ui/Text';
+import { Skeleton } from '~/components/ui/Skeleton';
+import { Button } from '~/components/ui/Button';
+import { ErrorState } from '~/components/ui/ErrorState';
 import {
   ChevronRight,
   Drops,
@@ -18,18 +18,18 @@ import {
   Inbox,
   IconComponent,
 } from 'reicon-react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { useMeasurements } from '../../hooks/useMeasurements';
-import { useRoutineExecutions } from '../../hooks/useRoutineExecutions';
-import { useMaintenance } from '../../hooks/useMaintenance';
-import { useLivestock } from '../../hooks/useLivestock';
-import { usePlants } from '../../hooks/usePlants';
-import { routineLabel, routineIcon } from '../../utils/routineMeta';
-import { periodBounds, groupByPeriod } from '../../utils/timeGrouping';
-import { Aquarium } from '../../types/aquarium';
-import { Maintenance } from '../../types/maintenance';
-import { Measurement } from '../../types/measurement';
-import { spacing, radius } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { useMeasurements } from '~/hooks/useMeasurements';
+import { useRoutineExecutions } from '~/hooks/useRoutineExecutions';
+import { useMaintenance } from '~/hooks/useMaintenance';
+import { useLivestock } from '~/hooks/useLivestock';
+import { usePlants } from '~/hooks/usePlants';
+import { routineLabel, routineIcon } from '~/utils/routineMeta';
+import { periodBounds, groupByPeriod } from '~/utils/timeGrouping';
+import { Aquarium } from '~/types/aquarium';
+import { Maintenance } from '~/types/maintenance';
+import { Measurement } from '~/types/measurement';
+import { spacing, radius } from '~/theme';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 

@@ -1,4 +1,4 @@
-import type { ParameterLimits } from '../types/measurement';
+import type { ParameterLimits } from '~/types/measurement';
 
 /** Tipo de parâmetro aceito pela interpretação de tendência. */
 export type TrendKey = string;

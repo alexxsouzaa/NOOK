@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { View, StyleSheet, Animated as RNAnimated, Easing, ViewStyle } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useTheme } from '~/theme/ThemeContext';
+import { useReducedMotion } from '~/hooks/useReducedMotion';
 
 interface SkeletonProps {
   width?: number | `${number}%`;

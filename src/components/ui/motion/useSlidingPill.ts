@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, LayoutChangeEvent } from 'react-native';
-import { motion } from '../../../theme';
-import { useReducedMotion } from '../../../hooks/useReducedMotion';
+import { motion } from '~/theme';
+import { useReducedMotion } from '~/hooks/useReducedMotion';
 
 interface UseSlidingPillOptions {
   /** Quantidade de itens (larguras iguais). */

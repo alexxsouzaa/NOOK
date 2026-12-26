@@ -15,9 +15,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from './Text';
-import { useTheme } from '../../theme/ThemeContext';
-import { motion, spacing } from '../../theme';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useTheme } from '~/theme/ThemeContext';
+import { motion, spacing } from '~/theme';
+import { useReducedMotion } from '~/hooks/useReducedMotion';
 
 interface SheetProps {
   visible: boolean;

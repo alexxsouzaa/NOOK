@@ -1,9 +1,9 @@
 import { View, Pressable, StyleSheet } from 'react-native';
-import { Text } from '../ui/Text';
-import { Avatar } from '../ui/Avatar';
+import { Text } from '~/components/ui/Text';
+import { Avatar } from '~/components/ui/Avatar';
 import { ChevronDown, Bell } from 'reicon-react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing, radius } from '~/theme';
 
 export interface AquariumHeaderProps {
   name: string;

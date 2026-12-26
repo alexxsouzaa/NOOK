@@ -1,11 +1,11 @@
 import React from 'react';
 import { View, TouchableOpacity, Pressable, StyleSheet } from 'react-native';
-import { Text } from '../ui/Text';
-import { ListCard } from '../ui/ListCard';
-import { Button } from '../ui/Button';
+import { Text } from '~/components/ui/Text';
+import { ListCard } from '~/components/ui/ListCard';
+import { Button } from '~/components/ui/Button';
 import { ChevronRight } from 'reicon-react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing } from '~/theme';
 
 export interface TaskItemData {
   id: string;

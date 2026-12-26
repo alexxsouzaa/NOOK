@@ -1,10 +1,10 @@
 import React from 'react';
 import { TouchableOpacity, View, StyleSheet } from 'react-native';
 import { ChevronRight, IconComponent } from 'reicon-react-native';
-import { Sheet } from '../ui/Sheet';
-import { Text } from '../ui/Text';
-import { useTheme } from '../../theme/ThemeContext';
-import { radius, spacing } from '../../theme';
+import { Sheet } from '~/components/ui/Sheet';
+import { Text } from '~/components/ui/Text';
+import { useTheme } from '~/theme/ThemeContext';
+import { radius, spacing } from '~/theme';
 
 export type FabAction = {
   key: string;

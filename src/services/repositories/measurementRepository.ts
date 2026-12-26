@@ -1,5 +1,5 @@
-import { localAddDoc, localGetDocs, localGetDoc, localDeleteDoc } from '../local/localDb';
-import { Measurement, MeasurementInput } from '../../types/measurement';
+import { localAddDoc, localGetDocs, localGetDoc, localDeleteDoc } from '~/services/local/localDb';
+import { Measurement, MeasurementInput } from '~/types/measurement';
 
 function userMeasurementsPath(userId: string, aquariumId: string): string {
   return `users/${userId}/aquariums/${aquariumId}/measurements`;

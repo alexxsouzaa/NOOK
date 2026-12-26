@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import { TouchableOpacity, Animated, StyleSheet, ViewStyle } from 'react-native';
 import { Plus } from 'reicon-react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { radius } from '../../theme';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useTheme } from '~/theme/ThemeContext';
+import { radius } from '~/theme';
+import { useReducedMotion } from '~/hooks/useReducedMotion';
 
 interface FabProps {
   onPress: () => void;

@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './useAuth';
-import * as plantRepo from '../services/repositories/plantRepository';
-import { PlantInput } from '../types/plant';
+import * as plantRepo from '~/services/repositories/plantRepository';
+import { PlantInput } from '~/types/plant';
 
 export function usePlants(aquariumId: string) {
   const { user } = useAuth();

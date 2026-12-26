@@ -3,8 +3,8 @@ import { View, Image, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Card, CardFooter, CardHeader } from './Card';
 import { Text } from './Text';
 import { Bullhorn } from 'reicon-react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing, radius } from '~/theme';
 
 export type AdImageSize = 'banner' | 'square' | 'wide';
 

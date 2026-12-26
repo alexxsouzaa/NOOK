@@ -1,4 +1,4 @@
-import { Measurement, ParameterLimits } from '../types/measurement';
+import { Measurement, ParameterLimits } from '~/types/measurement';
 import { PARAM_KEYS } from './paramStats';
 
 /** Janela usada para contar medições "novas" (últimas 2 semanas). */

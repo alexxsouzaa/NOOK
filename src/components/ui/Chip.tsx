@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleProp, ViewStyle, StyleSheet, Text as RNText } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius, typography } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing, radius, typography } from '~/theme';
 
 interface ChipProps {
   label: string;

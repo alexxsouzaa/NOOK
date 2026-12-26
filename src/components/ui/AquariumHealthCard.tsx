@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
-import { RadialChart } from '../charts/radial-chart';
+import { RadialChart } from '~/components/charts/radial-chart';
 import { AquariumStatusCard } from './AquariumStatusCard';
-import { useTheme } from '../../theme/ThemeContext';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
-import type { StabilityLevel, StabilitySummary } from '../../utils/aquariumTrends';
+import { useTheme } from '~/theme/ThemeContext';
+import { useReducedMotion } from '~/hooks/useReducedMotion';
+import type { StabilityLevel, StabilitySummary } from '~/utils/aquariumTrends';
 
 export interface AquariumHealthCardProps {
   /** 0–100; null = sem medições. */

@@ -4,8 +4,8 @@ import {
   localGetDoc,
   localUpdateDoc,
   localDeleteDoc,
-} from '../local/localDb';
-import { Maintenance, MaintenanceInput } from '../../types/maintenance';
+} from '~/services/local/localDb';
+import { Maintenance, MaintenanceInput } from '~/types/maintenance';
 
 function userMaintenancePath(userId: string, aquariumId: string): string {
   return `users/${userId}/aquariums/${aquariumId}/maintenance`;

@@ -4,14 +4,14 @@ import {
   localGetDoc,
   localUpdateDoc,
   localDeleteDoc,
-} from '../local/localDb';
+} from '~/services/local/localDb';
 import {
   Routine,
   RoutineInput,
   RoutineStatus,
   RoutineType,
   RoutineFrequency,
-} from '../../types/rotina';
+} from '~/types/rotina';
 
 function userRotinasPath(userId: string): string {
   return `users/${userId}/rotinas`;

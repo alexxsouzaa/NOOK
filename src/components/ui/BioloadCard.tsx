@@ -5,11 +5,11 @@ import { Badge, BadgeVariant } from './Badge';
 import { Card, CardContent, CardFooter, CardHeader } from './Card';
 import { ScoreRing } from './ScoreRing';
 import { List, ListRow } from './List';
-import { useTheme } from '../../theme/ThemeContext';
-import { calculateBioload, BIOLOAD_STATUS_META, BiotloadResult } from '../../utils/bioload';
-import { FaunaEntry, AquariumType } from '../../types/aquarium';
+import { useTheme } from '~/theme/ThemeContext';
+import { calculateBioload, BIOLOAD_STATUS_META, BiotloadResult } from '~/utils/bioload';
+import { FaunaEntry, AquariumType } from '~/types/aquarium';
 import { Droplet } from 'reicon-react-native';
-import { spacing } from '../../theme';
+import { spacing } from '~/theme';
 
 interface BioloadCardProps {
   volumeLiters: number;

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, ViewStyle, StyleProp } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
+import { useTheme } from '~/theme/ThemeContext';
 
 interface IconButtonProps {
   icon: React.ReactNode;

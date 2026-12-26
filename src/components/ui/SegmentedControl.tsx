@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Pressable, Animated, ViewStyle, StyleSheet } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing } from '~/theme';
 import { Text } from './Text';
-import { radius } from '../../theme';
+import { radius } from '~/theme';
 import { useSlidingPill } from './motion/useSlidingPill';
 
 interface SegmentedControlProps {

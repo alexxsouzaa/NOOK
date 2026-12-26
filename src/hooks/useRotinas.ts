@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './useAuth';
-import * as rotinaRepo from '../services/repositories/rotinaRepository';
-import { RoutineInput, RoutineStatus } from '../types/rotina';
+import * as rotinaRepo from '~/services/repositories/rotinaRepository';
+import { RoutineInput, RoutineStatus } from '~/types/rotina';
 
 export function useRotinas() {
   const { user } = useAuth();

@@ -6,7 +6,7 @@ import {
   PressableProps,
   StyleProp,
 } from 'react-native';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useReducedMotion } from '~/hooks/useReducedMotion';
 
 interface PressableScaleProps extends Omit<PressableProps, 'style'> {
   scaleTo?: number;

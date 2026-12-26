@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
+import { useTheme } from '~/theme/ThemeContext';
 
 interface ToggleProps {
   value: boolean;

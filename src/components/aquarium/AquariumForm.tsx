@@ -20,7 +20,7 @@ import {
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X, Camera, ChevronRight, Image as ImageIcon } from 'reicon-react-native';
-import { Input } from '../ui/Input';
+import { Input } from '~/components/ui/Input';
 import {
   Select,
   SelectContent,
@@ -28,24 +28,24 @@ import {
   SelectOption,
   SelectTrigger,
   SelectValue,
-} from '../ui/Select';
-import { Switch } from '../ui/Switch';
-import { Button } from '../ui/Button';
-import { Sheet } from '../ui/Sheet';
-import { Card, CardContent, CardHeader } from '../ui/Card';
-import { ListCard } from '../ui/ListCard';
-import { List, ListRow } from '../ui/List';
-import { Text } from '../ui/Text';
+} from '~/components/ui/Select';
+import { Switch } from '~/components/ui/Switch';
+import { Button } from '~/components/ui/Button';
+import { Sheet } from '~/components/ui/Sheet';
+import { Card, CardContent, CardHeader } from '~/components/ui/Card';
+import { ListCard } from '~/components/ui/ListCard';
+import { List, ListRow } from '~/components/ui/List';
+import { Text } from '~/components/ui/Text';
 import { LifeEntrySection } from './LifeEntrySection';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing, typography } from '../../theme';
-import { Aquarium, AquariumInput, FaunaEntry, FloraEntry } from '../../types/aquarium';
-import { aquariumFormSchema, AquariumFormValues } from '../../schemas/aquariumSchema';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing, typography } from '~/theme';
+import { Aquarium, AquariumInput, FaunaEntry, FloraEntry } from '~/types/aquarium';
+import { aquariumFormSchema, AquariumFormValues } from '~/schemas/aquariumSchema';
 import {
   calculateGrossVolume,
   calculateUsableVolume,
   formatLiter,
-} from '../../utils/aquariumCapacity';
+} from '~/utils/aquariumCapacity';
 
 export const AQUARIUM_TYPE_OPTIONS: SelectOption[] = [
   { label: 'Água doce', value: 'freshwater' },

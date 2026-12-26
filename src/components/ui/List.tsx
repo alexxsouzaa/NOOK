@@ -1,8 +1,8 @@
 import React, { Children, isValidElement, cloneElement } from 'react';
 import { View, Pressable, ViewStyle, StyleProp, StyleSheet } from 'react-native';
 import { Text as RNText } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing } from '~/theme';
 
 interface RowIconProps {
   icon?: React.ReactNode;

@@ -1,4 +1,4 @@
-import type { AquariumType } from '../../types/aquarium';
+import type { AquariumType } from '~/types/aquarium';
 
 /** Rótulos exibíveis para cada tipo de aquário. */
 export const TYPE_LABEL: Record<AquariumType, string> = {

@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, StyleSheet, Text as RNText } from 'react-native';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from './Card';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing } from '~/theme';
 
 interface MetricCardProps {
   label: string;

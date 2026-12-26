@@ -2,8 +2,8 @@ import React from 'react';
 import { View, ViewProps, ViewStyle, StyleProp, StyleSheet } from 'react-native';
 import { Text as RNText, TextProps } from 'react-native';
 import { PressableScale } from './PressableScale';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing, radius } from '~/theme';
 
 export interface CardProps {
   children: React.ReactNode;

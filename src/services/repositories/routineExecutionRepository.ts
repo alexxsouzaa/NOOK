@@ -1,5 +1,5 @@
-import { localAddDoc, localGetDocs, localUpdateDoc, localDeleteDoc } from '../local/localDb';
-import { RoutineExecution, RoutineExecutionInput, RoutineType } from '../../types/rotina';
+import { localAddDoc, localGetDocs, localUpdateDoc, localDeleteDoc } from '~/services/local/localDb';
+import { RoutineExecution, RoutineExecutionInput, RoutineType } from '~/types/rotina';
 
 function routineExecutionsPath(userId: string): string {
   return `users/${userId}/routineExecutions`;

@@ -2,14 +2,14 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Control, Controller } from 'react-hook-form';
 import { Plus, X } from 'reicon-react-native';
-import { Button } from '../ui/Button';
-import { Card, CardContent, CardHeader } from '../ui/Card';
-import { IconButton } from '../ui/IconButton';
-import { Input } from '../ui/Input';
-import { Text } from '../ui/Text';
-import { useTheme } from '../../theme/ThemeContext';
-import { typography } from '../../theme';
-import type { AquariumFormValues } from '../../schemas/aquariumSchema';
+import { Button } from '~/components/ui/Button';
+import { Card, CardContent, CardHeader } from '~/components/ui/Card';
+import { IconButton } from '~/components/ui/IconButton';
+import { Input } from '~/components/ui/Input';
+import { Text } from '~/components/ui/Text';
+import { useTheme } from '~/theme/ThemeContext';
+import { typography } from '~/theme';
+import type { AquariumFormValues } from '~/schemas/aquariumSchema';
 
 export const MAX_ENTRIES = 30;
 

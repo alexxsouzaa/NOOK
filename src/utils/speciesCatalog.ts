@@ -1,4 +1,4 @@
-import type { AquariumType } from '../types/aquarium';
+import type { AquariumType } from '~/types/aquarium';
 
 export type SpeciesKind = 'fauna' | 'flora';
 export type SpeciesWater = 'freshwater' | 'saltwater' | 'brackish' | 'any';

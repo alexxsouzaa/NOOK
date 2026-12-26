@@ -1,9 +1,9 @@
 import React from 'react';
 import { ActivityIndicator, Platform, Pressable } from 'react-native';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from '../../lib/utils';
+import { cn } from '~/lib/utils';
 import { TextClassContext } from './text-class-context';
-import { useTheme } from '../../theme/ThemeContext';
+import { useTheme } from '~/theme/ThemeContext';
 
 const buttonVariants = cva(
   cn(

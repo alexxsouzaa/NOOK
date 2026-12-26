@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './useAuth';
-import * as livestockRepo from '../services/repositories/livestockRepository';
-import { LivestockInput } from '../types/livestock';
+import * as livestockRepo from '~/services/repositories/livestockRepository';
+import { LivestockInput } from '~/types/livestock';
 
 export function useLivestock(aquariumId: string) {
   const { user } = useAuth();

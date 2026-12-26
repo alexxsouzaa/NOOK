@@ -4,7 +4,7 @@ import {
   saveSettings,
   DEFAULT_SETTINGS,
   AppSettings,
-} from '../services/repositories/settingsRepository';
+} from '~/services/repositories/settingsRepository';
 
 export function useSettings() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);

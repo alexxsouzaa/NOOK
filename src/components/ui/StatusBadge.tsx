@@ -1,10 +1,10 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Text } from './Text';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
-import { ParameterStatus } from '../../types/measurement';
-import { getStatusLabel } from '../../utils/parameterRules';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing } from '~/theme';
+import { ParameterStatus } from '~/types/measurement';
+import { getStatusLabel } from '~/utils/parameterRules';
 import {
   CheckCircle,
   AlertTriangle,

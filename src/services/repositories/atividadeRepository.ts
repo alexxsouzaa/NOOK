@@ -1,5 +1,5 @@
-import { localAddDoc, localGetDocs } from '../local/localDb';
-import { Activity, ActivityInput } from '../../types/atividade';
+import { localAddDoc, localGetDocs } from '~/services/local/localDb';
+import { Activity, ActivityInput } from '~/types/atividade';
 
 function userAtividadesPath(userId: string): string {
   return `users/${userId}/atividades`;

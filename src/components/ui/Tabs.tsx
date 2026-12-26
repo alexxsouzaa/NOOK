@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Pressable, Animated, ViewStyle, StyleSheet } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing, radius } from '~/theme';
 import { Text } from './Text';
 import { useSlidingPill } from './motion/useSlidingPill';
 

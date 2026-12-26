@@ -1,4 +1,4 @@
-import { Measurement, ParameterLimits } from '../types/measurement';
+import { Measurement, ParameterLimits } from '~/types/measurement';
 
 export type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh';
 

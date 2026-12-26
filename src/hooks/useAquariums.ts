@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './useAuth';
-import * as aquariumRepo from '../services/repositories/aquariumRepository';
-import { AquariumInput } from '../types/aquarium';
+import * as aquariumRepo from '~/services/repositories/aquariumRepository';
+import { AquariumInput } from '~/types/aquarium';
 
 export function useAquariums() {
   const { user } = useAuth();

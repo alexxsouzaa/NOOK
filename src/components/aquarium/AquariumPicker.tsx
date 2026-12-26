@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
-import { Text } from '../ui/Text';
-import { Sheet } from '../ui/Sheet';
-import { useTheme } from '../../theme/ThemeContext';
+import { Text } from '~/components/ui/Text';
+import { Sheet } from '~/components/ui/Sheet';
+import { useTheme } from '~/theme/ThemeContext';
 import { Drops, Plus, Check } from 'reicon-react-native';
 
 interface AquariumPickerProps {

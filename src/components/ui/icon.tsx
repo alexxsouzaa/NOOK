@@ -1,9 +1,9 @@
 import { TextClassContext } from './text-class-context';
-import { cn } from '../../lib/utils';
+import { cn } from '~/lib/utils';
 import type { LucideIcon, LucideProps } from 'lucide-react-native';
 import { cssInterop } from 'nativewind';
 import * as React from 'react';
-import { useTheme } from '../../theme/ThemeContext';
+import { useTheme } from '~/theme/ThemeContext';
 
 type IconProps = LucideProps & {
   as: LucideIcon;

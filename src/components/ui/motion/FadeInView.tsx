@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Animated, StyleProp, ViewStyle } from 'react-native';
-import { motion } from '../../../theme';
-import { useReducedMotion } from '../../../hooks/useReducedMotion';
+import { motion } from '~/theme';
+import { useReducedMotion } from '~/hooks/useReducedMotion';
 
 interface FadeInViewProps {
   children: React.ReactNode;

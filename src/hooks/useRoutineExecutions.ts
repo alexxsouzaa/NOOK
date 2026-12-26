@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './useAuth';
-import * as execRepo from '../services/repositories/routineExecutionRepository';
-import { RoutineExecutionInput } from '../types/rotina';
+import * as execRepo from '~/services/repositories/routineExecutionRepository';
+import { RoutineExecutionInput } from '~/types/rotina';
 
 /** Todas as execuções do usuário (para cards e histórico). */
 export function useRoutineExecutions() {

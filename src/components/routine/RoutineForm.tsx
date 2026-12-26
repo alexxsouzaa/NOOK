@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { Drops } from 'reicon-react-native';
-import { Input } from '../ui/Input';
+import { Input } from '~/components/ui/Input';
 import {
   Select,
   SelectContent,
@@ -10,15 +10,15 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from '../ui/Select';
-import { Button } from '../ui/Button';
-import { Card } from '../ui/Card';
-import { Text } from '../ui/Text';
-import { EmptyState } from '../ui/EmptyState';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing } from '../../theme';
-import { useSelectedAquarium } from '../../hooks/useSelectedAquarium';
-import { Routine, RoutineInput, RoutineType, RoutineFrequency } from '../../types/rotina';
+} from '~/components/ui/Select';
+import { Button } from '~/components/ui/Button';
+import { Card } from '~/components/ui/Card';
+import { Text } from '~/components/ui/Text';
+import { EmptyState } from '~/components/ui/EmptyState';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing } from '~/theme';
+import { useSelectedAquarium } from '~/hooks/useSelectedAquarium';
+import { Routine, RoutineInput, RoutineType, RoutineFrequency } from '~/types/rotina';
 import {
   ROUTINE_TYPE_OPTIONS,
   ROUTINE_FREQUENCY_OPTIONS,
@@ -27,7 +27,7 @@ import {
   nextExecutionDate,
   toISODate,
   formatDate,
-} from '../../utils/routineMeta';
+} from '~/utils/routineMeta';
 
 interface RoutineFormProps {
   initial?: Routine | null;

@@ -1,8 +1,8 @@
 import React from 'react';
 import { Text as RNText, TextProps as RNTextProps, StyleSheet } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
+import { useTheme } from '~/theme/ThemeContext';
 import { TextClassContext } from './text-class-context';
-import { cn } from '../../lib/utils';
+import { cn } from '~/lib/utils';
 
 export type TextVariant =
   | 'display'

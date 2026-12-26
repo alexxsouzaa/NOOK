@@ -1,4 +1,4 @@
-import { createMeasurement } from '../services/repositories/measurementRepository';
+import { createMeasurement } from '~/services/repositories/measurementRepository';
 
 function round(value: number, decimals = 1): number {
   const factor = 10 ** decimals;

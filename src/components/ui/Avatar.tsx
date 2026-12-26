@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { useTheme } from '../../theme/ThemeContext';
+import { useTheme } from '~/theme/ThemeContext';
 
 const SIZES = { sm: 32, md: 44, lg: 56, xl: 72 };
 const FONT = { sm: 14, md: 16, lg: 20, xl: 24 };

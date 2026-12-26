@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './useAuth';
-import * as parameterLimitsRepo from '../services/repositories/parameterLimitsRepository';
-import { ParameterLimitsOverrides } from '../services/repositories/parameterLimitsRepository';
+import * as parameterLimitsRepo from '~/services/repositories/parameterLimitsRepository';
+import { ParameterLimitsOverrides } from '~/services/repositories/parameterLimitsRepository';
 
 export function useAquariumLimits(aquariumId: string) {
   const { user } = useAuth();

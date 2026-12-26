@@ -4,8 +4,8 @@ import {
   localGetDoc,
   localUpdateDoc,
   localDeleteDoc,
-} from '../local/localDb';
-import { Livestock, LivestockInput } from '../../types/livestock';
+} from '~/services/local/localDb';
+import { Livestock, LivestockInput } from '~/types/livestock';
 
 function userLivestockPath(userId: string, aquariumId: string): string {
   return `users/${userId}/aquariums/${aquariumId}/livestock`;

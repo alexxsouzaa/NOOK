@@ -1,8 +1,8 @@
 import { View, StyleProp, ViewStyle, StyleSheet } from 'react-native';
 import { Text } from './Text';
 import { PressableScale } from './PressableScale';
-import { useTheme } from '../../theme/ThemeContext';
-import { spacing, radius } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing, radius } from '~/theme';
 
 export interface ParameterCardProps {
   label: string;

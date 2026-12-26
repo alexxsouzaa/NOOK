@@ -1,4 +1,4 @@
-import { FaunaEntry, AquariumType } from '../types/aquarium';
+import { FaunaEntry, AquariumType } from '~/types/aquarium';
 import {
   lookupSpecies,
   DEFAULT_SPECIES,

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState, ReactNode } from
 import { useColorScheme as useNativeWindColorScheme } from 'nativewind';
 import { useColorScheme } from 'react-native';
 import { colors, ColorTheme } from './colors';
-import { getSettings, saveSettings } from '../services/repositories/settingsRepository';
+import { getSettings, saveSettings } from '~/services/repositories/settingsRepository';
 
 type ThemeContextType = {
   isDark: boolean;

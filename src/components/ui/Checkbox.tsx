@@ -1,8 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { Check } from 'lucide-react-native';
-import { useTheme } from '../../theme/ThemeContext';
-import { radius } from '../../theme';
+import { useTheme } from '~/theme/ThemeContext';
+import { radius } from '~/theme';
 
 interface CheckboxProps {
   checked: boolean;
