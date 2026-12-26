@@ -592,17 +592,37 @@ export default function HistoryScreen() {
           </View>
         ) : showChart ? (
           <View style={styles.chartWrap}>
-            <TrendChart
-              data={trendData}
-              width={chartWidth}
-              height={140}
-              color={colors.primary}
-              limits={chartLimits}
-              minSpan={20}
-              showAxis
-              formatValue={trimNum}
-              accessibilityLabel={chartA11yLabel}
-            />
+            {['30d', '1y', 'all'].includes(period) ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ paddingRight: spacing[4] }}
+              >
+                <TrendChart
+                  data={trendData}
+                  width={Math.max(chartWidth, trendData.length * 24)}
+                  height={140}
+                  color={colors.primary}
+                  limits={chartLimits}
+                  minSpan={20}
+                  showAxis
+                  formatValue={trimNum}
+                  accessibilityLabel={chartA11yLabel}
+                />
+              </ScrollView>
+            ) : (
+              <TrendChart
+                data={trendData}
+                width={chartWidth}
+                height={140}
+                color={colors.primary}
+                limits={chartLimits}
+                minSpan={20}
+                showAxis
+                formatValue={trimNum}
+                accessibilityLabel={chartA11yLabel}
+              />
+            )}
             {interpretation ? (
               <View style={[styles.trendInterpret, { backgroundColor: colors.surfaceSecondary }]}>
                 <IconTrend
