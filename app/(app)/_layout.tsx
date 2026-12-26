@@ -30,7 +30,6 @@ export default function AppLayout() {
         <Tabs.Screen name="aquarium/[id]/measurement/[measurementId]" options={{ href: null }} />
         <Tabs.Screen name="aquarium/[id]/maintenance" options={{ href: null }} />
         <Tabs.Screen name="aquarium/[id]/maintenance/new" options={{ href: null }} />
-        <Tabs.Screen name="history" options={{ href: null }} />
       </Tabs>
     </BlurTargetProvider>
   );
