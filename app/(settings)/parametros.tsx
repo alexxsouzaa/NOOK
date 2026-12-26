@@ -346,7 +346,7 @@ export default function ParametrosScreen() {
           title="Nenhum aquário cadastrado"
           message="Cadastre um aquário para configurar as faixas ideais de cada parâmetro."
           action={
-            <Button onPress={() => router.push('/criar-aquario')}>
+            <Button onPress={() => router.push('/create-aquarium')}>
               <Text>Criar aquário</Text>
             </Button>
           }

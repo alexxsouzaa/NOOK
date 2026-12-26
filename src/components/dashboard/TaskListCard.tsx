@@ -36,7 +36,7 @@ export interface TaskListCardProps {
   emptyHint?: string;
   /** Rótulo do CTA do estado vazio (ex.: "Criar rotina"). */
   emptyActionLabel?: string;
-  /** Ação do CTA do estado vazio (ex.: navegar para /criar-rotina). */
+  /** Ação do CTA do estado vazio (ex.: navegar para /create-routine). */
   onEmptyAction?: () => void;
   /** Resumo curto sob o título (ex.: "3 pendentes · 1 atrasada"). */
   summary?: string;

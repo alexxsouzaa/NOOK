@@ -208,7 +208,7 @@ export default function AquariumsScreen() {
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Adicionar aquário"
-            onPress={() => router.push('/criar-aquario')}
+            onPress={() => router.push('/create-aquarium')}
             style={[styles.headerAction, { backgroundColor: colors.surface }]}
             hitSlop={8}
           >
@@ -225,7 +225,7 @@ export default function AquariumsScreen() {
       title="Nenhum aquário cadastrado"
       message="Adicione seu primeiro tanque para acompanhar parâmetros, rotinas e manutenções."
       action={
-        <Button onPress={() => router.push('/criar-aquario')}>
+        <Button onPress={() => router.push('/create-aquarium')}>
           <Plus size={18} color={onPrimary} />
           <Text>Criar primeiro aquário</Text>
         </Button>

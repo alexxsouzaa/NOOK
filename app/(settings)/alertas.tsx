@@ -159,7 +159,7 @@ export default function AlertasScreen() {
           title="Nenhum aquário cadastrado"
           message="Cadastre um aquário e registre medições para acompanhar os alertas por parâmetro."
           action={
-            <Button onPress={() => router.push('/criar-aquario')}>
+            <Button onPress={() => router.push('/create-aquarium')}>
               <Plus size={18} color={colors.onPrimary} />
               <Text>Criar aquário</Text>
             </Button>

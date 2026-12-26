@@ -60,8 +60,10 @@ function RootNavigator() {
       <Stack.Screen name="(onboarding)" />
       <Stack.Screen name="(app)" />
       <Stack.Screen name="(settings)" />
-      <Stack.Screen name="criar-aquario" />
-      <Stack.Screen name="criar-rotina" />
+      <Stack.Screen name="create-aquarium" />
+      <Stack.Screen name="create-routine" />
+      <Stack.Screen name="edit-routine" />
+      <Stack.Screen name="routine" />
     </Stack>
   );
 }

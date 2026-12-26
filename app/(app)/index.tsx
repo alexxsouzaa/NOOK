@@ -102,7 +102,7 @@ export default function DashboardScreen() {
       trailing: due.text,
       trailingColor: due.color,
       icon: <CatIcon size={16} color={colors.textMuted} />,
-      onPress: () => router.push(`/rotina?id=${r.id}`),
+      onPress: () => router.push(`/routine?id=${r.id}`),
     };
   });
 
@@ -149,7 +149,7 @@ export default function DashboardScreen() {
           title="Nenhum aquário cadastrado"
           message="Adicione seu primeiro aquário para começar a monitorar seus parâmetros."
           action={
-            <Button onPress={() => router.push('/criar-aquario')}>
+            <Button onPress={() => router.push('/create-aquarium')}>
               <Plus size={18} color={colors.onPrimary} />
               <Text>Criar primeiro aquário</Text>
             </Button>
@@ -179,7 +179,7 @@ export default function DashboardScreen() {
       tint: { bg: colors.secondary, fg: colors.textPrimary },
       onPress: () => {
         setFabOpen(false);
-        router.push('/criar-rotina');
+        router.push('/create-routine');
       },
     },
   ];
@@ -278,7 +278,7 @@ export default function DashboardScreen() {
                 actionLabel={hasMore ? 'Ver todas' : undefined}
                 onPressAction={hasMore ? () => router.push('/(app)/rotinas') : undefined}
                 emptyActionLabel="Criar rotina"
-                onEmptyAction={() => router.push('/criar-rotina')}
+                onEmptyAction={() => router.push('/create-routine')}
               />
             ) : null}
 
@@ -327,7 +327,7 @@ export default function DashboardScreen() {
           }}
           onAddNew={() => {
             setPickerOpen(false);
-            router.push('/criar-aquario');
+            router.push('/create-aquarium');
           }}
         />
       </Screen>
