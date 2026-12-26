@@ -338,8 +338,6 @@ export function TrendChart({
           />
         ) : null}
 
-        <AnimatedSvgPath d={areaPath} fill={chartColor} fillOpacity={0.1} opacity={fade} />
-
         <AnimatedSvgPath
           d={linePath}
           stroke={chartColor}
