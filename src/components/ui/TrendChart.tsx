@@ -347,7 +347,7 @@ export function TrendChart({
             x={svgWidth / 2}
             y={height - 2}
             fill={colors.textMuted}
-            fontSize={typography.sizes.xs}
+            fontSize={typography.sizes['2xs']}
             textAnchor="middle"
           >
             {xAxisTitle}
