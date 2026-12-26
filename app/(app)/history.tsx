@@ -607,6 +607,7 @@ export default function HistoryScreen() {
                   minSpan={20}
                   showAxis
                   formatValue={trimNum}
+                  unit={trendUnit(trendParam)}
                   accessibilityLabel={chartA11yLabel}
                 />
               </ScrollView>
@@ -620,6 +621,7 @@ export default function HistoryScreen() {
                 minSpan={20}
                 showAxis
                 formatValue={trimNum}
+                unit={trendUnit(trendParam)}
                 accessibilityLabel={chartA11yLabel}
               />
             )}

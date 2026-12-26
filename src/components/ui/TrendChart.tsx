@@ -44,6 +44,8 @@ interface TrendChartProps {
   xAxisTitle?: string;
   /** Formata valores da escala e da leitura acessível. */
   formatValue?: (value: number) => string;
+  /** Unidade de medida exibida junto ao valor no pop-up (ex.: "°C", "ppm"). */
+  unit?: string;
   /** Amplitude mínima do eixo Y, para não amplificar variações pequenas. */
   minSpan?: number;
   accessibilityLabel?: string;
@@ -77,6 +79,7 @@ export function TrendChart({
   showAxis = false,
   yAxisTitle,
   xAxisTitle,
+  unit,
   formatValue,
   minSpan,
   accessibilityLabel,
@@ -437,11 +440,11 @@ export function TrendChart({
           ]}
         >
           <View style={styles.tooltipBody}>
+            <Text variant="label" color={colors.textPrimary} style={styles.tooltipValue}>
+              {fmt(selectedData.value)} {unit ?? ''}
+            </Text>
             <Text variant="caption" color={colors.textMuted} style={styles.tooltipLabel}>
               {selectedData.label}
-            </Text>
-            <Text variant="label" color={colors.textPrimary} style={styles.tooltipValue}>
-              {fmt(selectedData.value)}
             </Text>
           </View>
         </View>
