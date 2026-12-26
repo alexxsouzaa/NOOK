@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { Screen } from '../src/components/ui/Screen';
-import { SectionHeader } from '../src/components/ui/SectionHeader';
-import { TopBar } from '../src/components/ui/TopBar';
-import { Input } from '../src/components/ui/Input';
-import { Button } from '../src/components/ui/Button';
-import { Text } from '../src/components/ui/Text';
-import { useTheme } from '../src/theme/ThemeContext';
-import { useAuth } from '../src/hooks/useAuth';
-import { useTopBarScroll } from '../src/hooks/useTopBarScroll';
+import { Screen } from '~/components/ui/Screen';
+import { SectionHeader } from '~/components/ui/SectionHeader';
+import { TopBar } from '~/components/ui/TopBar';
+import { Input } from '~/components/ui/Input';
+import { Button } from '~/components/ui/Button';
+import { Text } from '~/components/ui/Text';
+import { useTheme } from '~/theme/ThemeContext';
+import { useAuth } from '~/hooks/useAuth';
+import { useTopBarScroll } from '~/hooks/useTopBarScroll';
 import { User, Save } from 'reicon-react-native';
 
 export default function EditarPerfilScreen() {

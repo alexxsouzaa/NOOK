@@ -59,13 +59,9 @@ function RootNavigator() {
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(onboarding)" />
       <Stack.Screen name="(app)" />
-      <Stack.Screen name="alertas" />
-      <Stack.Screen name="configuracoes" />
+      <Stack.Screen name="(settings)" />
       <Stack.Screen name="criar-aquario" />
       <Stack.Screen name="criar-rotina" />
-      <Stack.Screen name="editar-perfil" />
-      <Stack.Screen name="notificacoes" />
-      <Stack.Screen name="parametros" />
     </Stack>
   );
 }

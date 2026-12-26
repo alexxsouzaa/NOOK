@@ -1,15 +1,15 @@
 import React from 'react';
 import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { Screen } from '../src/components/ui/Screen';
-import { TopBar } from '../src/components/ui/TopBar';
-import { Text } from '../src/components/ui/Text';
-import { Toggle } from '../src/components/ui/Toggle';
-import { List, ListRow } from '../src/components/ui/List';
-import { useTheme } from '../src/theme/ThemeContext';
-import { radius } from '../src/theme';
-import { useSettings } from '../src/hooks/useSettings';
-import { useTopBarScroll } from '../src/hooks/useTopBarScroll';
+import { Screen } from '~/components/ui/Screen';
+import { TopBar } from '~/components/ui/TopBar';
+import { Text } from '~/components/ui/Text';
+import { Toggle } from '~/components/ui/Toggle';
+import { List, ListRow } from '~/components/ui/List';
+import { useTheme } from '~/theme/ThemeContext';
+import { radius } from '~/theme';
+import { useSettings } from '~/hooks/useSettings';
+import { useTopBarScroll } from '~/hooks/useTopBarScroll';
 import {
   Moon,
   Bell,
