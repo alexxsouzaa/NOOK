@@ -1,5 +1,10 @@
 # AGENTS.md — Regras do Projeto NOOK
 
+> **Identidade:** O projeto se chama **NOOK** (`nook` / `com.nook.app`).
+> O nome anterior `AquaMonitor` / `aquamonitor` foi descontinuado em 2026-12-26
+> (commit `7ee74ac`, tag `v1.0.47`). Não reintroduzir o nome antigo em código,
+> configurações, textos de UI ou documentação.
+
 Este arquivo define regras obrigatórias para qualquer agente que trabalhe no
 código deste projeto. As regras a seguir **não são opcionais**.
 
