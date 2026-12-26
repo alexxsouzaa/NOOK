@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Pressable, StyleSheet, useWindowDimensions, TouchableOpacity } from 'react-native';
+import { View, ScrollView, StyleSheet, useWindowDimensions, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '~/components/ui/Screen';
 import { BlurredScreen } from '~/components/navigation/blurTarget';
@@ -7,7 +7,7 @@ import { Text } from '~/components/ui/Text';
 import { TopBar } from '~/components/ui/TopBar';
 import { Button } from '~/components/ui/Button';
 import { Chip } from '~/components/ui/Chip';
-import { Badge } from '~/components/ui/Badge';
+import { PeriodTabs } from '~/components/ui/PeriodTabs';
 import { Card } from '~/components/ui/Card';
 import { ListCard } from '~/components/ui/ListCard';
 import { Input } from '~/components/ui/Input';
@@ -408,24 +408,12 @@ export default function HistoryScreen() {
   };
 
   const renderPeriodPills = () => (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.trendRow}
-    >
-      {PERIODS.map((p) => (
-        <Pressable
-          key={p.key}
-          onPress={() => setPeriod(p.key)}
-          accessibilityRole="button"
-          accessibilityState={{ selected: p.key === period }}
-          accessibilityLabel={`Período: ${p.label}`}
-          hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
-        >
-          <Badge label={p.label} variant="outline" selected={p.key === period} />
-        </Pressable>
-      ))}
-    </ScrollView>
+    <PeriodTabs
+      tabs={PERIODS.map((p) => ({ key: p.key, label: p.label }))}
+      value={period}
+      onValueChange={(v) => setPeriod(v as PeriodKey)}
+      style={styles.trendRow}
+    />
   );
 
   const topBar = (
