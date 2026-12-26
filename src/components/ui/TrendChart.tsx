@@ -250,11 +250,11 @@ export function TrendChart({
           yTicks.map((tick) => (
             <SvgText
               key={`ytick-${tick.value}`}
-              x={4}
+              x={CHART_INSET - 2}
               y={tick.y + 4}
               fill={colors.textMuted}
               fontSize={typography.sizes['2xs']}
-              textAnchor="start"
+              textAnchor="end"
             >
               {fmt(tick.value)}
             </SvgText>
@@ -262,12 +262,12 @@ export function TrendChart({
         {showAxis && yAxisTitle ? (
           <SvgText
             key="y-axis-title"
-            x={10}
+            x={CHART_INSET - 6}
             y={plotTop + (plotBottom - plotTop) / 2}
             fill={colors.textMuted}
             fontSize={typography.sizes['2xs']}
             textAnchor="middle"
-            transform={`rotate(-90 10, ${plotTop + (plotBottom - plotTop) / 2})`}
+            transform={`rotate(-90 ${CHART_INSET - 6}, ${plotTop + (plotBottom - plotTop) / 2})`}
           >
             {yAxisTitle}
           </SvgText>
