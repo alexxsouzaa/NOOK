@@ -593,13 +593,6 @@ export default function HistoryScreen() {
           </View>
         ) : showChart ? (
           <View style={styles.chartWrap}>
-            <View style={styles.chartHeadWrap}>
-              {trendRange ? (
-                <Text variant="caption" color={colors.textMuted}>
-                  {trendRange}
-                </Text>
-              ) : null}
-            </View>
             <TrendChart
               data={trendData}
               width={chartWidth}
