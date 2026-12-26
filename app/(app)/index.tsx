@@ -40,15 +40,7 @@ import {
 } from '../../src/utils/routineMeta';
 import { Plus, Drops, TestTube, Checklist } from 'reicon-react-native';
 import { AquariumType } from '../../src/types/aquarium';
-
-const TYPE_LABELS: Record<AquariumType, string> = {
-  freshwater: 'Água doce',
-  saltwater: 'Água salgada',
-  brackish: 'Salobra',
-  paludarium: 'Paludário',
-  riparium: 'Ripário',
-  vivarium: 'Vivário',
-};
+import { TYPE_LABEL } from '~/domain/aquarium';
 
 export default function DashboardScreen() {
   const { colors } = useTheme();
@@ -213,7 +205,7 @@ export default function DashboardScreen() {
               photo={selected?.photo}
               subtitle={
                 selected
-                  ? `${TYPE_LABELS[selected.type] ?? 'Aquário'} · ${Math.round(selected.volume)} L`
+                  ? `${TYPE_LABEL[selected.type] ?? 'Aquário'} · ${Math.round(selected.volume)} L`
                   : ''
               }
               onPressSelector={() => setPickerOpen(true)}

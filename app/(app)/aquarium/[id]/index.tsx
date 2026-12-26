@@ -26,9 +26,7 @@ import { useAquarium } from '~/hooks/useAquariums';
 import { useMeasurements } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
 import { formatLiter } from '~/utils/aquariumCapacity';
-import { evaluateAllParameters } from '~/utils/parameterRules';
-import { AquariumType } from '~/types/aquarium';
-import type { Measurement, ParameterLimits } from '~/types/measurement';
+import { TYPE_LABEL, PARAM_KEYS, evaluateOverall } from '~/domain/aquarium';
 import { useTheme } from '~/theme/ThemeContext';
 import type { ColorTheme } from '~/theme/colors';
 import {
@@ -47,30 +45,10 @@ import {
   Setting2,
 } from 'reicon-react-native';
 
-const TYPE_LABEL: Record<AquariumType, string> = {
-  freshwater: 'Água doce',
-  saltwater: 'Marinho',
-  brackish: 'Salobra',
-  paludarium: 'Paludário',
-  riparium: 'Ripário',
-  vivarium: 'Vivário',
-};
-
 const ROWS = [1, 2, 3, 4, 5];
 
 const COVER_PLACEHOLDER = '#131315';
 const COVER_PLACEHOLDER_ICON = '#76767E';
-
-const PARAM_KEYS = [
-  'temperature',
-  'ph',
-  'ammonia',
-  'nitrite',
-  'nitrate',
-  'kh',
-  'gh',
-  'tds',
-] as const;
 
 function healthMeta(colors: ColorTheme): Record<string, { label: string; color: string }> {
   return {
@@ -79,15 +57,6 @@ function healthMeta(colors: ColorTheme): Record<string, { label: string; color: 
     critico: { label: 'Crítico', color: colors.danger },
     sem_dados: { label: 'Sem medições', color: colors.textMuted },
   };
-}
-
-function evaluateOverall(measurement: Measurement | null, limits: Record<string, ParameterLimits>) {
-  if (!measurement) return 'sem_dados';
-  const statuses = evaluateAllParameters(measurement, limits);
-  const values = Object.values(statuses);
-  if (values.includes('critical')) return 'critico';
-  if (values.includes('warning')) return 'atencao';
-  return 'estavel';
 }
 
 function formatDate(date?: Date): string {

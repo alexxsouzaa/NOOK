@@ -23,22 +23,13 @@ import { radius, spacing } from '~/theme';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useMeasurements } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
-import { evaluateAllParameters } from '~/utils/parameterRules';
 import { formatLiter } from '~/utils/aquariumCapacity';
-import { Aquarium, AquariumType } from '~/types/aquarium';
+import { Aquarium } from '~/types/aquarium';
 import { Measurement, ParameterLimits } from '~/types/measurement';
+import { TYPE_LABEL, evaluateOverall } from '~/domain/aquarium';
 import { Drops, Plus, PlusCircle, Grid2, List as ListIcon } from 'reicon-react-native';
 
 type StatusTone = 'success' | 'warning' | 'danger' | 'neutral';
-
-const TYPE_LABEL: Record<AquariumType, string> = {
-  freshwater: 'Água Doce',
-  saltwater: 'Marinho',
-  brackish: 'Salobra',
-  paludarium: 'Paludário',
-  riparium: 'Ripário',
-  vivarium: 'Vivário',
-};
 
 function statusMeta(status: string): { label: string; tone: StatusTone } {
   switch (status) {
@@ -153,15 +144,6 @@ function AquariumCardItem({
       </View>
     </Card>
   );
-}
-
-function evaluateOverall(measurement: Measurement | null, limits: Record<string, ParameterLimits>) {
-  if (!measurement) return 'sem_dados';
-  const statuses = evaluateAllParameters(measurement, limits);
-  const values = Object.values(statuses);
-  if (values.includes('critical')) return 'critico';
-  if (values.includes('warning')) return 'atencao';
-  return 'estavel';
 }
 
 function CardSkeleton() {
