@@ -370,18 +370,17 @@ export function TrendChart({
         ))}
 
         {showLabels
-          ? labelIndices.map((i, position) => (
+          ? data.map((d, i) => (
               <SvgText
                 key={`label-${i}`}
                 x={Math.min(Math.max(points[i].x, CHART_INSET), svgWidth - CHART_INSET)}
                 y={height - 10}
                 fill={colors.textMuted}
-                fontSize={typography.sizes.xs}
-                textAnchor={
-                  position === 0 ? 'start' : position === labelIndices.length - 1 ? 'end' : 'middle'
-                }
+                fontSize={typography.sizes['2xs']}
+                textAnchor="middle"
+                dy={0.3}
               >
-                {data[i].label}
+                {d.label}
               </SvgText>
             ))
           : null}
