@@ -364,7 +364,8 @@ export default function HistoryScreen() {
             }
       )
     : null;
-  // O parâmetro já aparece no seletor do cabeçalho; aqui repetir apenas o período.
+  // O parâmetro já aparece no seletor do cabeçalho; o rótulo do período é usado
+  // apenas para acessibilidade/label do gráfico (não é mais renderizado como título visual).
   const chartTitle = PERIODS.find((p) => p.key === period)?.label ?? '';
   const chartAccessibleTitle = `${trendLabel(trendParam)}${
     trendUnit(trendParam) ? ` (${trendUnit(trendParam)})` : ''
@@ -527,9 +528,16 @@ export default function HistoryScreen() {
 
       <Card gap={spacing[3]}>
         <View style={styles.headerRow}>
-          <Text variant="body" style={styles.headerTitle}>
-            Tendências
-          </Text>
+          <View style={styles.headerTitleGroup}>
+            <Text variant="body" style={styles.headerTitle}>
+              Tendências
+            </Text>
+            {trendRange ? (
+              <Text variant="caption" color={colors.textMuted} style={styles.headerDate}>
+                · {trendRange}
+              </Text>
+            ) : null}
+          </View>
           <Chip
             label={trendLabel(trendParam)}
             accessibilityLabel={`Selecionar parâmetro de tendência: ${trendLabel(trendParam)}`}
@@ -543,6 +551,12 @@ export default function HistoryScreen() {
         </View>
 
         <View style={styles.trendChips}>{renderPeriodPills()}</View>
+
+        {trendRange ? (
+          <Text variant="caption" color={colors.textMuted} style={styles.periodRef}>
+            {chartTitle} · {trendRange}
+          </Text>
+        ) : null}
 
         {period === 'custom' ? (
           <View style={styles.customRow}>
@@ -584,9 +598,6 @@ export default function HistoryScreen() {
         ) : showChart ? (
           <View style={styles.chartWrap}>
             <View style={styles.chartHeadWrap}>
-              <Text variant="label" color={colors.textPrimary} numberOfLines={2}>
-                {chartTitle}
-              </Text>
               {trendRange ? (
                 <Text variant="caption" color={colors.textMuted}>
                   {trendRange}
@@ -832,6 +843,18 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontWeight: '600',
     fontSize: 16,
+  },
+  headerTitleGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[0.5],
+  },
+  headerDate: {
+    fontSize: 12,
+  },
+  periodRef: {
+    marginTop: spacing[0.5],
+    fontSize: 12,
   },
   paramChevron: {
     width: 16,
