@@ -20,7 +20,7 @@ import { radius } from '~/theme';
 import { useAquarium } from '~/hooks/useAquariums';
 import { useCreateMaintenance } from '~/hooks/useMaintenance';
 import { useTopBarScroll } from '~/hooks/useTopBarScroll';
-import { maintenanceSchema, MAINTENANCE_TYPES } from '~/schemas/maintenanceSchema';
+import { maintenanceSchema, MAINTENANCE_TYPES } from '~/schemas';
 import { Maintenance } from '~/types/maintenance';
 import { CheckCircle, Setting2 } from 'reicon-react-native';
 

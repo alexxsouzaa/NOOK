@@ -17,7 +17,7 @@ import { Sheet } from '~/components/ui/Sheet';
 import { useTheme } from '~/theme/ThemeContext';
 import { useAquarium } from '~/hooks/useAquariums';
 import { useMaintenance, useUpdateMaintenance, useDeleteMaintenance } from '~/hooks/useMaintenance';
-import { MAINTENANCE_TYPE_LABEL } from '~/schemas/maintenanceSchema';
+import { MAINTENANCE_TYPE_LABEL } from '~/schemas';
 import { Maintenance } from '~/types/maintenance';
 import { useTopBarScroll } from '~/hooks/useTopBarScroll';
 import {

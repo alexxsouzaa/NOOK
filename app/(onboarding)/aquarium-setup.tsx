@@ -11,7 +11,7 @@ import { Input } from '~/components/ui/Input';
 import { Button } from '~/components/ui/Button';
 import { Alert } from '~/components/ui/Alert';
 import { useTheme } from '~/theme/ThemeContext';
-import { aquariumSchema, AquariumFormData } from '~/schemas/aquariumSchema';
+import { aquariumSchema, AquariumFormData } from '~/schemas';
 
 export default function AquariumSetupScreen() {
   const { colors } = useTheme();

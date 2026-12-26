@@ -40,7 +40,7 @@ import { LifeEntrySection } from './LifeEntrySection';
 import { useTheme } from '~/theme/ThemeContext';
 import { spacing, typography } from '~/theme';
 import { Aquarium, AquariumInput, FaunaEntry, FloraEntry } from '~/types/aquarium';
-import { aquariumFormSchema, AquariumFormValues } from '~/schemas/aquariumSchema';
+import { aquariumFormSchema, AquariumFormValues } from '~/schemas';
 import {
   calculateGrossVolume,
   calculateUsableVolume,

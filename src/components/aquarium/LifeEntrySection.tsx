@@ -9,7 +9,7 @@ import { Input } from '~/components/ui/Input';
 import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/theme/ThemeContext';
 import { typography } from '~/theme';
-import type { AquariumFormValues } from '~/schemas/aquariumSchema';
+import type { AquariumFormValues } from '~/schemas';
 
 export const MAX_ENTRIES = 30;
 

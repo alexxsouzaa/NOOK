@@ -24,7 +24,7 @@ import { useAquarium } from '~/hooks/useAquariums';
 import { useCreateMeasurement } from '~/hooks/useMeasurements';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
 import { useTopBarScroll } from '~/hooks/useTopBarScroll';
-import { measurementSchema } from '~/schemas/measurementSchema';
+import { measurementSchema } from '~/schemas';
 import { evaluateParameter } from '~/utils/parameterRules';
 import { getStatusColor } from '~/utils/parameterRules';
 import { ParameterLimits, ParameterStatus } from '~/types/measurement';
