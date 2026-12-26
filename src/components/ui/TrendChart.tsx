@@ -254,20 +254,24 @@ export function TrendChart({
           {yTicks.map((tick) => (
             <Text
               key={`ytick-${tick.value}`}
-              variant="caption"
               color={colors.textMuted}
               numberOfLines={1}
-              style={[styles.axisTick, { top: tick.y - 8 }]}
+              style={[
+                styles.axisTick,
+                { top: tick.y - 8, fontSize: typography.sizes['2xs'] },
+              ]}
             >
               {fmt(tick.value)}
             </Text>
           ))}
           {yAxisTitle ? (
             <Text
-              variant="caption"
               color={colors.textMuted}
               numberOfLines={1}
-              style={[styles.axisTitle, { top: plotTop + (plotBottom - plotTop) / 2 - 8 }]}
+              style={[
+                styles.axisTitle,
+                { top: plotTop + (plotBottom - plotTop) / 2 - 8, fontSize: typography.sizes['2xs'] },
+              ]}
             >
               {yAxisTitle}
             </Text>
