@@ -177,6 +177,8 @@ export function TrendChart({
       bandMin,
       bandMax,
       hasBand,
+      plotTop,
+      plotBottom,
       labelIndices: sampleIndices(data.length, Math.min(MAX_X_LABELS, data.length)),
       dotIndices: showPoints ? sampleIndices(data.length, MAX_DOTS) : [],
     };
@@ -229,6 +231,8 @@ export function TrendChart({
     bandMin,
     bandMax,
     hasBand,
+    plotTop,
+    plotBottom,
     labelIndices,
     dotIndices,
   } = geometry;
@@ -261,6 +265,36 @@ export function TrendChart({
             <Stop offset="1" stopColor={chartColor} stopOpacity={0.02} />
           </LinearGradient>
         </Defs>
+
+        {/* Grid horizontal: uma linha tracejada em cada tick do eixo Y */}
+        {yTicks.map((tick) => (
+          <Line
+            key={`grid-h-${tick.value}`}
+            x1={CHART_INSET}
+            y1={tick.y}
+            x2={svgWidth - CHART_INSET}
+            y2={tick.y}
+            stroke={colors.borderSubtle}
+            strokeDasharray="2 2"
+            strokeWidth={1}
+            pointerEvents="none"
+          />
+        ))}
+
+        {/* Grid vertical: uma linha tracejada em cada rótulo do eixo X */}
+        {labelIndices.map((i) => (
+          <Line
+            key={`grid-v-${i}`}
+            x1={points[i].x}
+            y1={plotTop}
+            x2={points[i].x}
+            y2={plotBottom}
+            stroke={colors.borderSubtle}
+            strokeDasharray="2 2"
+            strokeWidth={1}
+            pointerEvents="none"
+          />
+        ))}
 
         {hasBand ? (
           <Rect
