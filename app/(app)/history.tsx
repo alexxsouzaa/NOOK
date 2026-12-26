@@ -46,7 +46,7 @@ type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' 
 
 type TrendParamKey = ParamKey | 'health';
 
-type PeriodKey = '24h' | '7d' | '30d' | '1y' | 'custom' | 'all';
+type PeriodKey = '24h' | '7d' | '30d' | '1y' | 'all';
 
 /** Quantidade máxima de medições exibida no card de histórico (o restante fica em "Ver completo"). */
 const HISTORY_LIMIT = 10;
@@ -57,7 +57,6 @@ const PERIODS: { key: PeriodKey; label: string; ms?: number }[] = [
   { key: '7d', label: '7 dias', ms: 7 * 24 * 3600 * 1000 },
   { key: '30d', label: '30 dias', ms: 30 * 24 * 3600 * 1000 },
   { key: '1y', label: '1 ano', ms: 365 * 24 * 3600 * 1000 },
-  { key: 'custom', label: 'Personalizado' },
 ];
 
 const PARAM_KEYS: ParamKey[] = [
@@ -279,12 +278,10 @@ export default function HistoryScreen() {
       );
       const refNow = lastTs ?? 0;
       const rangeStart =
-        period === 'custom'
-          ? customStartTsValue
-          : period === 'all'
-            ? null
-            : refNow - (periodMs ?? 0);
-      const rangeEnd = period === 'custom' ? customEndTsValue : null;
+        period === 'all'
+          ? null
+          : refNow - (periodMs ?? 0);
+      const rangeEnd = null;
 
       /** Extrai o valor (numérico) de uma medição conforme o parâmetro de tendência. */
       const valueFor = (m: Measurement, key: TrendParamKey): number | null =>
@@ -325,11 +322,7 @@ export default function HistoryScreen() {
 
       const data = allFiltered.reverse().slice(-100);
 
-      const valid =
-        period !== 'custom' ||
-        (customStartTsValue !== null &&
-          customEndTsValue !== null &&
-          customEndTsValue >= customStartTsValue);
+      const valid = true;
 
       return {
         trendData: data,
@@ -540,31 +533,6 @@ export default function HistoryScreen() {
         </View>
 
         <View style={styles.trendChips}>{renderPeriodPills()}</View>
-
-        {period === 'custom' ? (
-          <View style={styles.customRow}>
-            <Input
-              label="De"
-              value={customStart}
-              onChangeText={(raw) => setCustomStart(maskDate(raw))}
-              placeholder="dd/mm/aaaa"
-              keyboardType="number-pad"
-              maxLength={10}
-              error={startInvalid ? 'Data inválida' : undefined}
-              containerStyle={styles.customInput}
-            />
-            <Input
-              label="Até"
-              value={customEnd}
-              onChangeText={(raw) => setCustomEnd(maskDate(raw))}
-              placeholder="dd/mm/aaaa"
-              keyboardType="number-pad"
-              maxLength={10}
-              error={endInvalid ? 'Data inválida' : undefined}
-              containerStyle={styles.customInput}
-            />
-          </View>
-        ) : null}
 
         {!customValid ? (
           <View
