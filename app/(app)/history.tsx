@@ -596,8 +596,9 @@ export default function HistoryScreen() {
               data={trendData}
               width={chartWidth}
               height={140}
+              color={colors.primary}
               limits={chartLimits}
-              minSpan={trendParam === 'health' ? 20 : undefined}
+              minSpan={20}
               showAxis
               formatValue={trimNum}
               accessibilityLabel={chartA11yLabel}
