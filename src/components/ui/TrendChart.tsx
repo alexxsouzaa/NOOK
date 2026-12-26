@@ -266,14 +266,14 @@ export function TrendChart({
           </LinearGradient>
         </Defs>
 
-        {/* Grid horizontal: uma linha tracejada em cada tick do eixo Y */}
-        {yTicks.map((tick) => (
+        {/* Grid horizontal fixo: linhas tracejadas dividindo a área do plot em partes iguais */}
+        {[0.2, 0.4, 0.6, 0.8].map((ratio, i) => (
           <Line
-            key={`grid-h-${tick.value}`}
+            key={`grid-h-fixed-${i}`}
             x1={CHART_INSET}
-            y1={tick.y}
+            y1={plotTop + (plotBottom - plotTop) * ratio}
             x2={svgWidth - CHART_INSET}
-            y2={tick.y}
+            y2={plotTop + (plotBottom - plotTop) * ratio}
             stroke={colors.borderSubtle}
             strokeDasharray="2 2"
             strokeWidth={1}
@@ -281,13 +281,13 @@ export function TrendChart({
           />
         ))}
 
-        {/* Grid vertical: uma linha tracejada em cada rótulo do eixo X */}
-        {labelIndices.map((i) => (
+        {/* Grid vertical fixo: linhas tracejadas dividindo a largura do plot em partes iguais */}
+        {[0.2, 0.4, 0.6, 0.8].map((ratio, i) => (
           <Line
-            key={`grid-v-${i}`}
-            x1={points[i].x}
+            key={`grid-v-fixed-${i}`}
+            x1={CHART_INSET + (svgWidth - CHART_INSET * 2) * ratio}
             y1={plotTop}
-            x2={points[i].x}
+            x2={CHART_INSET + (svgWidth - CHART_INSET * 2) * ratio}
             y2={plotBottom}
             stroke={colors.borderSubtle}
             strokeDasharray="2 2"
