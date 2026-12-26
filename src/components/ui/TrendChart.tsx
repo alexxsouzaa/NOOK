@@ -1,13 +1,10 @@
-import React, { useEffect, useId, useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { View, StyleSheet, ViewStyle, Animated as RNAnimated } from 'react-native';
 import Svg, {
   Path,
   Line,
   Rect,
   Circle,
-  Defs,
-  LinearGradient,
-  Stop,
   Text as SvgText,
 } from 'react-native-svg';
 import { useTheme } from '~/theme/ThemeContext';
@@ -78,14 +75,12 @@ export function TrendChart({
   accessibilityLabel,
   style,
 }: TrendChartProps) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const reduced = useReducedMotion();
-  const rawId = useId();
-  const gradientId = `areaGrad-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const drawProgress = useMemo(() => new RNAnimated.Value(0), []);
   const fade = useMemo(() => new RNAnimated.Value(0), []);
 
-  const chartColor = color || (isDark ? colors.primary : colors.primaryDark);
+  const chartColor = color || colors.primary;
   const fmt = formatValue ?? ((v: number) => String(Math.round(v * 100) / 100));
   const axisWidth = showAxis ? AXIS_WIDTH : 0;
   const svgWidth = Math.max(width - axisWidth, 80);
@@ -279,12 +274,6 @@ export function TrendChart({
         </View>
       ) : null}
       <Svg width={svgWidth} height={height} accessibilityLabel={resolvedLabel}>
-        <Defs>
-          <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={chartColor} stopOpacity={0.3} />
-            <Stop offset="1" stopColor={chartColor} stopOpacity={0.02} />
-          </LinearGradient>
-        </Defs>
 
         {/* Grid horizontal fixo: linhas tracejadas dividindo a área do plot em partes iguais */}
         {[0.2, 0.4, 0.6, 0.8].map((ratio, i) => (
@@ -349,7 +338,7 @@ export function TrendChart({
           />
         ) : null}
 
-        <AnimatedSvgPath d={areaPath} fill={`url(#${gradientId})`} opacity={fade} />
+        <AnimatedSvgPath d={areaPath} fill={chartColor} fillOpacity={0.1} opacity={fade} />
 
         <AnimatedSvgPath
           d={linePath}
