@@ -26,7 +26,7 @@ export interface PeriodTabsProps {
  *   Container com background de superfície, gap-4 entre as pílulas.
  *   Tab ativo: fundo primário + texto onPrimary + borda transparente.
  *   Tab inativo: fundo transparente + texto primário + borda forte.
- *   Ocupa toda a largura disponível do pai.
+ *   Tabs alinhados à esquerda dentro do container.
  */
 export function PeriodTabs({
   tabs,
@@ -87,8 +87,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     flexWrap: 'nowrap',
-    alignSelf: 'stretch',
-    width: '100%',
+    alignSelf: 'flex-start',
     gap: spacing[4],
     borderRadius: radius.full,
     borderWidth: 1,
@@ -104,8 +103,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[3],
     paddingVertical: spacing[1.5],
     minWidth: 56,
-    flex: 1,
-    alignSelf: 'center',
   },
   tabText: {
     fontSize: typography.sizes.sm,
