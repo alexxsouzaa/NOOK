@@ -1,5 +1,11 @@
-import React, { useEffect, useMemo } from 'react';
-import { View, StyleSheet, ViewStyle, Animated as RNAnimated } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  ViewStyle,
+  Animated as RNAnimated,
+  Pressable,
+} from 'react-native';
 import Svg, {
   Path,
   Line,
@@ -49,6 +55,7 @@ const AXIS_WIDTH = 38;
 const MAX_X_LABELS = 5;
 const MAX_DOTS = 30;
 const MIN_TICK_GAP = 16;
+const TOUCH_RADIUS = 14;
 const AnimatedSvgPath = RNAnimated.createAnimatedComponent(Path);
 const AnimatedCircle = RNAnimated.createAnimatedComponent(Circle);
 
@@ -77,6 +84,7 @@ export function TrendChart({
 }: TrendChartProps) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const drawProgress = useMemo(() => new RNAnimated.Value(0), []);
   const fade = useMemo(() => new RNAnimated.Value(0), []);
 
@@ -240,9 +248,11 @@ export function TrendChart({
     inputRange: [0, 1],
     outputRange: [pathLength, 0],
   });
+  const selectedPoint = selectedIndex !== null ? points[selectedIndex] : null;
+  const selectedData = selectedIndex !== null ? data[selectedIndex] : null;
 
   return (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, style, { position: 'relative' }]}>
       <Svg width={svgWidth} height={height} accessibilityLabel={resolvedLabel}>
 
         {/* Ticks do eixo Y (legenda vertical) integrados ao SVG, com espaco de 4px à esquerda */}
@@ -271,6 +281,20 @@ export function TrendChart({
           >
             {yAxisTitle}
           </SvgText>
+        ) : null}
+
+        {/* Linha vertical do ponto selecionado */}
+        {selectedIndex !== null && selectedPoint ? (
+          <Line
+            x1={selectedPoint.x}
+            y1={plotTop}
+            x2={selectedPoint.x}
+            y2={plotBottom}
+            stroke={chartColor}
+            strokeDasharray="4 4"
+            strokeWidth={1}
+            pointerEvents="none"
+          />
         ) : null}
 
         {/* Grid fixo quadrado: mesmo espaçamento em ambas direções, independente do período */}
@@ -372,6 +396,56 @@ export function TrendChart({
           </SvgText>
         ) : null}
       </Svg>
+
+      {/* Áreas de toque sobre cada ponto (sobrepostas ao SVG) */}
+      {dotIndices.map((i) => (
+        <Pressable
+          key={`pressable-${i}`}
+          onPress={() => setSelectedIndex(i)}
+          style={[
+            styles.touchArea,
+            {
+              left: points[i].x - TOUCH_RADIUS,
+              top: points[i].y - TOUCH_RADIUS,
+            },
+          ]}
+          hitSlop={TOUCH_RADIUS}
+          accessibilityRole="button"
+          accessibilityLabel={`Valor: ${fmt(data[i].value)} em ${data[i].label}`}
+        />
+      ))}
+
+      {/* Pop-up com a informação do ponto selecionado */}
+      {selectedIndex !== null && selectedPoint && selectedData ? (
+        <View
+          style={[
+            styles.tooltip,
+            {
+              left: Math.min(
+                Math.max(selectedPoint.x, 0),
+                svgWidth - 80
+              ),
+              top: selectedPoint.y - 36,
+              backgroundColor: colors.surfaceElevated,
+              borderColor: colors.border,
+              shadowColor: colors.textFaint,
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.1,
+              shadowRadius: 4,
+              elevation: 4,
+            },
+          ]}
+        >
+          <View style={styles.tooltipBody}>
+            <Text variant="caption" color={colors.textMuted} style={styles.tooltipLabel}>
+              {selectedData.label}
+            </Text>
+            <Text variant="label" color={colors.textPrimary} style={styles.tooltipValue}>
+              {fmt(selectedData.value)}
+            </Text>
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -402,5 +476,31 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  touchArea: {
+    position: 'absolute',
+    width: TOUCH_RADIUS * 2,
+    height: TOUCH_RADIUS * 2,
+  },
+  tooltip: {
+    position: 'absolute',
+    width: 72,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    alignItems: 'center',
+    zIndex: 10,
+  },
+  tooltipBody: {
+    alignItems: 'center',
+  },
+  tooltipLabel: {
+    fontSize: typography.sizes['2xs'],
+    marginBottom: 2,
+  },
+  tooltipValue: {
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.medium,
   },
 });
