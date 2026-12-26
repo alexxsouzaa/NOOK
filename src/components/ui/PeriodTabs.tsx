@@ -40,7 +40,7 @@ export function PeriodTabs({
     <View
       style={[
         styles.container,
-        { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+        { backgroundColor: colors.surface, borderColor: colors.surface },
         style,
       ]}
     >
@@ -63,7 +63,7 @@ export function PeriodTabs({
                   }
                 : {
                     backgroundColor: 'transparent',
-                    borderColor: colors.borderStrong,
+                    borderColor: colors.border,
                   },
             ]}
           >
@@ -88,10 +88,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'nowrap',
     alignSelf: 'flex-start',
-    gap: spacing[4],
+    gap: spacing[2],
     borderRadius: radius.full,
     borderWidth: 1,
-    paddingHorizontal: spacing[1.5],
+    paddingHorizontal: spacing[0.5],
     paddingVertical: spacing[0.5],
   },
   tab: {
