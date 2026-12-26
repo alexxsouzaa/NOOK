@@ -7,6 +7,7 @@ import { Text } from '~/components/ui/Text';
 import { TopBar } from '~/components/ui/TopBar';
 import { Button } from '~/components/ui/Button';
 import { Chip } from '~/components/ui/Chip';
+import { Badge } from '~/components/ui/Badge';
 import { Card } from '~/components/ui/Card';
 import { ListCard } from '~/components/ui/ListCard';
 import { Input } from '~/components/ui/Input';
@@ -413,12 +414,16 @@ export default function HistoryScreen() {
       contentContainerStyle={styles.trendRow}
     >
       {PERIODS.map((p) => (
-        <Chip
+        <Pressable
           key={p.key}
-          label={p.label}
-          selected={p.key === period}
           onPress={() => setPeriod(p.key)}
-        />
+          accessibilityRole="button"
+          accessibilityState={{ selected: p.key === period }}
+          accessibilityLabel={`Período: ${p.label}`}
+          hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
+        >
+          <Badge label={p.label} variant="outline" selected={p.key === period} />
+        </Pressable>
       ))}
     </ScrollView>
   );

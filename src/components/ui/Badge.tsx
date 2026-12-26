@@ -3,78 +3,78 @@ import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Text } from './Text';
 import { useTheme } from '~/theme/ThemeContext';
 import { spacing, radius } from '~/theme';
+import type { ColorTheme } from '~/theme/colors';
 
 export type BadgeVariant =
   | 'default'
   | 'success'
   | 'warning'
   | 'danger'
+  | 'destructive'
   | 'info'
   | 'neutral'
   | 'secondary'
-  | 'outline'
-  | 'destructive';
+  | 'outline';
 
 export interface BadgeProps {
   label?: React.ReactNode;
   variant?: BadgeVariant;
   size?: 'sm' | 'md';
+  /** Estado de seleção; aplica os tokens primários do tema. */
+  selected?: boolean;
   children?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 }
 
-export function Badge({ label, variant = 'default', size = 'md', children, style }: BadgeProps) {
+/**
+ * Variantes de cor inspiradas no shadcn/ui badge, adaptadas aos tokens do NOOK.
+ * Cada variante define bg, border e text para o estado não selecionado.
+ */
+type ColorKey = keyof ColorTheme;
+
+const variantConfig: Record<
+  BadgeVariant,
+  { bg: ColorKey | 'transparent'; border: ColorKey; text: ColorKey }
+> = {
+  default: { bg: 'neutralBg', border: 'neutral', text: 'neutral' },
+  success: { bg: 'successBg', border: 'success', text: 'success' },
+  warning: { bg: 'warningBg', border: 'warning', text: 'warning' },
+  danger: { bg: 'dangerBg', border: 'danger', text: 'danger' },
+  destructive: { bg: 'dangerBg', border: 'danger', text: 'danger' },
+  info: { bg: 'infoBg', border: 'info', text: 'info' },
+  neutral: { bg: 'neutralBg', border: 'neutral', text: 'neutral' },
+  secondary: { bg: 'secondary', border: 'secondary', text: 'textPrimary' },
+  outline: { bg: 'transparent', border: 'border', text: 'textPrimary' },
+};
+
+export function Badge({
+  label,
+  variant = 'default',
+  size = 'md',
+  selected,
+  children,
+  style,
+}: BadgeProps) {
   const { colors } = useTheme();
   const content = label || children;
 
-  const color = {
-    default: colors.neutral,
-    success: colors.success,
-    warning: colors.warning,
-    danger: colors.danger,
-    destructive: colors.danger,
-    info: colors.info,
-    neutral: colors.neutral,
-    secondary: colors.textPrimary,
-    outline: colors.textPrimary,
-  }[variant];
-
-  const bgColor = {
-    default: colors.neutralBg,
-    success: colors.successBg,
-    warning: colors.warningBg,
-    danger: colors.dangerBg,
-    destructive: colors.dangerBg,
-    info: colors.infoBg,
-    neutral: colors.neutralBg,
-    secondary: colors.secondary,
-    outline: 'transparent',
-  }[variant];
-
-  const borderColor = {
-    default: colors.neutral,
-    success: colors.success,
-    warning: colors.warning,
-    danger: colors.danger,
-    destructive: colors.danger,
-    info: colors.info,
-    neutral: colors.neutral,
-    secondary: colors.secondary,
-    outline: colors.border,
-  }[variant];
+  const cfg = variantConfig[variant];
+  const bgColor = selected ? colors.primary : cfg.bg === 'transparent' ? 'transparent' : colors[cfg.bg];
+  const borderColor = selected ? colors.primary : colors[cfg.border];
+  const textColor = selected ? colors.onPrimary : colors[cfg.text];
 
   return (
     <View
       style={[
         styles.badge,
         size === 'sm' ? styles.sm : styles.md,
-        { backgroundColor: bgColor, borderColor, gap: spacing[1.5] },
+        { backgroundColor: bgColor, borderColor },
         style,
       ]}
     >
       {React.Children.map(content, (child) =>
         typeof child === 'string' || typeof child === 'number' ? (
-          <Text variant="label" style={[styles.text, { color }]}>
+          <Text variant="label" style={[styles.text, { color: textColor }]}>
             {child}
           </Text>
         ) : (
@@ -93,6 +93,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     borderRadius: radius.full,
     borderWidth: 1,
+    gap: spacing[1],
   },
   sm: {
     height: 20,
