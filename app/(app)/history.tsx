@@ -17,7 +17,6 @@ import { TrendChart } from '../../src/components/ui/TrendChart';
 import { Fab } from '../../src/components/ui/Fab';
 import { WaterQualityCard } from '../../src/components/ui/WaterQualityCard';
 import { List, ListRow } from '../../src/components/ui/List';
-import { SectionHeader } from '../../src/components/ui/SectionHeader';
 import { Sheet } from '../../src/components/ui/Sheet';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { radius, spacing, typography } from '../../src/theme';
@@ -113,15 +112,33 @@ function MeasurementListItem({ item, onPress }: { item: Measurement; onPress: ()
   });
 
   return (
-    <ListRow
-      icon={<Flask size={16} color={colors.textMuted} />}
-      title={`${fullDate} · ${dateLabel}`}
-      subtitle={subtitle}
-      trailing={<ChevronRight size={14} color={colors.textMuted} />}
+    <TouchableOpacity
+      accessibilityRole="button"
       accessibilityLabel={`Teste em ${fullDate} às ${dateLabel}. ${subtitle}. Toque para ver detalhes.`}
       onPress={onPress}
-      style={{ paddingHorizontal: 0, minHeight: 56 }}
-    />
+      style={[
+        styles.row,
+        { borderTopWidth: 1, borderTopColor: colors.border },
+      ]}
+    >
+      <View style={styles.rowIcon}>
+        <Flask size={16} color={colors.textMuted} />
+      </View>
+      <View style={styles.rowLines}>
+        <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>
+          {fullDate} · {dateLabel}
+        </Text>
+        <Text style={[styles.rowSubtitle, { color: colors.textMuted }]}>
+          {subtitle}
+        </Text>
+      </View>
+      <View style={styles.rowTrailingWrap}>
+        <Text style={[styles.rowTrailing, { color: colors.textMuted }]}>
+          {fullDate}
+        </Text>
+        <ChevronRight size={14} color={colors.textMuted} />
+      </View>
+    </TouchableOpacity>
   );
 }
 
@@ -504,8 +521,8 @@ export default function HistoryScreen() {
       />
 
       <Card gap={spacing[3]}>
-        <View style={styles.cardHeaderRow}>
-          <Text variant="body" style={styles.cardTitle}>
+        <View style={styles.headerRow}>
+          <Text variant="body" style={styles.headerTitle}>
             Tendências
           </Text>
           <Chip
@@ -620,8 +637,8 @@ export default function HistoryScreen() {
 
       <ListCard>
         <ListCard.Header>
-          <View style={styles.cardHeaderRow}>
-            <Text variant="body" style={styles.cardTitle}>
+          <View style={styles.headerRow}>
+            <Text variant="body" style={styles.headerTitle}>
               {historyTitle}
             </Text>
             <Pressable
@@ -640,18 +657,18 @@ export default function HistoryScreen() {
         <ListCard.Body>
           {sections.map((section) => (
             <View key={section.title} style={styles.sectionGroup}>
-              <SectionHeader title={section.title} variant="bodySmall" />
-              <List>
-                {section.data.map((item) => (
-                  <MeasurementListItem
-                    key={item.id}
-                    item={item}
-                    onPress={() =>
-                      router.push(`/(app)/aquarium/${activeId}/measurement/${item.id}`)
-                    }
-                  />
-                ))}
-              </List>
+              <Text variant="caption" style={[styles.sectionTitle, { color: colors.textSecondary }]}>
+                {section.title}
+              </Text>
+              {section.data.map((item) => (
+                <MeasurementListItem
+                  key={item.id}
+                  item={item}
+                  onPress={() =>
+                    router.push(`/(app)/aquarium/${activeId}/measurement/${item.id}`)
+                  }
+                />
+              ))}
             </View>
           ))}
         </ListCard.Body>
@@ -744,7 +761,7 @@ const styles = StyleSheet.create({
     gap: spacing[4],
   },
   sectionGroup: {
-    gap: spacing[2],
+    gap: 0,
   },
   emptyWrap: {
     flex: 1,
@@ -813,15 +830,14 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: spacing[0.5],
   },
-  cardHeaderRow: {
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing[3],
   },
-  cardTitle: {
-    fontWeight: typography.weights.semibold,
-    flexShrink: 1,
+  headerTitle: {
+    fontWeight: '600',
+    fontSize: 16,
   },
   paramChevron: {
     width: 16,
@@ -832,6 +848,45 @@ const styles = StyleSheet.create({
   },
   actionLabel: {
     fontWeight: typography.weights.medium,
+  },
+  sectionTitle: {
+    fontWeight: '600',
+    paddingVertical: 6,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+    paddingVertical: 12,
+  },
+  rowIcon: {
+    width: 32,
+    alignItems: 'center',
+  },
+  rowLines: {
+    flex: 1,
+    gap: 3,
+  },
+  rowTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    lineHeight: 20,
+  },
+  rowSubtitle: {
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 16,
+  },
+  rowTrailingWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  rowTrailing: {
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 16,
+    maxWidth: 120,
   },
   sheetBody: {
     padding: spacing[4],
