@@ -19,9 +19,13 @@ export interface PeriodTabsProps {
 
 /**
  * Seleção de período no estilo tabs-09 (solid pill-style tabs).
- * Container com fundo de superfície, cada tab é um pill com borda arredondada.
- * Tab ativo exibe fundo primário com texto em onPrimary; inativo fica com fundo
- * transparente, borda forte e texto primário.
+ * Baseado na referência shadcn/ui tabs-09:
+ *   <Tabs defaultValue className='gap-4'>
+ *     <TabsList className='bg-background'>
+ *       <TabsTrigger className='data-active:bg-primary! data-active:text-primary-foreground! dark:data-active:border-transparent!'>
+ *   Container com background de superfície, gap-4 entre as pílulas.
+ *   Tab ativo: fundo primário + texto onPrimary + borda transparente.
+ *   Tab inativo: fundo transparente + texto primário + borda forte.
  */
 export function PeriodTabs({
   tabs,
@@ -32,10 +36,13 @@ export function PeriodTabs({
   const { colors } = useTheme();
 
   return (
-    <View style={[styles.container, style]}>
-      {/* Fundo do container de tabs (como TabsList com bg-background) */}
-      <View style={[styles.track, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border }]} />
-
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+        style,
+      ]}
+    >
       {tabs.map((tab) => {
         const isActive = tab.key === value;
         return (
@@ -80,23 +87,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'nowrap',
     alignSelf: 'flex-start',
+    gap: spacing[4],
     borderRadius: radius.full,
     borderWidth: 1,
-    paddingHorizontal: spacing[0.5],
+    paddingHorizontal: spacing[1],
     paddingVertical: spacing[0.5],
   },
-  track: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: radius.full,
-    zIndex: 0,
-  },
   tab: {
-    position: 'relative',
-    zIndex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -104,7 +101,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: spacing[3],
     paddingVertical: spacing[1.5],
-    marginHorizontal: spacing[0.5],
     minWidth: 56,
     alignSelf: 'center',
   },

@@ -790,7 +790,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing[1],
   },
   trendRow: {
-    gap: spacing[1],
     paddingRight: spacing[4],
   },
   customRow: {
