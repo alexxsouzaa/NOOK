@@ -19,7 +19,7 @@ const TABS: TabDef[] = [
   { name: 'index', label: 'Início', icon: Home },
   { name: 'aquariums', label: 'Aquários', icon: Droplet },
   { name: 'history', label: 'Testes', icon: Chart },
-  { name: 'rotinas', label: 'Rotinas', icon: CalendarCheck },
+  { name: 'routines', label: 'Rotinas', icon: CalendarCheck },
   { name: 'profile', label: 'Perfil', icon: User },
 ];
 

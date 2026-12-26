@@ -135,7 +135,7 @@ export default function ConfiguracoesScreen() {
               colors.successBg,
               'Limites ideais',
               'Configurar faixas ideais para cada parâmetro',
-              () => router.push('/parametros')
+              () => router.push('/parameters')
             )}
             <ListRow
               icon={<Ruler size={16} color={colors.textSecondary} />}

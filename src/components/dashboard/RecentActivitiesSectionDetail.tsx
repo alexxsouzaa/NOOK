@@ -187,7 +187,7 @@ export function RecentActivitiesSectionDetail({ aquarium }: RecentActivitiesSect
         subtitle: valueLabel,
         icon: routineIcon(e.type),
         iconColor: colors.success,
-        onPress: () => router.push('/(app)/rotinas'),
+        onPress: () => router.push('/(app)/routines'),
       });
     }
 

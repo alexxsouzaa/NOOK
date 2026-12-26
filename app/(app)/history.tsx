@@ -434,7 +434,7 @@ export default function HistoryScreen() {
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Limites ideais"
-            onPress={() => router.push('/parametros')}
+            onPress={() => router.push('/parameters')}
             style={[styles.headerAction, { backgroundColor: colors.surface }]}
             hitSlop={8}
           >

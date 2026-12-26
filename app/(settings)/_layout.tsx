@@ -9,11 +9,11 @@ export default function SettingsLayout() {
         animation: 'slide_from_right',
       }}
     >
-      <Stack.Screen name="alertas" />
-      <Stack.Screen name="configuracoes" />
-      <Stack.Screen name="notificacoes" />
-      <Stack.Screen name="parametros" />
-      <Stack.Screen name="editar-perfil" />
+      <Stack.Screen name="alerts" />
+      <Stack.Screen name="settings" />
+      <Stack.Screen name="notifications" />
+      <Stack.Screen name="parameters" />
+      <Stack.Screen name="edit-profile" />
     </Stack>
   );
 }

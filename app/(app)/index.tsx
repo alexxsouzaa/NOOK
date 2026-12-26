@@ -209,7 +209,7 @@ export default function DashboardScreen() {
                   : ''
               }
               onPressSelector={() => setPickerOpen(true)}
-              onPressNotifications={() => router.push('/notificacoes')}
+              onPressNotifications={() => router.push('/notifications')}
             />
 
             {selected ? (
@@ -254,7 +254,7 @@ export default function DashboardScreen() {
                           ? `${paramStats.badCount} fora do ideal`
                           : 'Todos no ideal'
                     }
-                    onPress={() => router.push('/parametros')}
+                    onPress={() => router.push('/parameters')}
                   />
                 </View>
               </View>
@@ -276,7 +276,7 @@ export default function DashboardScreen() {
                 tasks={upcomingTasks}
                 summary={summary}
                 actionLabel={hasMore ? 'Ver todas' : undefined}
-                onPressAction={hasMore ? () => router.push('/(app)/rotinas') : undefined}
+                onPressAction={hasMore ? () => router.push('/(app)/routines') : undefined}
                 emptyActionLabel="Criar rotina"
                 onEmptyAction={() => router.push('/create-routine')}
               />
