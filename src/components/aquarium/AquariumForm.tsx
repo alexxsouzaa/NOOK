@@ -1,5 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { View, ScrollView, Pressable, StyleSheet, Image as RNImage, Alert } from 'react-native';
+import {
+  View,
+  ScrollView,
+  Pressable,
+  TouchableOpacity,
+  StyleSheet,
+  Image as RNImage,
+  Alert,
+} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
@@ -11,7 +19,7 @@ import {
   useWatch,
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X, Camera, Image as ImageIcon } from 'reicon-react-native';
+import { X, Camera, ChevronRight, Image as ImageIcon } from 'reicon-react-native';
 import { Input } from '../ui/Input';
 import {
   Select,
@@ -21,10 +29,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/Select';
-import { Switch } from '../ui/switch';
+import { Switch } from '../ui/Switch';
 import { Button } from '../ui/Button';
 import { Sheet } from '../ui/Sheet';
 import { Card, CardContent, CardHeader } from '../ui/Card';
+import { ListCard } from '../ui/ListCard';
 import { List, ListRow } from '../ui/List';
 import { Text } from '../ui/Text';
 import { LifeEntrySection } from './LifeEntrySection';
@@ -361,6 +370,30 @@ export function AquariumForm({
 
   const pickPhoto = () => setPhotoSheetVisible(true);
 
+  const photoSourceOptions = [
+    {
+      key: 'gallery',
+      title: 'Importar da galeria',
+      subtitle: 'Escolher uma foto existente',
+      icon: <ImageIcon size={16} color={colors.textMuted} />,
+      onPress: pickFromLibrary,
+    },
+    {
+      key: 'camera',
+      title: 'Câmera',
+      subtitle: 'Tirar uma nova foto',
+      icon: <Camera size={16} color={colors.textMuted} />,
+      onPress: takePhoto,
+    },
+    {
+      key: 'none',
+      title: 'Sem foto',
+      subtitle: 'Remover a foto atual',
+      icon: <X size={16} color={colors.textMuted} />,
+      onPress: () => setPhoto(''),
+    },
+  ];
+
   const faunaError = (i: number, key: 'species' | 'quantity') =>
     (
       errors.fauna?.[i] as
@@ -392,7 +425,6 @@ export function AquariumForm({
               onChangeText={onChange}
               onBlur={onBlur}
               placeholder="Ex.: Aquário Nature"
-              hint="Aparecerá no dashboard e nos registros."
               error={errors.name?.message}
             />
           )}
@@ -574,7 +606,7 @@ export function AquariumForm({
       </Section>
 
       <Button
-        onPress={handleSubmit((values) => onSubmit(toAquariumInput(values, photo)))}
+        onPress={() => handleSubmit((values) => onSubmit(toAquariumInput(values, photo)))()}
         loading={loading}
         size="lg"
         style={[styles.submitBtn, { width: '100%' }]}
@@ -586,35 +618,47 @@ export function AquariumForm({
       <Sheet
         visible={photoSheetVisible}
         onClose={() => setPhotoSheetVisible(false)}
-        title="Adicionar foto do aquário"
       >
         <View style={styles.sheetListWrap}>
-          <List gap={0}>
-            <ListRow
-              key="gallery"
-              title="Importar da galeria"
-              onPress={() => {
-                setPhotoSheetVisible(false);
-                pickFromLibrary();
-              }}
-            />
-            <ListRow
-              key="camera"
-              title="Câmera"
-              onPress={() => {
-                setPhotoSheetVisible(false);
-                takePhoto();
-              }}
-            />
-            <ListRow
-              key="none"
-              title="Sem foto"
-              onPress={() => {
-                setPhotoSheetVisible(false);
-                setPhoto('');
-              }}
-            />
-          </List>
+          <ListCard style={{ backgroundColor: colors.surfaceSecondary,}}>
+            <ListCard.Body>
+              {photoSourceOptions.map((option, i) => {
+                const accessibilityLabel = [option.title,]
+                  .filter(Boolean)
+                  .join('. ');
+                return (
+                  <TouchableOpacity
+                    key={option.key}
+                    accessibilityRole="button"
+                    accessibilityLabel={accessibilityLabel}
+                    onPress={() => {
+                      setPhotoSheetVisible(false);
+                      option.onPress();
+                    }}
+                    activeOpacity={0.6}
+                    style={[
+                      styles.photoSourceRow,
+                      i > 0 && { borderTopWidth: 1, borderTopColor: colors.cardBorder },
+                    ]}
+                  >
+                    <View style={styles.photoSourceRowLines}>
+                      <Text style={[styles.photoSourceRowTitle, { color: colors.textPrimary }]}>
+                        {option.title}
+                      </Text>
+                      {option.subtitle ? (
+                        <Text style={[styles.photoSourceRowSubtitle, { color: colors.textMuted }]}>
+                          {option.subtitle}
+                        </Text>
+                      ) : null}
+                    </View>
+                    <View style={styles.photoSourceRowTrailingWrap}>
+                      <ChevronRight size={14} color={colors.textMuted} />
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </ListCard.Body>
+          </ListCard>
         </View>
       </Sheet>
     </ScrollView>
@@ -625,7 +669,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
     paddingTop: 8,
-    paddingBottom: 48,
+    paddingBottom: 32,
     gap: 16,
   },
   twoCol: {
@@ -645,7 +689,7 @@ const styles = StyleSheet.create({
   },
   capacityCard: {
     marginTop: 4,
-    borderRadius: 8,
+    borderRadius: 12,
     borderWidth: 1,
     padding: 16,
     gap: 8,
@@ -684,9 +728,43 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   sheetListWrap: {
-    paddingHorizontal: spacing[2],
+    paddingHorizontal: spacing[4],
+  },
+  photoSourceHeaderTitle: {
+    fontWeight: '600',
+    fontSize: 16,
+  },
+  photoSourceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+    paddingVertical: 16,
+  },
+  photoSourceRowIcon: {
+    width: 32,
+    alignItems: 'center',
+  },
+  photoSourceRowLines: {
+    flex: 1,
+    gap: 4,
+  },
+  photoSourceRowTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    lineHeight: 20,
+  },
+  photoSourceRowSubtitle: {
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 16,
+  },
+  photoSourceRowTrailingWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   submitBtn: {
-    marginTop: 24,
+    marginTop: 16,
+    marginBottom: 16,
   },
 });
