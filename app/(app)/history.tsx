@@ -528,9 +528,18 @@ export default function HistoryScreen() {
 
       <Card gap={spacing[3]}>
         <View style={styles.headerRow}>
-          <Text variant="body" style={styles.headerTitle}>
-            Tendências
-          </Text>
+          <View style={styles.headerTitleGroup}>
+            <View style={styles.headerTitleLines}>
+              <Text variant="body" style={styles.headerTitle}>
+                Tendências
+              </Text>
+              {trendRange ? (
+                <Text variant="caption" color={colors.textMuted}>
+                  {chartTitle} · {trendRange}
+                </Text>
+              ) : null}
+            </View>
+          </View>
           <Chip
             label={trendLabel(trendParam)}
             accessibilityLabel={`Selecionar parâmetro de tendência: ${trendLabel(trendParam)}`}
@@ -544,12 +553,6 @@ export default function HistoryScreen() {
         </View>
 
         <View style={styles.trendChips}>{renderPeriodPills()}</View>
-
-        {trendRange ? (
-          <Text variant="caption" color={colors.textMuted} style={styles.periodRef}>
-            {chartTitle} · {trendRange}
-          </Text>
-        ) : null}
 
         {period === 'custom' ? (
           <View style={styles.customRow}>
@@ -837,9 +840,15 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: 16,
   },
-  periodRef: {
-    marginTop: spacing[1],
-    fontSize: 12,
+  headerTitleGroup: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing[2],
+    flex: 1,
+  },
+  headerTitleLines: {
+    flex: 1,
+    gap: spacing[0.5],
   },
   paramChevron: {
     width: 16,
