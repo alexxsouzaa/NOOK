@@ -2,13 +2,13 @@ import React from 'react';
 import { View, ActivityIndicator, Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Save, Trash2 } from 'reicon-react-native';
-import { Screen } from '../../../../src/components/ui/Screen';
-import { TopBar } from '../../../../src/components/ui/TopBar';
-import { ErrorState } from '../../../../src/components/ui/ErrorState';
-import { AquariumForm } from '../../../../src/components/aquarium/AquariumForm';
-import { useAquarium, useUpdateAquarium, useDeleteAquarium } from '../../../../src/hooks/useAquariums';
-import { useTopBarScroll } from '../../../../src/hooks/useTopBarScroll';
-import { useTheme } from '../../../../src/theme/ThemeContext';
+import { Screen } from '~/components/ui/Screen';
+import { TopBar } from '~/components/ui/TopBar';
+import { ErrorState } from '~/components/ui/ErrorState';
+import { AquariumForm } from '~/components/aquarium/AquariumForm';
+import { useAquarium, useUpdateAquarium, useDeleteAquarium } from '~/hooks/useAquariums';
+import { useTopBarScroll } from '~/hooks/useTopBarScroll';
+import { useTheme } from '~/theme/ThemeContext';
 
 export default function EditarAquarioScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
