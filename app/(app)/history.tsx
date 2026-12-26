@@ -47,8 +47,8 @@ type TrendParamKey = ParamKey | 'health';
 
 type PeriodKey = '24h' | '7d' | '30d' | '1y' | 'custom' | 'all';
 
-/** Quantidade máxima de medições exibida na seção de histórico (o restante fica em "Ver completo"). */
-const HISTORY_LIMIT = 20;
+/** Quantidade máxima de medições exibida no card de histórico (o restante fica em "Ver completo"). */
+const HISTORY_LIMIT = 10;
 
 /** Valores de exibição e duração (ms) dos períodos fixos. */
 const PERIODS: { key: PeriodKey; label: string; ms?: number }[] = [
