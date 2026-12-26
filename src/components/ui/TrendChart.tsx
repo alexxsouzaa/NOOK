@@ -35,6 +35,10 @@ interface TrendChartProps {
   limits?: ParameterLimits;
   /** Reserva espaço à esquerda e exibe rótulos de escala do eixo Y. */
   showAxis?: boolean;
+  /** Título exibido ao lado do eixo Y (ex.: unidade de medida). */
+  yAxisTitle?: string;
+  /** Título exibido abaixo do eixo X (ex.: "Período"). */
+  xAxisTitle?: string;
   /** Formata valores da escala e da leitura acessível. */
   formatValue?: (value: number) => string;
   /** Amplitude mínima do eixo Y, para não amplificar variações pequenas. */
@@ -67,6 +71,8 @@ export function TrendChart({
   showPoints = true,
   limits,
   showAxis = false,
+  yAxisTitle,
+  xAxisTitle,
   formatValue,
   minSpan,
   accessibilityLabel,
@@ -112,7 +118,7 @@ export function TrendChart({
     if (!data || data.length < 2) return null;
 
     const pad = CHART_INSET;
-    const padBottom = showLabels ? 24 : pad;
+    const padBottom = showLabels ? (xAxisTitle ? 36 : 24) : pad;
     const plotTop = 10;
     const plotBottom = height - padBottom;
     const plotHeight = Math.max(plotBottom - plotTop, 16);
@@ -256,6 +262,16 @@ export function TrendChart({
               {fmt(tick.value)}
             </Text>
           ))}
+          {yAxisTitle ? (
+            <Text
+              variant="caption"
+              color={colors.textMuted}
+              numberOfLines={1}
+              style={[styles.axisTitle, { top: plotTop + (plotBottom - plotTop) / 2 - 8 }]}
+            >
+              {yAxisTitle}
+            </Text>
+          ) : null}
         </View>
       ) : null}
       <Svg width={svgWidth} height={height} accessibilityLabel={resolvedLabel}>
@@ -358,7 +374,7 @@ export function TrendChart({
               <SvgText
                 key={`label-${i}`}
                 x={Math.min(Math.max(points[i].x, CHART_INSET), svgWidth - CHART_INSET)}
-                y={height - 4}
+                y={height - 10}
                 fill={colors.textMuted}
                 fontSize={typography.sizes.xs}
                 textAnchor={
@@ -369,6 +385,19 @@ export function TrendChart({
               </SvgText>
             ))
           : null}
+
+        {xAxisTitle ? (
+          <SvgText
+            key="x-axis-title"
+            x={svgWidth / 2}
+            y={height - 2}
+            fill={colors.textMuted}
+            fontSize={typography.sizes.xs}
+            textAnchor="middle"
+          >
+            {xAxisTitle}
+          </SvgText>
+        ) : null}
       </Svg>
     </View>
   );
@@ -389,6 +418,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 4,
     textAlign: 'right',
+  },
+  axisTitle: {
+    position: 'absolute',
+    right: 4,
+    textAlign: 'right',
+    writingDirection: 'rtl',
   },
   empty: {
     borderRadius: radius.sm,
