@@ -245,16 +245,16 @@ export function TrendChart({
     <View style={[styles.container, style]}>
       <Svg width={svgWidth} height={height} accessibilityLabel={resolvedLabel}>
 
-        {/* Ticks do eixo Y (legenda vertical) integrados ao SVG, sem ocupar espaço extra */}
+        {/* Ticks do eixo Y (legenda vertical) integrados ao SVG, com espaco de 4px à esquerda */}
         {showAxis &&
           yTicks.map((tick) => (
             <SvgText
               key={`ytick-${tick.value}`}
-              x={CHART_INSET - 4}
+              x={4}
               y={tick.y + 4}
               fill={colors.textMuted}
               fontSize={typography.sizes['2xs']}
-              textAnchor="end"
+              textAnchor="start"
             >
               {fmt(tick.value)}
             </SvgText>
@@ -262,12 +262,12 @@ export function TrendChart({
         {showAxis && yAxisTitle ? (
           <SvgText
             key="y-axis-title"
-            x={CHART_INSET - 10}
+            x={10}
             y={plotTop + (plotBottom - plotTop) / 2}
             fill={colors.textMuted}
             fontSize={typography.sizes['2xs']}
             textAnchor="middle"
-            transform={`rotate(-90 ${CHART_INSET - 10}, ${plotTop + (plotBottom - plotTop) / 2})`}
+            transform={`rotate(-90 10, ${plotTop + (plotBottom - plotTop) / 2})`}
           >
             {yAxisTitle}
           </SvgText>
