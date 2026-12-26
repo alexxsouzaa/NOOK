@@ -533,6 +533,11 @@ export default function HistoryScreen() {
               <Text variant="body" style={styles.headerTitle}>
                 Tendências
               </Text>
+              {trendRange ? (
+                <Text variant="caption" color={colors.textMuted}>
+                  {chartTitle} · {trendRange}
+                </Text>
+              ) : null}
             </View>
           </View>
           <Chip
