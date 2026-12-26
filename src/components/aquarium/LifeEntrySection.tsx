@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   entryCard: {
-    borderRadius: 8,
+    borderRadius: 12,
     borderWidth: 1,
     padding: 12,
     paddingBottom: 4,

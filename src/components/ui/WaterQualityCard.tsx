@@ -26,15 +26,14 @@ const PARAM_KEYS: ParamKey[] = [
 ];
 
 /** Diâmetro do anel: deixa espaço para os rótulos dos grupos no card. */
-const RING_SIZE = 104;
+const RING_SIZE = 92;
 
 /** Grupos apresentados como porcentagem de parâmetros dentro do ideal. */
 const GROUP_META: { keys: ParamKey[]; label: string }[] = [
   { keys: ['temperature', 'ph'], label: 'Temperatura e pH' },
   { keys: ['ammonia', 'nitrite', 'nitrate'], label: 'Ciclo do N' },
   { keys: ['kh', 'gh'], label: 'Dureza (KH/GH)' },
-  { keys: ['tds'], label: 'TDS' },
-];
+];  
 
 interface WaterMetric {
   label: string;
@@ -184,7 +183,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
   },
   status: {
-    fontWeight: '600',
-    marginTop: spacing[0.5],
+    fontWeight: '500',
+    marginTop: spacing[1],
   },
 });

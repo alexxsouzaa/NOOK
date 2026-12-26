@@ -40,7 +40,7 @@ const DRAG_RESISTANCE = 0.35;
 /** Fração da altura do painel que define o limiar de fechamento. */
 const DRAG_CLOSE_RATIO = 0.25;
 /** Velocidade (px/ms) que encerra o arraste em fling. */
-const DRAG_FLING_VELOCITY = 0.6;
+const DRAG_FLING_VELOCITY = 0.4;
 
 /**
  * Painel reutilizável em Modal nativo (padrão bottom-sheet).
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     // Fundo deve cobrir a tela inteira; opcionalmente translúcido.
-    backgroundColor: 'rgba(15, 23, 42, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
   },
   safe: {
     flex: 1,
@@ -287,18 +287,18 @@ const styles = StyleSheet.create({
   },
   handle: {
     width: 32,
-    height: 4,
+    height: 2,
     borderRadius: 2,
     alignSelf: 'center',
-    marginTop: spacing[2.5],
-    marginBottom: spacing[1.5],
+    marginTop: spacing[1],
+    marginBottom: spacing[1],
   },
   dragZone: {
     alignSelf: 'center',
     width: '100%',
-    paddingVertical: spacing[1],
+    paddingVertical: spacing[2],
     // Área de toque confortável para o arraste, sem destacar visualmente.
-    minHeight: 24,
+    minHeight: 48,
   },
   title: {
     paddingHorizontal: spacing[4],
