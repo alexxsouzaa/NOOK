@@ -273,35 +273,53 @@ export function TrendChart({
           </SvgText>
         ) : null}
 
-        {/* Grid horizontal fixo: linhas tracejadas dividindo a área do plot em partes iguais */}
-        {[0.2, 0.4, 0.6, 0.8].map((ratio, i) => (
-          <Line
-            key={`grid-h-fixed-${i}`}
-            x1={CHART_INSET}
-            y1={plotTop + (plotBottom - plotTop) * ratio}
-            x2={svgWidth - CHART_INSET}
-            y2={plotTop + (plotBottom - plotTop) * ratio}
-            stroke={colors.borderSubtle}
-            strokeDasharray="2 2"
-            strokeWidth={1}
-            pointerEvents="none"
-          />
-        ))}
+        {/* Grid fixo quadrado: mesmo espaçamento em ambas direções, independente do período */}
+        {(() => {
+          const plotWidth = svgWidth - CHART_INSET * 2;
+          const plotHeight = plotBottom - plotTop;
+          // Tamanho da célula baseado na menor dimensão para manter proporção quadrada
+          const cellSize = Math.min(plotWidth, plotHeight) / 4;
+          const hCount = Math.floor(plotHeight / cellSize);
+          const vCount = Math.floor(plotWidth / cellSize);
+          const hStep = plotHeight / (hCount + 1);
+          const vStep = plotWidth / (vCount + 1);
 
-        {/* Grid vertical fixo: linhas tracejadas dividindo a largura do plot em partes iguais */}
-        {[0.2, 0.4, 0.6, 0.8].map((ratio, i) => (
-          <Line
-            key={`grid-v-fixed-${i}`}
-            x1={CHART_INSET + (svgWidth - CHART_INSET * 2) * ratio}
-            y1={plotTop}
-            x2={CHART_INSET + (svgWidth - CHART_INSET * 2) * ratio}
-            y2={plotBottom}
-            stroke={colors.borderSubtle}
-            strokeDasharray="2 2"
-            strokeWidth={1}
-            pointerEvents="none"
-          />
-        ))}
+          const hLines = [];
+          for (let i = 1; i <= hCount; i++) {
+            hLines.push(
+              <Line
+                key={`grid-h-${i}`}
+                x1={CHART_INSET}
+                y1={plotTop + hStep * i}
+                x2={svgWidth - CHART_INSET}
+                y2={plotTop + hStep * i}
+                stroke={colors.borderSubtle}
+                strokeDasharray="2 2"
+                strokeWidth={1}
+                pointerEvents="none"
+              />
+            );
+          }
+
+          const vLines = [];
+          for (let i = 1; i <= vCount; i++) {
+            vLines.push(
+              <Line
+                key={`grid-v-${i}`}
+                x1={CHART_INSET + vStep * i}
+                y1={plotTop}
+                x2={CHART_INSET + vStep * i}
+                y2={plotBottom}
+                stroke={colors.borderSubtle}
+                strokeDasharray="2 2"
+                strokeWidth={1}
+                pointerEvents="none"
+              />
+            );
+          }
+
+          return [...hLines, ...vLines];
+        })()}
 
         <AnimatedSvgPath
           d={linePath}
