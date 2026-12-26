@@ -42,9 +42,9 @@ export function FloatingTabBar({ state, navigation }: FloatingTabBarProps) {
   // Mapeia rotas aninhadas/ocultas para a aba "dona" para manter o indicador
   // e o estado visual (ícone/label) consistentes.
   const isInAquariumSubroute = activeName?.startsWith('aquarium/') ?? false;
-  const isHistorico = activeName === 'historico';
+  const isHistory = activeName === 'history';
 
-  const resolvedTabName = isInAquariumSubroute ? 'aquariums' : isHistorico ? 'history' : activeName;
+  const resolvedTabName = isInAquariumSubroute ? 'aquariums' : isHistory ? 'history' : activeName;
 
   const activeTabIndex = TABS.findIndex((t) => t.name === resolvedTabName);
 

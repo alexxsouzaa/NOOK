@@ -641,17 +641,6 @@ export default function HistoryScreen() {
             <Text variant="body" style={styles.headerTitle}>
               {historyTitle}
             </Text>
-            <Pressable
-              onPress={() => router.push('/(app)/historico')}
-              hitSlop={14}
-              accessibilityRole="button"
-              accessibilityLabel="Ver histórico completo"
-              style={({ pressed }) => pressed && styles.pressed}
-            >
-              <Text variant="caption" color={colors.textMuted} style={styles.actionLabel}>
-                Ver completo
-              </Text>
-            </Pressable>
           </View>
         </ListCard.Header>
         <ListCard.Body>
