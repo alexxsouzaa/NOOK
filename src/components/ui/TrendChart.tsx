@@ -82,8 +82,7 @@ export function TrendChart({
 
   const chartColor = color || colors.primary;
   const fmt = formatValue ?? ((v: number) => String(Math.round(v * 100) / 100));
-  const axisWidth = showAxis ? AXIS_WIDTH : 0;
-  const svgWidth = Math.max(width - axisWidth, 80);
+  const svgWidth = Math.max(width, 80);
 
   useEffect(() => {
     drawProgress.setValue(0);
@@ -244,36 +243,35 @@ export function TrendChart({
 
   return (
     <View style={[styles.container, style]}>
-      {showAxis ? (
-        <View style={[styles.axis, { width: axisWidth, height }]} pointerEvents="none">
-          {yTicks.map((tick) => (
-            <Text
+      <Svg width={svgWidth} height={height} accessibilityLabel={resolvedLabel}>
+
+        {/* Ticks do eixo Y (legenda vertical) integrados ao SVG, sem ocupar espaço extra */}
+        {showAxis &&
+          yTicks.map((tick) => (
+            <SvgText
               key={`ytick-${tick.value}`}
-              color={colors.textMuted}
-              numberOfLines={1}
-              style={[
-                styles.axisTick,
-                { top: tick.y - 8, fontSize: typography.sizes['2xs'] },
-              ]}
+              x={CHART_INSET - 4}
+              y={tick.y + 4}
+              fill={colors.textMuted}
+              fontSize={typography.sizes['2xs']}
+              textAnchor="end"
             >
               {fmt(tick.value)}
-            </Text>
+            </SvgText>
           ))}
-          {yAxisTitle ? (
-            <Text
-              color={colors.textMuted}
-              numberOfLines={1}
-              style={[
-                styles.axisTitle,
-                { top: plotTop + (plotBottom - plotTop) / 2 - 8, fontSize: typography.sizes['2xs'] },
-              ]}
-            >
-              {yAxisTitle}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-      <Svg width={svgWidth} height={height} accessibilityLabel={resolvedLabel}>
+        {showAxis && yAxisTitle ? (
+          <SvgText
+            key="y-axis-title"
+            x={CHART_INSET - 10}
+            y={plotTop + (plotBottom - plotTop) / 2}
+            fill={colors.textMuted}
+            fontSize={typography.sizes['2xs']}
+            textAnchor="middle"
+            transform={`rotate(-90 ${CHART_INSET - 10}, ${plotTop + (plotBottom - plotTop) / 2})`}
+          >
+            {yAxisTitle}
+          </SvgText>
+        ) : null}
 
         {/* Grid horizontal fixo: linhas tracejadas dividindo a área do plot em partes iguais */}
         {[0.2, 0.4, 0.6, 0.8].map((ratio, i) => (
