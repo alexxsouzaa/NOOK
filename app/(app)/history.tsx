@@ -58,7 +58,6 @@ const PERIODS: { key: PeriodKey; label: string; ms?: number }[] = [
   { key: '30d', label: '30 dias', ms: 30 * 24 * 3600 * 1000 },
   { key: '1y', label: '1 ano', ms: 365 * 24 * 3600 * 1000 },
   { key: 'custom', label: 'Personalizado' },
-  { key: 'all', label: 'Tudo' },
 ];
 
 const PARAM_KEYS: ParamKey[] = [
@@ -780,7 +779,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing[1],
   },
   trendRow: {
-    gap: spacing[2],
+    gap: spacing[1],
     paddingRight: spacing[4],
   },
   customRow: {
