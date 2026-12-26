@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     gap: spacing[4],
     borderRadius: radius.full,
     borderWidth: 1,
-    paddingHorizontal: spacing[1],
+    paddingHorizontal: spacing[1.5],
     paddingVertical: spacing[0.5],
   },
   tab: {
