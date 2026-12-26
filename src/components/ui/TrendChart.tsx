@@ -305,39 +305,6 @@ export function TrendChart({
           />
         ))}
 
-        {hasBand ? (
-          <Rect
-            x={CHART_INSET}
-            y={yFor(bandMax as number)}
-            width={svgWidth - CHART_INSET * 2}
-            height={Math.max(yFor(bandMin as number) - yFor(bandMax as number), 0)}
-            fill={colors.successBg}
-          />
-        ) : null}
-
-        {bandMax !== undefined ? (
-          <Line
-            x1={CHART_INSET}
-            y1={yFor(bandMax)}
-            x2={svgWidth - CHART_INSET}
-            y2={yFor(bandMax)}
-            stroke={colors.borderStrong}
-            strokeDasharray="4 4"
-            strokeWidth={1}
-          />
-        ) : null}
-        {bandMin !== undefined ? (
-          <Line
-            x1={CHART_INSET}
-            y1={yFor(bandMin)}
-            x2={svgWidth - CHART_INSET}
-            y2={yFor(bandMin)}
-            stroke={colors.borderStrong}
-            strokeDasharray="4 4"
-            strokeWidth={1}
-          />
-        ) : null}
-
         <AnimatedSvgPath
           d={linePath}
           stroke={chartColor}
