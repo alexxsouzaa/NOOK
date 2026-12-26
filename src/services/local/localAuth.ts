@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 
-const USERS_KEY = '@aquamonitor:users';
-const SESSION_KEY = '@aquamonitor:session';
+const USERS_KEY = '@nook:users';
+const SESSION_KEY = '@nook:session';
 
 /** Iteraciones de hash (key stretching) aplicadas sobre SHA-256. */
 const HASH_ITERATIONS = 100;
@@ -118,7 +118,7 @@ export async function localSignIn(email: string, password: string): Promise<Loca
 
 /** Cria uma conta de teste para desenvolvimento, se ainda não existir. */
 export async function localEnsureTestUser(): Promise<void> {
-  const email = 'teste@aquamonitor.app';
+  const email = 'teste@nook.app';
   const password = 'Teste1234!';
 
   const users = await getUsers();

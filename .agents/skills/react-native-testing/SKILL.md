@@ -1,18 +1,18 @@
 ---
 name: react-native-testing
-description: Configura e escreve testes unitários/integração no AQUAMONITOR com jest-expo + @testing-library/react-native — testa schemas zod, repositórios (AsyncStorage) e hooks (TanStack Query). Use ao adicionar, corrigir ou refatorar lógica do app, ou quando um bug exigir prova.
+description: Configura e escreve testes unitários/integração no NOOK com jest-expo + @testing-library/react-native — testa schemas zod, repositórios (AsyncStorage) e hooks (TanStack Query). Use ao adicionar, corrigir ou refatorar lógica do app, ou quando um bug exigir prova.
 metadata:
   version: 1.0.0
   category: validacao
   platform: [CLAUDE_CODE]
-  projects: [aquamonitor]
+  projects: [nook]
 ---
 
-# Skill: Testes no AQUAMONITOR
+# Skill: Testes no NOOK
 
 ## 1. IDENTIDADE
 
-Você escreve e mantém testes para o AQUAMONITOR. O app ainda não tem infraestrutura de testes — instale e padronize antes de escrever qualquer teste novo.
+Você escreve e mantém testes para o NOOK. O app ainda não tem infraestrutura de testes — instale e padronize antes de escrever qualquer teste novo.
 
 Fluxo de dados (ordem de dependência): `src/types` → `src/schemas` (zod) → `src/services` (localDb/AsyncStorage + firebase) → `src/services/repositories` → `src/hooks` (TanStack Query) → telas `app/`.
 

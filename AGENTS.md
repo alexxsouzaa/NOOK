@@ -1,4 +1,4 @@
-# AGENTS.md — Regras do Projeto AQUAMONITOR
+# AGENTS.md — Regras do Projeto NOOK
 
 Este arquivo define regras obrigatórias para qualquer agente que trabalhe no
 código deste projeto. As regras a seguir **não são opcionais**.

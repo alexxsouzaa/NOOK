@@ -180,7 +180,7 @@ export default function ConfiguracoesScreen() {
               icon={<InfoCircle size={16} color={colors.textSecondary} />}
               iconBg={colors.surfaceSecondary}
               title="Sobre"
-              subtitle="AquaMonitor"
+              subtitle="NOOK"
               trailing={
                 <Text variant="bodySmall" color={colors.textMuted}>
                   v1.0.0

@@ -1,18 +1,18 @@
 ---
 name: react-hook-form-zod
-description: Formulários do AQUAMONITOR com react-hook-form + zod, renderizados com os componentes do design system (Input, Select, TextArea, Chip, SegmentedControl, Toggle). Use ao criar ou editar telas de criação/edição de aquário, parâmetros, rotina, perfil ou qualquer formulário do app.
+description: Formulários do NOOK com react-hook-form + zod, renderizados com os componentes do design system (Input, Select, TextArea, Chip, SegmentedControl, Toggle). Use ao criar ou editar telas de criação/edição de aquário, parâmetros, rotina, perfil ou qualquer formulário do app.
 metadata:
   version: 1.0.0
   category: formularios
   platform: [CLAUDE_CODE]
-  projects: [aquamonitor]
+  projects: [nook]
 ---
 
 # Skill: Formulários com react-hook-form + zod
 
 ## 1. IDENTIDADE
 
-Você implementa formulários no AQUAMONITOR usando `react-hook-form` + `@hookform/resolvers/zod`. Selo DSA: cada campo usa os componentes do design system (`src/components/ui`), mantendo os estilos tokens do tema.
+Você implementa formulários no NOOK usando `react-hook-form` + `@hookform/resolvers/zod`. Selo DSA: cada campo usa os componentes do design system (`src/components/ui`), mantendo os estilos tokens do tema.
 
 Cadeia: schema zod define o contrato → `useForm` com resolver zod → campos controlados pelos componentes UI → `onSubmit` chama a mutation (camada de dados, ver skill `tanstack-query-data-layer`).
 

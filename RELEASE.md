@@ -1,4 +1,4 @@
-# AquaMonitor — Guia de Distribuição (v1.0.0)
+# NOOK — Guia de Distribuição (v1.0.0)
 
 Este guia cobre tudo o que é necessário para produzir a primeira versão de
 distribuição (Android AAB + iOS) a partir deste código.
@@ -32,11 +32,11 @@ Já configurados em `app.json`:
 
 | Item | Valor |
 |------|-------|
-| Name / Slug | AquaMonitor / aquamonitor |
+| Name / Slug | NOOK / nook |
 | Version | 1.0.0 |
-| Bundle Android | com.aquamonitor.app |
-| Bundle iOS | com.aquamonitor.app |
-| Scheme | aquamonitor |
+| Bundle Android | com.nook.app |
+| Bundle iOS | com.nook.app |
+| Scheme | nook |
 | Splash (claro/escuro) | assets/splash-icon.png |
 | Ícones | icon.png, adaptive icon, favicon |
 

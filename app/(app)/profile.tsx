@@ -371,7 +371,7 @@ export default function ProfileScreen() {
           </View>
 
           <Text variant="caption" color={colors.textFaint} style={styles.footer}>
-            AquaMonitor v1.0.0
+            NOOK v1.0.0
           </Text>
         </ScrollView>
       </Screen>

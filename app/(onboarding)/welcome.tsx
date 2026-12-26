@@ -7,7 +7,7 @@ export default function WelcomeScreen() {
   return (
     <WelcomeScreenV2
       logo={<Drops size={46} color="#ffffff" />}
-      title="Bem-vindo ao AquaMonitor"
+      title="Bem-vindo ao NOOK"
       subtitle="Monitore seus aquários de forma simples e eficiente. Acompanhe parâmetros, registre medições e mantenha seus peixes saudáveis."
       actionLabel="Começar"
       onActionPress={() => router.push('/(auth)/register')}

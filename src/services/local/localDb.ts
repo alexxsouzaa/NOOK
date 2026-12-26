@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const DB_KEY = '@aquamonitor:db';
+const DB_KEY = '@nook:db';
 
 export interface LocalDoc {
   id: string;

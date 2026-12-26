@@ -1,4 +1,4 @@
-# AquaMonitor
+# NOOK
 
 Aplicativo mobile para monitoramento e gerenciamento de aquários.
 

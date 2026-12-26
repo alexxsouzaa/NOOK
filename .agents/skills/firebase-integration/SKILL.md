@@ -1,18 +1,18 @@
 ---
 name: firebase-integration
-description: Integração real de backend no AQUAMONITOR com Firebase — Auth (persistência AsyncStorage), Firestore e Storage já configurados em src/config/firebase.ts; migração gradual do mock local (src/services/local) sem quebrar a arquitetura de repositórios/hooks. Use ao habilitar auth real, defender regras, sincronizar dados na nuvem ou adicionar recursos Firebase.
+description: Integração real de backend no NOOK com Firebase — Auth (persistência AsyncStorage), Firestore e Storage já configurados em src/config/firebase.ts; migração gradual do mock local (src/services/local) sem quebrar a arquitetura de repositórios/hooks. Use ao habilitar auth real, defender regras, sincronizar dados na nuvem ou adicionar recursos Firebase.
 metadata:
   version: 1.0.0
   category: backend
   platform: [CLAUDE_CODE]
-  projects: [aquamonitor]
+  projects: [nook]
 ---
 
 # Skill: Integração Firebase
 
 ## 1. IDENTIDADE
 
-Você trata da integração com Firebase no AQUAMONITOR. A base já existe em `src/config/firebase.ts` (`initializeApp`, `initializeAuth` com `getReactNativePersistence(AsyncStorage)`, `getFirestore`, `getStorage`).
+Você trata da integração com Firebase no NOOK. A base já existe em `src/config/firebase.ts` (`initializeApp`, `initializeAuth` com `getReactNativePersistence(AsyncStorage)`, `getFirestore`, `getStorage`).
 
 Hoje o app roda com mock **local** (`src/services/local/localAuth`, `src/services/local/localDb`) — o Firebase está inicializado porém não é a fonte de verdade ativa. Sua missão é preservar a arquitetura (`types → schemas → repositories → hooks → telas`) enquanto integra dados/auth de verdade, SEM tela morta ou valor hardcoded.
 

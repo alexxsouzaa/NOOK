@@ -2,7 +2,7 @@
 
 ## Visão Geral
 
-AquaMonitor segue uma arquitetura em camadas que separa responsabilidades de forma clara.
+NOOK segue uma arquitetura em camadas que separa responsabilidades de forma clara.
 
 ## Camadas
 

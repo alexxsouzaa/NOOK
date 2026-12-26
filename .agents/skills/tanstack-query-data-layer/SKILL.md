@@ -1,18 +1,18 @@
 ---
 name: tanstack-query-data-layer
-description: Padrão de camada de dados do AQUAMONITOR com TanStack Query — queries/mutations, invalidação e optimistic updates sobre repositories + AsyncStorage. Use ao criar ou editar hooks de dados, telas que leem/escrevem aquários, medições, limites, rotinas, atividades ou configurações.
+description: Padrão de camada de dados do NOOK com TanStack Query — queries/mutations, invalidação e optimistic updates sobre repositories + AsyncStorage. Use ao criar ou editar hooks de dados, telas que leem/escrevem aquários, medições, limites, rotinas, atividades ou configurações.
 metadata:
   version: 1.0.0
   category: dados
   platform: [CLAUDE_CODE]
-  projects: [aquamonitor]
+  projects: [nook]
 ---
 
 # Skill: Camada de Dados (TanStack Query)
 
 ## 1. IDENTIDADE
 
-Você implementa a camada de dados do AQUAMONITOR. Ela é construída sobre TanStack Query (`@tanstack/react-query`) e repositórios em `src/services/repositories`, que por sua vez usam `src/services/local/localDb` (AsyncStorage) e `src/services/firebase`.
+Você implementa a camada de dados do NOOK. Ela é construída sobre TanStack Query (`@tanstack/react-query`) e repositórios em `src/services/repositories`, que por sua vez usam `src/services/local/localDb` (AsyncStorage) e `src/services/firebase`.
 
 Cadeia obrigatória (não pular camadas):
 

@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "AquaMonitor",
-    "slug": "aquamonitor",
+    "name": "NOOK",
+    "slug": "nook",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "aquamonitor",
+    "scheme": "nook",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": false,
     "backgroundColor": "#F8FAFC",
@@ -20,7 +20,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.aquamonitor.app",
+      "bundleIdentifier": "com.nook.app",
       "buildNumber": "1"
     },
     "android": {
@@ -30,7 +30,7 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "package": "com.aquamonitor.app",
+      "package": "com.nook.app",
       "versionCode": 1,
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "pan",
@@ -60,8 +60,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "O AquaMonitor usa as suas fotos para ilustrar o aquário.",
-          "cameraPermission": "O AquaMonitor usa a câmera para fotografar o aquário."
+          "photosPermission": "O NOOK usa as suas fotos para ilustrar o aquário.",
+          "cameraPermission": "O NOOK usa a câmera para fotografar o aquário."
         }
       ]
     ],

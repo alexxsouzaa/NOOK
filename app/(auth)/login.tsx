@@ -54,7 +54,7 @@ export default function LoginScreen() {
           <View style={[styles.logo, { backgroundColor: colors.primary }]}>
             <Text style={styles.logoText}>A</Text>
           </View>
-          <Text style={[styles.heading, { color: colors.textPrimary }]}>AquaMonitor</Text>
+          <Text style={[styles.heading, { color: colors.textPrimary }]}>NOOK</Text>
           <Text style={[styles.sub, { color: colors.textMuted }]}>
             Monitore seus aquários com facilidade
           </Text>

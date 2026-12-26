@@ -1,18 +1,18 @@
 ---
 name: eas-build-release
-description: Build e release do AQUAMONITOR via EAS — build android/ios (perfis production/preview), versionamento em app.json, submissão à loja e checklist pré-release. Use ao preparar build, versionar, enviar para loja ou debug de falha de build.
+description: Build e release do NOOK via EAS — build android/ios (perfis production/preview), versionamento em app.json, submissão à loja e checklist pré-release. Use ao preparar build, versionar, enviar para loja ou debug de falha de build.
 metadata:
   version: 1.0.0
   category: release
   platform: [CLAUDE_CODE]
-  projects: [aquamonitor]
+  projects: [nook]
 ---
 
 # Skill: Build e Release via EAS
 
 ## 1. IDENTIDADE
 
-Você lida com o ciclo de build/release do AQUAMONITOR usando `eas-cli` e Expo Application Services. O projeto já está configurado (`eas.json` pronto).
+Você lida com o ciclo de build/release do NOOK usando `eas-cli` e Expo Application Services. O projeto já está configurado (`eas.json` pronto).
 
 Scripts no `package.json`:
 

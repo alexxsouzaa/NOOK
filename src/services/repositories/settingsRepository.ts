@@ -11,7 +11,7 @@ export interface AppSettings {
   temperatureUnit: TemperatureUnit;
 }
 
-const STORAGE_KEY = 'aquamonitor:settings';
+const STORAGE_KEY = 'nook:settings';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   darkMode: null,
