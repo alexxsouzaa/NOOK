@@ -4,18 +4,18 @@ import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAuth } from '../../src/hooks/useAuth';
-import { useAquariums } from '../../src/hooks/useAquariums';
-import * as measurementRepo from '../../src/services/repositories/measurementRepository';
-import * as limitsRepo from '../../src/services/repositories/parameterLimitsRepository';
-import { getEffectiveLimits } from '../../src/services/repositories/parameterLimitsRepository';
-import { evaluateAllParameters } from '../../src/utils/parameterRules';
-import { Screen } from '../../src/components/ui/Screen';
-import { BlurredScreen } from '../../src/components/navigation/blurTarget';
-import { Text } from '../../src/components/ui/Text';
-import { Skeleton } from '../../src/components/ui/Skeleton';
-import { useTheme } from '../../src/theme/ThemeContext';
-import { radius } from '../../src/theme';
+import { useAuth } from '~/hooks/useAuth';
+import { useAquariums } from '~/hooks/useAquariums';
+import * as measurementRepo from '~/services/repositories/measurementRepository';
+import * as limitsRepo from '~/services/repositories/parameterLimitsRepository';
+import { getEffectiveLimits } from '~/services/repositories/parameterLimitsRepository';
+import { evaluateAllParameters } from '~/utils/parameterRules';
+import { Screen } from '~/components/ui/Screen';
+import { BlurredScreen } from '~/components/navigation/blurTarget';
+import { Text } from '~/components/ui/Text';
+import { Skeleton } from '~/components/ui/Skeleton';
+import { useTheme } from '~/theme/ThemeContext';
+import { radius } from '~/theme';
 import {
   User,
   Settings,

@@ -5,12 +5,12 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AuthProvider, useAuth } from '../src/hooks/useAuth';
-import { SelectedAquariumProvider } from '../src/hooks/useSelectedAquarium';
-import { ThemeProvider, useTheme } from '../src/theme/ThemeContext';
+import { AuthProvider, useAuth } from '~/hooks/useAuth';
+import { SelectedAquariumProvider } from '~/hooks/useSelectedAquarium';
+import { ThemeProvider, useTheme } from '~/theme/ThemeContext';
 import { PortalHost } from '@rn-primitives/portal';
-import { Loading } from '../src/components/ui/Loading';
-import { ErrorBoundary } from '../src/components/ErrorBoundary';
+import { Loading } from '~/components/ui/Loading';
+import { ErrorBoundary } from '~/components/ErrorBoundary';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 

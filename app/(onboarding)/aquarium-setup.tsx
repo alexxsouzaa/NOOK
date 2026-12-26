@@ -3,15 +3,15 @@ import { ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useCreateAquarium } from '../../src/hooks/useAquariums';
-import { Screen } from '../../src/components/ui/Screen';
-import { Text } from '../../src/components/ui/Text';
-import { Heading } from '../../src/components/ui/Heading';
-import { Input } from '../../src/components/ui/Input';
-import { Button } from '../../src/components/ui/Button';
-import { Alert } from '../../src/components/ui/Alert';
-import { useTheme } from '../../src/theme/ThemeContext';
-import { aquariumSchema, AquariumFormData } from '../../src/schemas/aquariumSchema';
+import { useCreateAquarium } from '~/hooks/useAquariums';
+import { Screen } from '~/components/ui/Screen';
+import { Text } from '~/components/ui/Text';
+import { Heading } from '~/components/ui/Heading';
+import { Input } from '~/components/ui/Input';
+import { Button } from '~/components/ui/Button';
+import { Alert } from '~/components/ui/Alert';
+import { useTheme } from '~/theme/ThemeContext';
+import { aquariumSchema, AquariumFormData } from '~/schemas/aquariumSchema';
 
 export default function AquariumSetupScreen() {
   const { colors } = useTheme();

@@ -9,8 +9,8 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
-import { useAuth } from '../../src/hooks/useAuth';
-import { useTheme } from '../../src/theme/ThemeContext';
+import { useAuth } from '~/hooks/useAuth';
+import { useTheme } from '~/theme/ThemeContext';
 
 export default function LoginScreen() {
   const { colors } = useTheme();

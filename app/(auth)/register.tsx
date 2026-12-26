@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { View, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { router } from 'expo-router';
-import { useAuth } from '../../src/hooks/useAuth';
-import { Screen } from '../../src/components/ui/Screen';
-import { Text } from '../../src/components/ui/Text';
-import { Heading } from '../../src/components/ui/Heading';
-import { Input } from '../../src/components/ui/Input';
-import { Button } from '../../src/components/ui/Button';
-import { Alert } from '../../src/components/ui/Alert';
-import { useTheme } from '../../src/theme/ThemeContext';
+import { useAuth } from '~/hooks/useAuth';
+import { Screen } from '~/components/ui/Screen';
+import { Text } from '~/components/ui/Text';
+import { Heading } from '~/components/ui/Heading';
+import { Input } from '~/components/ui/Input';
+import { Button } from '~/components/ui/Button';
+import { Alert } from '~/components/ui/Alert';
+import { useTheme } from '~/theme/ThemeContext';
 import { Envelope, Lock, User } from 'reicon-react-native';
 
 export default function RegisterScreen() {

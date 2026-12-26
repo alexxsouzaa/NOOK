@@ -2,33 +2,33 @@ import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Plus, Check } from 'reicon-react-native';
-import { Screen } from '../src/components/ui/Screen';
-import { TopBar } from '../src/components/ui/TopBar';
-import { Text } from '../src/components/ui/Text';
-import { Button } from '../src/components/ui/Button';
-import { Card, CardContent } from '../src/components/ui/Card';
-import { List, ListRow } from '../src/components/ui/List';
+import { Screen } from '~/components/ui/Screen';
+import { TopBar } from '~/components/ui/TopBar';
+import { Text } from '~/components/ui/Text';
+import { Button } from '~/components/ui/Button';
+import { Card, CardContent } from '~/components/ui/Card';
+import { List, ListRow } from '~/components/ui/List';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../src/components/ui/Select';
-import { AquariumForm } from '../src/components/aquarium/AquariumForm';
-import { Sheet } from '../src/components/ui/Sheet';
-import { useCreateAquarium } from '../src/hooks/useAquariums';
-import { useBulkCreateRotinas } from '../src/hooks/useRotinas';
-import { useTopBarScroll } from '../src/hooks/useTopBarScroll';
-import { useTheme } from '../src/theme/ThemeContext';
-import { spacing } from '../src/theme';
-import type { RoutineFrequency } from '../src/types/rotina';
+} from '~/components/ui/Select';
+import { AquariumForm } from '~/components/aquarium/AquariumForm';
+import { Sheet } from '~/components/ui/Sheet';
+import { useCreateAquarium } from '~/hooks/useAquariums';
+import { useBulkCreateRotinas } from '~/hooks/useRotinas';
+import { useTopBarScroll } from '~/hooks/useTopBarScroll';
+import { useTheme } from '~/theme/ThemeContext';
+import { spacing } from '~/theme';
+import type { RoutineFrequency } from '~/types/rotina';
 import {
   DEFAULT_ROUTINE_SUGGESTIONS,
   ROUTINE_FREQUENCY_OPTIONS,
   frequencyLabel,
   suggestionToRoutineInput,
-} from '../src/utils/routineMeta';
+} from '~/utils/routineMeta';
 
 export default function CriarAquarioScreen() {
   const { colors } = useTheme();

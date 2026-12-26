@@ -1,7 +1,7 @@
 import React from 'react';
 import { router } from 'expo-router';
 import { Drops } from 'reicon-react-native';
-import { WelcomeScreenV2 } from '../../src/components/blocks/welcome-v2';
+import { WelcomeScreenV2 } from '~/components/blocks/welcome-v2';
 
 export default function WelcomeScreen() {
   return (

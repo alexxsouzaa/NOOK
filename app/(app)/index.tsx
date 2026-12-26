@@ -1,35 +1,35 @@
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Alert, Pressable } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
-import { useAuth } from '../../src/hooks/useAuth';
+import { useAuth } from '~/hooks/useAuth';
 import { router } from 'expo-router';
-import { Screen } from '../../src/components/ui/Screen';
-import { BlurredScreen } from '../../src/components/navigation/blurTarget';
-import { AquariumPicker } from '../../src/components/aquarium/AquariumPicker';
-import { AquariumHeader } from '../../src/components/dashboard/AquariumHeader';
-import { StatCard } from '../../src/components/dashboard/StatCard';
-import { RecentActivitiesSectionDetail } from '../../src/components/dashboard/RecentActivitiesSectionDetail';
-import { TaskListCard } from '../../src/components/dashboard/TaskListCard';
-import type { TaskItemData } from '../../src/components/dashboard/TaskListCard';
-import { FabActionSheet, type FabAction } from '../../src/components/dashboard/FabActionSheet';
-import { AquariumHealthCard } from '../../src/components/ui/AquariumHealthCard';
+import { Screen } from '~/components/ui/Screen';
+import { BlurredScreen } from '~/components/navigation/blurTarget';
+import { AquariumPicker } from '~/components/aquarium/AquariumPicker';
+import { AquariumHeader } from '~/components/dashboard/AquariumHeader';
+import { StatCard } from '~/components/dashboard/StatCard';
+import { RecentActivitiesSectionDetail } from '~/components/dashboard/RecentActivitiesSectionDetail';
+import { TaskListCard } from '~/components/dashboard/TaskListCard';
+import type { TaskItemData } from '~/components/dashboard/TaskListCard';
+import { FabActionSheet, type FabAction } from '~/components/dashboard/FabActionSheet';
+import { AquariumHealthCard } from '~/components/ui/AquariumHealthCard';
 // TEMP: card de resumo removido temporariamente
-// import { WeeklySummaryCard } from '../../src/components/ui/WeeklySummaryCard';
-import { Button } from '../../src/components/ui/Button';
-import { Fab } from '../../src/components/ui/Fab';
-import { Skeleton } from '../../src/components/ui/Skeleton';
-import { EmptyState } from '../../src/components/ui/EmptyState';
-import { ErrorState } from '../../src/components/ui/ErrorState';
-import { AdCard } from '../../src/components/ui/AdCard';
-import { Text } from '../../src/components/ui/Text';
-import { useTheme } from '../../src/theme/ThemeContext';
-import { radius, spacing } from '../../src/theme';
-import { useAquariums } from '../../src/hooks/useAquariums';
-import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
-import { useAquariumHealth } from '../../src/hooks/useAquariumHealth';
-import { useRotinas } from '../../src/hooks/useRotinas';
-import { seedFakeMeasurements } from '../../src/dev/seedFakeMeasurements';
-import { BIOLOAD_STATUS_META } from '../../src/utils/bioload';
+// import { WeeklySummaryCard } from '~/components/ui/WeeklySummaryCard';
+import { Button } from '~/components/ui/Button';
+import { Fab } from '~/components/ui/Fab';
+import { Skeleton } from '~/components/ui/Skeleton';
+import { EmptyState } from '~/components/ui/EmptyState';
+import { ErrorState } from '~/components/ui/ErrorState';
+import { AdCard } from '~/components/ui/AdCard';
+import { Text } from '~/components/ui/Text';
+import { useTheme } from '~/theme/ThemeContext';
+import { radius, spacing } from '~/theme';
+import { useAquariums } from '~/hooks/useAquariums';
+import { useSelectedAquarium } from '~/hooks/useSelectedAquarium';
+import { useAquariumHealth } from '~/hooks/useAquariumHealth';
+import { useRotinas } from '~/hooks/useRotinas';
+import { seedFakeMeasurements } from '~/dev/seedFakeMeasurements';
+import { BIOLOAD_STATUS_META } from '~/utils/bioload';
 import {
   routineLabel,
   routineCategory,
@@ -37,9 +37,9 @@ import {
   CATEGORY_LABELS,
   isCriticalRoutine,
   routineDue,
-} from '../../src/utils/routineMeta';
+} from '~/utils/routineMeta';
 import { Plus, Drops, TestTube, Checklist } from 'reicon-react-native';
-import { AquariumType } from '../../src/types/aquarium';
+import { AquariumType } from '~/types/aquarium';
 import { TYPE_LABEL } from '~/domain/aquarium';
 
 export default function DashboardScreen() {

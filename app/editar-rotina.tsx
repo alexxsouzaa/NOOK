@@ -2,11 +2,11 @@ import React from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Save } from 'reicon-react-native';
-import { Screen } from '../src/components/ui/Screen';
-import { TopBar } from '../src/components/ui/TopBar';
-import { RoutineForm } from '../src/components/routine/RoutineForm';
-import { useRotina, useUpdateRotina } from '../src/hooks/useRotinas';
-import { useTheme } from '../src/theme/ThemeContext';
+import { Screen } from '~/components/ui/Screen';
+import { TopBar } from '~/components/ui/TopBar';
+import { RoutineForm } from '~/components/routine/RoutineForm';
+import { useRotina, useUpdateRotina } from '~/hooks/useRotinas';
+import { useTheme } from '~/theme/ThemeContext';
 
 export default function EditarRotinaScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

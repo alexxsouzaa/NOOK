@@ -10,42 +10,42 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { Sparkles, Pen, Check, Trash2, Flask, Checklist } from 'reicon-react-native';
-import { Screen } from '../../src/components/ui/Screen';
-import { BlurredScreen } from '../../src/components/navigation/blurTarget';
-import { Text } from '../../src/components/ui/Text';
-import { TopBar } from '../../src/components/ui/TopBar';
-import { Badge } from '../../src/components/ui/Badge';
-import { Button } from '../../src/components/ui/Button';
-import { EmptyState } from '../../src/components/ui/EmptyState';
-import { SectionHeader } from '../../src/components/ui/SectionHeader';
-import { Chip } from '../../src/components/ui/Chip';
-import { Fab } from '../../src/components/ui/Fab';
-import { List, ListRow } from '../../src/components/ui/List';
-import { Card } from '../../src/components/ui/Card';
-import { ProgressBar } from '../../src/components/ui/ProgressBar';
-import { TrendChart } from '../../src/components/ui/TrendChart';
-import { Sheet } from '../../src/components/ui/Sheet';
-import { RoutineForm } from '../../src/components/routine/RoutineForm';
-import { useTheme } from '../../src/theme/ThemeContext';
-import { radius } from '../../src/theme';
+import { Screen } from '~/components/ui/Screen';
+import { BlurredScreen } from '~/components/navigation/blurTarget';
+import { Text } from '~/components/ui/Text';
+import { TopBar } from '~/components/ui/TopBar';
+import { Badge } from '~/components/ui/Badge';
+import { Button } from '~/components/ui/Button';
+import { EmptyState } from '~/components/ui/EmptyState';
+import { SectionHeader } from '~/components/ui/SectionHeader';
+import { Chip } from '~/components/ui/Chip';
+import { Fab } from '~/components/ui/Fab';
+import { List, ListRow } from '~/components/ui/List';
+import { Card } from '~/components/ui/Card';
+import { ProgressBar } from '~/components/ui/ProgressBar';
+import { TrendChart } from '~/components/ui/TrendChart';
+import { Sheet } from '~/components/ui/Sheet';
+import { RoutineForm } from '~/components/routine/RoutineForm';
+import { useTheme } from '~/theme/ThemeContext';
+import { radius } from '~/theme';
 import {
   useRotinas,
   useUpdateRoutineStatus,
   useDeleteRotina,
   useBulkCreateRotinas,
   useCreateRotina,
-} from '../../src/hooks/useRotinas';
-import { useAquariums } from '../../src/hooks/useAquariums';
-import { useSelectedAquarium } from '../../src/hooks/useSelectedAquarium';
-import { useTopBarScroll } from '../../src/hooks/useTopBarScroll';
+} from '~/hooks/useRotinas';
+import { useAquariums } from '~/hooks/useAquariums';
+import { useSelectedAquarium } from '~/hooks/useSelectedAquarium';
+import { useTopBarScroll } from '~/hooks/useTopBarScroll';
 import {
   useRoutineExecutions,
   useCreateRoutineExecution,
-} from '../../src/hooks/useRoutineExecutions';
-import { useEffectiveLimits } from '../../src/hooks/useParameterLimits';
-import { evaluateParameter, getStatusColor } from '../../src/utils/parameterRules';
-import { Routine, RoutineExecution } from '../../src/types/rotina';
-import type { ParameterLimits } from '../../src/types/measurement';
+} from '~/hooks/useRoutineExecutions';
+import { useEffectiveLimits } from '~/hooks/useParameterLimits';
+import { evaluateParameter, getStatusColor } from '~/utils/parameterRules';
+import { Routine, RoutineExecution } from '~/types/rotina';
+import type { ParameterLimits } from '~/types/measurement';
 import {
   routineCategory,
   CATEGORY_LABELS,
@@ -59,8 +59,8 @@ import {
   formatDate,
   DEFAULT_ROUTINE_SUGGESTIONS,
   suggestionToRoutineInput,
-} from '../../src/utils/routineMeta';
-import type { RoutineCategory } from '../../src/utils/routineMeta';
+} from '~/utils/routineMeta';
+import type { RoutineCategory } from '~/utils/routineMeta';
 
 type FrequencyFilter = 'todas' | 'diarias' | 'semanais' | 'mensais';
 

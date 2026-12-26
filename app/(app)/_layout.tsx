@@ -1,9 +1,9 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { FloatingTabBar } from '../../src/components/navigation/FloatingTabBar';
-import type { FloatingTabBarProps } from '../../src/components/navigation/FloatingTabBar';
-import { BlurTargetProvider } from '../../src/components/navigation/blurTarget';
-import { useTheme } from '../../src/theme/ThemeContext';
+import { FloatingTabBar } from '~/components/navigation/FloatingTabBar';
+import type { FloatingTabBarProps } from '~/components/navigation/FloatingTabBar';
+import { BlurTargetProvider } from '~/components/navigation/blurTarget';
+import { useTheme } from '~/theme/ThemeContext';
 
 export default function AppLayout() {
   const { colors } = useTheme();
