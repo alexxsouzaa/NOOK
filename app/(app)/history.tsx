@@ -225,7 +225,7 @@ export default function HistoryScreen() {
   } = useAquariums();
   const { selectedId } = useSelectedAquarium();
   const [trendParam, setTrendParam] = useState<TrendParamKey>('health');
-  const [period, setPeriod] = useState<PeriodKey>('30d');
+  const [period, setPeriod] = useState<PeriodKey>('7d');
   const [paramModalOpen, setParamModalOpen] = useState(false);
   const [customStart, setCustomStart] = useState('');
   const [customEnd, setCustomEnd] = useState('');
