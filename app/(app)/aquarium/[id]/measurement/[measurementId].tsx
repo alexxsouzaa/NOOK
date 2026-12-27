@@ -473,7 +473,17 @@ export default function MeasurementDetailScreen() {
                           </View>
                         ) : null}
                       </View>
-                    ) : null}
+                    ) : (
+                      <View style={styles.historyEmptyBlock}>
+                        <Text
+                          variant="caption"
+                          color={colors.textMuted}
+                          style={styles.historyEmptyText}
+                        >
+                          Histórico insuficiente para tendência
+                        </Text>
+                      </View>
+                    )}
                   </Card>
                 </View>
               );
@@ -629,6 +639,13 @@ const styles = StyleSheet.create({
   historyBlock: {
     gap: spacing[2],
     paddingVertical: spacing[2],
+  },
+  historyEmptyBlock: {
+    paddingVertical: spacing[2],
+    alignItems: 'center',
+  },
+  historyEmptyText: {
+    textAlign: 'center',
   },
   historyTitle: {
     fontWeight: typography.weights.semibold,
