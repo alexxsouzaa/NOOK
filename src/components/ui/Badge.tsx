@@ -46,7 +46,7 @@ const variantConfig: Record<
   neutral: { bg: 'neutralBg', border: 'neutralText', text: 'neutralText' },
   secondary: { bg: 'secondary', border: 'secondary', text: 'textPrimary' },
   outline: { bg: 'transparent', border: 'border', text: 'textPrimary' },
-  subtle: { bg: 'neutralBg', border: 'transparent', text: 'neutral' },
+  subtle: { bg: 'neutralBg', border: 'transparent', text: 'textPrimary' },
 };
 
 export function Badge({
