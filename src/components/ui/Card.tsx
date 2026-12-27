@@ -13,11 +13,20 @@ export interface CardProps {
   style?: StyleProp<ViewStyle>;
   gap?: number;
   accessibilityLabel?: string;
+  accessibilityHint?: string;
   /** Tamanho do padding: 'md' (padrão, 16px) ou 'sm' (8px, ideal para grid). */
   size?: CardSize;
 }
 
-function Card({ children, onPress, style, gap, accessibilityLabel, size = 'md' }: CardProps) {
+function Card({
+  children,
+  onPress,
+  style,
+  gap,
+  accessibilityLabel,
+  accessibilityHint,
+  size = 'md',
+}: CardProps) {
   const { colors } = useTheme();
 
   const cardStyle = [
@@ -34,6 +43,7 @@ function Card({ children, onPress, style, gap, accessibilityLabel, size = 'md' }
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
         style={cardStyle}
       >
         {children}
