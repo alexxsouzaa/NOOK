@@ -589,7 +589,12 @@ export default function HistoryScreen() {
             {interpretation ? (
               <>
                 <View style={[styles.trendSeparator, { backgroundColor: colors.cardBorder }]} />
-                <View style={styles.trendInterpret}>
+                <View
+                  style={[
+                    styles.trendInterpret,
+                    { borderLeftColor: trendToneColor(interpretation.tone, colors) },
+                  ]}
+                >
                   <IconTrend
                     icon={interpretation.icon}
                     color={trendToneColor(interpretation.tone, colors)}
@@ -831,7 +836,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing[2],
-    paddingHorizontal: spacing[3],
+    borderLeftWidth: 3,
+    paddingLeft: spacing[2.5],
+    paddingRight: spacing[3],
     paddingVertical: spacing[2],
   },
   trendInterpretBody: {
