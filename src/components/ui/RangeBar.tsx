@@ -50,7 +50,11 @@ export function RangeBar({
       accessible={!!accessibilityLabel}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="progressbar"
-      accessibilityValue={{ min: Math.round(min), max: Math.round(max), now: Math.round(value) }}
+      accessibilityValue={{
+        min: Math.round(min * 100) / 100,
+        max: Math.round(max * 100) / 100,
+        now: Math.round(value * 100) / 100,
+      }}
     >
       {labels ? (
         <View style={styles.labels}>
