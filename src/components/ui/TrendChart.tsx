@@ -502,15 +502,14 @@ export function TrendChart({
             {
               left: tooltipLeft,
               top: tooltipTop,
-              backgroundColor: colors.surfaceElevated,
-              borderColor: colors.border,
+              backgroundColor: colors.primary,
             },
           ]}
         >
           <View style={styles.tooltipBody}>
             <Text
               variant="label"
-              color={colors.textPrimary}
+              color={colors.onPrimary}
               style={styles.tooltipValue}
               numberOfLines={1}
             >
@@ -518,8 +517,8 @@ export function TrendChart({
             </Text>
             <Text
               variant="caption"
-              color={colors.textMuted}
-              style={styles.tooltipLabel}
+              color={colors.onPrimary}
+              style={[styles.tooltipLabel, { opacity: 0.75 }]}
               numberOfLines={1}
             >
               {selectedData.label}
@@ -551,7 +550,6 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 8,
     borderRadius: radius.sm,
-    borderWidth: 1,
     alignItems: 'center',
     zIndex: 10,
   },
