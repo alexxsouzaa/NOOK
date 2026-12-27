@@ -317,7 +317,7 @@ export default function MeasurementDetailScreen() {
                   <Card
                     gap={spacing[1]}
                     accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. ${badgeLabelFor(status)}`}
-                    accessibilityHint="Informações do parâmetro."
+                    accessibilityHint="Informações do parâmetro. Toque não navega."
                     // onPress vazio intencionalmente: mantém a animação de pressão do Card sem navegar
                     onPress={() => {}}
                     size={viewMode === 'grid' ? 'sm' : 'md'}
@@ -376,7 +376,7 @@ export default function MeasurementDetailScreen() {
                             idealMax={limits!.warningMax ?? limits!.max}
                             labels={viewMode === 'grid' ? undefined : [trimNum(limits!.min), trimNum(limits!.max)]}
                             statusColor={statusColor}
-                            accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. Faixa esperada: ${expectedRange}${unitText}.${positionLabel}`}
+                            // accessibilityLabel omitido: já anunciado pelo Card pai
                           />
                           <Text
                             variant="bodySmall"

@@ -63,8 +63,14 @@ export function Badge({
   const borderColor = selected ? colors.primary : colors[cfg.border];
   const textColor = selected ? colors.onPrimary : colors[cfg.text];
 
+  const badgeAccessibilityLabel = typeof content === 'string' || typeof content === 'number'
+    ? `Status: ${content}`
+    : undefined;
+
   return (
     <View
+      accessible
+      accessibilityLabel={badgeAccessibilityLabel}
       style={[
         styles.badge,
         size === 'sm' ? styles.sm : styles.md,
