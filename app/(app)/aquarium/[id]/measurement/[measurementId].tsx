@@ -306,7 +306,14 @@ export default function MeasurementDetailScreen() {
                       </View>
 
                       <View style={styles.valueRow}>
-                        <Text variant="display" color={colors.textPrimary} style={styles.value}>
+                        <Text
+                          variant="display"
+                          color={colors.textPrimary}
+                          style={[
+                            styles.value,
+                            viewMode === 'grid' && { fontSize: typography.sizes.xl },
+                          ]}
+                        >
                           {trimNum(value)}
                         </Text>
                         {PARAM_UI[key].unit ? (
