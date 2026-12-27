@@ -297,6 +297,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: '100%',
     paddingVertical: spacing[2],
+    paddingHorizontal: spacing[4],
     // Área de toque confortável para o arraste, sem destacar visualmente.
     minHeight: 48,
   },
