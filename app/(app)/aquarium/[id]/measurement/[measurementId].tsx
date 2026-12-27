@@ -333,7 +333,7 @@ export default function MeasurementDetailScreen() {
                             max={limits!.max}
                             idealMin={limits!.warningMin ?? limits!.min}
                             idealMax={limits!.warningMax ?? limits!.max}
-                            labels={[trimNum(limits!.min), trimNum(limits!.max)]}
+                            labels={viewMode === 'grid' ? undefined : [trimNum(limits!.min), trimNum(limits!.max)]}
                             statusColor={statusColor}
                             accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. Faixa esperada: ${expectedRange}${unitText}.${positionLabel}`}
                           />
