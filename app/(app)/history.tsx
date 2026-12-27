@@ -35,6 +35,7 @@ import {
   Check,
   Flask,
   ChevronRight,
+  Inbox,
   ArrowUp,
   ArrowDown,
   Minus,
@@ -101,12 +102,25 @@ function trendUnit(key: TrendParamKey): string {
   return key === 'health' ? 'pts' : PARAM_UI[key].unit;
 }
 
-function MeasurementListItem({ item, onPress }: { item: Measurement; onPress: () => void }) {
+/** Data e hora completas em pt-BR: "26/12 14:30" (mesmo padrão de Atividades recentes). */
+function formatDateTime(value: Date | number | string): string {
+  const d = new Date(value);
+  const date = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  const time = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return `${date} ${time}`;
+}
+
+function MeasurementListItem({
+  item,
+  onPress,
+  showDivider,
+}: {
+  item: Measurement;
+  onPress: () => void;
+  showDivider: boolean;
+}) {
   const { colors } = useTheme();
-  const dateLabel = new Date(item.measuredAt).toLocaleTimeString('pt-BR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const dateTimeLabel = formatDateTime(item.measuredAt);
   const keys = PARAM_KEYS.filter((k) => item[k] !== undefined && item[k] !== null);
 
   // Parâmetros com valor, formatados como "pH 7.2 · Amônia 0.5".
@@ -116,36 +130,22 @@ function MeasurementListItem({ item, onPress }: { item: Measurement; onPress: ()
     .join(' · ');
   const subtitle = keys.length > 0 ? summary : 'Sem parâmetros registrados';
 
-  const fullDate = new Date(item.measuredAt).toLocaleDateString('pt-BR', {
-    day: '2-digit',
-    month: 'short',
-  });
-
   return (
     <TouchableOpacity
       accessibilityRole="button"
-      accessibilityLabel={`Teste em ${fullDate} às ${dateLabel}. ${subtitle}. Toque para ver detalhes.`}
+      accessibilityLabel={`Medição registrada em ${dateTimeLabel}. ${subtitle}. Toque para abrir.`}
       onPress={onPress}
-      style={[
-        styles.row,
-        { borderTopWidth: 1, borderTopColor: colors.border },
-      ]}
+      style={[styles.row, showDivider && { borderTopWidth: 1, borderTopColor: colors.border }]}
     >
       <View style={styles.rowIcon}>
-        <Flask size={16} color={colors.textMuted} />
+        <Flask size={16} color={colors.info} />
       </View>
       <View style={styles.rowLines}>
-        <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>
-          {fullDate} · {dateLabel}
-        </Text>
-        <Text style={[styles.rowSubtitle, { color: colors.textMuted }]}>
-          {subtitle}
-        </Text>
+        <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Medição registrada</Text>
+        <Text style={[styles.rowSubtitle, { color: colors.textMuted }]}>{subtitle}</Text>
       </View>
       <View style={styles.rowTrailingWrap}>
-        <Text style={[styles.rowTrailing, { color: colors.textMuted }]}>
-          {fullDate}
-        </Text>
+        <Text style={[styles.rowTrailing, { color: colors.textMuted }]}>{dateTimeLabel}</Text>
         <ChevronRight size={14} color={colors.textMuted} />
       </View>
     </TouchableOpacity>
@@ -669,22 +669,48 @@ export default function HistoryScreen() {
           </View>
         </ListCard.Header>
         <ListCard.Body>
-          {sections.map((section) => (
-            <View key={section.title} style={styles.sectionGroup}>
-              <Text variant="caption" style={[styles.sectionTitle, { color: colors.textSecondary }]}>
-                {section.title}
+          {sections.length === 0 ? (
+            <View style={styles.emptyBlock}>
+              <View style={[styles.emptyIcon, { backgroundColor: colors.surfaceSecondary }]}>
+                <Inbox size={20} color={colors.textMuted} />
+              </View>
+              <Text style={[styles.emptyText, { color: colors.textPrimary }]}>
+                Nenhuma medição registrada ainda.
               </Text>
-              {section.data.map((item) => (
-                <MeasurementListItem
-                  key={item.id}
-                  item={item}
-                  onPress={() =>
-                    router.push(`/(app)/aquarium/${activeId}/measurement/${item.id}`)
-                  }
-                />
-              ))}
+              <Text style={[styles.emptyHint, { color: colors.textMuted }]}>
+                Registre um teste para acompanhar a qualidade da água.
+              </Text>
+              <Button
+                onPress={registerTest}
+                variant="secondary"
+                size="sm"
+                style={styles.emptyAction}
+              >
+                <Text>Registrar medição</Text>
+              </Button>
             </View>
-          ))}
+          ) : (
+            sections.map((section) => (
+              <View key={section.title} style={styles.sectionGroup}>
+                <Text
+                  variant="caption"
+                  style={[styles.sectionTitle, { color: colors.textSecondary }]}
+                >
+                  {section.title}
+                </Text>
+                {section.data.map((item, i) => (
+                  <MeasurementListItem
+                    key={item.id}
+                    item={item}
+                    showDivider={i > 0}
+                    onPress={() =>
+                      router.push(`/(app)/aquarium/${activeId}/measurement/${item.id}`)
+                    }
+                  />
+                ))}
+              </View>
+            ))
+          )}
         </ListCard.Body>
       </ListCard>
     </View>
@@ -873,7 +899,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing[2],
   },
   headerTitle: {
     fontWeight: '600',
@@ -938,6 +963,34 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     lineHeight: 16,
     maxWidth: 120,
+  },
+  emptyBlock: {
+    paddingVertical: 12,
+    gap: 4,
+    alignItems: 'center',
+  },
+  emptyIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing[1],
+  },
+  emptyText: {
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+  emptyHint: {
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: 'center',
+  },
+  emptyAction: {
+    alignSelf: 'center',
+    marginTop: spacing[2],
   },
   sheetBody: {
     padding: spacing[4],
