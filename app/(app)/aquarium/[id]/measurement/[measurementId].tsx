@@ -312,8 +312,8 @@ export default function MeasurementDetailScreen() {
                         ? ` Faixa esperada: ${expectedRange}${unitText}.${positionLabel} ${feedback(status, side)}`
                         : ' Sem faixa de referência configurada para este parâmetro.'
                     }`}
-                    accessibilityHint="Toque para ver o histórico de medições deste parâmetro."
-                    onPress={() => router.navigate('/(app)/history')}
+                    accessibilityHint="Informações do parâmetro."
+                    onPress={() => {}}
                     size={viewMode === 'grid' ? 'sm' : 'md'}
                     style={[
                       { borderColor: colors.border, marginBottom: viewMode === 'grid' ? 0 : spacing[3] },
