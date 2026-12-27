@@ -373,8 +373,8 @@ export default function MeasurementDetailScreen() {
                         ) : null}
                       </View>
 
-                      {/* Faixa de referência visual + feedback unificado */}
-                      {hasReference ? (
+                      {/* Faixa de referência visual + feedback (apenas no modo lista) */}
+                      {viewMode === 'list' && hasReference ? (
                         <View style={styles.rangeWrap} accessible accessibilityLabel={`Faixa de referência de ${PARAM_UI[key].label}: ${expectedRange}${unitText}`}>
                           <RangeBar
                             value={value}
@@ -382,7 +382,7 @@ export default function MeasurementDetailScreen() {
                             max={limits!.max}
                             idealMin={limits!.warningMin ?? limits!.min}
                             idealMax={limits!.warningMax ?? limits!.max}
-                            labels={viewMode === 'grid' ? undefined : [trimNum(limits!.min), trimNum(limits!.max)]}
+                            labels={[trimNum(limits!.min), trimNum(limits!.max)]}
                             statusColor={statusColor}
                             // accessibilityLabel omitido: já anunciado pelo Card pai
                           />
@@ -405,45 +405,42 @@ export default function MeasurementDetailScreen() {
                           Sem faixa de referência configurada para este parâmetro.
                         </Text>
                       )}
-                      {/* Rodapé com estatísticas no modo grid */}
+                      {/* Rodapé do card com informações do parâmetro (modo grid) */}
                       {viewMode === 'grid' && (
                         <CardFooter gap={spacing[1]}>
-                          <View
-                            style={[
-                              styles.statFooter,
-                              { borderTopColor: colors.border },
-                            ]}
-                          >
-                            <View style={styles.statBar}>
-                              <View
-                                style={[
-                                  styles.statBarFill,
-                                  {
-                                    width: `${Math.max(
-                                      0,
-                                      Math.min(
-                                        100,
-                                        ((value - (limits?.min ?? 0)) /
-                                          ((limits?.max ?? 1) - (limits?.min ?? 0))) *
-                                          100
-                                      ),
-                                    )}%`,
-                                    backgroundColor: statusColor,
-                                  },
-                                ]}
-                              />
-                            </View>
-                            <View style={styles.statLabels}>
-                              <Text variant="caption" color={colors.textMuted} style={styles.statMin}>
-                                {limits ? trimNum(limits.min) : '-'}
+                          <View style={styles.cardFooter}>
+                            {hasReference ? (
+                              <>
+                                <RangeBar
+                                  value={value}
+                                  min={limits!.min}
+                                  max={limits!.max}
+                                  idealMin={limits!.warningMin ?? limits!.min}
+                                  idealMax={limits!.warningMax ?? limits!.max}
+                                  labels={undefined}
+                                  statusColor={statusColor}
+                                />
+                                <Text
+                                  variant="bodySmall"
+                                  color={status !== 'normal' ? statusColor : colors.textSecondary}
+                                  style={[styles.feedback, styles.footerFeedback]}
+                                  numberOfLines={2}
+                                  ellipsizeMode="tail"
+                                >
+                                  {feedback(status, side)}
+                                </Text>
+                              </>
+                            ) : (
+                              <Text
+                                variant="bodySmall"
+                                color={colors.textSecondary}
+                                style={[styles.feedback, styles.footerFeedback]}
+                                numberOfLines={2}
+                                ellipsizeMode="tail"
+                              >
+                                Sem faixa de referência configurada para este parâmetro.
                               </Text>
-                              <Text variant="caption" color={colors.textMuted} style={styles.statAvg}>
-                                {trimNum(value)}
-                              </Text>
-                              <Text variant="caption" color={colors.textMuted} style={styles.statMax}>
-                                {limits ? trimNum(limits.max) : '-'}
-                              </Text>
-                            </View>
+                          )}
                           </View>
                         </CardFooter>
                       )}
@@ -630,40 +627,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Estatísticas no rodapé do card (modo grid)
-  statFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[2],
-    paddingTop: spacing[1],
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  statBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  // Rodapé do card com informações do parâmetro (modo grid)
+  cardFooter: {
+    flexDirection: 'column',
     gap: spacing[1],
-    flex: 1,
+    paddingTop: spacing[1],
   },
-  statBarFill: {
-    height: 4,
-    borderRadius: radius.full,
-  },
-  statLabels: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: 120,
-  },
-  statMin: {
-    fontSize: typography.sizes['2xs'],
-    textAlign: 'left',
-  },
-  statAvg: {
-    fontSize: typography.sizes['2xs'],
-    textAlign: 'center',
-    fontWeight: typography.weights.semibold,
-  },
-  statMax: {
-    fontSize: typography.sizes['2xs'],
-    textAlign: 'right',
+  footerFeedback: {
+    marginTop: spacing[0.5],
   },
 });
