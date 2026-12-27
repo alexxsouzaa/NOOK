@@ -155,6 +155,13 @@ export default function MeasurementDetailScreen() {
     [measurement, statuses]
   );
 
+  // Largura de cada célula no modo grid: 2 colunas com gutter de spacing[2] entre elas
+  // e padding de spacing[4] nas laterais do container (16px cada lado).
+  const gridCellWidth = useMemo(
+    () => (windowWidth - spacing[4] * 2 - spacing[2]) / 2,
+    [windowWidth]
+  );
+
   if (isLoading) {
     return (
       <Screen padding={false} safeArea={false}>
@@ -280,7 +287,10 @@ export default function MeasurementDetailScreen() {
                 <View
                   key={key}
                   testID={`param-${key}`}
-                  style={viewMode === 'grid' ? styles.gridCell : undefined}
+                  style={[
+                    viewMode === 'grid' ? styles.gridCell : undefined,
+                    viewMode === 'grid' && { width: gridCellWidth },
+                  ]}
                 >
                   <Card
                     gap={spacing[1]}
@@ -478,7 +488,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   gridCell: {
-    width: '48.5%',
     minHeight: spacing[14],
   },
   paramHeadRow: {
