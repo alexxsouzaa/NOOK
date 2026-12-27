@@ -692,6 +692,10 @@ export default function HistoryScreen() {
         onClose={() => setParamModalOpen(false)}
       >
         <View style={styles.sheetListWrap}>
+          <Text variant="body" style={[styles.sheetSectionTitle, { color: colors.textPrimary }]}>
+            Parâmetros disponíveis
+          </Text>
+          <View style={[styles.sheetSectionDivider, { backgroundColor: colors.cardBorder }]} />
           <ListCard style={{ backgroundColor: colors.surfaceSecondary }}>
             <ListCard.Body>
               {selectableParams.length === 0 ? (
@@ -939,6 +943,15 @@ const styles = StyleSheet.create({
   sheetEmptyText: {
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[4],
+  },
+  sheetSectionTitle: {
+    fontWeight: '600',
+    fontSize: 16,
+    marginBottom: spacing[1],
+  },
+  sheetSectionDivider: {
+    height: 1,
+    marginBottom: spacing[3],
   },
   skeletonContent: {
     paddingHorizontal: spacing[4],
