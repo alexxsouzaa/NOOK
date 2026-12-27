@@ -29,12 +29,14 @@ export const colors = {
     success: '#27272A',
     successBg: 'rgba(39, 39, 42, 0.10)',
     successText: '#27272A',
+    /** Tom âmbar distinto do cinza de sucesso. Usado como statusColor (marcador) e bg do badge. */
+    warning: '#D97706',
+    warningBg: 'rgba(217, 119, 6, 0.12)',
+    /** Texto do badge de alerta: escuro o suficiente para ler sobre o bg âmbar claro. */
+    warningText: '#92400E',
     /** Gradiente branco para barras de progresso. */
     barGradientStart: '#FFFFFF',
     barGradientEnd: 'rgba(255, 255, 255, 0.10)',
-    warning: '#3F3F46',
-    warningBg: 'rgba(63, 63, 70, 0.12)',
-    warningText: '#3F3F46',
     /** Mantém ≥4.5:1 sobre surfaceSecondary (#F4F4F5) e ≥4.5:1 de branco sobre ele. */
     danger: '#DC0009',
     dangerDark: '#DC0009',
@@ -45,7 +47,7 @@ export const colors = {
     infoText: '#52525C',
     neutral: '#71717B',
     neutralBg: 'rgba(113, 113, 123, 0.12)',
-    neutralText: '#71717B',
+    neutralText: '#52525B',
     overlay: 'rgba(0, 0, 0, 0.5)',
   },
   dark: {
@@ -76,12 +78,13 @@ export const colors = {
     success: '#D4D4D8',
     successBg: 'rgba(212, 212, 216, 0.13)',
     successText: '#D4D4D8',
+    /** Tom âmbar distinto do cinza de sucesso (diferenciável ≥3:1 entre estados). */
+    warning: '#F59E0B',
+    warningBg: 'rgba(245, 158, 11, 0.13)',
+    warningText: '#F59E0B',
     /** Gradiente branco para barras de progresso (dark). */
     barGradientStart: '#FFFFFF',
     barGradientEnd: 'rgba(255, 255, 255, 0.10)',
-    warning: '#9F9FA9',
-    warningBg: 'rgba(159, 159, 169, 0.13)',
-    warningText: '#9F9FA9',
     danger: '#FF6467',
     dangerDark: '#FF6467',
     dangerBg: 'rgba(255, 100, 103, 0.13)',
@@ -91,7 +94,7 @@ export const colors = {
     infoText: '#71717B',
     neutral: '#52525C',
     neutralBg: 'rgba(82, 82, 92, 0.14)',
-    neutralText: '#52525C',
+    neutralText: '#A1A1AA',
     overlay: 'rgba(0, 0, 0, 0.5)',
   },
 };

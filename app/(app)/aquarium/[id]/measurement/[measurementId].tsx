@@ -11,13 +11,16 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '~/components/ui/Screen';
 import { TopBar } from '~/components/ui/TopBar';
 import { Text } from '~/components/ui/Text';
+import { Button } from '~/components/ui/Button';
 import { Badge } from '~/components/ui/Badge';
+import { ListCard } from '~/components/ui/ListCard';
 import { SectionHeader } from '~/components/ui/SectionHeader';
 import { RangeBar } from '~/components/ui/RangeBar';
 import { TrendChart } from '~/components/ui/TrendChart';
 import { Skeleton } from '~/components/ui/Skeleton';
+import { EmptyState } from '~/components/ui/EmptyState';
 import { useTheme } from '~/theme/ThemeContext';
-import { spacing } from '~/theme';
+import { radius, spacing, typography } from '~/theme';
 import { useMeasurements, useDeleteMeasurement } from '~/hooks/useMeasurements';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
@@ -26,7 +29,7 @@ import { evaluateAllParameters, getStatusColor } from '~/utils/parameterRules';
 import { trendInterpretation } from '~/utils/trendInterpretation';
 import type { Measurement, ParameterStatus } from '~/types/measurement';
 import type { AquariumType } from '~/types/aquarium';
-import { Trash2, ArrowRight2, ArrowUp, ArrowDown, Minus } from 'reicon-react-native';
+import { Trash2, Flask, ArrowRight2, ArrowUp, ArrowDown, Minus } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -67,6 +70,15 @@ function trimNum(value: number): string {
 
 function rangeLabel(min: number, max: number): string {
   return `${trimNum(min)}–${trimNum(max)}`;
+}
+
+/** Rótulo curto do eixo X: hora no dia de referência, dd/MM nos demais dias. */
+function formatHistoryLabel(value: Date | number | string, referenceDay: string): string {
+  const d = new Date(value);
+  const day = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  return day === referenceDay
+    ? d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+    : day;
 }
 
 /** Feedback textual curto, baseado apenas nas regras de domínio. */
@@ -132,7 +144,7 @@ export default function MeasurementDetailScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const { scrolled, onScroll } = useTopBarScroll();
   const { data: aquariums } = useAquariums();
-  const { data: measurements, isLoading } = useMeasurements(id || '');
+  const { data: measurements, isLoading } = useMeasurements(id || '', 100);
   const effectiveLimits = useEffectiveLimits(id || '');
   const remove = useDeleteMeasurement();
 
@@ -141,15 +153,56 @@ export default function MeasurementDetailScreen() {
     () => measurements?.find((m) => m.id === measurementId),
     [measurements, measurementId]
   );
-  const statuses = measurement ? evaluateAllParameters(measurement, effectiveLimits) : {};
+  const statuses = useMemo(
+    () => (measurement ? evaluateAllParameters(measurement, effectiveLimits) : {}),
+    [measurement, effectiveLimits]
+  );
+  const referenceDay = measurement
+    ? new Date(measurement.measuredAt).toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+      })
+    : '';
+  // Séries de histórico por parâmetro (até 20 pontos, excluindo a medição atual).
+  const histories = useMemo(() => {
+    const out = {} as Record<ParamKey, { value: number; label: string }[]>;
+    if (!measurements) return out;
+    for (const key of PARAM_KEYS) {
+      out[key] = measurements
+        .filter((m) => m.id !== measurementId && m[key] !== undefined && m[key] !== null)
+        .map((m) => ({
+          value: m[key] as number,
+          label: formatHistoryLabel(m.measuredAt, referenceDay),
+        }))
+        .reverse()
+        .slice(-20);
+    }
+    return out;
+  }, [measurements, measurementId, referenceDay]);
+  const measuredKeys = useMemo(
+    () =>
+      measurement
+        ? sortBySeverity(
+            PARAM_KEYS.filter((k) => measurement[k] !== undefined && measurement[k] !== null),
+            statuses
+          )
+        : [],
+    [measurement, statuses]
+  );
 
   if (isLoading) {
     return (
       <Screen padding={false} safeArea={false}>
         <TopBar title="Detalhes do Teste" scrolled={scrolled} />
-        <View style={{ padding: 16, gap: 12 }}>
-          <Skeleton width="100%" height={140} borderRadius={16} />
-          <Skeleton width="100%" height={200} borderRadius={16} />
+        <View
+          accessible
+          accessibilityLabel="Carregando detalhes do teste"
+          accessibilityState={{ busy: true }}
+          style={{ padding: spacing[4], gap: spacing[3] }}
+        >
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} width="100%" height={160} borderRadius={radius.lg} />
+          ))}
         </View>
       </Screen>
     );
@@ -160,18 +213,21 @@ export default function MeasurementDetailScreen() {
       <Screen padding={false} safeArea={false}>
         <TopBar title="Detalhes do Teste" scrolled={scrolled} />
         <View style={styles.centered}>
-          <Text variant="body" color={colors.textSecondary}>
-            Registro não encontrado.
-          </Text>
+          <EmptyState
+            icon={<Flask size={30} color={colors.textMuted} />}
+            title="Registro não encontrado"
+            message="Este teste pode ter sido excluído ou não está mais disponível."
+            action={
+              <Button variant="secondary" onPress={() => router.navigate('/(app)/history')}>
+                <Text>Ver histórico</Text>
+              </Button>
+            }
+          />
         </View>
       </Screen>
     );
   }
 
-  const measuredKeys = sortBySeverity(
-    PARAM_KEYS.filter((k) => measurement[k] !== undefined && measurement[k] !== null),
-    statuses
-  );
   const dateLabel = new Date(measurement.measuredAt).toLocaleDateString('pt-BR', {
     day: '2-digit',
     month: 'long',
@@ -184,7 +240,8 @@ export default function MeasurementDetailScreen() {
   // 16px de padding da tela + 14px de padding do card + 1px de borda de cada lado.
   const historyChartWidth = Math.max(windowWidth - 62, 200);
 
-  const confirmDelete = () =>
+  const confirmDelete = () => {
+    if (remove.isPending) return;
     Alert.alert('Excluir teste', 'Tem certeza que deseja excluir este teste?', [
       { text: 'Cancelar', style: 'cancel' },
       {
@@ -193,32 +250,26 @@ export default function MeasurementDetailScreen() {
         onPress: () =>
           remove.mutate(
             { aquariumId: id!, measurementId: measurementId! },
-            { onSuccess: () => router.navigate('/(app)/history') }
+            {
+              onSuccess: () => router.navigate('/(app)/history'),
+              onError: () =>
+                Alert.alert(
+                  'Erro ao excluir',
+                  'Não foi possível excluir este teste. Tente novamente.'
+                ),
+            }
           ),
       },
     ]);
-
-  const headerDelete = {
-    icon: <Trash2 size={20} color={colors.danger} />,
-    label: 'Excluir teste',
-    onPress: confirmDelete,
   };
 
-  // Série de histórico de um parâmetro (medições ordenadas por data, excluindo a atual).
-  const historyFor = (key: ParamKey): { value: number; label: string }[] =>
-    measurements
-      ? measurements
-          .filter((m) => m.id !== measurementId && m[key] !== undefined && m[key] !== null)
-          .map((m) => ({
-            value: m[key] as number,
-            label: new Date(m.measuredAt).toLocaleTimeString('pt-BR', {
-              hour: '2-digit',
-              minute: '2-digit',
-            }),
-          }))
-          .reverse()
-          .slice(-20)
-      : [];
+  const headerDelete = remove.isPending
+    ? undefined
+    : {
+        icon: <Trash2 size={20} color={colors.danger} />,
+        label: 'Excluir teste',
+        onPress: confirmDelete,
+      };
 
   return (
     <Screen padding={false} safeArea={false}>
@@ -248,7 +299,17 @@ export default function MeasurementDetailScreen() {
                     ? 'low'
                     : undefined
                 : undefined;
-            const hist = historyFor(key);
+            const hist = histories[key];
+            const expectedRange =
+              hasReference
+                ? rangeLabel(
+                    limits!.warningMin ?? limits!.min,
+                    limits!.warningMax ?? limits!.max
+                  )
+                : '';
+            const positionLabel =
+              side === 'high' ? ' Acima da faixa.' : side === 'low' ? ' Abaixo da faixa.' : '';
+            const unitText = PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : '';
             const trend = trendInterpretation(
               key,
               hist,
@@ -272,8 +333,16 @@ export default function MeasurementDetailScreen() {
                 testID={`param-${key}`}
                 style={[styles.paramCard, { borderColor: colors.border }]}
               >
-                {/* Bloco contínuo por parâmetro */}
-                <View style={styles.paramBlock}>
+                {/* Bloco contínuo por parâmetro, lido como uma única unidade acessível */}
+                <View
+                  style={styles.paramBlock}
+                  accessible
+                  accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. ${badgeLabelFor(status)}.${
+                    hasReference
+                      ? ` Faixa esperada: ${expectedRange}${unitText}.${positionLabel} ${feedback(status, side)}`
+                      : ' Sem faixa de referência configurada para este parâmetro.'
+                  }`}
+                >
                   <View style={styles.paramHeadRow}>
                     <Text variant="body" color={colors.textSecondary} style={styles.paramName}>
                       {PARAM_UI[key].label}
@@ -304,22 +373,14 @@ export default function MeasurementDetailScreen() {
                         idealMin={limits!.warningMin ?? limits!.min}
                         idealMax={limits!.warningMax ?? limits!.max}
                         statusColor={statusColor}
-                        accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}. Faixa ${rangeLabel(limits!.warningMin ?? limits!.min, limits!.warningMax ?? limits!.max)}`}
+                        accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. Faixa esperada: ${expectedRange}${unitText}.${positionLabel}`}
                       />
                       <Text variant="caption" color={colors.textMuted} style={styles.rangeText}>
-                        Faixa esperada:{' '}
-                        {rangeLabel(
-                          limits!.warningMin ?? limits!.min,
-                          limits!.warningMax ?? limits!.max
-                        )}
-                        {PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : ''}
+                        Faixa esperada: {expectedRange}
+                        {unitText}
                       </Text>
                     </View>
-                  ) : (
-                    <Badge variant="neutral" size="sm">
-                      Sem faixa de referência disponível
-                    </Badge>
-                  )}
+                  ) : null}
 
                   {/* Feedback textual */}
                   <Text
@@ -329,7 +390,7 @@ export default function MeasurementDetailScreen() {
                   >
                     {hasReference
                       ? feedback(status, side)
-                      : 'Este parâmetro não possui uma faixa de referência configurada. O valor foi apresentado normalmente.'}
+                      : 'Sem faixa de referência configurada para este parâmetro.'}
                   </Text>
                 </View>
 
@@ -381,25 +442,41 @@ export default function MeasurementDetailScreen() {
           })
         )}
 
-        {/* Contexto discreto do teste */}
+        {/* Contexto do teste */}
         <View style={styles.infoSection}>
-          <SectionHeader title="Informações do teste" variant="bodySmall" />
-          <InfoRow label="Data" value={dateLabel} />
-          <InfoRow label="Horário" value={timeLabel} />
-          {aquarium ? <InfoRow label="Aquário" value={aquarium.name} /> : null}
-          {aquarium ? (
-            <InfoRow label="Tipo" value={AQUARIUM_TYPE_LABEL[aquarium.type] ?? aquarium.type} />
-          ) : null}
-          {measurement.notes ? (
-            <View style={styles.infoNote}>
-              <Text variant="caption" color={colors.textSecondary} style={styles.infoLabel}>
-                Observação
-              </Text>
-              <Text variant="bodySmall" color={colors.textSecondary}>
-                {measurement.notes}
-              </Text>
-            </View>
-          ) : null}
+          <ListCard>
+            <ListCard.Header>
+              <SectionHeader
+                title="Informações do teste"
+                variant="bodySmall"
+                style={styles.infoHeader}
+              />
+            </ListCard.Header>
+            <ListCard.Body>
+              {[
+                { label: 'Data', value: dateLabel },
+                { label: 'Horário', value: timeLabel },
+                ...(aquarium
+                  ? [
+                      { label: 'Aquário', value: aquarium.name },
+                      {
+                        label: 'Tipo',
+                        value: AQUARIUM_TYPE_LABEL[aquarium.type] ?? aquarium.type,
+                      },
+                    ]
+                  : []),
+                ...(measurement.notes ? [{ label: 'Observação', value: measurement.notes }] : []),
+              ].map((row, i) => (
+                <InfoRow
+                  key={row.label}
+                  label={row.label}
+                  value={row.value}
+                  showDivider={i > 0}
+                  multiline={row.label === 'Observação'}
+                />
+              ))}
+            </ListCard.Body>
+          </ListCard>
         </View>
 
         {/* Ação para o histórico completo */}
@@ -421,14 +498,34 @@ export default function MeasurementDetailScreen() {
   );
 }
 
-function InfoRow({ label, value }: { label: string; value: string }) {
+function InfoRow({
+  label,
+  value,
+  showDivider,
+  multiline,
+}: {
+  label: string;
+  value: string;
+  showDivider: boolean;
+  multiline?: boolean;
+}) {
   const { colors } = useTheme();
   return (
-    <View style={styles.infoRow}>
+    <View
+      style={[
+        styles.infoRow,
+        multiline && styles.infoRowMultiline,
+        showDivider && { borderTopWidth: 1, borderTopColor: colors.border },
+      ]}
+    >
       <Text variant="caption" color={colors.textMuted} style={styles.infoLabel}>
         {label}
       </Text>
-      <Text variant="bodySmall" color={colors.textPrimary} style={styles.infoValue}>
+      <Text
+        variant="bodySmall"
+        color={colors.textPrimary}
+        style={[styles.infoValue, multiline && styles.infoValueMultiline]}
+      >
         {value}
       </Text>
     </View>
@@ -437,8 +534,8 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   content: {
-    padding: 16,
-    paddingBottom: 40,
+    padding: spacing[4],
+    paddingBottom: spacing[10],
   },
   centered: {
     flex: 1,
@@ -447,17 +544,17 @@ const styles = StyleSheet.create({
   },
   noData: {
     textAlign: 'center',
-    paddingVertical: 40,
+    paddingVertical: spacing[10],
   },
   paramCard: {
     borderWidth: 1,
-    borderRadius: 16,
-    padding: 14,
-    gap: 4,
-    marginBottom: 12,
+    borderRadius: radius.lg,
+    padding: spacing[3.5],
+    gap: spacing[1],
+    marginBottom: spacing[3],
   },
   paramBlock: {
-    gap: 8,
+    gap: spacing[2],
   },
   paramHeadRow: {
     flexDirection: 'row',
@@ -465,65 +562,75 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   paramName: {
-    fontWeight: '600',
+    fontWeight: typography.weights.semibold,
   },
   valueRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: 6,
+    gap: spacing[1.5],
   },
   value: {
-    fontWeight: '700',
-    fontSize: 34,
+    fontWeight: typography.weights.bold,
+    fontSize: typography.sizes['4xl'],
     lineHeight: 40,
   },
   unit: {
-    fontWeight: '500',
+    fontWeight: typography.weights.medium,
   },
   rangeWrap: {
-    gap: 4,
+    gap: spacing[1],
   },
   rangeText: {
-    textAlign: 'right',
+    lineHeight: 18,
   },
   feedback: {
     lineHeight: 18,
   },
   historyBlock: {
-    gap: 8,
-    paddingVertical: 8,
+    gap: spacing[2],
+    paddingVertical: spacing[2],
   },
   historyTitle: {
-    fontWeight: '600',
+    fontWeight: typography.weights.semibold,
   },
   historyInterpret: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: spacing[1.5],
   },
   historyInterpretText: {
     flex: 1,
   },
   infoSection: {
-    marginTop: 20,
-    gap: 8,
+    marginTop: spacing[5],
+    gap: spacing[2],
+  },
+  // Compensa o marginBottom do SectionHeader dentro do padding do ListCard.Header.
+  infoHeader: {
+    marginBottom: -spacing[2],
   },
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingVertical: spacing[3],
+  },
+  infoRowMultiline: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: spacing[1],
   },
   infoLabel: {
     flexShrink: 1,
   },
   infoValue: {
     flexShrink: 1,
-    marginLeft: 16,
+    marginLeft: spacing[4],
     textAlign: 'right',
   },
-  infoNote: {
-    gap: 2,
-    marginTop: 4,
+  infoValueMultiline: {
+    marginLeft: 0,
+    textAlign: 'left',
   },
   moreWrap: {
     flexDirection: 'row',
@@ -537,6 +644,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   moreLink: {
-    fontWeight: '600',
+    fontWeight: typography.weights.semibold,
   },
 });
