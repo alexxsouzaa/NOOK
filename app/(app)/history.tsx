@@ -635,9 +635,14 @@ export default function HistoryScreen() {
             ]}
           >
             <Text variant="bodySmall" color={colors.textSecondary} style={styles.chartEmpty}>
-              Não existem dados suficientes para {trendLabel(trendParam)} no período selecionado.
-              Altere o parâmetro ou o período para continuar.
+              {measurements.length === 0
+                ? `Registre seu primeiro teste para acompanhar a tendência de ${trendLabel(trendParam)}.`
+                : `Ainda não há registros suficientes de ${trendLabel(trendParam)} neste período. Altere o parâmetro ou o período, ou registre um novo teste.`}
             </Text>
+            <Button size="sm" onPress={registerTest}>
+              <Plus size={16} color={colors.onPrimary} />
+              <Text>Registrar teste</Text>
+            </Button>
           </View>
         )}
       </Card>
@@ -832,7 +837,8 @@ const styles = StyleSheet.create({
     gap: spacing[0.5],
   },
   chartEmpty: {
-    paddingVertical: spacing[5],
+    paddingVertical: spacing[2],
+    marginBottom: spacing[2],
     textAlign: 'center',
   },
   chartTruncated: {
