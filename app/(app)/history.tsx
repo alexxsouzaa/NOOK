@@ -947,11 +947,12 @@ const styles = StyleSheet.create({
   sheetSectionTitle: {
     fontWeight: '600',
     fontSize: 16,
-    marginBottom: spacing[1],
+    marginBottom: spacing[3],
   },
   sheetSectionDivider: {
     height: 1,
     marginBottom: spacing[3],
+    width: '100%',
   },
   skeletonContent: {
     paddingHorizontal: spacing[4],
