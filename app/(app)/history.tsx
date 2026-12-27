@@ -947,7 +947,8 @@ const styles = StyleSheet.create({
   sheetSectionTitle: {
     fontWeight: '600',
     fontSize: 16,
-    marginBottom: spacing[3],
+    marginTop: spacing[0.5],
+    marginBottom: spacing[2],
   },
   sheetSectionDivider: {
     height: 1,
