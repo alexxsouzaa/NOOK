@@ -16,7 +16,6 @@ import { Card } from '~/components/ui/Card';
 import { ListCard } from '~/components/ui/ListCard';
 import { SectionHeader } from '~/components/ui/SectionHeader';
 import { RangeBar } from '~/components/ui/RangeBar';
-import { TrendChart } from '~/components/ui/TrendChart';
 import { Skeleton } from '~/components/ui/Skeleton';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { useTheme } from '~/theme/ThemeContext';
@@ -25,10 +24,9 @@ import { useMeasurements } from '~/hooks/useMeasurements';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
 import { evaluateAllParameters, getStatusColor } from '~/utils/parameterRules';
-import { trendInterpretation } from '~/utils/trendInterpretation';
 import type { Measurement, ParameterStatus } from '~/types/measurement';
 import type { AquariumType } from '~/types/aquarium';
-import { Flask, ArrowRight2, ArrowUp, ArrowDown, Minus, Grid2, List as ListIcon } from 'reicon-react-native';
+import { Flask, ArrowRight2, Grid2, List as ListIcon } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -71,15 +69,6 @@ function rangeLabel(min: number, max: number): string {
   return `${trimNum(min)}–${trimNum(max)}`;
 }
 
-/** Rótulo curto do eixo X: hora no dia de referência, dd/MM nos demais dias. */
-function formatHistoryLabel(value: Date | number | string, referenceDay: string): string {
-  const d = new Date(value);
-  const day = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-  return day === referenceDay
-    ? d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-    : day;
-}
-
 /** Feedback textual curto, baseado apenas nas regras de domínio. */
 function feedback(status: ParameterStatus, side?: 'high' | 'low'): string {
   switch (status) {
@@ -100,24 +89,6 @@ function feedback(status: ParameterStatus, side?: 'high' | 'low'): string {
     default:
       return 'Sem faixa de referência disponível para este parâmetro.';
   }
-}
-
-/** Rótulo acessível do ícone de tendência, combinado ao detalhe textual. */
-function trendDetailLabel(icon: 'up' | 'down' | 'flat' | undefined, detail: string): string {
-  const direction =
-    icon === 'up'
-      ? 'tendência de alta'
-      : icon === 'down'
-        ? 'tendência de baixa'
-        : 'tendência estável';
-  return `${direction}. ${detail}`;
-}
-
-/** Dica de acessibilidade para o ícone de tendência. */
-function trendAccessibilityHint(icon: 'up' | 'down' | 'flat' | undefined): string {
-  if (icon === 'up') return 'O valor vem subindo no período.';
-  if (icon === 'down') return 'O valor vem caindo no período.';
-  return 'O valor se mantém estável no período.';
 }
 
 const BADGE_VARIANT: Record<ParameterStatus, 'success' | 'warning' | 'danger' | 'neutral'> = {
@@ -173,28 +144,6 @@ export default function MeasurementDetailScreen() {
     () => (measurement ? evaluateAllParameters(measurement, effectiveLimits) : {}),
     [measurement, effectiveLimits]
   );
-  const referenceDay = measurement
-    ? new Date(measurement.measuredAt).toLocaleDateString('pt-BR', {
-        day: '2-digit',
-        month: '2-digit',
-      })
-    : '';
-  // Séries de histórico por parâmetro (até 20 pontos, excluindo a medição atual).
-  const histories = useMemo(() => {
-    const out = {} as Record<ParamKey, { value: number; label: string }[]>;
-    if (!measurements) return out;
-    for (const key of PARAM_KEYS) {
-      out[key] = measurements
-        .filter((m) => m.id !== measurementId && m[key] !== undefined && m[key] !== null)
-        .map((m) => ({
-          value: m[key] as number,
-          label: formatHistoryLabel(m.measuredAt, referenceDay),
-        }))
-        .reverse()
-        .slice(-20);
-    }
-    return out;
-  }, [measurements, measurementId, referenceDay]);
   const measuredKeys = useMemo(
     () =>
       measurement
@@ -253,8 +202,6 @@ export default function MeasurementDetailScreen() {
     hour: '2-digit',
     minute: '2-digit',
   });
-  // 16px de padding da tela + 14px de padding do card + 1px de borda de cada lado.
-  const historyChartWidth = Math.max(windowWidth - 62, 200);
 
   const viewIcon = viewMode === 'grid' ? (
     <Grid2 size={20} color={colors.onPrimary} />
@@ -318,7 +265,6 @@ export default function MeasurementDetailScreen() {
                       ? 'low'
                       : undefined
                   : undefined;
-              const hist = histories[key];
               const expectedRange =
                 hasReference
                   ? rangeLabel(
@@ -329,22 +275,6 @@ export default function MeasurementDetailScreen() {
               const positionLabel =
                 side === 'high' ? ' Acima da faixa.' : side === 'low' ? ' Abaixo da faixa.' : '';
               const unitText = PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : '';
-              const trend = trendInterpretation(
-                key,
-                hist,
-                effectiveLimits,
-                key === 'ammonia' || key === 'nitrite' || key === 'nitrate'
-                  ? { downIsGood: true, label: PARAM_UI[key].label, unit: PARAM_UI[key].unit }
-                  : { label: PARAM_UI[key].label, unit: PARAM_UI[key].unit }
-              );
-              const trendColor =
-                trend?.tone === 'success'
-                  ? colors.success
-                  : trend?.tone === 'danger'
-                    ? colors.danger
-                    : trend?.tone === 'warning'
-                      ? colors.warning
-                      : colors.textMuted;
 
               return (
                 <View
@@ -417,66 +347,6 @@ export default function MeasurementDetailScreen() {
                         </Text>
                       )}
                     </View>
-
-                    {/* Evolução do parâmetro (só se houver dados) */}
-                    {hist.length >= 2 ? (
-                      <View style={styles.historyBlock}>
-                        <Text
-                          variant="bodySmall"
-                          color={colors.textPrimary}
-                          style={styles.historyTitle}
-                          numberOfLines={1}
-                        >
-                          Histórico do {PARAM_UI[key].label.toLowerCase()}
-                        </Text>
-                        <TrendChart
-                          data={hist}
-                          width={historyChartWidth}
-                          height={viewMode === 'grid' ? 80 : 120}
-                          color={statusColor}
-                          limits={limits}
-                          showAxis
-                          formatValue={trimNum}
-                          unit={PARAM_UI[key].unit}
-                          accessibilityLabel={`Evolução de ${PARAM_UI[key].label}. ${hist.length} registros. Último valor: ${trimNum(hist[hist.length - 1].value)}${
-                            PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : ''
-                          }.`}
-                        />
-                        {trend ? (
-                          <View
-                            style={styles.historyInterpret}
-                            accessible
-                            accessibilityLabel={trendDetailLabel(trend.icon, trend.detail)}
-                            accessibilityHint={trendAccessibilityHint(trend.icon)}
-                          >
-                            {trend.icon === 'up' ? (
-                              <ArrowUp size={13} color={trendColor} />
-                            ) : trend.icon === 'down' ? (
-                              <ArrowDown size={13} color={trendColor} />
-                            ) : (
-                              <Minus size={13} color={trendColor} />
-                            )}
-                            <Text
-                              variant="caption"
-                              color={trendColor}
-                              style={styles.historyInterpretText}
-                            >
-                              {trend.detail}
-                            </Text>
-                          </View>
-                        ) : null}
-                      </View>
-                    ) : (
-                      <View style={styles.historyEmptyBlock}>
-                        <Text
-                          variant="caption"
-                          color={colors.textMuted}
-                          style={styles.historyEmptyText}
-                        >
-                          Histórico insuficiente para tendência
-                        </Text>
-                      </View>
-                    )}
                   </Card>
                 </View>
               );
@@ -628,28 +498,6 @@ const styles = StyleSheet.create({
   },
   feedback: {
     lineHeight: 18,
-  },
-  historyBlock: {
-    gap: spacing[2],
-    paddingVertical: spacing[2],
-  },
-  historyEmptyBlock: {
-    paddingVertical: spacing[2],
-    alignItems: 'center',
-  },
-  historyEmptyText: {
-    textAlign: 'center',
-  },
-  historyTitle: {
-    fontWeight: typography.weights.semibold,
-  },
-  historyInterpret: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[1.5],
-  },
-  historyInterpretText: {
-    flex: 1,
   },
   infoSection: {
     marginTop: spacing[5],
