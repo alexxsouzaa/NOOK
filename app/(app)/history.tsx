@@ -690,64 +690,70 @@ export default function HistoryScreen() {
       <Sheet
         visible={paramModalOpen}
         onClose={() => setParamModalOpen(false)}
+        maxHeight="65%"
       >
         <View style={styles.sheetListWrap}>
-          <Text variant="body" style={[styles.sheetSectionTitle, { color: colors.textPrimary }]}>
-            Parâmetros disponíveis
-          </Text>
-          <View style={[styles.sheetSectionDivider, { backgroundColor: colors.cardBorder }]} />
-          <ListCard style={{ backgroundColor: colors.surfaceSecondary }}>
-            <ListCard.Body>
-              {selectableParams.length === 0 ? (
-                <Text variant="bodySmall" color={colors.textMuted} style={styles.sheetEmptyText}>
-                  Registre medições para escolher um parâmetro.
-                </Text>
-              ) : (
-                <>
-                  {selectableParams.map((key, i) => {
-                    const active = key === trendParam;
-                    return (
-                      <TouchableOpacity
-                        key={key}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${trendLabel(key)}${active ? ', selecionado' : ''}`}
-                        onPress={() => {
-                          setTrendParam(key);
-                          setParamModalOpen(false);
-                        }}
-                        activeOpacity={0.6}
-                        style={[
-                          styles.sheetRow,
-                          i > 0 && { borderTopWidth: 1, borderTopColor: colors.cardBorder },
-                        ]}
-                      >
-                        <View style={styles.sheetRowIcon}>
-                          {PARAM_ICONS[key]}
-                        </View>
-                        <View style={styles.sheetRowLines}>
-                          <Text style={[styles.sheetRowTitle, { color: colors.textPrimary }]}>
-                            {trendLabel(key)}
-                          </Text>
-                          {trendUnit(key) ? (
-                            <Text style={[styles.sheetRowSubtitle, { color: colors.textMuted }]}>
-                              {trendUnit(key)}
+          <ScrollView
+            contentContainerStyle={{ paddingBottom: spacing[8] }}
+            showsVerticalScrollIndicator={false}
+          >
+            <Text variant="body" style={[styles.sheetSectionTitle, { color: colors.textPrimary }]}>
+              Parâmetros disponíveis
+            </Text>
+            <View style={[styles.sheetSectionDivider, { backgroundColor: colors.cardBorder }]} />
+            <ListCard style={{ backgroundColor: colors.surfaceSecondary }}>
+              <ListCard.Body>
+                {selectableParams.length === 0 ? (
+                  <Text variant="bodySmall" color={colors.textMuted} style={styles.sheetEmptyText}>
+                    Registre medições para escolher um parâmetro.
+                  </Text>
+                ) : (
+                  <>
+                    {selectableParams.map((key, i) => {
+                      const active = key === trendParam;
+                      return (
+                        <TouchableOpacity
+                          key={key}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${trendLabel(key)}${active ? ', selecionado' : ''}`}
+                          onPress={() => {
+                            setTrendParam(key);
+                            setParamModalOpen(false);
+                          }}
+                          activeOpacity={0.6}
+                          style={[
+                            styles.sheetRow,
+                            i > 0 && { borderTopWidth: 1, borderTopColor: colors.cardBorder },
+                          ]}
+                        >
+                          <View style={styles.sheetRowIcon}>
+                            {PARAM_ICONS[key]}
+                          </View>
+                          <View style={styles.sheetRowLines}>
+                            <Text style={[styles.sheetRowTitle, { color: colors.textPrimary }]}>
+                              {trendLabel(key)}
                             </Text>
-                          ) : null}
-                        </View>
-                        <View style={styles.sheetRowTrailingWrap}>
-                          {active ? (
-                            <Check size={20} color={colors.primary} />
-                          ) : (
-                            <ChevronRight size={14} color={colors.textMuted} />
-                          )}
-                        </View>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </>
-              )}
-            </ListCard.Body>
-          </ListCard>
+                            {trendUnit(key) ? (
+                              <Text style={[styles.sheetRowSubtitle, { color: colors.textMuted }]}>
+                                {trendUnit(key)}
+                              </Text>
+                            ) : null}
+                          </View>
+                          <View style={styles.sheetRowTrailingWrap}>
+                            {active ? (
+                              <Check size={20} color={colors.primary} />
+                            ) : (
+                              <ChevronRight size={14} color={colors.textMuted} />
+                            )}
+                          </View>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </>
+                )}
+              </ListCard.Body>
+            </ListCard>
+          </ScrollView>
         </View>
       </Sheet>
     </BlurredScreen>
