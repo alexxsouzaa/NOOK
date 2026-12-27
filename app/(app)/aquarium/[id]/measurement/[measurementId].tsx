@@ -12,7 +12,7 @@ import { TopBar } from '~/components/ui/TopBar';
 import { Text } from '~/components/ui/Text';
 import { Button } from '~/components/ui/Button';
 import { Badge } from '~/components/ui/Badge';
-import { Card } from '~/components/ui/Card';
+import { Card, CardFooter } from '~/components/ui/Card';
 import { ListCard } from '~/components/ui/ListCard';
 import { SectionHeader } from '~/components/ui/SectionHeader';
 import { RangeBar } from '~/components/ui/RangeBar';
@@ -335,9 +335,9 @@ export default function MeasurementDetailScreen() {
                     <View style={styles.paramBlock}>
                       <View style={styles.paramHeadRow}>
                         <Text
-                          variant="body"
+                          variant={viewMode === 'grid' ? 'bodySmall' : 'body'}
                           color={colors.textSecondary}
-                          style={styles.paramName}
+                          style={[styles.paramName, viewMode === 'grid' && { fontSize: typography.sizes.xs }]}
                           numberOfLines={1}
                           ellipsizeMode="tail"
                         >
@@ -404,6 +404,48 @@ export default function MeasurementDetailScreen() {
                         >
                           Sem faixa de referência configurada para este parâmetro.
                         </Text>
+                      )}
+                      {/* Rodapé com estatísticas no modo grid */}
+                      {viewMode === 'grid' && (
+                        <CardFooter gap={spacing[1]}>
+                          <View
+                            style={[
+                              styles.statFooter,
+                              { borderTopColor: colors.border },
+                            ]}
+                          >
+                            <View style={styles.statBar}>
+                              <View
+                                style={[
+                                  styles.statBarFill,
+                                  {
+                                    width: `${Math.max(
+                                      0,
+                                      Math.min(
+                                        100,
+                                        ((value - (limits?.min ?? 0)) /
+                                          ((limits?.max ?? 1) - (limits?.min ?? 0))) *
+                                          100
+                                      ),
+                                    )}%`,
+                                    backgroundColor: statusColor,
+                                  },
+                                ]}
+                              />
+                            </View>
+                            <View style={styles.statLabels}>
+                              <Text variant="caption" color={colors.textMuted} style={styles.statMin}>
+                                {limits ? trimNum(limits.min) : '-'}
+                              </Text>
+                              <Text variant="caption" color={colors.textMuted} style={styles.statAvg}>
+                                {trimNum(value)}
+                              </Text>
+                              <Text variant="caption" color={colors.textMuted} style={styles.statMax}>
+                                {limits ? trimNum(limits.max) : '-'}
+                              </Text>
+                            </View>
+                          </View>
+                        </CardFooter>
                       )}
                     </View>
                   </Card>
@@ -587,5 +629,41 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  // Estatísticas no rodapé do card (modo grid)
+  statFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+    paddingTop: spacing[1],
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  statBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[1],
+    flex: 1,
+  },
+  statBarFill: {
+    height: 4,
+    borderRadius: radius.full,
+  },
+  statLabels: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: 120,
+  },
+  statMin: {
+    fontSize: typography.sizes['2xs'],
+    textAlign: 'left',
+  },
+  statAvg: {
+    fontSize: typography.sizes['2xs'],
+    textAlign: 'center',
+    fontWeight: typography.weights.semibold,
+  },
+  statMax: {
+    fontSize: typography.sizes['2xs'],
+    textAlign: 'right',
   },
 });
