@@ -318,6 +318,7 @@ export default function MeasurementDetailScreen() {
                     gap={spacing[1]}
                     accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. ${badgeLabelFor(status)}`}
                     accessibilityHint="Informações do parâmetro."
+                    // onPress vazio intencionalmente: mantém a animação de pressão do Card sem navegar
                     onPress={() => {}}
                     size={viewMode === 'grid' ? 'sm' : 'md'}
                     style={[
@@ -327,7 +328,13 @@ export default function MeasurementDetailScreen() {
                   >
                     <View style={styles.paramBlock}>
                       <View style={styles.paramHeadRow}>
-                        <Text variant="body" color={colors.textSecondary} style={styles.paramName}>
+                        <Text
+                          variant="body"
+                          color={colors.textSecondary}
+                          style={styles.paramName}
+                          numberOfLines={1}
+                          ellipsizeMode="tail"
+                        >
                           {PARAM_UI[key].label}
                         </Text>
                         <Badge variant={badgeVariantFor(status)} size="sm">
@@ -347,7 +354,12 @@ export default function MeasurementDetailScreen() {
                           {trimNum(value)}
                         </Text>
                         {PARAM_UI[key].unit ? (
-                          <Text variant="caption" color={colors.textMuted} style={styles.unit}>
+                          <Text
+                            variant="caption"
+                            color={colors.textMuted}
+                            style={styles.unit}
+                            numberOfLines={1}
+                          >
                             {PARAM_UI[key].unit}
                           </Text>
                         ) : null}
@@ -370,6 +382,8 @@ export default function MeasurementDetailScreen() {
                             variant="bodySmall"
                             color={status !== 'normal' ? statusColor : colors.textSecondary}
                             style={styles.feedback}
+                            numberOfLines={2}
+                            ellipsizeMode="tail"
                           >
                             {feedback(status, side)}
                           </Text>
@@ -494,6 +508,7 @@ const styles = StyleSheet.create({
   },
   gridCell: {
     minHeight: spacing[16],
+    overflow: 'hidden',
   },
   paramHeadRow: {
     flexDirection: 'row',
