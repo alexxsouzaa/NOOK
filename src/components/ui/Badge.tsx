@@ -42,7 +42,7 @@ const variantConfig: Record<
   danger: { bg: 'dangerBg', border: 'danger', text: 'danger' },
   destructive: { bg: 'dangerBg', border: 'danger', text: 'danger' },
   info: { bg: 'infoBg', border: 'info', text: 'info' },
-  neutral: { bg: 'neutralBg', border: 'neutral', text: 'neutral' },
+  neutral: { bg: 'neutralBg', border: 'neutralText', text: 'neutralText' },
   secondary: { bg: 'secondary', border: 'secondary', text: 'textPrimary' },
   outline: { bg: 'transparent', border: 'border', text: 'textPrimary' },
 };
