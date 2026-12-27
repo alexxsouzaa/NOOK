@@ -196,7 +196,11 @@ export function TrendChart({
       hasBand,
       plotTop,
       plotBottom,
-      labelIndices: sampleIndices(data.length, Math.min(MAX_X_LABELS, data.length)),
+      // Limita os rótulos X ao espaço disponível, sem sobreposição entre eles.
+      labelIndices: sampleIndices(
+        data.length,
+        Math.min(MAX_X_LABELS, Math.max(2, Math.floor((svgWidth - left - right) / 64) + 1))
+      ),
       dotIndices: showPoints ? sampleIndices(data.length, MAX_DOTS) : [],
     };
   }, [data, height, limits, minSpan, showAxis, showLabels, showPoints, svgWidth]);
@@ -410,19 +414,23 @@ export function TrendChart({
         ) : null}
 
         {showLabels
-          ? data.map((d, i) => (
-              <SvgText
-                key={`label-${i}`}
-                x={Math.min(Math.max(points[i].x, left), svgWidth - right)}
-                y={height - 10}
-                fill={colors.textMuted}
-                fontSize={typography.sizes['2xs']}
-                textAnchor="middle"
-                dy={0.3}
-              >
-                {d.label}
-              </SvgText>
-            ))
+          ? labelIndices.map((i, position) => {
+              const isFirst = position === 0;
+              const isLast = position === labelIndices.length - 1;
+              return (
+                <SvgText
+                  key={`label-${i}`}
+                  x={isFirst ? left : isLast ? svgWidth - right : points[i].x}
+                  y={height - 10}
+                  fill={colors.textMuted}
+                  fontSize={typography.sizes['2xs']}
+                  textAnchor={isFirst ? 'start' : isLast ? 'end' : 'middle'}
+                  dy={0.3}
+                >
+                  {data[i].label}
+                </SvgText>
+              );
+            })
           : null}
 
         {xAxisTitle ? (
