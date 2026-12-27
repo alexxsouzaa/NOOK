@@ -25,7 +25,6 @@ import { radius, spacing, typography } from '~/theme';
 import { useMeasurements, useDeleteMeasurement } from '~/hooks/useMeasurements';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
-import { useTopBarScroll } from '~/hooks/useTopBarScroll';
 import { evaluateAllParameters, getStatusColor } from '~/utils/parameterRules';
 import { trendInterpretation } from '~/utils/trendInterpretation';
 import type { Measurement, ParameterStatus } from '~/types/measurement';
@@ -143,7 +142,6 @@ export default function MeasurementDetailScreen() {
   const { id, measurementId } = useLocalSearchParams<{ id: string; measurementId: string }>();
   const { colors, isDark } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
-  const { scrolled, onScroll } = useTopBarScroll();
   const { data: aquariums } = useAquariums();
   const { data: measurements, isLoading } = useMeasurements(id || '', 100);
   const effectiveLimits = useEffectiveLimits(id || '');
@@ -194,7 +192,7 @@ export default function MeasurementDetailScreen() {
   if (isLoading) {
     return (
       <Screen padding={false} safeArea={false}>
-        <TopBar title="Detalhes do Teste" scrolled={scrolled} />
+        <TopBar title="Detalhes do Teste" />
         <View
           accessible
           accessibilityLabel="Carregando detalhes do teste"
@@ -212,7 +210,7 @@ export default function MeasurementDetailScreen() {
   if (!measurement) {
     return (
       <Screen padding={false} safeArea={false}>
-        <TopBar title="Detalhes do Teste" scrolled={scrolled} />
+        <TopBar title="Detalhes do Teste" />
         <View style={styles.centered}>
           <EmptyState
             icon={<Flask size={30} color={colors.textMuted} />}
@@ -278,7 +276,6 @@ export default function MeasurementDetailScreen() {
         title="Detalhes do Teste"
         titleSize="lg"
         subtitle={aquarium ? aquarium.name : undefined}
-        scrolled={scrolled}
         right={
           headerDelete ? (
             <View style={styles.headerActions}>
@@ -296,11 +293,7 @@ export default function MeasurementDetailScreen() {
         }
       />
 
-      <ScrollView
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        contentContainerStyle={styles.content}
-      >
+      <ScrollView contentContainerStyle={styles.content}>
         {measuredKeys.length === 0 ? (
           <Text variant="bodySmall" color={colors.textSecondary} style={styles.noData}>
             Este teste não registrou parâmetros.
