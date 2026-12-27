@@ -474,11 +474,11 @@ const styles = StyleSheet.create({
   measurementsGridWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    gap: spacing[3],
   },
   gridCell: {
-    width: '48.5%',
-    minHeight: spacing[14],
+    width: 'calc(50% - 12px)',
+    minHeight: spacing[16],
   },
   paramHeadRow: {
     flexDirection: 'row',
