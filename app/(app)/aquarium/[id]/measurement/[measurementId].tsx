@@ -299,7 +299,8 @@ export default function MeasurementDetailScreen() {
                         ? ` Faixa esperada: ${expectedRange}${unitText}.${positionLabel} ${feedback(status, side)}`
                         : ' Sem faixa de referência configurada para este parâmetro.'
                     }`}
-                    onPress={() => router.navigate('/(app)/history')}
+                    // Apenas animação de pressão; toque não navega.
+                    onPress={() => {}}
                     style={[
                       { borderColor: colors.border, marginBottom: viewMode === 'grid' ? 0 : spacing[3] },
                       viewMode === 'grid' && { width: '100%' },
