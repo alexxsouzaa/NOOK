@@ -17,7 +17,6 @@ import { ErrorState } from '~/components/ui/ErrorState';
 import { TrendChart } from '~/components/ui/TrendChart';
 import { Fab } from '~/components/ui/Fab';
 import { WaterQualityCard } from '~/components/ui/WaterQualityCard';
-import { List, ListRow } from '~/components/ui/List';
 import { Sheet } from '~/components/ui/Sheet';
 import { useTheme } from '~/theme/ThemeContext';
 import { radius, spacing, typography } from '~/theme';
@@ -215,6 +214,18 @@ function maskDate(raw: string): string {
 
 export default function HistoryScreen() {
   const { colors } = useTheme();
+
+  const PARAM_ICONS: Record<TrendParamKey, React.ReactNode> = {
+    health: <Drops size={16} color={colors.textMuted} />,
+    temperature: <Drops size={16} color={colors.textMuted} />,
+    ph: <Flask size={16} color={colors.textMuted} />,
+    ammonia: <Drops size={16} color={colors.textMuted} />,
+    nitrite: <Drops size={16} color={colors.textMuted} />,
+    nitrate: <Drops size={16} color={colors.textMuted} />,
+    kh: <Flask size={16} color={colors.textMuted} />,
+    gh: <Flask size={16} color={colors.textMuted} />,
+    tds: <Drops size={16} color={colors.textMuted} />,
+  };
   const {
     data: aquariums,
     isLoading: loadingAquariums,
@@ -675,40 +686,65 @@ export default function HistoryScreen() {
         ) : null}
       </Screen>
 
-      {/* Modal de seleção de parâmetro da tendência */}
+      {/* Seletor de parâmetro da tendência */}
       <Sheet
         visible={paramModalOpen}
         onClose={() => setParamModalOpen(false)}
-        title="Parâmetro da tendência"
-        maxHeight="70%"
       >
-        <ScrollView contentContainerStyle={styles.sheetBody}>
-          {selectableParams.length === 0 ? (
-            <Text variant="bodySmall" color={colors.textMuted}>
-              Registre medições para escolher um parâmetro.
-            </Text>
-          ) : (
-            <List>
-              {selectableParams.map((key) => {
-                const active = key === trendParam;
-                return (
-                  <ListRow
-                    key={key}
-                    title={trendLabel(key)}
-                    subtitle={key !== 'health' ? trendUnit(key) : undefined}
-                    trailing={active ? <Check size={20} color={colors.primary} /> : undefined}
-                    onPress={() => {
-                      setTrendParam(key);
-                      setParamModalOpen(false);
-                    }}
-                    accessibilityLabel={`${trendLabel(key)}${active ? ', selecionado' : ''}`}
-                    style={{ paddingHorizontal: 0, minHeight: 56 }}
-                  />
-                );
-              })}
-            </List>
-          )}
-        </ScrollView>
+        <View style={styles.sheetListWrap}>
+          <ListCard style={{ backgroundColor: colors.surfaceSecondary }}>
+            <ListCard.Body>
+              {selectableParams.length === 0 ? (
+                <Text variant="bodySmall" color={colors.textMuted} style={styles.sheetEmptyText}>
+                  Registre medições para escolher um parâmetro.
+                </Text>
+              ) : (
+                <>
+                  {selectableParams.map((key, i) => {
+                    const active = key === trendParam;
+                    return (
+                      <TouchableOpacity
+                        key={key}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${trendLabel(key)}${active ? ', selecionado' : ''}`}
+                        onPress={() => {
+                          setTrendParam(key);
+                          setParamModalOpen(false);
+                        }}
+                        activeOpacity={0.6}
+                        style={[
+                          styles.sheetRow,
+                          i > 0 && { borderTopWidth: 1, borderTopColor: colors.cardBorder },
+                        ]}
+                      >
+                        <View style={styles.sheetRowIcon}>
+                          {PARAM_ICONS[key]}
+                        </View>
+                        <View style={styles.sheetRowLines}>
+                          <Text style={[styles.sheetRowTitle, { color: colors.textPrimary }]}>
+                            {trendLabel(key)}
+                          </Text>
+                          {trendUnit(key) ? (
+                            <Text style={[styles.sheetRowSubtitle, { color: colors.textMuted }]}>
+                              {trendUnit(key)}
+                            </Text>
+                          ) : null}
+                        </View>
+                        <View style={styles.sheetRowTrailingWrap}>
+                          {active ? (
+                            <Check size={20} color={colors.primary} />
+                          ) : (
+                            <ChevronRight size={14} color={colors.textMuted} />
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </>
+              )}
+            </ListCard.Body>
+          </ListCard>
+        </View>
       </Sheet>
     </BlurredScreen>
   );
@@ -867,6 +903,42 @@ const styles = StyleSheet.create({
   },
   sheetBody: {
     padding: spacing[4],
+  },
+  sheetListWrap: {
+    paddingHorizontal: spacing[4],
+  },
+  sheetRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+    paddingVertical: 16,
+  },
+  sheetRowIcon: {
+    width: 32,
+    alignItems: 'center',
+  },
+  sheetRowLines: {
+    flex: 1,
+    gap: 4,
+  },
+  sheetRowTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    lineHeight: 20,
+  },
+  sheetRowSubtitle: {
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 16,
+  },
+  sheetRowTrailingWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  sheetEmptyText: {
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[4],
   },
   skeletonContent: {
     paddingHorizontal: spacing[4],

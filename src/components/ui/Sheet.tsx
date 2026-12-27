@@ -280,10 +280,10 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
     borderTopWidth: 1,
-    paddingBottom: spacing[6],
+    paddingBottom: spacing[4],
   },
   handle: {
     width: 32,
@@ -302,6 +302,6 @@ const styles = StyleSheet.create({
   },
   title: {
     paddingHorizontal: spacing[4],
-    paddingVertical: spacing[2.5],
+    paddingVertical: spacing[1.5],
   },
 });
