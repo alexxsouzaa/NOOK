@@ -91,23 +91,12 @@ function feedback(status: ParameterStatus, side?: 'high' | 'low'): string {
   }
 }
 
-const BADGE_VARIANT: Record<ParameterStatus, 'success' | 'warning' | 'danger' | 'neutral'> = {
-  normal: 'success',
-  warning: 'warning',
-  critical: 'danger',
-  no_data: 'neutral',
-};
-
 const BADGE_LABEL: Record<ParameterStatus, string> = {
   normal: 'Normal',
   warning: 'Atenção',
   critical: 'Crítico',
   no_data: 'Sem referência',
 };
-
-function badgeVariantFor(status: ParameterStatus) {
-  return BADGE_VARIANT[status] ?? 'neutral';
-}
 
 function badgeLabelFor(status: ParameterStatus) {
   return BADGE_LABEL[status] ?? 'Sem referência';
@@ -310,7 +299,7 @@ export default function MeasurementDetailScreen() {
                         <Text variant="body" color={colors.textSecondary} style={styles.paramName}>
                           {PARAM_UI[key].label}
                         </Text>
-                        <Badge variant={badgeVariantFor(status)} size="sm">
+                        <Badge variant="outline" size="sm">
                           {badgeLabelFor(status)}
                         </Badge>
                       </View>
