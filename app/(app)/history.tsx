@@ -79,6 +79,19 @@ const PARAM_UI: Record<ParamKey, { label: string; unit: string }> = {
   tds: { label: 'TDS', unit: 'ppm' },
 };
 
+/** Amplitude mínima do eixo Y por parâmetro, compatível com a escala de cada grandeza. */
+const TREND_MIN_SPAN: Record<TrendParamKey, number> = {
+  health: 20,
+  temperature: 8,
+  ph: 3,
+  ammonia: 0.6,
+  nitrite: 0.6,
+  nitrate: 20,
+  kh: 6,
+  gh: 8,
+  tds: 100,
+};
+
 /** Rótulo de um parâmetro de tendência (inclui o indicador de saúde). */
 function trendLabel(key: TrendParamKey): string {
   return key === 'health' ? 'Saúde do Aquário' : PARAM_UI[key].label;
@@ -579,7 +592,7 @@ export default function HistoryScreen() {
                   height={140}
                   color={colors.primary}
                   limits={chartLimits}
-                  minSpan={20}
+                  minSpan={TREND_MIN_SPAN[trendParam]}
                   showAxis
                   formatValue={trimNum}
                   unit={trendUnit(trendParam)}
@@ -593,7 +606,7 @@ export default function HistoryScreen() {
                 height={140}
                 color={colors.primary}
                 limits={chartLimits}
-                minSpan={20}
+                minSpan={TREND_MIN_SPAN[trendParam]}
                 showAxis
                 formatValue={trimNum}
                 unit={trendUnit(trendParam)}

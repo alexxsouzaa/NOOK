@@ -68,6 +68,15 @@ function sampleIndices(length: number, max: number): number[] {
   return Array.from({ length: max }, (_, i) => Math.round((i * (length - 1)) / (max - 1)));
 }
 
+/** Passo de escala "nice" (1, 2, 5 × 10ⁿ) para rótulos legíveis do eixo Y. */
+function niceStep(range: number, maxTicks = 5): number {
+  const rough = range / maxTicks;
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  const normalized = rough / magnitude;
+  const factor = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10;
+  return factor * magnitude;
+}
+
 export function TrendChart({
   data,
   width = 320,
@@ -136,14 +145,15 @@ export function TrendChart({
     const bandMax = limits?.warningMax;
     const hasBand = bandMin !== undefined && bandMax !== undefined && bandMax > bandMin;
 
-    let domainMin = Math.min(...values, bandMin ?? Infinity, bandMax ?? Infinity);
-    let domainMax = Math.max(...values, bandMin ?? -Infinity, bandMax ?? -Infinity);
-    const fallbackSpan = Math.max(Math.abs(domainMax), 1) * 0.05;
-    const span = Math.max(domainMax - domainMin, minSpan ?? 0, fallbackSpan);
-    const center = (domainMin + domainMax) / 2;
-    const margin = span * 0.1;
-    domainMin = center - span / 2 - margin;
-    domainMax = center + span / 2 + margin;
+    const rawMin = Math.min(...values, bandMin ?? Infinity, bandMax ?? Infinity);
+    const rawMax = Math.max(...values, bandMin ?? -Infinity, bandMax ?? -Infinity);
+    const fallbackSpan = Math.max(Math.abs(rawMax), 1) * 0.05;
+    const baseSpan = Math.max(rawMax - rawMin, minSpan ?? 0, fallbackSpan);
+    // Margem única de 10% sobre a amplitude, sem inflar também o minSpan.
+    const span = baseSpan * 1.1;
+    const center = (rawMin + rawMax) / 2;
+    const domainMin = center - span / 2;
+    const domainMax = center + span / 2;
     const domainSpan = domainMax - domainMin;
 
     const yFor = (value: number) => plotTop + ((domainMax - value) / domainSpan) * plotHeight;
@@ -167,18 +177,15 @@ export function TrendChart({
       pathLength += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
     }
 
-    // Rótulos de escala: máx, centro e mín do domínio + limites da faixa, sem sobreposição.
-    const tickCandidates = [
-      { value: domainMax, y: yFor(domainMax) },
-      ...(bandMax !== undefined ? [{ value: bandMax, y: yFor(bandMax) }] : []),
-      { value: center, y: yFor(center) },
-      ...(bandMin !== undefined ? [{ value: bandMin, y: yFor(bandMin) }] : []),
-      { value: domainMin, y: yFor(domainMin) },
-    ].sort((a, b) => a.y - b.y);
+    // Ticks arredondados ("nice") dentro do domínio, sem sobreposição.
+    const step = niceStep(domainSpan);
+    const firstTick = Math.ceil(domainMin / step) * step;
     const yTicks: { value: number; y: number }[] = [];
-    for (const tick of tickCandidates) {
-      if (yTicks.every((t) => Math.abs(t.y - tick.y) >= MIN_TICK_GAP)) {
-        yTicks.push(tick);
+    for (let i = 0; i < 12 && firstTick + i * step <= domainMax + step * 0.001; i++) {
+      const value = Math.round((firstTick + i * step) * 1000) / 1000;
+      const y = yFor(value);
+      if (yTicks.every((t) => Math.abs(t.y - y) >= MIN_TICK_GAP)) {
+        yTicks.push({ value, y });
       }
     }
 
