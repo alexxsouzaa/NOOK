@@ -17,6 +17,7 @@ import { RangeBar } from '~/components/ui/RangeBar';
 import { TrendChart } from '~/components/ui/TrendChart';
 import { Skeleton } from '~/components/ui/Skeleton';
 import { useTheme } from '~/theme/ThemeContext';
+import { spacing } from '~/theme';
 import { useMeasurements, useDeleteMeasurement } from '~/hooks/useMeasurements';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
@@ -129,7 +130,7 @@ export default function MeasurementDetailScreen() {
   const { id, measurementId } = useLocalSearchParams<{ id: string; measurementId: string }>();
   const { colors, isDark } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
-  const { scrolled } = useTopBarScroll();
+  const { scrolled, onScroll } = useTopBarScroll();
   const { data: aquariums } = useAquariums();
   const { data: measurements, isLoading } = useMeasurements(id || '');
   const effectiveLimits = useEffectiveLimits(id || '');
@@ -180,6 +181,8 @@ export default function MeasurementDetailScreen() {
     hour: '2-digit',
     minute: '2-digit',
   });
+  // 16px de padding da tela + 14px de padding do card + 1px de borda de cada lado.
+  const historyChartWidth = Math.max(windowWidth - 62, 200);
 
   const confirmDelete = () =>
     Alert.alert('Excluir teste', 'Tem certeza que deseja excluir este teste?', [
@@ -221,7 +224,11 @@ export default function MeasurementDetailScreen() {
     <Screen padding={false} safeArea={false}>
       <TopBar title="Detalhes do Teste" scrolled={scrolled} action={headerDelete} />
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={styles.content}
+      >
         {measuredKeys.length === 0 ? (
           <Text variant="bodySmall" color={colors.textSecondary} style={styles.noData}>
             Este teste não registrou parâmetros.
@@ -338,10 +345,16 @@ export default function MeasurementDetailScreen() {
                     </Text>
                     <TrendChart
                       data={hist}
-                      width={Math.max(windowWidth - 48, 200)}
-                      height={96}
+                      width={historyChartWidth}
+                      height={120}
                       color={statusColor}
-                      accessibilityLabel={`Evolução de ${PARAM_UI[key].label}`}
+                      limits={limits}
+                      showAxis
+                      formatValue={trimNum}
+                      unit={PARAM_UI[key].unit}
+                      accessibilityLabel={`Evolução de ${PARAM_UI[key].label}. ${hist.length} registros. Último valor: ${trimNum(hist[hist.length - 1].value)}${
+                        PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : ''
+                      }.`}
                     />
                     {trend ? (
                       <View style={styles.historyInterpret}>
@@ -393,7 +406,8 @@ export default function MeasurementDetailScreen() {
         <TouchableOpacity
           style={styles.moreWrap}
           activeOpacity={0.7}
-          accessibilityRole="link"
+          hitSlop={8}
+          accessibilityRole="button"
           accessibilityLabel="Ver histórico completo"
           onPress={() => router.navigate('/(app)/history')}
         >
@@ -515,10 +529,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    marginTop: 20,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    gap: spacing[1.5],
+    marginTop: spacing[5],
+    minHeight: 44,
+    paddingVertical: spacing[2],
+    paddingHorizontal: spacing[4],
     alignSelf: 'center',
   },
   moreLink: {
