@@ -845,8 +845,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[2],
   },
   headerTitle: {
-    fontWeight: '700',
-    fontSize: 18,
+    fontWeight: '600',
+    fontSize: 16,
   },
   headerTitleGroup: {
     flexDirection: 'row',
