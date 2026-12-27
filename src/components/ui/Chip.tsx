@@ -40,13 +40,17 @@ export function Chip({
         selected
           ? { borderColor: 'transparent', backgroundColor: colors.primary }
           : { borderColor: colors.borderStrong, backgroundColor: colors.surfaceSecondary },
-        pressed && !selected && { backgroundColor: colors.surfaceHover },
+        pressed && !selected && { backgroundColor: colors.surfaceHover, opacity: 0.9 },
         style,
       ]}
     >
       <RNText
         numberOfLines={1}
-        style={[styles.label, { color: selected ? colors.onPrimary : colors.textPrimary }]}
+        style={[
+          styles.label,
+          { color: selected ? colors.onPrimary : colors.textPrimary },
+          trailing ? { flex: 1 } : {},
+        ]}
       >
         {label}
       </RNText>

@@ -40,7 +40,7 @@ import {
   ArrowDown,
   Minus,
 } from 'reicon-react-native';
-import { ChevronsUpDown } from 'lucide-react-native';
+import { ChevronDown } from 'lucide-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -526,7 +526,7 @@ export default function HistoryScreen() {
             onPress={() => setParamModalOpen(true)}
             trailing={
               <View style={styles.paramChevron}>
-                <ChevronsUpDown size={16} strokeWidth={2} color={colors.textSecondary} />
+                <ChevronDown size={16} strokeWidth={2} color={colors.textSecondary} />
               </View>
             }
           />
@@ -805,6 +805,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingHorizontal: spacing[2],
   },
   headerTitle: {
     fontWeight: '600',
@@ -826,6 +827,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
+    marginLeft: spacing[1],
   },
   actionLabel: {
     fontWeight: typography.weights.medium,
