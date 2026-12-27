@@ -155,10 +155,10 @@ export default function MeasurementDetailScreen() {
     [measurement, statuses]
   );
 
-  // Largura de cada célula no modo grid: 2 colunas com gutter de spacing[2] entre elas
+  // Largura de cada célula no modo grid: 2 colunas com gutter de spacing[3] entre elas
   // e padding de spacing[4] nas laterais do container (16px cada lado).
   const gridCellWidth = useMemo(
-    () => (windowWidth - spacing[4] * 2 - spacing[2]) / 2,
+    () => (windowWidth - spacing[4] * 2 - spacing[3]) / 2,
     [windowWidth]
   );
 
@@ -499,7 +499,7 @@ const styles = StyleSheet.create({
   measurementsGridWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    gap: spacing[3],
   },
   gridCell: {
     minHeight: spacing[14],
