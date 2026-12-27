@@ -26,7 +26,7 @@ import { useEffectiveLimits } from '~/hooks/useParameterLimits';
 import { evaluateAllParameters, getStatusColor } from '~/utils/parameterRules';
 import type { Measurement, ParameterStatus } from '~/types/measurement';
 import type { AquariumType } from '~/types/aquarium';
-import { Flask, ArrowRight2, Grid2, List as ListIcon } from 'reicon-react-native';
+import { Flask, Grid2, List as ListIcon } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -162,6 +162,25 @@ export default function MeasurementDetailScreen() {
     [windowWidth]
   );
 
+  const measuredAt = measurement?.measuredAt ?? 0;
+  const dateLabel = useMemo(
+    () =>
+      new Date(measuredAt).toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+      }),
+    [measuredAt]
+  );
+  const timeLabel = useMemo(
+    () =>
+      new Date(measuredAt).toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    [measuredAt]
+  );
+
   if (isLoading) {
     const skeletonCount = viewMode === 'grid' ? 4 : 3;
     return (
@@ -212,16 +231,6 @@ export default function MeasurementDetailScreen() {
       </Screen>
     );
   }
-
-  const dateLabel = new Date(measurement.measuredAt).toLocaleDateString('pt-BR', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  });
-  const timeLabel = new Date(measurement.measuredAt).toLocaleTimeString('pt-BR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 
   const viewIcon = viewMode === 'grid' ? (
     <Grid2 size={20} color={colors.onPrimary} />
@@ -307,11 +316,7 @@ export default function MeasurementDetailScreen() {
                 >
                   <Card
                     gap={spacing[1]}
-                    accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. ${badgeLabelFor(status)}.${
-                      hasReference
-                        ? ` Faixa esperada: ${expectedRange}${unitText}.${positionLabel} ${feedback(status, side)}`
-                        : ' Sem faixa de referência configurada para este parâmetro.'
-                    }`}
+                    accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. ${badgeLabelFor(status)}`}
                     accessibilityHint="Informações do parâmetro."
                     onPress={() => {}}
                     size={viewMode === 'grid' ? 'sm' : 'md'}
@@ -423,20 +428,6 @@ export default function MeasurementDetailScreen() {
           </ListCard>
         </View>
 
-        {/* Ação para o histórico completo */}
-        <TouchableOpacity
-          style={styles.moreWrap}
-          activeOpacity={0.7}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Ver histórico completo"
-          onPress={() => router.navigate('/(app)/history')}
-        >
-          <Text variant="bodySmall" color={colors.primary} style={styles.moreLink}>
-            Ver histórico completo
-          </Text>
-          <ArrowRight2 size={14} color={colors.primary} />
-        </TouchableOpacity>
       </ScrollView>
     </Screen>
   );
@@ -561,20 +552,6 @@ const styles = StyleSheet.create({
   infoValueMultiline: {
     marginLeft: 0,
     textAlign: 'left',
-  },
-  moreWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing[1.5],
-    marginTop: spacing[5],
-    minHeight: 44,
-    paddingVertical: spacing[2],
-    paddingHorizontal: spacing[4],
-    alignSelf: 'center',
-  },
-  moreLink: {
-    fontWeight: typography.weights.semibold,
   },
   headerActions: {
     flexDirection: 'row',
