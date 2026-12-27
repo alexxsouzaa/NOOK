@@ -302,7 +302,7 @@ export default function MeasurementDetailScreen() {
                     onPress={() => router.navigate('/(app)/history')}
                     style={[
                       { borderColor: colors.border, marginBottom: viewMode === 'grid' ? 0 : spacing[3] },
-                      viewMode === 'grid' && { width: '100%', padding: spacing[2] },
+                      viewMode === 'grid' && { width: '100%' },
                     ]}
                   >
                     <View style={styles.paramBlock}>
