@@ -88,7 +88,8 @@ export function TrendChart({
 }: TrendChartProps) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  // A seleção fica vinculada à referência de `data`: trocar período/parâmetro a invalida.
+  const [selection, setSelection] = useState<{ data: TrendPoint[]; index: number } | null>(null);
   const drawProgress = useMemo(() => new RNAnimated.Value(0), []);
   const fade = useMemo(() => new RNAnimated.Value(0), []);
 
@@ -264,12 +265,14 @@ export function TrendChart({
     inputRange: [0, 1],
     outputRange: [pathLength, 0],
   });
+  const selectedIndex = selection?.data === data ? selection.index : null;
   const selectedPoint = selectedIndex !== null ? points[selectedIndex] : null;
   const selectedData = selectedIndex !== null ? data[selectedIndex] : null;
 
   const selectIndexAt = (locationX: number, toggle: boolean) => {
     const index = Math.max(0, Math.min(data.length - 1, Math.round(locationX / stepX)));
-    setSelectedIndex((current) => (toggle && current === index ? null : index));
+    const currentIndex = selection?.data === data ? selection.index : null;
+    setSelection(toggle && currentIndex === index ? null : { data, index });
   };
 
   const tooltipLeft = selectedPoint
@@ -471,11 +474,17 @@ export function TrendChart({
         ]}
         onAccessibilityAction={(event) => {
           const action = event.nativeEvent.actionName;
-          if (action === 'increment') {
-            setSelectedIndex((i) => (i === null ? 0 : Math.min(i + 1, data.length - 1)));
-          } else if (action === 'decrement') {
-            setSelectedIndex((i) => (i === null ? data.length - 1 : Math.max(i - 1, 0)));
-          }
+          if (action !== 'increment' && action !== 'decrement') return;
+          const currentIndex = selection?.data === data ? selection.index : null;
+          const index =
+            action === 'increment'
+              ? currentIndex === null
+                ? 0
+                : Math.min(currentIndex + 1, data.length - 1)
+              : currentIndex === null
+                ? data.length - 1
+                : Math.max(currentIndex - 1, 0);
+          setSelection({ data, index });
         }}
       />
 
