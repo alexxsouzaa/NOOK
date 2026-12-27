@@ -414,6 +414,7 @@ export default function MeasurementDetailScreen() {
                           variant="bodySmall"
                           color={colors.textPrimary}
                           style={styles.historyTitle}
+                          numberOfLines={1}
                         >
                           Histórico do {PARAM_UI[key].label.toLowerCase()}
                         </Text>
