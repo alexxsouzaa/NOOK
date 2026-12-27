@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
+  Pressable,
   StyleSheet,
   ViewStyle,
   Animated as RNAnimated,
-  Pressable,
 } from 'react-native';
 import Svg, {
   Path,
@@ -57,7 +57,8 @@ const AXIS_WIDTH = 42;
 const MAX_X_LABELS = 5;
 const MAX_DOTS = 30;
 const MIN_TICK_GAP = 16;
-const TOUCH_RADIUS = 14;
+const TOOLTIP_WIDTH = 88;
+const TOOLTIP_HEIGHT = 40;
 const AnimatedSvgPath = RNAnimated.createAnimatedComponent(Path);
 const AnimatedCircle = RNAnimated.createAnimatedComponent(Circle);
 
@@ -188,6 +189,7 @@ export function TrendChart({
       yTicks,
       left,
       right,
+      stepX,
       yFor,
       bandMin,
       bandMax,
@@ -244,6 +246,7 @@ export function TrendChart({
     yTicks,
     left,
     right,
+    stepX,
     yFor,
     bandMin,
     bandMax,
@@ -259,6 +262,23 @@ export function TrendChart({
   });
   const selectedPoint = selectedIndex !== null ? points[selectedIndex] : null;
   const selectedData = selectedIndex !== null ? data[selectedIndex] : null;
+
+  const selectIndexAt = (locationX: number, toggle: boolean) => {
+    const index = Math.max(0, Math.min(data.length - 1, Math.round(locationX / stepX)));
+    setSelectedIndex((current) => (toggle && current === index ? null : index));
+  };
+
+  const tooltipLeft = selectedPoint
+    ? Math.min(
+        Math.max(selectedPoint.x - TOOLTIP_WIDTH / 2, left),
+        Math.max(left, svgWidth - right - TOOLTIP_WIDTH)
+      )
+    : 0;
+  const tooltipTop = selectedPoint
+    ? selectedPoint.y < plotTop + TOOLTIP_HEIGHT + 8
+      ? selectedPoint.y + 12
+      : selectedPoint.y - TOOLTIP_HEIGHT - 6
+    : 0;
 
   return (
     <View style={[styles.container, style, { position: 'relative' }]}>
@@ -376,6 +396,19 @@ export function TrendChart({
           />
         ))}
 
+        {selectedPoint ? (
+          <Circle
+            key="selected-dot"
+            cx={selectedPoint.x}
+            cy={selectedPoint.y}
+            r={5}
+            fill={chartColor}
+            stroke={colors.surface}
+            strokeWidth={2}
+            pointerEvents="none"
+          />
+        ) : null}
+
         {showLabels
           ? data.map((d, i) => (
               <SvgText
@@ -406,23 +439,37 @@ export function TrendChart({
         ) : null}
       </Svg>
 
-      {/* Áreas de toque sobre cada ponto (sobrepostas ao SVG) */}
-      {dotIndices.map((i) => (
-        <Pressable
-          key={`pressable-${i}`}
-          onPress={() => setSelectedIndex(i)}
-          style={[
-            styles.touchArea,
-            {
-              left: points[i].x - TOUCH_RADIUS,
-              top: points[i].y - TOUCH_RADIUS,
-            },
-          ]}
-          hitSlop={TOUCH_RADIUS}
-          accessibilityRole="button"
-          accessibilityLabel={`Valor: ${fmt(data[i].value)} em ${data[i].label}`}
-        />
-      ))}
+      {/* Área contínua de inspeção: toque seleciona o ponto mais próximo, sem bloquear o scroll */}
+      <Pressable
+        style={[
+          styles.inspectArea,
+          {
+            left,
+            top: plotTop,
+            width: svgWidth - left - right,
+            height: plotBottom - plotTop,
+          },
+        ]}
+        onPress={(event) => selectIndexAt(event.nativeEvent.locationX, true)}
+        accessibilityRole="adjustable"
+        accessibilityLabel={
+          selectedData
+            ? `Valor: ${fmt(selectedData.value)}${unit ? ` ${unit}` : ''} em ${selectedData.label}`
+            : `Gráfico com ${data.length} pontos. Toque para inspecionar valores.`
+        }
+        accessibilityActions={[
+          { name: 'increment', label: 'Próximo ponto' },
+          { name: 'decrement', label: 'Ponto anterior' },
+        ]}
+        onAccessibilityAction={(event) => {
+          const action = event.nativeEvent.actionName;
+          if (action === 'increment') {
+            setSelectedIndex((i) => (i === null ? 0 : Math.min(i + 1, data.length - 1)));
+          } else if (action === 'decrement') {
+            setSelectedIndex((i) => (i === null ? data.length - 1 : Math.max(i - 1, 0)));
+          }
+        }}
+      />
 
       {/* Pop-up com a informação do ponto selecionado */}
       {selectedIndex !== null && selectedPoint && selectedData ? (
@@ -430,18 +477,10 @@ export function TrendChart({
           style={[
             styles.tooltip,
             {
-              left: Math.min(
-                Math.max(selectedPoint.x, 0),
-                svgWidth - 80
-              ),
-              top: selectedPoint.y - 36,
+              left: tooltipLeft,
+              top: tooltipTop,
               backgroundColor: colors.surfaceElevated,
               borderColor: colors.border,
-              shadowColor: colors.textFaint,
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.1,
-              shadowRadius: 4,
-              elevation: 4,
             },
           ]}
         >
@@ -486,14 +525,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  touchArea: {
+  inspectArea: {
     position: 'absolute',
-    width: TOUCH_RADIUS * 2,
-    height: TOUCH_RADIUS * 2,
   },
   tooltip: {
     position: 'absolute',
-    width: 72,
+    width: TOOLTIP_WIDTH,
     paddingVertical: 6,
     paddingHorizontal: 8,
     borderRadius: radius.sm,
