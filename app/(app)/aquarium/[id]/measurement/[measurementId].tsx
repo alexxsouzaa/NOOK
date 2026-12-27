@@ -3,6 +3,7 @@ import {
   View,
   ScrollView,
   TouchableOpacity,
+  Pressable,
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
@@ -28,7 +29,7 @@ import { evaluateAllParameters, getStatusColor } from '~/utils/parameterRules';
 import { trendInterpretation } from '~/utils/trendInterpretation';
 import type { Measurement, ParameterStatus } from '~/types/measurement';
 import type { AquariumType } from '~/types/aquarium';
-import { Flask, ArrowRight2, ArrowUp, ArrowDown, Minus, Grid2, List as ListIcon } from 'reicon-react-native';
+import { Flask, ArrowRight2, ArrowUp, ArrowDown, Minus, ChevronRight, Grid2, List as ListIcon } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -348,14 +349,20 @@ export default function MeasurementDetailScreen() {
                     ]}
                   >
                     <View style={styles.paramBlock}>
-                      <View style={styles.paramHeadRow}>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Ver histórico de ${PARAM_UI[key].label}`}
+                        onPress={() => router.navigate('/(app)/history')}
+                        style={styles.paramHeadRow}
+                      >
                         <Text variant="body" color={colors.textSecondary} style={styles.paramName}>
                           {PARAM_UI[key].label}
                         </Text>
                         <Badge variant={badgeVariantFor(status)} size="sm">
                           {badgeLabelFor(status)}
                         </Badge>
-                      </View>
+                        <ChevronRight size={14} color={colors.textMuted} />
+                      </Pressable>
 
                       <View style={styles.valueRow}>
                         <Text variant="display" color={colors.textPrimary} style={styles.value}>
