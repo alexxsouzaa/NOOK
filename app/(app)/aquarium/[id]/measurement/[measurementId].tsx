@@ -13,6 +13,7 @@ import { TopBar } from '~/components/ui/TopBar';
 import { Text } from '~/components/ui/Text';
 import { Button } from '~/components/ui/Button';
 import { Badge } from '~/components/ui/Badge';
+import { Card } from '~/components/ui/Card';
 import { ListCard } from '~/components/ui/ListCard';
 import { SectionHeader } from '~/components/ui/SectionHeader';
 import { RangeBar } from '~/components/ui/RangeBar';
@@ -328,21 +329,17 @@ export default function MeasurementDetailScreen() {
                     : colors.textMuted;
 
             return (
-              <View
+              <Card
                 key={key}
-                testID={`param-${key}`}
-                style={[styles.paramCard, { borderColor: colors.border }]}
+                gap={spacing[1]}
+                accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. ${badgeLabelFor(status)}.${
+                  hasReference
+                    ? ` Faixa esperada: ${expectedRange}${unitText}.${positionLabel} ${feedback(status, side)}`
+                    : ' Sem faixa de referência configurada para este parâmetro.'
+                }`}
+                style={{ borderColor: colors.border, marginBottom: spacing[3] }}
               >
-                {/* Bloco contínuo por parâmetro, lido como uma única unidade acessível */}
-                <View
-                  style={styles.paramBlock}
-                  accessible
-                  accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. ${badgeLabelFor(status)}.${
-                    hasReference
-                      ? ` Faixa esperada: ${expectedRange}${unitText}.${positionLabel} ${feedback(status, side)}`
-                      : ' Sem faixa de referência configurada para este parâmetro.'
-                  }`}
-                >
+                <View style={styles.paramBlock}>
                   <View style={styles.paramHeadRow}>
                     <Text variant="body" color={colors.textSecondary} style={styles.paramName}>
                       {PARAM_UI[key].label}
@@ -437,7 +434,7 @@ export default function MeasurementDetailScreen() {
                     ) : null}
                   </View>
                 ) : null}
-              </View>
+              </Card>
             );
           })
         )}
@@ -545,13 +542,6 @@ const styles = StyleSheet.create({
   noData: {
     textAlign: 'center',
     paddingVertical: spacing[10],
-  },
-  paramCard: {
-    borderWidth: 1,
-    borderRadius: radius.lg,
-    padding: spacing[3.5],
-    gap: spacing[1],
-    marginBottom: spacing[3],
   },
   paramBlock: {
     gap: spacing[2],
