@@ -15,7 +15,7 @@ import { Badge } from '~/components/ui/Badge';
 import { Card } from '~/components/ui/Card';
 import { ListCard } from '~/components/ui/ListCard';
 import { SectionHeader } from '~/components/ui/SectionHeader';
-import { RangeBar } from '~/components/ui/RangeBar';
+
 import { Skeleton } from '~/components/ui/Skeleton';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { useTheme } from '~/theme/ThemeContext';
@@ -23,7 +23,7 @@ import { radius, spacing, typography } from '~/theme';
 import { useMeasurements } from '~/hooks/useMeasurements';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
-import { evaluateAllParameters, getStatusColor } from '~/utils/parameterRules';
+import { evaluateAllParameters } from '~/utils/parameterRules';
 import type { Measurement, ParameterStatus } from '~/types/measurement';
 import type { AquariumType } from '~/types/aquarium';
 import { Flask, ArrowRight2, Grid2, List as ListIcon } from 'reicon-react-native';
@@ -262,7 +262,6 @@ export default function MeasurementDetailScreen() {
               const value = measurement[key] as number;
               const status = statuses[key] ?? 'no_data';
               const limits = effectiveLimits[key];
-              const statusColor = getStatusColor(status, isDark ? 'dark' : 'light');
               const hasReference = Boolean(limits);
               const side =
                 value !== undefined && limits
@@ -320,37 +319,16 @@ export default function MeasurementDetailScreen() {
                         <Text
                           variant="display"
                           color={colors.textPrimary}
-                          style={[
-                            styles.value,
-                            viewMode === 'grid' && { fontSize: typography.sizes.xl },
-                          ]}
+                          style={styles.value}
                         >
                           {trimNum(value)}
                         </Text>
                         {PARAM_UI[key].unit ? (
-                          <Text variant="caption" color={colors.textMuted} style={styles.unit}>
+                          <Text variant="bodySmall" color={colors.textSecondary} style={styles.unit}>
                             {PARAM_UI[key].unit}
                           </Text>
                         ) : null}
                       </View>
-
-                      {/* Faixa de referência visual */}
-                      {hasReference ? (
-                        <View style={styles.rangeWrap}>
-                          <RangeBar
-                            value={value}
-                            min={limits!.min}
-                            max={limits!.max}
-                            idealMin={limits!.warningMin ?? limits!.min}
-                            idealMax={limits!.warningMax ?? limits!.max}
-                            labels={[trimNum(limits!.min), trimNum(limits!.max)]}
-                            statusColor={statusColor}
-                            accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. Faixa esperada: ${expectedRange}${unitText}.${positionLabel}`}
-                          />
-                        </View>
-                      ) : (
-                        <View style={styles.rangeWrap} />
-                      )}
                     </View>
                   </Card>
                 </View>
@@ -497,9 +475,8 @@ const styles = StyleSheet.create({
   },
   unit: {
     fontWeight: typography.weights.medium,
-  },
-  rangeWrap: {
-    gap: spacing[1],
+    fontSize: typography.sizes.md,
+    color: undefined,
   },
 
   infoSection: {
