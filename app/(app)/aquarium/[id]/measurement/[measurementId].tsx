@@ -12,7 +12,7 @@ import { TopBar } from '~/components/ui/TopBar';
 import { Text } from '~/components/ui/Text';
 import { Button } from '~/components/ui/Button';
 import { Badge } from '~/components/ui/Badge';
-import { Card, CardFooter } from '~/components/ui/Card';
+import { Card } from '~/components/ui/Card';
 import { ListCard } from '~/components/ui/ListCard';
 import { SectionHeader } from '~/components/ui/SectionHeader';
 import { RangeBar } from '~/components/ui/RangeBar';
@@ -374,75 +374,42 @@ export default function MeasurementDetailScreen() {
                       </View>
 
                       {/* Faixa de referência visual + feedback (apenas no modo lista) */}
-                      {viewMode === 'list' && hasReference ? (
-                        <View style={styles.rangeWrap} accessible accessibilityLabel={`Faixa de referência de ${PARAM_UI[key].label}: ${expectedRange}${unitText}`}>
-                          <RangeBar
-                            value={value}
-                            min={limits!.min}
-                            max={limits!.max}
-                            idealMin={limits!.warningMin ?? limits!.min}
-                            idealMax={limits!.warningMax ?? limits!.max}
-                            labels={[trimNum(limits!.min), trimNum(limits!.max)]}
-                            statusColor={statusColor}
-                            // accessibilityLabel omitido: já anunciado pelo Card pai
-                          />
-                          <Text
-                            variant="bodySmall"
-                            color={status !== 'normal' ? statusColor : colors.textSecondary}
-                            style={styles.feedback}
-                            numberOfLines={2}
-                            ellipsizeMode="tail"
-                          >
-                            {feedback(status, side)}
-                          </Text>
-                        </View>
-                      ) : (
-                        <Text
-                          variant="bodySmall"
-                          color={colors.textSecondary}
-                          style={styles.feedback}
-                        >
-                          Sem faixa de referência configurada para este parâmetro.
-                        </Text>
-                      )}
-                      {/* Rodapé do card com informações do parâmetro (modo grid) */}
-                      {viewMode === 'grid' && (
-                        <CardFooter gap={spacing[1]}>
-                          <View style={styles.cardFooter}>
-                            {hasReference ? (
-                              <>
-                                <RangeBar
-                                  value={value}
-                                  min={limits!.min}
-                                  max={limits!.max}
-                                  idealMin={limits!.warningMin ?? limits!.min}
-                                  idealMax={limits!.warningMax ?? limits!.max}
-                                  labels={undefined}
-                                  statusColor={statusColor}
-                                />
-                                <Text
-                                  variant="bodySmall"
-                                  color={status !== 'normal' ? statusColor : colors.textSecondary}
-                                  style={[styles.feedback, styles.footerFeedback]}
-                                  numberOfLines={2}
-                                  ellipsizeMode="tail"
-                                >
-                                  {feedback(status, side)}
-                                </Text>
-                              </>
-                            ) : (
+                      {viewMode === 'list' && (
+                        <>
+                          {hasReference ? (
+                            <View style={styles.rangeWrap} accessible accessibilityLabel={`Faixa de referência de ${PARAM_UI[key].label}: ${expectedRange}${unitText}`}>
+                              <RangeBar
+                                value={value}
+                                min={limits!.min}
+                                max={limits!.max}
+                                idealMin={limits!.warningMin ?? limits!.min}
+                                idealMax={limits!.warningMax ?? limits!.max}
+                                labels={[trimNum(limits!.min), trimNum(limits!.max)]}
+                                statusColor={statusColor}
+                                // accessibilityLabel omitido: já anunciado pelo Card pai
+                              />
                               <Text
                                 variant="bodySmall"
-                                color={colors.textSecondary}
-                                style={[styles.feedback, styles.footerFeedback]}
+                                color={status !== 'normal' ? statusColor : colors.textSecondary}
+                                style={styles.feedback}
                                 numberOfLines={2}
                                 ellipsizeMode="tail"
                               >
-                                Sem faixa de referência configurada para este parâmetro.
+                                {feedback(status, side)}
                               </Text>
+                            </View>
+                          ) : (
+                            <Text
+                              variant="bodySmall"
+                              color={colors.textSecondary}
+                              style={styles.feedback}
+                              numberOfLines={2}
+                              ellipsizeMode="tail"
+                            >
+                              Sem faixa de referência configurada para este parâmetro.
+                            </Text>
                           )}
-                          </View>
-                        </CardFooter>
+                        </>
                       )}
                     </View>
                   </Card>
@@ -626,14 +593,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  // Rodapé do card com informações do parâmetro (modo grid)
-  cardFooter: {
-    flexDirection: 'column',
-    gap: spacing[1],
-    paddingTop: spacing[1],
-  },
-  footerFeedback: {
-    marginTop: spacing[0.5],
   },
 });
