@@ -412,7 +412,7 @@ export default function MeasurementDetailScreen() {
                         <TrendChart
                           data={hist}
                           width={historyChartWidth}
-                          height={120}
+                          height={viewMode === 'grid' ? 80 : 120}
                           color={statusColor}
                           limits={limits}
                           showAxis
