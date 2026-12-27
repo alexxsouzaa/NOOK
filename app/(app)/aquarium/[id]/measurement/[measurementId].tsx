@@ -26,7 +26,7 @@ import { useEffectiveLimits } from '~/hooks/useParameterLimits';
 import { evaluateAllParameters } from '~/utils/parameterRules';
 import type { Measurement, ParameterStatus } from '~/types/measurement';
 import type { AquariumType } from '~/types/aquarium';
-import { Flask, ArrowRight2, Grid2, List as ListIcon } from 'reicon-react-native';
+import { Flask, Grid2, List as ListIcon } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -362,21 +362,6 @@ export default function MeasurementDetailScreen() {
             </ListCard.Body>
           </ListCard>
         </View>
-
-        {/* Ação para o histórico completo */}
-        <TouchableOpacity
-          style={styles.moreWrap}
-          activeOpacity={0.7}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Ver histórico completo"
-          onPress={() => router.navigate('/(app)/history')}
-        >
-          <Text variant="bodySmall" color={colors.primary} style={styles.moreLink}>
-            Ver histórico completo
-          </Text>
-          <ArrowRight2 size={14} color={colors.primary} />
-        </TouchableOpacity>
       </ScrollView>
     </Screen>
   );
@@ -497,20 +482,6 @@ const styles = StyleSheet.create({
   infoValueMultiline: {
     marginLeft: 0,
     textAlign: 'left',
-  },
-  moreWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing[1.5],
-    marginTop: spacing[5],
-    minHeight: 44,
-    paddingVertical: spacing[2],
-    paddingHorizontal: spacing[4],
-    alignSelf: 'center',
-  },
-  moreLink: {
-    fontWeight: typography.weights.semibold,
   },
   headerActions: {
     flexDirection: 'row',
