@@ -37,10 +37,11 @@ export function Chip({
       hitSlop={{ top: 6, bottom: 6, left: 0, right: 0 }}
       style={({ pressed }) => [
         styles.chip,
+        trailing ? { justifyContent: 'space-between' } : {},
         selected
           ? { borderColor: 'transparent', backgroundColor: colors.primary }
           : { borderColor: colors.borderStrong, backgroundColor: colors.surfaceSecondary },
-        pressed && !selected && { backgroundColor: colors.surfaceHover, opacity: 0.9 },
+        pressed && !selected && { backgroundColor: colors.surfaceHover },
         style,
       ]}
     >
@@ -48,8 +49,8 @@ export function Chip({
         numberOfLines={1}
         style={[
           styles.label,
-          { color: selected ? colors.onPrimary : colors.textPrimary },
           trailing ? { flex: 1 } : {},
+          { color: selected ? colors.onPrimary : colors.textPrimary },
         ]}
       >
         {label}

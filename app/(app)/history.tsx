@@ -6,8 +6,8 @@ import { BlurredScreen } from '~/components/navigation/blurTarget';
 import { Text } from '~/components/ui/Text';
 import { TopBar } from '~/components/ui/TopBar';
 import { Button } from '~/components/ui/Button';
-import { Chip } from '~/components/ui/Chip';
 import { PeriodTabs } from '~/components/ui/PeriodTabs';
+import { ParameterSelector } from '~/components/ui/ParameterSelector';
 import { Card } from '~/components/ui/Card';
 import { ListCard } from '~/components/ui/ListCard';
 import { Input } from '~/components/ui/Input';
@@ -40,7 +40,6 @@ import {
   ArrowDown,
   Minus,
 } from 'reicon-react-native';
-import { ChevronDown } from 'lucide-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -520,15 +519,10 @@ export default function HistoryScreen() {
               ) : null}
             </View>
           </View>
-          <Chip
+          <ParameterSelector
             label={trendLabel(trendParam)}
             accessibilityLabel={`Selecionar parâmetro de tendência: ${trendLabel(trendParam)}`}
             onPress={() => setParamModalOpen(true)}
-            trailing={
-              <View style={styles.paramChevron}>
-                <ChevronDown size={16} strokeWidth={2} color={colors.textSecondary} />
-              </View>
-            }
           />
         </View>
 
