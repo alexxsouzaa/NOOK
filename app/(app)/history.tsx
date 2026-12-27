@@ -587,20 +587,23 @@ export default function HistoryScreen() {
               />
             )}
             {interpretation ? (
-              <View style={[styles.trendInterpret, { backgroundColor: colors.surfaceSecondary }]}>
-                <IconTrend
-                  icon={interpretation.icon}
-                  color={trendToneColor(interpretation.tone, colors)}
-                />
-                <View style={styles.trendInterpretBody}>
-                  <Text variant="label" color={trendToneColor(interpretation.tone, colors)}>
-                    {interpretation.title}
-                  </Text>
-                  <Text variant="caption" color={colors.textSecondary}>
-                    {interpretation.detail}
-                  </Text>
+              <>
+                <View style={[styles.trendSeparator, { backgroundColor: colors.cardBorder }]} />
+                <View style={styles.trendInterpret}>
+                  <IconTrend
+                    icon={interpretation.icon}
+                    color={trendToneColor(interpretation.tone, colors)}
+                  />
+                  <View style={styles.trendInterpretBody}>
+                    <Text variant="label" color={trendToneColor(interpretation.tone, colors)}>
+                      {interpretation.title}
+                    </Text>
+                    <Text variant="caption" color={colors.textSecondary}>
+                      {interpretation.detail}
+                    </Text>
+                  </View>
                 </View>
-              </View>
+              </>
             ) : null}
             {trendTruncated ? (
               <Text variant="caption" color={colors.textMuted} style={styles.chartTruncated}>
@@ -820,12 +823,16 @@ const styles = StyleSheet.create({
     marginTop: spacing[2],
     textAlign: 'center',
   },
+  trendSeparator: {
+    height: 1,
+    marginVertical: spacing[2],
+  },
   trendInterpret: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing[2],
-    padding: spacing[3],
-    borderRadius: radius.sm,
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[2],
   },
   trendInterpretBody: {
     flex: 1,
