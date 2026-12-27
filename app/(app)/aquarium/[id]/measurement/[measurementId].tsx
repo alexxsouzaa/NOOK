@@ -23,7 +23,7 @@ import { radius, spacing, typography } from '~/theme';
 import { useMeasurements } from '~/hooks/useMeasurements';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
-import { evaluateAllParameters, getStatusColor } from '~/utils/parameterRules';
+import { evaluateParameter, getStatusColor } from '~/utils/parameterRules';
 import type { Measurement, ParameterStatus } from '~/types/measurement';
 import type { AquariumType } from '~/types/aquarium';
 import { Flask, Grid2, List as ListIcon } from 'reicon-react-native';
@@ -140,10 +140,16 @@ export default function MeasurementDetailScreen() {
     () => measurements?.find((m) => m.id === measurementId),
     [measurements, measurementId]
   );
-  const statuses = useMemo(
-    () => (measurement ? evaluateAllParameters(measurement, effectiveLimits) : {}),
-    [measurement, effectiveLimits]
-  );
+  const statuses = useMemo(() => {
+    if (!measurement) return {};
+    const result: Record<string, ParameterStatus> = {};
+    for (const key of PARAM_KEYS) {
+      if (measurement[key] !== undefined && measurement[key] !== null) {
+        result[key] = evaluateParameter(measurement[key], effectiveLimits[key]);
+      }
+    }
+    return result;
+  }, [measurement, effectiveLimits]);
   const measuredKeys = useMemo(
     () =>
       measurement
@@ -348,7 +354,9 @@ export default function MeasurementDetailScreen() {
                           color={colors.textPrimary}
                           style={[
                             styles.value,
-                            viewMode === 'grid' && { fontSize: typography.sizes.xl },
+                            viewMode === 'grid'
+                              ? { fontSize: typography.sizes.sm }
+                              : { fontSize: typography.sizes.xl },
                           ]}
                         >
                           {trimNum(value)}
@@ -367,7 +375,7 @@ export default function MeasurementDetailScreen() {
 
                       {/* Faixa de referência visual + feedback unificado */}
                       {hasReference ? (
-                        <View style={styles.rangeWrap}>
+                        <View style={styles.rangeWrap} accessible accessibilityLabel={`Faixa de referência de ${PARAM_UI[key].label}: ${expectedRange}${unitText}`}>
                           <RangeBar
                             value={value}
                             min={limits!.min}
