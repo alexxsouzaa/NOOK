@@ -1,10 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  Alert,
   useWindowDimensions,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -22,14 +21,14 @@ import { Skeleton } from '~/components/ui/Skeleton';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { useTheme } from '~/theme/ThemeContext';
 import { radius, spacing, typography } from '~/theme';
-import { useMeasurements, useDeleteMeasurement } from '~/hooks/useMeasurements';
+import { useMeasurements } from '~/hooks/useMeasurements';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useEffectiveLimits } from '~/hooks/useParameterLimits';
 import { evaluateAllParameters, getStatusColor } from '~/utils/parameterRules';
 import { trendInterpretation } from '~/utils/trendInterpretation';
 import type { Measurement, ParameterStatus } from '~/types/measurement';
 import type { AquariumType } from '~/types/aquarium';
-import { Trash2, Flask, ArrowRight2, ArrowUp, ArrowDown, Minus } from 'reicon-react-native';
+import { Flask, ArrowRight2, ArrowUp, ArrowDown, Minus, Grid2, List as ListIcon } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -145,7 +144,7 @@ export default function MeasurementDetailScreen() {
   const { data: aquariums } = useAquariums();
   const { data: measurements, isLoading } = useMeasurements(id || '', 100);
   const effectiveLimits = useEffectiveLimits(id || '');
-  const remove = useDeleteMeasurement();
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
 
   const aquarium = aquariums?.find((a) => a.id === id);
   const measurement = useMemo<Measurement | undefined>(
@@ -239,36 +238,11 @@ export default function MeasurementDetailScreen() {
   // 16px de padding da tela + 14px de padding do card + 1px de borda de cada lado.
   const historyChartWidth = Math.max(windowWidth - 62, 200);
 
-  const confirmDelete = () => {
-    if (remove.isPending) return;
-    Alert.alert('Excluir teste', 'Tem certeza que deseja excluir este teste?', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Excluir',
-        style: 'destructive',
-        onPress: () =>
-          remove.mutate(
-            { aquariumId: id!, measurementId: measurementId! },
-            {
-              onSuccess: () => router.navigate('/(app)/history'),
-              onError: () =>
-                Alert.alert(
-                  'Erro ao excluir',
-                  'Não foi possível excluir este teste. Tente novamente.'
-                ),
-            }
-          ),
-      },
-    ]);
-  };
-
-  const headerDelete = remove.isPending
-    ? undefined
-    : {
-        icon: <Trash2 size={20} color={colors.danger} />,
-        label: 'Excluir teste',
-        onPress: confirmDelete,
-      };
+  const viewIcon = viewMode === 'grid' ? (
+    <Grid2 size={20} color={colors.onPrimary} />
+  ) : (
+    <ListIcon size={20} color={colors.textPrimary} />
+  );
 
   return (
     <Screen padding={false} safeArea={false}>
@@ -277,19 +251,26 @@ export default function MeasurementDetailScreen() {
         titleSize="lg"
         subtitle={aquarium ? aquarium.name : undefined}
         right={
-          headerDelete ? (
-            <View style={styles.headerActions}>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={headerDelete.label}
-                onPress={headerDelete.onPress}
-                style={[styles.headerAction, { backgroundColor: colors.surface }]}
-                hitSlop={8}
-              >
-                {headerDelete.icon}
-              </TouchableOpacity>
-            </View>
-          ) : null
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={
+                viewMode === 'grid'
+                  ? 'Alternar para visualização em lista'
+                  : 'Alternar para visualização em grade'
+              }
+              onPress={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
+              style={[
+                styles.headerAction,
+                viewMode === 'grid'
+                  ? { backgroundColor: colors.primary }
+                  : { backgroundColor: colors.surface },
+              ]}
+              hitSlop={8}
+            >
+              {viewIcon}
+            </TouchableOpacity>
+          </View>
         }
       />
 
