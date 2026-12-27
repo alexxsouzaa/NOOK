@@ -10,13 +10,28 @@ interface EmptyStateProps {
   title: string;
   message?: string;
   action?: React.ReactNode;
+  /** Rótulo de acessibilidade para leitores de tela (padrão: título + mensagem). */
+  accessibilityLabel?: string;
 }
 
-export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
+export function EmptyState({
+  icon,
+  title,
+  message,
+  action,
+  accessibilityLabel,
+}: EmptyStateProps) {
   const { colors } = useTheme();
 
   return (
-    <View style={styles.container}>
+    <View
+      style={styles.container}
+      accessible
+      accessibilityLabel={
+        accessibilityLabel ??
+        `${title}. ${message ?? ''}`.replace(/\s+/g, ' ').trim()
+      }
+    >
       <View
         style={[
           styles.iconBubble,
