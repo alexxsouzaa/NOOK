@@ -103,6 +103,24 @@ function feedback(status: ParameterStatus, side?: 'high' | 'low'): string {
   }
 }
 
+/** Rótulo acessível do ícone de tendência, combinado ao detalhe textual. */
+function trendDetailLabel(icon: 'up' | 'down' | 'flat' | undefined, detail: string): string {
+  const direction =
+    icon === 'up'
+      ? 'tendência de alta'
+      : icon === 'down'
+        ? 'tendência de baixa'
+        : 'tendência estável';
+  return `${direction}. ${detail}`;
+}
+
+/** Dica de acessibilidade para o ícone de tendência. */
+function trendAccessibilityHint(icon: 'up' | 'down' | 'flat' | undefined): string {
+  if (icon === 'up') return 'O valor vem subindo no período.';
+  if (icon === 'down') return 'O valor vem caindo no período.';
+  return 'O valor se mantém estável no período.';
+}
+
 const BADGE_VARIANT: Record<ParameterStatus, 'success' | 'warning' | 'danger' | 'neutral'> = {
   normal: 'success',
   warning: 'warning',
@@ -432,7 +450,12 @@ export default function MeasurementDetailScreen() {
                           }.`}
                         />
                         {trend ? (
-                          <View style={styles.historyInterpret}>
+                          <View
+                            style={styles.historyInterpret}
+                            accessible
+                            accessibilityLabel={trendDetailLabel(trend.icon, trend.detail)}
+                            accessibilityHint={trendAccessibilityHint(trend.icon)}
+                          >
                             {trend.icon === 'up' ? (
                               <ArrowUp size={13} color={trendColor} />
                             ) : trend.icon === 'down' ? (
