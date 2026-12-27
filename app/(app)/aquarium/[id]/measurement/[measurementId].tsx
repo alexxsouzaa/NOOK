@@ -307,8 +307,6 @@ export default function MeasurementDetailScreen() {
                       limits!.warningMax ?? limits!.max
                     )
                   : '';
-              const positionLabel =
-                side === 'high' ? ' Acima da faixa.' : side === 'low' ? ' Abaixo da faixa.' : '';
               const unitText = PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : '';
 
               return (
@@ -334,10 +332,13 @@ export default function MeasurementDetailScreen() {
                   >
                     <View style={styles.paramBlock}>
                       <View style={styles.paramHeadRow}>
+                        <View style={styles.paramHeadIcon}>
+                          <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+                        </View>
                         <Text
-                          variant="body"
+                          variant={viewMode === 'grid' ? 'bodySmall' : 'body'}
                           color={colors.textSecondary}
-                          style={styles.paramName}
+                          style={[styles.paramName, viewMode === 'grid' && { fontSize: typography.sizes.xs }]}
                           numberOfLines={1}
                           ellipsizeMode="tail"
                         >
@@ -373,37 +374,43 @@ export default function MeasurementDetailScreen() {
                         ) : null}
                       </View>
 
-                      {/* Faixa de referência visual + feedback unificado */}
-                      {hasReference ? (
-                        <View style={styles.rangeWrap} accessible accessibilityLabel={`Faixa de referência de ${PARAM_UI[key].label}: ${expectedRange}${unitText}`}>
-                          <RangeBar
-                            value={value}
-                            min={limits!.min}
-                            max={limits!.max}
-                            idealMin={limits!.warningMin ?? limits!.min}
-                            idealMax={limits!.warningMax ?? limits!.max}
-                            labels={viewMode === 'grid' ? undefined : [trimNum(limits!.min), trimNum(limits!.max)]}
-                            statusColor={statusColor}
-                            // accessibilityLabel omitido: já anunciado pelo Card pai
-                          />
-                          <Text
-                            variant="bodySmall"
-                            color={status !== 'normal' ? statusColor : colors.textSecondary}
-                            style={styles.feedback}
-                            numberOfLines={2}
-                            ellipsizeMode="tail"
-                          >
-                            {feedback(status, side)}
-                          </Text>
-                        </View>
-                      ) : (
-                        <Text
-                          variant="bodySmall"
-                          color={colors.textSecondary}
-                          style={styles.feedback}
-                        >
-                          Sem faixa de referência configurada para este parâmetro.
-                        </Text>
+                      {/* Faixa de referência visual + feedback (apenas no modo lista) */}
+                      {viewMode === 'list' && (
+                        <>
+                          {hasReference ? (
+                            <View style={styles.rangeWrap} accessible accessibilityLabel={`Faixa de referência de ${PARAM_UI[key].label}: ${expectedRange}${unitText}`}>
+                              <RangeBar
+                                value={value}
+                                min={limits!.min}
+                                max={limits!.max}
+                                idealMin={limits!.warningMin ?? limits!.min}
+                                idealMax={limits!.warningMax ?? limits!.max}
+                                labels={[trimNum(limits!.min), trimNum(limits!.max)]}
+                                statusColor={statusColor}
+                                // accessibilityLabel omitido: já anunciado pelo Card pai
+                              />
+                              <Text
+                                variant="bodySmall"
+                                color={status !== 'normal' ? statusColor : colors.textSecondary}
+                                style={styles.feedback}
+                                numberOfLines={2}
+                                ellipsizeMode="tail"
+                              >
+                                {feedback(status, side)}
+                              </Text>
+                            </View>
+                          ) : (
+                            <Text
+                              variant="bodySmall"
+                              color={colors.textSecondary}
+                              style={styles.feedback}
+                              numberOfLines={2}
+                              ellipsizeMode="tail"
+                            >
+                              Sem faixa de referência configurada para este parâmetro.
+                            </Text>
+                          )}
+                        </>
                       )}
                     </View>
                   </Card>
@@ -523,6 +530,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  paramHeadIcon: {
+    width: 20,
+    alignItems: 'center',
+  },
   paramName: {
     fontWeight: typography.weights.semibold,
   },
@@ -587,5 +598,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: radius.full,
   },
 });
