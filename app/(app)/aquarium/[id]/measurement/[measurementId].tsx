@@ -163,6 +163,7 @@ export default function MeasurementDetailScreen() {
   );
 
   if (isLoading) {
+    const skeletonCount = viewMode === 'grid' ? 4 : 3;
     return (
       <Screen padding={false} safeArea={false}>
         <TopBar title="Detalhes do Teste" />
@@ -170,10 +171,22 @@ export default function MeasurementDetailScreen() {
           accessible
           accessibilityLabel="Carregando detalhes do teste"
           accessibilityState={{ busy: true }}
-          style={{ padding: spacing[4], gap: spacing[3] }}
+          style={[
+            { padding: spacing[4], gap: spacing[3] },
+            viewMode === 'grid' && {
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+            },
+          ]}
         >
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} width="100%" height={160} borderRadius={radius.lg} />
+          {[...Array(skeletonCount)].map((_, i) => (
+            <Skeleton
+              key={i}
+              width={viewMode === 'grid' ? gridCellWidth : '100%'}
+              height={viewMode === 'grid' ? 140 : 160}
+              borderRadius={radius.lg}
+            />
           ))}
         </View>
       </Screen>
