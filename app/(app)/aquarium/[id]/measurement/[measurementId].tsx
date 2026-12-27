@@ -133,7 +133,7 @@ export default function MeasurementDetailScreen() {
   const { data: aquariums } = useAquariums();
   const { data: measurements, isLoading } = useMeasurements(id || '', 100);
   const effectiveLimits = useEffectiveLimits(id || '');
-  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
 
   const aquarium = aquariums?.find((a) => a.id === id);
   const measurement = useMemo<Measurement | undefined>(
@@ -153,6 +153,13 @@ export default function MeasurementDetailScreen() {
           )
         : [],
     [measurement, statuses]
+  );
+
+  // Largura de cada célula no modo grid: 2 colunas com gutter de spacing[3] entre elas
+  // e padding de spacing[4] nas laterais do container (16px cada lado).
+  const gridCellWidth = useMemo(
+    () => (windowWidth - spacing[4] * 2 - spacing[3]) / 2,
+    [windowWidth]
   );
 
   if (isLoading) {
@@ -280,7 +287,10 @@ export default function MeasurementDetailScreen() {
                 <View
                   key={key}
                   testID={`param-${key}`}
-                  style={viewMode === 'grid' ? styles.gridCell : undefined}
+                  style={[
+                    viewMode === 'grid' ? styles.gridCell : undefined,
+                    viewMode === 'grid' && { width: gridCellWidth },
+                  ]}
                 >
                   <Card
                     gap={spacing[1]}
@@ -477,7 +487,6 @@ const styles = StyleSheet.create({
     gap: spacing[3],
   },
   gridCell: {
-    width: 'calc(50% - 12px)',
     minHeight: spacing[16],
   },
   paramHeadRow: {
