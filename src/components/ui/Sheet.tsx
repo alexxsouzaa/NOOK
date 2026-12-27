@@ -282,7 +282,6 @@ const styles = StyleSheet.create({
   sheet: {
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
-    borderTopWidth: 1,
     paddingBottom: spacing[4],
   },
   handle: {
@@ -290,16 +289,16 @@ const styles = StyleSheet.create({
     height: 2,
     borderRadius: 2,
     alignSelf: 'center',
-    marginTop: spacing[1],
-    marginBottom: spacing[1],
+    marginTop: spacing[1.5],
+    marginBottom: spacing[0.5],
   },
   dragZone: {
     alignSelf: 'center',
     width: '100%',
-    paddingVertical: spacing[0.5],
+    paddingVertical: spacing[2],
     paddingHorizontal: spacing[4],
     // Área de toque confortável para o arraste, sem destacar visualmente.
-    minHeight: 48,
+    minHeight: 32,
   },
   title: {
     paddingHorizontal: spacing[4],
