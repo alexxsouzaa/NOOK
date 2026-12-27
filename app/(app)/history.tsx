@@ -169,6 +169,20 @@ function trendToneColor(
         : colors.textMuted;
 }
 
+/** Fundo semântico de um veredito de tendência. */
+function trendToneBgColor(
+  tone: 'success' | 'danger' | 'warning' | 'neutral',
+  colors: ReturnType<typeof useTheme>['colors']
+) {
+  return tone === 'success'
+    ? colors.successBg
+    : tone === 'danger'
+      ? colors.dangerBg
+      : tone === 'warning'
+        ? colors.warningBg
+        : colors.neutralBg;
+}
+
 /** Setinha de direção da tendência. */
 function IconTrend({ icon, color }: { icon: 'up' | 'down' | 'flat'; color?: string }) {
   if (icon === 'up') return <ArrowUp size={16} color={color} />;
@@ -587,28 +601,25 @@ export default function HistoryScreen() {
               />
             )}
             {interpretation ? (
-              <>
-                <View style={[styles.trendSeparator, { backgroundColor: colors.cardBorder }]} />
-                <View
-                  style={[
-                    styles.trendInterpret,
-                    { borderLeftColor: trendToneColor(interpretation.tone, colors) },
-                  ]}
-                >
-                  <IconTrend
-                    icon={interpretation.icon}
-                    color={trendToneColor(interpretation.tone, colors)}
-                  />
-                  <View style={styles.trendInterpretBody}>
-                    <Text variant="label" color={trendToneColor(interpretation.tone, colors)}>
-                      {interpretation.title}
-                    </Text>
-                    <Text variant="caption" color={colors.textSecondary}>
-                      {interpretation.detail}
-                    </Text>
-                  </View>
+              <View
+                style={[
+                  styles.trendInterpret,
+                  { backgroundColor: trendToneBgColor(interpretation.tone, colors) },
+                ]}
+              >
+                <IconTrend
+                  icon={interpretation.icon}
+                  color={trendToneColor(interpretation.tone, colors)}
+                />
+                <View style={styles.trendInterpretBody}>
+                  <Text variant="label" color={trendToneColor(interpretation.tone, colors)}>
+                    {interpretation.title}
+                  </Text>
+                  <Text variant="caption" color={colors.textSecondary}>
+                    {interpretation.detail}
+                  </Text>
                 </View>
-              </>
+              </View>
             ) : null}
             {trendTruncated ? (
               <Text variant="caption" color={colors.textMuted} style={styles.chartTruncated}>
@@ -828,18 +839,12 @@ const styles = StyleSheet.create({
     marginTop: spacing[2],
     textAlign: 'center',
   },
-  trendSeparator: {
-    height: 1,
-    marginVertical: spacing[2],
-  },
   trendInterpret: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing[2],
-    borderLeftWidth: 3,
-    paddingLeft: spacing[2.5],
-    paddingRight: spacing[3],
-    paddingVertical: spacing[2],
+    padding: spacing[3],
+    borderRadius: radius.sm,
   },
   trendInterpretBody: {
     flex: 1,
