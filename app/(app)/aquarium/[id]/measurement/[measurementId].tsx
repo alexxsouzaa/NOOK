@@ -133,7 +133,7 @@ export default function MeasurementDetailScreen() {
   const { data: aquariums } = useAquariums();
   const { data: measurements, isLoading } = useMeasurements(id || '', 100);
   const effectiveLimits = useEffectiveLimits(id || '');
-  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
 
   const aquarium = aquariums?.find((a) => a.id === id);
   const measurement = useMemo<Measurement | undefined>(
