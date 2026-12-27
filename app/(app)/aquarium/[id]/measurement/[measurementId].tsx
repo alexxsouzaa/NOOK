@@ -274,7 +274,13 @@ export default function MeasurementDetailScreen() {
 
   return (
     <Screen padding={false} safeArea={false}>
-      <TopBar title="Detalhes do Teste" scrolled={scrolled} action={headerDelete} />
+      <TopBar
+        title="Detalhes do Teste"
+        titleSize="lg"
+        subtitle={aquarium ? aquarium.name : undefined}
+        scrolled={scrolled}
+        action={headerDelete}
+      />
 
       <ScrollView
         onScroll={onScroll}
