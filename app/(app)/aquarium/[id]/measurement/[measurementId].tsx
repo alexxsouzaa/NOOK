@@ -476,7 +476,6 @@ const styles = StyleSheet.create({
   unit: {
     fontWeight: typography.weights.medium,
     fontSize: typography.sizes.md,
-    color: undefined,
   },
 
   infoSection: {
