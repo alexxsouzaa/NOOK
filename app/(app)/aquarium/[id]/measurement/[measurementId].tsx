@@ -367,7 +367,7 @@ export default function MeasurementDetailScreen() {
                         ) : null}
                       </View>
 
-                      {/* Faixa de referência visual */}
+                      {/* Faixa de referência visual + feedback unificado */}
                       {hasReference ? (
                         <View style={styles.rangeWrap}>
                           <RangeBar
@@ -380,23 +380,23 @@ export default function MeasurementDetailScreen() {
                             statusColor={statusColor}
                             accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. Faixa esperada: ${expectedRange}${unitText}.${positionLabel}`}
                           />
-                          <Text variant="caption" color={colors.textMuted} style={styles.rangeText}>
-                            Faixa esperada: {expectedRange}
-                            {unitText}
+                          <Text
+                            variant="bodySmall"
+                            color={status !== 'normal' ? statusColor : colors.textSecondary}
+                            style={styles.feedback}
+                          >
+                            {feedback(status, side)}
                           </Text>
                         </View>
-                      ) : null}
-
-                      {/* Feedback textual */}
-                      <Text
-                        variant="bodySmall"
-                        color={hasReference && status !== 'normal' ? statusColor : colors.textSecondary}
-                        style={styles.feedback}
-                      >
-                        {hasReference
-                          ? feedback(status, side)
-                          : 'Sem faixa de referência configurada para este parâmetro.'}
-                      </Text>
+                      ) : (
+                        <Text
+                          variant="bodySmall"
+                          color={colors.textSecondary}
+                          style={styles.feedback}
+                        >
+                          Sem faixa de referência configurada para este parâmetro.
+                        </Text>
+                      )}
                     </View>
 
                     {/* Evolução do parâmetro (só se houver dados) */}
@@ -590,9 +590,6 @@ const styles = StyleSheet.create({
   },
   rangeWrap: {
     gap: spacing[1],
-  },
-  rangeText: {
-    lineHeight: 18,
   },
   feedback: {
     lineHeight: 18,
