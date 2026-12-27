@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
     gap: spacing[3],
   },
   gridCell: {
-    minHeight: spacing[14],
+    minHeight: spacing[16],
   },
   paramHeadRow: {
     flexDirection: 'row',
