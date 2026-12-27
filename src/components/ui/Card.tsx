@@ -5,20 +5,25 @@ import { PressableScale } from './PressableScale';
 import { useTheme } from '~/theme/ThemeContext';
 import { spacing, radius } from '~/theme';
 
+export type CardSize = 'md' | 'sm';
+
 export interface CardProps {
   children: React.ReactNode;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   gap?: number;
   accessibilityLabel?: string;
+  /** Tamanho do padding: 'md' (padrão, 16px) ou 'sm' (8px, ideal para grid). */
+  size?: CardSize;
 }
 
-function Card({ children, onPress, style, gap, accessibilityLabel }: CardProps) {
+function Card({ children, onPress, style, gap, accessibilityLabel, size = 'md' }: CardProps) {
   const { colors } = useTheme();
 
   const cardStyle = [
     styles.card,
     { backgroundColor: colors.surface, borderColor: colors.border },
+    size === 'sm' && styles.cardSm,
     gap !== undefined && { gap },
     style,
   ];
@@ -70,6 +75,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     borderWidth: 1,
     padding: spacing[4],
+  },
+  cardSm: {
+    padding: spacing[2],
   },
   header: {
     gap: spacing[1.5],

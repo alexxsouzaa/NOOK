@@ -290,9 +290,10 @@ export default function MeasurementDetailScreen() {
                         : ' Sem faixa de referência configurada para este parâmetro.'
                     }`}
                     onPress={() => router.navigate('/(app)/history')}
+                    size={viewMode === 'grid' ? 'sm' : 'md'}
                     style={[
                       { borderColor: colors.border, marginBottom: viewMode === 'grid' ? 0 : spacing[3] },
-                      viewMode === 'grid' && { width: '100%', padding: spacing[2] },
+                      viewMode === 'grid' && { width: '100%' },
                     ]}
                   >
                     <View style={styles.paramBlock}>
