@@ -70,12 +70,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    width: '100%',
   },
   selectorLabel: {
     fontSize: typography.sizes.sm,
     fontWeight: typography.weights.medium,
-    flex: 1,
   },
   paramChevron: {
     width: 16,
