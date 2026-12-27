@@ -53,7 +53,7 @@ interface TrendChartProps {
 }
 
 const CHART_INSET = 8;
-const AXIS_WIDTH = 38;
+const AXIS_WIDTH = 42;
 const MAX_X_LABELS = 5;
 const MAX_DOTS = 30;
 const MIN_TICK_GAP = 16;
@@ -122,8 +122,9 @@ export function TrendChart({
   const geometry = useMemo(() => {
     if (!data || data.length < 2) return null;
 
-    const pad = CHART_INSET;
-    const padBottom = showLabels ? (xAxisTitle ? 36 : 24) : pad;
+    const left = showAxis ? AXIS_WIDTH : CHART_INSET;
+    const right = CHART_INSET;
+    const padBottom = showLabels ? (xAxisTitle ? 36 : 24) : CHART_INSET;
     const plotTop = 10;
     const plotBottom = height - padBottom;
     const plotHeight = Math.max(plotBottom - plotTop, 16);
@@ -144,10 +145,10 @@ export function TrendChart({
     const domainSpan = domainMax - domainMin;
 
     const yFor = (value: number) => plotTop + ((domainMax - value) / domainSpan) * plotHeight;
-    const stepX = (svgWidth - pad * 2) / (data.length - 1);
+    const stepX = (svgWidth - left - right) / (data.length - 1);
 
     const points = data.map((d, i) => ({
-      x: pad + i * stepX,
+      x: left + i * stepX,
       y: yFor(d.value),
     }));
 
@@ -164,10 +165,11 @@ export function TrendChart({
       pathLength += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
     }
 
-    // Rótulos de escala: extremos do domínio + limites da faixa, sem sobreposição.
+    // Rótulos de escala: máx, centro e mín do domínio + limites da faixa, sem sobreposição.
     const tickCandidates = [
       { value: domainMax, y: yFor(domainMax) },
       ...(bandMax !== undefined ? [{ value: bandMax, y: yFor(bandMax) }] : []),
+      { value: center, y: yFor(center) },
       ...(bandMin !== undefined ? [{ value: bandMin, y: yFor(bandMin) }] : []),
       { value: domainMin, y: yFor(domainMin) },
     ].sort((a, b) => a.y - b.y);
@@ -184,6 +186,8 @@ export function TrendChart({
       areaPath,
       pathLength,
       yTicks,
+      left,
+      right,
       yFor,
       bandMin,
       bandMax,
@@ -193,7 +197,7 @@ export function TrendChart({
       labelIndices: sampleIndices(data.length, Math.min(MAX_X_LABELS, data.length)),
       dotIndices: showPoints ? sampleIndices(data.length, MAX_DOTS) : [],
     };
-  }, [data, height, limits, minSpan, showLabels, showPoints, svgWidth]);
+  }, [data, height, limits, minSpan, showAxis, showLabels, showPoints, svgWidth]);
 
   const bandDescription = geometry?.hasBand
     ? `, faixa ideal de ${fmt(geometry.bandMin as number)} a ${fmt(geometry.bandMax as number)}`
@@ -219,7 +223,7 @@ export function TrendChart({
       >
         <Svg width={svgWidth} height={height}>
           <Line
-            x1={CHART_INSET}
+            x1={showAxis ? AXIS_WIDTH : CHART_INSET}
             y1={height - 20}
             x2={svgWidth - CHART_INSET}
             y2={height - 20}
@@ -238,6 +242,8 @@ export function TrendChart({
     areaPath,
     pathLength,
     yTicks,
+    left,
+    right,
     yFor,
     bandMin,
     bandMax,
@@ -258,12 +264,12 @@ export function TrendChart({
     <View style={[styles.container, style, { position: 'relative' }]}>
       <Svg width={svgWidth} height={height} accessibilityLabel={resolvedLabel}>
 
-        {/* Ticks do eixo Y (legenda vertical) integrados ao SVG, com espaco de 4px à esquerda */}
+        {/* Ticks do eixo Y na gutter reservada à esquerda do gráfico */}
         {showAxis &&
           yTicks.map((tick) => (
             <SvgText
               key={`ytick-${tick.value}`}
-              x={CHART_INSET - 2}
+              x={left - 6}
               y={tick.y + 4}
               fill={colors.textMuted}
               fontSize={typography.sizes['2xs']}
@@ -275,12 +281,12 @@ export function TrendChart({
         {showAxis && yAxisTitle ? (
           <SvgText
             key="y-axis-title"
-            x={CHART_INSET - 6}
+            x={10}
             y={plotTop + (plotBottom - plotTop) / 2}
             fill={colors.textMuted}
             fontSize={typography.sizes['2xs']}
             textAnchor="middle"
-            transform={`rotate(-90 ${CHART_INSET - 6}, ${plotTop + (plotBottom - plotTop) / 2})`}
+            transform={`rotate(-90 10, ${plotTop + (plotBottom - plotTop) / 2})`}
           >
             {yAxisTitle}
           </SvgText>
@@ -302,7 +308,7 @@ export function TrendChart({
 
         {/* Grid fixo quadrado: mesmo espaçamento em ambas direções, independente do período */}
         {(() => {
-          const plotWidth = svgWidth - CHART_INSET * 2;
+          const plotWidth = svgWidth - left - right;
           const plotHeight = plotBottom - plotTop;
           // Tamanho da célula baseado na menor dimensão para manter proporção quadrada
           const cellSize = Math.min(plotWidth, plotHeight) / 4;
@@ -316,9 +322,9 @@ export function TrendChart({
             hLines.push(
               <Line
                 key={`grid-h-${i}`}
-                x1={CHART_INSET}
+                x1={left}
                 y1={plotTop + hStep * i}
-                x2={svgWidth - CHART_INSET}
+                x2={svgWidth - right}
                 y2={plotTop + hStep * i}
                 stroke={colors.borderSubtle}
                 strokeDasharray="2 2"
@@ -333,9 +339,9 @@ export function TrendChart({
             vLines.push(
               <Line
                 key={`grid-v-${i}`}
-                x1={CHART_INSET + vStep * i}
+                x1={left + vStep * i}
                 y1={plotTop}
-                x2={CHART_INSET + vStep * i}
+                x2={left + vStep * i}
                 y2={plotBottom}
                 stroke={colors.borderSubtle}
                 strokeDasharray="2 2"
@@ -374,7 +380,7 @@ export function TrendChart({
           ? data.map((d, i) => (
               <SvgText
                 key={`label-${i}`}
-                x={Math.min(Math.max(points[i].x, CHART_INSET), svgWidth - CHART_INSET)}
+                x={Math.min(Math.max(points[i].x, left), svgWidth - right)}
                 y={height - 10}
                 fill={colors.textMuted}
                 fontSize={typography.sizes['2xs']}
