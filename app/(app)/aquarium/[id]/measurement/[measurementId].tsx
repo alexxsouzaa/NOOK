@@ -280,157 +280,172 @@ export default function MeasurementDetailScreen() {
             Este teste não registrou parâmetros.
           </Text>
         ) : (
-          measuredKeys.map((key) => {
-            const value = measurement[key] as number;
-            const status = statuses[key] ?? 'no_data';
-            const limits = effectiveLimits[key];
-            const statusColor = getStatusColor(status, isDark ? 'dark' : 'light');
-            const hasReference = Boolean(limits);
-            const side =
-              value !== undefined && limits
-                ? value > (limits.warningMax ?? limits.max)
-                  ? 'high'
-                  : value < (limits.warningMin ?? limits.min)
-                    ? 'low'
-                    : undefined
-                : undefined;
-            const hist = histories[key];
-            const expectedRange =
-              hasReference
-                ? rangeLabel(
-                    limits!.warningMin ?? limits!.min,
-                    limits!.warningMax ?? limits!.max
-                  )
-                : '';
-            const positionLabel =
-              side === 'high' ? ' Acima da faixa.' : side === 'low' ? ' Abaixo da faixa.' : '';
-            const unitText = PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : '';
-            const trend = trendInterpretation(
-              key,
-              hist,
-              effectiveLimits,
-              key === 'ammonia' || key === 'nitrite' || key === 'nitrate'
-                ? { downIsGood: true, label: PARAM_UI[key].label, unit: PARAM_UI[key].unit }
-                : { label: PARAM_UI[key].label, unit: PARAM_UI[key].unit }
-            );
-            const trendColor =
-              trend?.tone === 'success'
-                ? colors.success
-                : trend?.tone === 'danger'
-                  ? colors.danger
-                  : trend?.tone === 'warning'
-                    ? colors.warning
-                    : colors.textMuted;
+          <View
+            style={[
+              styles.measurementsWrap,
+              viewMode === 'grid' && styles.measurementsGridWrap,
+            ]}
+          >
+            {measuredKeys.map((key) => {
+              const value = measurement[key] as number;
+              const status = statuses[key] ?? 'no_data';
+              const limits = effectiveLimits[key];
+              const statusColor = getStatusColor(status, isDark ? 'dark' : 'light');
+              const hasReference = Boolean(limits);
+              const side =
+                value !== undefined && limits
+                  ? value > (limits.warningMax ?? limits.max)
+                    ? 'high'
+                    : value < (limits.warningMin ?? limits.min)
+                      ? 'low'
+                      : undefined
+                  : undefined;
+              const hist = histories[key];
+              const expectedRange =
+                hasReference
+                  ? rangeLabel(
+                      limits!.warningMin ?? limits!.min,
+                      limits!.warningMax ?? limits!.max
+                    )
+                  : '';
+              const positionLabel =
+                side === 'high' ? ' Acima da faixa.' : side === 'low' ? ' Abaixo da faixa.' : '';
+              const unitText = PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : '';
+              const trend = trendInterpretation(
+                key,
+                hist,
+                effectiveLimits,
+                key === 'ammonia' || key === 'nitrite' || key === 'nitrate'
+                  ? { downIsGood: true, label: PARAM_UI[key].label, unit: PARAM_UI[key].unit }
+                  : { label: PARAM_UI[key].label, unit: PARAM_UI[key].unit }
+              );
+              const trendColor =
+                trend?.tone === 'success'
+                  ? colors.success
+                  : trend?.tone === 'danger'
+                    ? colors.danger
+                    : trend?.tone === 'warning'
+                      ? colors.warning
+                      : colors.textMuted;
 
-            return (
-              <Card
-                key={key}
-                gap={spacing[1]}
-                accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. ${badgeLabelFor(status)}.${
-                  hasReference
-                    ? ` Faixa esperada: ${expectedRange}${unitText}.${positionLabel} ${feedback(status, side)}`
-                    : ' Sem faixa de referência configurada para este parâmetro.'
-                }`}
-                style={{ borderColor: colors.border, marginBottom: spacing[3] }}
-              >
-                <View style={styles.paramBlock}>
-                  <View style={styles.paramHeadRow}>
-                    <Text variant="body" color={colors.textSecondary} style={styles.paramName}>
-                      {PARAM_UI[key].label}
-                    </Text>
-                    <Badge variant={badgeVariantFor(status)} size="sm">
-                      {badgeLabelFor(status)}
-                    </Badge>
-                  </View>
+              return (
+                <View
+                  key={key}
+                  testID={`param-${key}`}
+                  style={viewMode === 'grid' ? styles.gridCell : undefined}
+                >
+                  <Card
+                    gap={spacing[1]}
+                    accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. ${badgeLabelFor(status)}.${
+                      hasReference
+                        ? ` Faixa esperada: ${expectedRange}${unitText}.${positionLabel} ${feedback(status, side)}`
+                        : ' Sem faixa de referência configurada para este parâmetro.'
+                    }`}
+                    style={[
+                      { borderColor: colors.border, marginBottom: viewMode === 'grid' ? 0 : spacing[3] },
+                      viewMode === 'grid' && { width: '100%', padding: spacing[2] },
+                    ]}
+                  >
+                    <View style={styles.paramBlock}>
+                      <View style={styles.paramHeadRow}>
+                        <Text variant="body" color={colors.textSecondary} style={styles.paramName}>
+                          {PARAM_UI[key].label}
+                        </Text>
+                        <Badge variant={badgeVariantFor(status)} size="sm">
+                          {badgeLabelFor(status)}
+                        </Badge>
+                      </View>
 
-                  <View style={styles.valueRow}>
-                    <Text variant="display" color={colors.textPrimary} style={styles.value}>
-                      {trimNum(value)}
-                    </Text>
-                    {PARAM_UI[key].unit ? (
-                      <Text variant="body" color={colors.textMuted} style={styles.unit}>
-                        {PARAM_UI[key].unit}
-                      </Text>
-                    ) : null}
-                  </View>
+                      <View style={styles.valueRow}>
+                        <Text variant="display" color={colors.textPrimary} style={styles.value}>
+                          {trimNum(value)}
+                        </Text>
+                        {PARAM_UI[key].unit ? (
+                          <Text variant="body" color={colors.textMuted} style={styles.unit}>
+                            {PARAM_UI[key].unit}
+                          </Text>
+                        ) : null}
+                      </View>
 
-                  {/* Faixa de referência visual */}
-                  {hasReference ? (
-                    <View style={styles.rangeWrap}>
-                      <RangeBar
-                        value={value}
-                        min={limits!.min}
-                        max={limits!.max}
-                        idealMin={limits!.warningMin ?? limits!.min}
-                        idealMax={limits!.warningMax ?? limits!.max}
-                        statusColor={statusColor}
-                        accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. Faixa esperada: ${expectedRange}${unitText}.${positionLabel}`}
-                      />
-                      <Text variant="caption" color={colors.textMuted} style={styles.rangeText}>
-                        Faixa esperada: {expectedRange}
-                        {unitText}
+                      {/* Faixa de referência visual */}
+                      {hasReference ? (
+                        <View style={styles.rangeWrap}>
+                          <RangeBar
+                            value={value}
+                            min={limits!.min}
+                            max={limits!.max}
+                            idealMin={limits!.warningMin ?? limits!.min}
+                            idealMax={limits!.warningMax ?? limits!.max}
+                            statusColor={statusColor}
+                            accessibilityLabel={`${PARAM_UI[key].label}: ${trimNum(value)}${unitText}. Faixa esperada: ${expectedRange}${unitText}.${positionLabel}`}
+                          />
+                          <Text variant="caption" color={colors.textMuted} style={styles.rangeText}>
+                            Faixa esperada: {expectedRange}
+                            {unitText}
+                          </Text>
+                        </View>
+                      ) : null}
+
+                      {/* Feedback textual */}
+                      <Text
+                        variant="bodySmall"
+                        color={hasReference && status !== 'normal' ? statusColor : colors.textSecondary}
+                        style={styles.feedback}
+                      >
+                        {hasReference
+                          ? feedback(status, side)
+                          : 'Sem faixa de referência configurada para este parâmetro.'}
                       </Text>
                     </View>
-                  ) : null}
 
-                  {/* Feedback textual */}
-                  <Text
-                    variant="bodySmall"
-                    color={hasReference && status !== 'normal' ? statusColor : colors.textSecondary}
-                    style={styles.feedback}
-                  >
-                    {hasReference
-                      ? feedback(status, side)
-                      : 'Sem faixa de referência configurada para este parâmetro.'}
-                  </Text>
-                </View>
-
-                {/* Evolução do parâmetro (só se houver dados) */}
-                {hist.length >= 2 ? (
-                  <View style={styles.historyBlock}>
-                    <Text
-                      variant="bodySmall"
-                      color={colors.textPrimary}
-                      style={styles.historyTitle}
-                    >
-                      Histórico do {PARAM_UI[key].label.toLowerCase()}
-                    </Text>
-                    <TrendChart
-                      data={hist}
-                      width={historyChartWidth}
-                      height={120}
-                      color={statusColor}
-                      limits={limits}
-                      showAxis
-                      formatValue={trimNum}
-                      unit={PARAM_UI[key].unit}
-                      accessibilityLabel={`Evolução de ${PARAM_UI[key].label}. ${hist.length} registros. Último valor: ${trimNum(hist[hist.length - 1].value)}${
-                        PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : ''
-                      }.`}
-                    />
-                    {trend ? (
-                      <View style={styles.historyInterpret}>
-                        {trend.icon === 'up' ? (
-                          <ArrowUp size={13} color={trendColor} />
-                        ) : trend.icon === 'down' ? (
-                          <ArrowDown size={13} color={trendColor} />
-                        ) : (
-                          <Minus size={13} color={trendColor} />
-                        )}
+                    {/* Evolução do parâmetro (só se houver dados) */}
+                    {hist.length >= 2 ? (
+                      <View style={styles.historyBlock}>
                         <Text
-                          variant="caption"
-                          color={trendColor}
-                          style={styles.historyInterpretText}
+                          variant="bodySmall"
+                          color={colors.textPrimary}
+                          style={styles.historyTitle}
                         >
-                          {trend.detail}
+                          Histórico do {PARAM_UI[key].label.toLowerCase()}
                         </Text>
+                        <TrendChart
+                          data={hist}
+                          width={historyChartWidth}
+                          height={120}
+                          color={statusColor}
+                          limits={limits}
+                          showAxis
+                          formatValue={trimNum}
+                          unit={PARAM_UI[key].unit}
+                          accessibilityLabel={`Evolução de ${PARAM_UI[key].label}. ${hist.length} registros. Último valor: ${trimNum(hist[hist.length - 1].value)}${
+                            PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : ''
+                          }.`}
+                        />
+                        {trend ? (
+                          <View style={styles.historyInterpret}>
+                            {trend.icon === 'up' ? (
+                              <ArrowUp size={13} color={trendColor} />
+                            ) : trend.icon === 'down' ? (
+                              <ArrowDown size={13} color={trendColor} />
+                            ) : (
+                              <Minus size={13} color={trendColor} />
+                            )}
+                            <Text
+                              variant="caption"
+                              color={trendColor}
+                              style={styles.historyInterpretText}
+                            >
+                              {trend.detail}
+                            </Text>
+                          </View>
+                        ) : null}
                       </View>
                     ) : null}
-                  </View>
-                ) : null}
-              </Card>
-            );
-          })
+                  </Card>
+                </View>
+              );
+            })}
+          </View>
         )}
 
         {/* Contexto do teste */}
@@ -539,6 +554,17 @@ const styles = StyleSheet.create({
   },
   paramBlock: {
     gap: spacing[2],
+  },
+  measurementsWrap: {
+    flexDirection: 'column',
+  },
+  measurementsGridWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  gridCell: {
+    width: '48.5%',
   },
   paramHeadRow: {
     flexDirection: 'row',
