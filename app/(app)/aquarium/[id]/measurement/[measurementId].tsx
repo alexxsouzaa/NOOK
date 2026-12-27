@@ -12,7 +12,7 @@ import { TopBar } from '~/components/ui/TopBar';
 import { Text } from '~/components/ui/Text';
 import { Button } from '~/components/ui/Button';
 import { Badge } from '~/components/ui/Badge';
-import { Card } from '~/components/ui/Card';
+import { Card, CardFooter } from '~/components/ui/Card';
 import { ListCard } from '~/components/ui/ListCard';
 import { SectionHeader } from '~/components/ui/SectionHeader';
 import { RangeBar } from '~/components/ui/RangeBar';
@@ -308,6 +308,17 @@ export default function MeasurementDetailScreen() {
                     )
                   : '';
               const unitText = PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : '';
+              const barWidth = hasReference && limits
+                ? Math.max(
+                    0,
+                    Math.min(
+                      100,
+                      ((value - (limits.min ?? 0)) /
+                        ((limits.max ?? 1) - (limits.min ?? 0))) *
+                        100
+                    ),
+                  )
+                : 0;
 
               return (
                 <View
@@ -411,6 +422,32 @@ export default function MeasurementDetailScreen() {
                             </Text>
                           )}
                         </>
+                      )}
+                      {/* Rodapé com estatísticas no modo grid */}
+                      {viewMode === 'grid' && (
+                        <CardFooter gap={spacing[1]}>
+                          <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
+                            <View style={styles.statBar}>
+                              <View
+                                style={[
+                                  styles.statBarFill,
+                                  { width: `${barWidth}%`, backgroundColor: statusColor },
+                                ]}
+                              />
+                            </View>
+                            <View style={styles.statLabels}>
+                              <Text variant="caption" color={colors.textMuted} style={styles.statMin}>
+                                {limits ? trimNum(limits.min) : '-'}
+                              </Text>
+                              <Text variant="caption" color={colors.textMuted} style={styles.statAvg}>
+                                {trimNum(value)}
+                              </Text>
+                              <Text variant="caption" color={colors.textMuted} style={styles.statMax}>
+                                {limits ? trimNum(limits.max) : '-'}
+                              </Text>
+                            </View>
+                          </View>
+                        </CardFooter>
                       )}
                     </View>
                   </Card>
@@ -603,5 +640,39 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: radius.full,
+  },
+  // Rodapé do card com estatísticas no modo grid
+  cardFooter: {
+    flexDirection: 'column',
+    gap: spacing[1],
+    paddingTop: spacing[1],
+  },
+  statBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[1],
+    flex: 1,
+  },
+  statBarFill: {
+    height: 4,
+    borderRadius: radius.full,
+  },
+  statLabels: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: 120,
+  },
+  statMin: {
+    fontSize: typography.sizes['2xs'],
+    textAlign: 'left',
+  },
+  statAvg: {
+    fontSize: typography.sizes['2xs'],
+    textAlign: 'center',
+    fontWeight: typography.weights.semibold,
+  },
+  statMax: {
+    fontSize: typography.sizes['2xs'],
+    textAlign: 'right',
   },
 });
