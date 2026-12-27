@@ -299,7 +299,7 @@ export default function MeasurementDetailScreen() {
                         <Text variant="body" color={colors.textSecondary} style={styles.paramName}>
                           {PARAM_UI[key].label}
                         </Text>
-                        <Badge variant="outline" size="sm">
+                        <Badge variant="subtle" size="sm">
                           {badgeLabelFor(status)}
                         </Badge>
                       </View>

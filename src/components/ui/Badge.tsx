@@ -14,7 +14,8 @@ export type BadgeVariant =
   | 'info'
   | 'neutral'
   | 'secondary'
-  | 'outline';
+  | 'outline'
+  | 'subtle';
 
 export interface BadgeProps {
   label?: React.ReactNode;
@@ -34,7 +35,7 @@ type ColorKey = keyof ColorTheme;
 
 const variantConfig: Record<
   BadgeVariant,
-  { bg: ColorKey | 'transparent'; border: ColorKey; text: ColorKey }
+  { bg: ColorKey | 'transparent'; border: ColorKey | 'transparent'; text: ColorKey }
 > = {
   default: { bg: 'neutralBg', border: 'neutral', text: 'neutral' },
   success: { bg: 'successBg', border: 'success', text: 'success' },
@@ -45,6 +46,7 @@ const variantConfig: Record<
   neutral: { bg: 'neutralBg', border: 'neutralText', text: 'neutralText' },
   secondary: { bg: 'secondary', border: 'secondary', text: 'textPrimary' },
   outline: { bg: 'transparent', border: 'border', text: 'textPrimary' },
+  subtle: { bg: 'neutralBg', border: 'transparent', text: 'neutral' },
 };
 
 export function Badge({
@@ -60,7 +62,7 @@ export function Badge({
 
   const cfg = variantConfig[variant];
   const bgColor = selected ? colors.primary : cfg.bg === 'transparent' ? 'transparent' : colors[cfg.bg];
-  const borderColor = selected ? colors.primary : colors[cfg.border];
+  const borderColor = selected ? colors.primary : cfg.border === 'transparent' ? 'transparent' : colors[cfg.border as ColorKey];
   const textColor = selected ? colors.onPrimary : colors[cfg.text];
 
   return (
@@ -68,6 +70,7 @@ export function Badge({
       style={[
         styles.badge,
         size === 'sm' ? styles.sm : styles.md,
+        variant === 'subtle' && { borderWidth: 0 },
         { backgroundColor: bgColor, borderColor },
         style,
       ]}
