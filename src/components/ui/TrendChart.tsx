@@ -6,13 +6,7 @@ import {
   ViewStyle,
   Animated as RNAnimated,
 } from 'react-native';
-import Svg, {
-  Path,
-  Line,
-  Rect,
-  Circle,
-  Text as SvgText,
-} from 'react-native-svg';
+import Svg, { Path, Line, Circle, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '~/theme/ThemeContext';
 import { motion, radius, typography } from '~/theme';
 import { useReducedMotion } from '~/hooks/useReducedMotion';
@@ -34,7 +28,7 @@ interface TrendChartProps {
   showLabels?: boolean;
   /** Exibe pontos sobre a linha (amostrados em séries longas). */
   showPoints?: boolean;
-  /** Faixa de referência ideal: desenha banda e/ou linha de limite no gráfico. */
+  /** Faixa de referência ideal: amplia o domínio e entra na leitura acessível. */
   limits?: ParameterLimits;
   /** Reserva espaço à esquerda e exibe rótulos de escala do eixo Y. */
   showAxis?: boolean;
@@ -133,7 +127,7 @@ export function TrendChart({
   const geometry = useMemo(() => {
     if (!data || data.length < 2) return null;
 
-    const left = showAxis ? AXIS_WIDTH : CHART_INSET;
+    const left = showAxis ? AXIS_WIDTH + (yAxisTitle ? 16 : 0) : CHART_INSET;
     const right = CHART_INSET;
     const padBottom = showLabels ? (xAxisTitle ? 36 : 24) : CHART_INSET;
     const plotTop = 10;
@@ -168,10 +162,6 @@ export function TrendChart({
       .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
       .join(' ');
 
-    const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${plotBottom.toFixed(
-      1
-    )} L ${points[0].x.toFixed(1)} ${plotBottom.toFixed(1)} Z`;
-
     let pathLength = 0;
     for (let i = 1; i < points.length; i++) {
       pathLength += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
@@ -192,7 +182,6 @@ export function TrendChart({
     return {
       points,
       linePath,
-      areaPath,
       pathLength,
       yTicks,
       left,
@@ -211,7 +200,7 @@ export function TrendChart({
       ),
       dotIndices: showPoints ? sampleIndices(data.length, MAX_DOTS) : [],
     };
-  }, [data, height, limits, minSpan, showAxis, showLabels, showPoints, svgWidth]);
+  }, [data, height, limits, minSpan, showAxis, showLabels, showPoints, svgWidth, yAxisTitle]);
 
   const bandDescription = geometry?.hasBand
     ? `, faixa ideal de ${fmt(geometry.bandMin as number)} a ${fmt(geometry.bandMax as number)}`
@@ -237,7 +226,7 @@ export function TrendChart({
       >
         <Svg width={svgWidth} height={height}>
           <Line
-            x1={showAxis ? AXIS_WIDTH : CHART_INSET}
+            x1={showAxis ? AXIS_WIDTH + (yAxisTitle ? 16 : 0) : CHART_INSET}
             y1={height - 20}
             x2={svgWidth - CHART_INSET}
             y2={height - 20}
@@ -253,7 +242,6 @@ export function TrendChart({
   const {
     points,
     linePath,
-    areaPath,
     pathLength,
     yTicks,
     left,
@@ -475,6 +463,16 @@ export function TrendChart({
             ? `Valor: ${fmt(selectedData.value)}${unit ? ` ${unit}` : ''} em ${selectedData.label}`
             : `Gráfico com ${data.length} pontos. Toque para inspecionar valores.`
         }
+        accessibilityValue={
+          selectedIndex !== null
+            ? {
+                min: 0,
+                max: data.length - 1,
+                now: selectedIndex,
+                text: `${selectedIndex + 1} de ${data.length}`,
+              }
+            : undefined
+        }
         accessibilityActions={[
           { name: 'increment', label: 'Próximo ponto' },
           { name: 'decrement', label: 'Ponto anterior' },
@@ -498,6 +496,7 @@ export function TrendChart({
       {/* Pop-up com a informação do ponto selecionado */}
       {selectedIndex !== null && selectedPoint && selectedData ? (
         <View
+          pointerEvents="none"
           style={[
             styles.tooltip,
             {
@@ -509,10 +508,20 @@ export function TrendChart({
           ]}
         >
           <View style={styles.tooltipBody}>
-            <Text variant="label" color={colors.textPrimary} style={styles.tooltipValue}>
+            <Text
+              variant="label"
+              color={colors.textPrimary}
+              style={styles.tooltipValue}
+              numberOfLines={1}
+            >
               {fmt(selectedData.value)} {unit ?? ''}
             </Text>
-            <Text variant="caption" color={colors.textMuted} style={styles.tooltipLabel}>
+            <Text
+              variant="caption"
+              color={colors.textMuted}
+              style={styles.tooltipLabel}
+              numberOfLines={1}
+            >
               {selectedData.label}
             </Text>
           </View>
@@ -527,22 +536,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     overflow: 'hidden',
-  },
-  axis: {
-    position: 'relative',
-    paddingRight: 4,
-    justifyContent: 'center',
-  },
-  axisTick: {
-    position: 'absolute',
-    right: 4,
-    textAlign: 'right',
-  },
-  axisTitle: {
-    position: 'absolute',
-    right: 4,
-    textAlign: 'right',
-    writingDirection: 'rtl',
   },
   empty: {
     borderRadius: radius.sm,
