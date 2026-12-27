@@ -279,7 +279,21 @@ export default function MeasurementDetailScreen() {
         titleSize="lg"
         subtitle={aquarium ? aquarium.name : undefined}
         scrolled={scrolled}
-        action={headerDelete}
+        right={
+          headerDelete ? (
+            <View style={styles.headerActions}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={headerDelete.label}
+                onPress={headerDelete.onPress}
+                style={[styles.headerAction, { backgroundColor: colors.surface }]}
+                hitSlop={8}
+              >
+                {headerDelete.icon}
+              </TouchableOpacity>
+            </View>
+          ) : null
+        }
       />
 
       <ScrollView
@@ -641,5 +655,17 @@ const styles = StyleSheet.create({
   },
   moreLink: {
     fontWeight: typography.weights.semibold,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+  },
+  headerAction: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
