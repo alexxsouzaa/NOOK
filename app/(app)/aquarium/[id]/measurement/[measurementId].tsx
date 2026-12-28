@@ -298,7 +298,6 @@ export default function MeasurementDetailScreen() {
               <SectionHeader
                 title="Informações do teste"
                 variant="body"
-                style={styles.infoHeader}
               />
             </ListCard.Header>
             <ListCard.Body>
@@ -417,10 +416,6 @@ const styles = StyleSheet.create({
   infoSection: {
     marginTop: spacing[5],
     gap: spacing[2],
-  },
-  // Compensa o marginBottom do SectionHeader dentro do padding do ListCard.Header.
-  infoHeader: {
-    marginBottom: -spacing[2],
   },
   infoRow: {
     flexDirection: 'row',
