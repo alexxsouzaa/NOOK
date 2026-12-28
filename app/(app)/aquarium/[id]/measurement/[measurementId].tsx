@@ -1,10 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   ScrollView,
-  TouchableOpacity,
   StyleSheet,
-  useWindowDimensions,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '~/components/ui/Screen';
@@ -26,7 +24,7 @@ import { useEffectiveLimits } from '~/hooks/useParameterLimits';
 import { evaluateAllParameters } from '~/utils/parameterRules';
 import type { Measurement, ParameterStatus } from '~/types/measurement';
 import type { AquariumType } from '~/types/aquarium';
-import { Flask, Grid2, List as ListIcon } from 'reicon-react-native';
+import { Flask } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -118,11 +116,9 @@ function sortBySeverity(keys: ParamKey[], statuses: Record<string, ParameterStat
 export default function MeasurementDetailScreen() {
   const { id, measurementId } = useLocalSearchParams<{ id: string; measurementId: string }>();
   const { colors, isDark } = useTheme();
-  const { width: windowWidth } = useWindowDimensions();
   const { data: aquariums } = useAquariums();
   const { data: measurements, isLoading } = useMeasurements(id || '', 100);
   const effectiveLimits = useEffectiveLimits(id || '');
-  const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
 
   const aquarium = aquariums?.find((a) => a.id === id);
   const measurement = useMemo<Measurement | undefined>(
@@ -142,13 +138,6 @@ export default function MeasurementDetailScreen() {
           )
         : [],
     [measurement, statuses]
-  );
-
-  // Largura de cada célula no modo grid: 2 colunas com gutter de spacing[3] entre elas
-  // e padding de spacing[4] nas laterais do container (16px cada lado).
-  const gridCellWidth = useMemo(
-    () => (windowWidth - spacing[4] * 2 - spacing[3]) / 2,
-    [windowWidth]
   );
 
   if (isLoading) {
@@ -199,40 +188,12 @@ export default function MeasurementDetailScreen() {
     minute: '2-digit',
   });
 
-  const viewIcon = viewMode === 'grid' ? (
-    <Grid2 size={20} color={colors.onPrimary} />
-  ) : (
-    <ListIcon size={20} color={colors.textPrimary} />
-  );
-
   return (
     <Screen padding={false} safeArea={false}>
       <TopBar
         title="Detalhes do Teste"
         titleSize="lg"
         subtitle={aquarium ? aquarium.name : undefined}
-        right={
-          <View style={styles.headerActions}>
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={
-                viewMode === 'grid'
-                  ? 'Alternar para visualização em lista'
-                  : 'Alternar para visualização em grade'
-              }
-              onPress={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
-              style={[
-                styles.headerAction,
-                viewMode === 'grid'
-                  ? { backgroundColor: colors.primary }
-                  : { backgroundColor: colors.surface },
-              ]}
-              hitSlop={8}
-            >
-              {viewIcon}
-            </TouchableOpacity>
-          </View>
-        }
       />
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -241,12 +202,7 @@ export default function MeasurementDetailScreen() {
             Este teste não registrou parâmetros.
           </Text>
         ) : (
-          <View
-            style={[
-              styles.measurementsWrap,
-              viewMode === 'grid' && styles.measurementsGridWrap,
-            ]}
-          >
+          <View style={styles.measurementsGridWrap}>
             {measuredKeys.map((key) => {
               const value = measurement[key] as number;
               const status = statuses[key] ?? 'no_data';
@@ -275,10 +231,7 @@ export default function MeasurementDetailScreen() {
                 <View
                   key={key}
                   testID={`param-${key}`}
-                  style={[
-                    viewMode === 'grid' ? styles.gridCell : undefined,
-                    viewMode === 'grid' && { width: gridCellWidth },
-                  ]}
+                  style={styles.gridCell}
                 >
                   <Card
                     gap={spacing[1]}
@@ -290,8 +243,8 @@ export default function MeasurementDetailScreen() {
                     // Apenas animação de pressão; toque não navega.
                     onPress={() => {}}
                     style={[
-                      { borderColor: colors.border, marginBottom: viewMode === 'grid' ? 0 : spacing[3] },
-                      viewMode === 'grid' && { width: '100%' },
+                      { borderColor: colors.border, marginBottom: 0 },
+                      { width: '100%' },
                     ]}
                   >
                     <View style={styles.paramBlock}>
@@ -418,9 +371,6 @@ const styles = StyleSheet.create({
   paramBlock: {
     gap: spacing[2],
   },
-  measurementsWrap: {
-    flexDirection: 'column',
-  },
   measurementsGridWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -482,17 +432,5 @@ const styles = StyleSheet.create({
   infoValueMultiline: {
     marginLeft: 0,
     textAlign: 'left',
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[2],
-  },
-  headerAction: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
