@@ -3,6 +3,7 @@ import {
   View,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '~/components/ui/Screen';
@@ -116,9 +117,17 @@ function sortBySeverity(keys: ParamKey[], statuses: Record<string, ParameterStat
 export default function MeasurementDetailScreen() {
   const { id, measurementId } = useLocalSearchParams<{ id: string; measurementId: string }>();
   const { colors, isDark } = useTheme();
+  const { width: windowWidth } = useWindowDimensions();
   const { data: aquariums } = useAquariums();
   const { data: measurements, isLoading } = useMeasurements(id || '', 100);
   const effectiveLimits = useEffectiveLimits(id || '');
+
+  // Largura de cada célula no modo grid: 2 colunas com gutter de spacing[3] entre elas
+  // e padding de spacing[4] nas laterais do container (16px cada lado).
+  const gridCellWidth = useMemo(
+    () => (windowWidth - spacing[4] * 2 - spacing[3]) / 2,
+    [windowWidth]
+  );
 
   const aquarium = aquariums?.find((a) => a.id === id);
   const measurement = useMemo<Measurement | undefined>(
@@ -231,7 +240,10 @@ export default function MeasurementDetailScreen() {
                 <View
                   key={key}
                   testID={`param-${key}`}
-                  style={styles.gridCell}
+                  style={[
+                    styles.gridCell,
+                    { width: gridCellWidth },
+                  ]}
                 >
                   <Card
                     gap={spacing[1]}
