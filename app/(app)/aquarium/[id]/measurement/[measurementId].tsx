@@ -302,8 +302,7 @@ export default function MeasurementDetailScreen() {
             </ListCard.Header>
             <ListCard.Body>
               {[
-                { label: 'Data', value: dateLabel },
-                { label: 'Horário', value: timeLabel },
+                { label: 'Data e horário', value: `${dateLabel} · ${timeLabel}` },
                 ...(aquarium
                   ? [
                       { label: 'Aquário', value: aquarium.name },
