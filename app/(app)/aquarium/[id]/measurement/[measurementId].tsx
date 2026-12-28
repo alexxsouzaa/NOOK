@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   ScrollView,
@@ -342,6 +342,10 @@ function InfoRow({
   multiline?: boolean;
 }) {
   const { colors } = useTheme();
+  const [expanded, setExpanded] = useState(false);
+  const isTruncated = multiline && value.length > 120;
+  const displayValue = expanded || !isTruncated ? value : `${value.slice(0, 120)}...`;
+
   return (
     <View
       style={[
@@ -353,13 +357,26 @@ function InfoRow({
       <Text variant="caption" color={colors.textSecondary} style={styles.infoLabel}>
         {label}
       </Text>
-      <Text
-        variant="bodySmall"
-        color={colors.textPrimary}
-        style={[styles.infoValue, multiline && styles.infoValueMultiline]}
-      >
-        {value}
-      </Text>
+      <View style={styles.infoValueWrap}>
+        <Text
+          variant="bodySmall"
+          color={colors.textPrimary}
+          style={[styles.infoValue, multiline && styles.infoValueMultiline]}
+          numberOfLines={expanded || !isTruncated ? undefined : 3}
+        >
+          {displayValue}
+        </Text>
+        {isTruncated && (
+          <Text
+            variant="caption"
+            color={colors.primary}
+            style={styles.infoToggle}
+            onPress={() => setExpanded(!expanded)}
+          >
+            {expanded ? ' ler menos' : ' ler mais'}
+          </Text>
+        )}
+      </View>
     </View>
   );
 }
@@ -438,5 +455,15 @@ const styles = StyleSheet.create({
   infoValueMultiline: {
     marginLeft: 0,
     textAlign: 'left',
+  },
+  infoValueWrap: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing[1],
+    flexWrap: 'wrap',
+  },
+  infoToggle: {
+    fontWeight: typography.weights.semibold,
+    marginTop: spacing[0.5],
   },
 });
