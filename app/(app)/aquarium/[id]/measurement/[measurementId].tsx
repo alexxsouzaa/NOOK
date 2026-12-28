@@ -351,7 +351,7 @@ function InfoRow({
         showDivider && { borderTopWidth: 1, borderTopColor: colors.border },
       ]}
     >
-      <Text variant="caption" color={colors.textMuted} style={styles.infoLabel}>
+      <Text variant="caption" color={colors.textSecondary} style={styles.infoLabel}>
         {label}
       </Text>
       <Text
