@@ -301,27 +301,38 @@ export default function MeasurementDetailScreen() {
               />
             </ListCard.Header>
             <ListCard.Body>
-              {[
-                { label: 'Data e horário', value: `${dateLabel} · ${timeLabel}` },
-                ...(aquarium
-                  ? [
-                      { label: 'Aquário', value: aquarium.name },
-                      {
-                        label: 'Tipo',
-                        value: AQUARIUM_TYPE_LABEL[aquarium.type] ?? aquarium.type,
-                      },
-                    ]
-                  : []),
-                ...(measurement.notes ? [{ label: 'Observação', value: measurement.notes }] : []),
-              ].map((row, i) => (
-                <InfoRow
-                  key={row.label}
-                  label={row.label}
-                  value={row.value}
-                  showDivider={i > 0}
-                  multiline={row.label === 'Observação'}
-                />
-              ))}
+              {(() => {
+                const rows = [
+                  { label: 'Data e horário', value: `${dateLabel} · ${timeLabel}`, group: 'required' },
+                  ...(aquarium
+                    ? [
+                        { label: 'Aquário', value: aquarium.name, group: 'optional' },
+                        {
+                          label: 'Tipo',
+                          value: AQUARIUM_TYPE_LABEL[aquarium.type] ?? aquarium.type,
+                          group: 'optional',
+                        },
+                      ]
+                    : []),
+                  ...(measurement.notes
+                    ? [{ label: 'Observação', value: measurement.notes, group: 'optional', multiline: true }]
+                    : []),
+                ];
+                return rows.map((row, i) => {
+                  const prev = rows[i - 1];
+                  const showGroupDivider = prev && row.group !== prev.group;
+                  return (
+                    <InfoRow
+                      key={row.label}
+                      label={row.label}
+                      value={row.value}
+                      showDivider={i > 0}
+                      showGroupDivider={showGroupDivider}
+                      multiline={row.multiline}
+                    />
+                  );
+                });
+              })()}
             </ListCard.Body>
           </ListCard>
         </View>
@@ -334,11 +345,13 @@ function InfoRow({
   label,
   value,
   showDivider,
+  showGroupDivider,
   multiline,
 }: {
   label: string;
   value: string;
   showDivider: boolean;
+  showGroupDivider?: boolean;
   multiline?: boolean;
 }) {
   const { colors } = useTheme();
@@ -351,6 +364,10 @@ function InfoRow({
       style={[
         styles.infoRow,
         multiline && styles.infoRowMultiline,
+        showGroupDivider && {
+          ...styles.infoRowGroupDivider,
+          borderTopColor: colors.borderSubtle,
+        },
         showDivider && { borderTopWidth: 1, borderTopColor: colors.border },
       ]}
     >
@@ -438,6 +455,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: spacing[3],
+  },
+  infoRowGroupDivider: {
+    paddingTop: spacing[5],
+    borderTopWidth: 1,
   },
   infoRowMultiline: {
     flexDirection: 'column',
