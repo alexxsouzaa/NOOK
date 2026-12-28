@@ -297,7 +297,7 @@ export default function MeasurementDetailScreen() {
             <ListCard.Header>
               <SectionHeader
                 title="Informações do teste"
-                variant="bodySmall"
+                variant="body"
                 style={styles.infoHeader}
               />
             </ListCard.Header>
