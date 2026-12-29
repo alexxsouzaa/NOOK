@@ -256,7 +256,7 @@ function LimitsFormBody({
               <View style={{ flex: 1 }}>
                 <Input
                   label={`Ideal mín.${meta.unit ? ` (${meta.unit})` : ''}`}
-                  placeholder="—"
+                  placeholder="Insira valor"
                   value={current.min}
                   onChangeText={(v) => setField(key, 'min', v)}
                   keyboardType="numeric"
@@ -269,7 +269,7 @@ function LimitsFormBody({
               <View style={{ flex: 1 }}>
                 <Input
                   label={`Ideal máx.${meta.unit ? ` (${meta.unit})` : ''}`}
-                  placeholder="—"
+                  placeholder="Insira valor"
                   value={current.max}
                   onChangeText={(v) => setField(key, 'max', v)}
                   keyboardType="numeric"
