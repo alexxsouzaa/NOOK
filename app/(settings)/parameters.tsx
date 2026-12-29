@@ -210,12 +210,22 @@ function LimitsFormBody({
         />
       ) : null}
       {success ? (
-        <Alert
-          variant="success"
-          title="Limites salvos"
-          message="O novo intervalo já é usado nas avaliações deste aquário."
-          style={{ marginBottom: 12 }}
-        />
+        <>
+          <Alert
+            variant="success"
+            title="Limites salvos"
+            message="O novo intervalo já é usado nas avaliações deste aquário."
+            style={{ marginBottom: 12 }}
+          />
+          <Button
+            variant="ghost"
+            onPress={() => setSuccess(false)}
+            style={{ marginTop: 8, width: '100%' }}
+          >
+            <RotateLeft size={14} color={colors.primary} />
+            <Text color={colors.primary}>Fechar</Text>
+          </Button>
+        </>
       ) : null}
 
       {Object.entries(paramMeta).map(([key, meta]) => {
