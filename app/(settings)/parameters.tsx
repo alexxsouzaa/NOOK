@@ -114,6 +114,7 @@ function LimitsFormBody({
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const setField = (key: string, field: 'min' | 'max', value: string) => {
     setError(null);
@@ -121,6 +122,43 @@ function LimitsFormBody({
     setSuccess(false);
     setIsDirty(true);
     setForm((prev) => ({ ...prev, [key]: { ...prev[key], [field]: value } }));
+  };
+
+  const validateField = (key: string, field: 'min' | 'max', value: string): string | null => {
+    const entry = form[key];
+    if (!entry) return null;
+    const meta = paramMeta[key];
+    const num = value.trim() === '' ? null : Number(value);
+
+    if (num !== null && isNaN(num)) {
+      return `${meta.label}: valor ${field === 'min' ? 'mínimo' : 'máximo'} inválido.`;
+    }
+
+    const other = field === 'min' ? entry.max : entry.min;
+    const otherNum = other.trim() === '' ? null : Number(other);
+
+    if (field === 'min' && num !== null && otherNum !== null && num >= otherNum) {
+      return `${meta.label}: o mínimo deve ser menor que o máximo.`;
+    }
+    if (field === 'max' && otherNum !== null && num !== null && num <= otherNum) {
+      return `${meta.label}: o máximo deve ser maior que o mínimo.`;
+    }
+
+    return null;
+  };
+
+  const handleBlur = (key: string, field: 'min' | 'max', value: string) => {
+    const err = validateField(key, field, value);
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      const fieldKey = `${key}.${field}`;
+      if (err) {
+        next[fieldKey] = err;
+      } else {
+        delete next[fieldKey];
+      }
+      return next;
+    });
   };
 
   const buildOverrides = (): {
@@ -269,9 +307,10 @@ function LimitsFormBody({
                   placeholder="Insira valor"
                   value={current.min}
                   onChangeText={(v) => setField(key, 'min', v)}
+                  onBlur={() => handleBlur(key, 'min', current.min)}
                   keyboardType="numeric"
                   // Passa espaço para ativar borda vermelha sem exibir texto duplicado (erro já no Alert acima)
-                  error={isError ? ' ' : undefined}
+                  error={fieldErrors[`${key}.min`] ? ' ' : undefined}
                 />
               </View>
               <Text variant="bodySmall" color={colors.textMuted} style={styles.between}>
@@ -283,9 +322,10 @@ function LimitsFormBody({
                   placeholder="Insira valor"
                   value={current.max}
                   onChangeText={(v) => setField(key, 'max', v)}
+                  onBlur={() => handleBlur(key, 'max', current.max)}
                   keyboardType="numeric"
                   // Passa espaço para ativar borda vermelha sem exibir texto duplicado (erro já no Alert acima)
-                  error={isError ? ' ' : undefined}
+                  error={fieldErrors[`${key}.max`] ? ' ' : undefined}
                 />
               </View>
             </View>
