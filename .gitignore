@@ -44,3 +44,6 @@ yarn-error.*
 
 # generated analysis artifacts
 graphify-out/
+
+# Reverse engineering - APK analysis (DO NOT COMMIT)
+reverse-engineering/
