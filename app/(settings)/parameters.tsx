@@ -260,6 +260,7 @@ function LimitsFormBody({
                   value={current.min}
                   onChangeText={(v) => setField(key, 'min', v)}
                   keyboardType="numeric"
+                  // Passa espaço para ativar borda vermelha sem exibir texto duplicado (erro já no Alert acima)
                   error={isError ? ' ' : undefined}
                 />
               </View>
@@ -273,6 +274,7 @@ function LimitsFormBody({
                   value={current.max}
                   onChangeText={(v) => setField(key, 'max', v)}
                   keyboardType="numeric"
+                  // Passa espaço para ativar borda vermelha sem exibir texto duplicado (erro já no Alert acima)
                   error={isError ? ' ' : undefined}
                 />
               </View>
