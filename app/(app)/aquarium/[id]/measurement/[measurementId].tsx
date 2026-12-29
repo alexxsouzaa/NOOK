@@ -329,6 +329,7 @@ export default function MeasurementDetailScreen() {
                       showDivider={i > 0}
                       showGroupDivider={showGroupDivider}
                       multiline={row.multiline}
+                      isLast={i === rows.length - 1}
                     />
                   );
                 });
@@ -347,12 +348,14 @@ function InfoRow({
   showDivider,
   showGroupDivider,
   multiline,
+  isLast,
 }: {
   label: string;
   value: string;
   showDivider: boolean;
   showGroupDivider?: boolean;
   multiline?: boolean;
+  isLast?: boolean;
 }) {
   const { colors } = useTheme();
   const [expanded, setExpanded] = useState(false);
@@ -364,6 +367,7 @@ function InfoRow({
       style={[
         styles.infoRow,
         multiline && styles.infoRowMultiline,
+        isLast && { paddingBottom: 0 },
         showGroupDivider && {
           ...styles.infoRowGroupDivider,
           borderTopColor: colors.borderSubtle,
