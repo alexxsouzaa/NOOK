@@ -10,7 +10,7 @@ import { Alert } from '~/components/ui/Alert';
 import { Skeleton } from '~/components/ui/Skeleton';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { useTheme } from '~/theme/ThemeContext';
-import { radius } from '~/theme';
+import { radius, spacing } from '~/theme';
 import { defaultParameterLimits } from '~/types/measurement';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useSelectedAquarium } from '~/hooks/useSelectedAquarium';
@@ -397,40 +397,40 @@ export default function ParametrosScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    padding: 16,
-    paddingBottom: 40,
+    padding: spacing[4],
+    paddingBottom: spacing[10],
   },
   intro: {
-    marginBottom: 16,
+    marginBottom: spacing[4],
     lineHeight: 20,
   },
   selectorWrap: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 4,
+    paddingHorizontal: spacing[4],
+    paddingTop: spacing[3],
+    paddingBottom: spacing[1],
   },
   selector: {
-    gap: 8,
+    gap: spacing[2],
   },
   chip: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 9999,
+    paddingVertical: spacing[2],
+    paddingHorizontal: spacing[3],
+    borderRadius: radius.full,
     borderWidth: 1,
-    minHeight: 48,
+    minHeight: 44,
     justifyContent: 'center',
   },
   card: {
-    borderRadius: 16,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    padding: 14,
-    marginBottom: 12,
+    padding: spacing[3],
+    marginBottom: spacing[3],
   },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 10,
+    gap: spacing[2.5],
+    marginBottom: spacing[2.5],
   },
   icon: {
     width: 36,
@@ -445,16 +445,16 @@ const styles = StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: 8,
+    gap: spacing[2],
   },
   between: {
-    paddingBottom: 18,
+    paddingBottom: spacing[4],
   },
   footerNote: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    marginTop: 12,
+    gap: spacing[1.5],
+    marginTop: spacing[3],
   },
 });
