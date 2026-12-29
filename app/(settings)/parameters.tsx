@@ -113,11 +113,13 @@ function LimitsFormBody({
   const [error, setError] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
 
   const setField = (key: string, field: 'min' | 'max', value: string) => {
     setError(null);
     setErrorKey(null);
     setSuccess(false);
+    setIsDirty(true);
     setForm((prev) => ({ ...prev, [key]: { ...prev[key], [field]: value } }));
   };
 
@@ -168,6 +170,7 @@ function LimitsFormBody({
       setError(null);
       setErrorKey(null);
       setSuccess(true);
+      setIsDirty(false);
     } catch {
       setError('Não foi possível salvar os limites. Tente novamente.');
     }
@@ -180,6 +183,7 @@ function LimitsFormBody({
       setError(null);
       setErrorKey(null);
       setSuccess(true);
+      setIsDirty(false);
     } catch {
       setError('Não foi possível restaurar os padrões.');
     }
@@ -277,17 +281,23 @@ function LimitsFormBody({
         );
       })}
 
-      <View style={{ marginTop: 8 }}>
+      <View style={{ marginTop: spacing[2] }}>
         <Button
           onPress={handleSave}
           loading={saveMutation.isPending}
+          disabled={!isDirty}
           size="lg"
           style={{ width: '100%' }}
         >
           <Save size={18} color={colors.onPrimary} />
           <Text>Salvar limites</Text>
         </Button>
-        <Button onPress={handleReset} variant="ghost" style={{ marginTop: 8, width: '100%' }}>
+        {isDirty && (
+          <Text variant="caption" color={colors.textMuted} style={{ marginTop: spacing[1], textAlign: 'center' }}>
+            Alterações não salvas
+          </Text>
+        )}
+        <Button onPress={handleReset} variant="ghost" style={{ marginTop: spacing[2], width: '100%' }}>
           <RotateLeft size={16} color={colors.primary} />
           <Text color={colors.primary}>Restaurar padrões</Text>
         </Button>
