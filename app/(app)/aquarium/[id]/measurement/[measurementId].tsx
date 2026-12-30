@@ -25,7 +25,7 @@ import { useEffectiveLimits } from '~/hooks/useParameterLimits';
 import { evaluateAllParameters } from '~/utils/parameterRules';
 import type { Measurement, ParameterStatus } from '~/types/measurement';
 import type { AquariumType } from '~/types/aquarium';
-import { Flask } from 'reicon-react-native';
+import { Flask, Thermometer, Droplet, TestTube } from 'reicon-react-native';
 
 type ParamKey = 'temperature' | 'ph' | 'ammonia' | 'nitrite' | 'nitrate' | 'kh' | 'gh' | 'tds';
 
@@ -40,15 +40,18 @@ const PARAM_KEYS: ParamKey[] = [
   'tds',
 ];
 
-const PARAM_UI: Record<ParamKey, { label: string; unit: string }> = {
-  temperature: { label: 'Temperatura', unit: '°C' },
-  ph: { label: 'pH', unit: '' },
-  ammonia: { label: 'Amônia', unit: 'ppm' },
-  nitrite: { label: 'Nitrito', unit: 'ppm' },
-  nitrate: { label: 'Nitrato', unit: 'ppm' },
-  kh: { label: 'KH', unit: 'dKH' },
-  gh: { label: 'GH', unit: 'dGH' },
-  tds: { label: 'TDS', unit: 'ppm' },
+const PARAM_UI: Record<
+  ParamKey,
+  { label: string; unit: string; icon: React.ComponentType<{ size?: number; color?: string }> }
+> = {
+  temperature: { label: 'Temperatura', unit: '°C', icon: Thermometer },
+  ph: { label: 'pH', unit: '', icon: Flask },
+  ammonia: { label: 'Amônia', unit: 'ppm', icon: Droplet },
+  nitrite: { label: 'Nitrito', unit: 'ppm', icon: Droplet },
+  nitrate: { label: 'Nitrato', unit: 'ppm', icon: Droplet },
+  kh: { label: 'KH', unit: 'dKH', icon: TestTube },
+  gh: { label: 'GH', unit: 'dGH', icon: TestTube },
+  tds: { label: 'TDS', unit: 'ppm', icon: Droplet },
 };
 
 const AQUARIUM_TYPE_LABEL: Record<AquariumType, string> = {
@@ -262,6 +265,7 @@ export default function MeasurementDetailScreen() {
               const positionLabel =
                 side === 'high' ? ' Acima da faixa.' : side === 'low' ? ' Abaixo da faixa.' : '';
               const unitText = PARAM_UI[key].unit ? ` ${PARAM_UI[key].unit}` : '';
+              const Icon = PARAM_UI[key].icon;
 
               return (
                 <View
@@ -288,7 +292,8 @@ export default function MeasurementDetailScreen() {
                   >
                     <View style={styles.paramBlock}>
                       <View style={styles.paramHeadRow}>
-                        <Text variant="body" color={colors.textPrimary} style={styles.paramName}>
+                        <Icon size={14} color={colors.textSecondary} />
+                          <Text variant="body" color={colors.textPrimary} style={styles.paramName}>
                           {PARAM_UI[key].label}
                         </Text>
                         <Badge variant="subtle" size="sm">
@@ -473,6 +478,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing[1],
   },
   paramName: {
     fontWeight: typography.weights.semibold,
