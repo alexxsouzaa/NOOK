@@ -149,6 +149,14 @@ export default function MeasurementDetailScreen() {
     [measurement, statuses]
   );
 
+  const outOfRangeCount = useMemo(
+    () =>
+      measuredKeys.filter(
+        (k) => statuses[k] === 'warning' || statuses[k] === 'critical'
+      ).length,
+    [measuredKeys, statuses]
+  );
+
   if (isLoading) {
     return (
       <Screen padding={false} safeArea={false}>
@@ -211,7 +219,26 @@ export default function MeasurementDetailScreen() {
             Este teste não registrou parâmetros.
           </Text>
         ) : (
-          <View style={styles.measurementsGridWrap}>
+          <View>
+            <View style={styles.summaryWrap}>
+              <View style={styles.summaryItem}>
+                <Text variant="caption" color={colors.textMuted} style={styles.summaryLabel}>
+                  Parâmetros fora da faixa
+                </Text>
+                <Text variant="bodySmall" color={colors.danger} style={styles.summaryValue}>
+                  {outOfRangeCount}
+                </Text>
+              </View>
+              <View style={styles.summaryItem}>
+                <Text variant="caption" color={colors.textMuted} style={styles.summaryLabel}>
+                  Total de parâmetros
+                </Text>
+                <Text variant="bodySmall" color={colors.textPrimary} style={styles.summaryValue}>
+                  {measuredKeys.length}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.measurementsGridWrap}>
             {measuredKeys.map((key) => {
               const value = measurement[key] as number;
               const status = statuses[key] ?? 'no_data';
@@ -288,6 +315,7 @@ export default function MeasurementDetailScreen() {
                 </View>
               );
             })}
+          </View>
           </View>
         )}
 
@@ -419,6 +447,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing[3],
+  },
+  summaryWrap: {
+    flexDirection: 'row',
+    gap: spacing[4],
+    marginBottom: spacing[4],
+  },
+  summaryItem: {
+    flex: 1,
+    alignItems: 'flex-start',
+    gap: spacing[0.5],
+  },
+  summaryLabel: {
+    fontSize: typography.sizes.xs,
+    lineHeight: typography.lineHeights.tight,
+  },
+  summaryValue: {
+    fontSize: typography.sizes.md,
+    fontWeight: typography.weights.semibold,
   },
   gridCell: {
     minHeight: spacing[16],
