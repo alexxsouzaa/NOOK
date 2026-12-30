@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet, Alert as RNAlert } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '~/components/ui/Screen';
 import { TopBar } from '~/components/ui/TopBar';
@@ -10,7 +10,7 @@ import { Alert } from '~/components/ui/Alert';
 import { Skeleton } from '~/components/ui/Skeleton';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { useTheme } from '~/theme/ThemeContext';
-import { radius, spacing } from '~/theme';
+import { radius, spacing, typography } from '~/theme';
 import { defaultParameterLimits } from '~/types/measurement';
 import { useAquariums } from '~/hooks/useAquariums';
 import { useSelectedAquarium } from '~/hooks/useSelectedAquarium';
@@ -112,14 +112,14 @@ function LimitsFormBody({
   const [form, setForm] = useState<FormState>(() => initWithSaved(saved));
   const [error, setError] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const setField = (key: string, field: 'min' | 'max', value: string) => {
     setError(null);
     setErrorKey(null);
-    setSuccess(false);
+    setSuccessMessage(null);
     setIsDirty(true);
     setForm((prev) => ({ ...prev, [key]: { ...prev[key], [field]: value } }));
   };
@@ -207,30 +207,46 @@ function LimitsFormBody({
       await saveMutation.mutateAsync(overrides);
       setError(null);
       setErrorKey(null);
-      setSuccess(true);
+      setFieldErrors({});
+      setSuccessMessage('O novo intervalo já é usado nas avaliações deste aquário.');
       setIsDirty(false);
     } catch {
       setError('Não foi possível salvar os limites. Tente novamente.');
     }
   };
 
-  const handleReset = async () => {
-    try {
-      await saveMutation.mutateAsync({});
-      setForm(initWithSaved({}));
-      setError(null);
-      setErrorKey(null);
-      setSuccess(true);
-      setIsDirty(false);
-    } catch {
-      setError('Não foi possível restaurar os padrões.');
-    }
+  const handleReset = () => {
+    RNAlert.alert(
+      'Restaurar padrões',
+      'Isso remove os limites personalizados deste aquário e volta aos valores padrão. Deseja continuar?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Restaurar',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await saveMutation.mutateAsync({});
+              setForm(initWithSaved({}));
+              setFieldErrors({});
+              setError(null);
+              setErrorKey(null);
+              setSuccessMessage('Os limites voltaram aos valores padrão deste aquário.');
+              setIsDirty(false);
+            } catch {
+              setError('Não foi possível restaurar os padrões.');
+            }
+          },
+        },
+      ]
+    );
   };
 
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
       scrollEventThrottle={32}
+      keyboardShouldPersistTaps="handled"
       onScroll={({ nativeEvent }) => onScrollChange?.(nativeEvent.contentOffset.y > 0)}
       contentContainerStyle={styles.content}
     >
@@ -244,31 +260,32 @@ function LimitsFormBody({
           variant="danger"
           title="Revise a faixa"
           message={error}
-          style={{ marginBottom: 12 }}
+          style={styles.alertBlock}
         />
       ) : null}
-      {success ? (
-        <>
+      {successMessage ? (
+        <View style={styles.alertBlock}>
           <Alert
             variant="success"
-            title="Limites salvos"
-            message="O novo intervalo já é usado nas avaliações deste aquário."
-            style={{ marginBottom: 12 }}
+            title="Tudo certo"
+            message={successMessage}
           />
           <Button
             variant="ghost"
-            onPress={() => setSuccess(false)}
-            style={{ marginTop: 8, width: '100%' }}
+            size="sm"
+            onPress={() => setSuccessMessage(null)}
+            style={styles.dismissButton}
           >
-            <RotateLeft size={14} color={colors.primary} />
             <Text color={colors.primary}>Fechar</Text>
           </Button>
-        </>
+        </View>
       ) : null}
 
       {Object.entries(paramMeta).map(([key, meta]) => {
         const current = form[key];
         const isError = errorKey === key;
+        const defaultMin = defaultRange(key).min;
+        const defaultMax = defaultRange(key).max;
         return (
           <View
             key={key}
@@ -284,8 +301,8 @@ function LimitsFormBody({
               <View style={[styles.icon, { backgroundColor: colors.primarySubtle }]}>
                 <meta.icon size={18} color={colors.primaryDark} />
               </View>
-              <View style={styles.cardInfoCircle}>
-                <Text variant="body" color={colors.textPrimary} style={{ fontWeight: '600' }}>
+              <View style={styles.cardInfo}>
+                <Text variant="body" color={colors.textPrimary} style={styles.cardTitle}>
                   {meta.label}
                   {meta.unit ? (
                     <Text variant="caption" color={colors.textMuted}>
@@ -301,55 +318,64 @@ function LimitsFormBody({
             </View>
 
             <View style={styles.inputRow}>
-              <View style={{ flex: 1 }}>
+              <View style={styles.inputCol}>
                 <Input
-                  label={`Ideal mín.${meta.unit ? ` (${meta.unit})` : ''}`}
-                  placeholder="Insira valor"
+                  label={`Mínimo ideal${meta.unit ? ` (${meta.unit})` : ''}`}
+                  placeholder={defaultMin}
                   value={current.min}
                   onChangeText={(v) => setField(key, 'min', v)}
                   onBlur={() => handleBlur(key, 'min', current.min)}
                   keyboardType="numeric"
-                  // Passa espaço para ativar borda vermelha sem exibir texto duplicado (erro já no Alert acima)
+                  // Espaço ativa a borda de erro sem duplicar a mensagem (já exibida no Alert).
                   error={fieldErrors[`${key}.min`] ? ' ' : undefined}
                 />
               </View>
               <Text variant="bodySmall" color={colors.textMuted} style={styles.between}>
                 até
               </Text>
-              <View style={{ flex: 1 }}>
+              <View style={styles.inputCol}>
                 <Input
-                  label={`Ideal máx.${meta.unit ? ` (${meta.unit})` : ''}`}
-                  placeholder="Insira valor"
+                  label={`Máximo ideal${meta.unit ? ` (${meta.unit})` : ''}`}
+                  placeholder={defaultMax}
                   value={current.max}
                   onChangeText={(v) => setField(key, 'max', v)}
                   onBlur={() => handleBlur(key, 'max', current.max)}
                   keyboardType="numeric"
-                  // Passa espaço para ativar borda vermelha sem exibir texto duplicado (erro já no Alert acima)
+                  // Espaço ativa a borda de erro sem duplicar a mensagem (já exibida no Alert).
                   error={fieldErrors[`${key}.max`] ? ' ' : undefined}
                 />
               </View>
             </View>
+            <Text variant="caption" color={colors.textFaint} style={styles.defaultHint}>
+              Padrão: {defaultMin}–{defaultMax}
+              {meta.unit ? ` ${meta.unit}` : ''}
+            </Text>
           </View>
         );
       })}
 
-      <View style={{ marginTop: spacing[2] }}>
+      <View style={styles.actions}>
         <Button
           onPress={handleSave}
           loading={saveMutation.isPending}
-          disabled={!isDirty}
+          disabled={!isDirty || saveMutation.isPending}
           size="lg"
-          style={{ width: '100%' }}
+          style={styles.fullWidthButton}
         >
           <Save size={18} color={colors.onPrimary} />
           <Text>Salvar limites</Text>
         </Button>
-        {isDirty && (
-          <Text variant="caption" color={colors.textMuted} style={{ marginTop: spacing[1], textAlign: 'center' }}>
+        {isDirty ? (
+          <Text variant="caption" color={colors.textMuted} style={styles.dirtyHint}>
             Alterações não salvas
           </Text>
-        )}
-        <Button onPress={handleReset} variant="ghost" style={{ marginTop: spacing[2], width: '100%' }}>
+        ) : null}
+        <Button
+          onPress={handleReset}
+          variant="ghost"
+          disabled={saveMutation.isPending}
+          style={styles.fullWidthButton}
+        >
           <RotateLeft size={16} color={colors.primary} />
           <Text color={colors.primary}>Restaurar padrões</Text>
         </Button>
@@ -426,7 +452,14 @@ const styles = StyleSheet.create({
   },
   intro: {
     marginBottom: spacing[4],
-    lineHeight: 20,
+    lineHeight: typography.lineHeights.relaxed,
+  },
+  alertBlock: {
+    marginBottom: spacing[3],
+  },
+  dismissButton: {
+    alignSelf: 'flex-start',
+    marginTop: spacing[1],
   },
   card: {
     borderRadius: radius.xl,
@@ -447,16 +480,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardInfoCircle: {
+  cardInfo: {
     flex: 1,
+  },
+  cardTitle: {
+    fontWeight: typography.weights.semibold,
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: spacing[2],
   },
+  inputCol: {
+    flex: 1,
+  },
   between: {
     paddingBottom: spacing[4],
+  },
+  defaultHint: {
+    marginTop: -spacing[2],
+  },
+  actions: {
+    marginTop: spacing[2],
+    gap: spacing[2],
+  },
+  fullWidthButton: {
+    width: '100%',
+  },
+  dirtyHint: {
+    textAlign: 'center',
   },
   footerNote: {
     flexDirection: 'row',
