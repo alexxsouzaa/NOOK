@@ -398,7 +398,12 @@ export default function ParametrosScreen() {
 
   return (
     <Screen padding={false} safeArea={false}>
-      <TopBar title="Limites ideais" scrolled={scrolled} />
+      <TopBar
+        title="Limites ideais"
+        titleSize="lg"
+        subtitle={aquariums?.find((a) => a.id === activeId)?.name}
+        scrolled={scrolled}
+      />
 
       {loadingAquariums ? (
         <LimitsSkeleton />
