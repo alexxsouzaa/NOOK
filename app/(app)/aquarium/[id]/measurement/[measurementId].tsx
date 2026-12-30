@@ -278,7 +278,7 @@ export default function MeasurementDetailScreen() {
                           {trimNum(value)}
                         </Text>
                         {PARAM_UI[key].unit ? (
-                          <Text variant="bodySmall" color={colors.textPrimary} style={styles.unit}>
+                          <Text variant="bodySmall" color={colors.textSecondary} style={styles.unit}>
                             {PARAM_UI[key].unit}
                           </Text>
                         ) : null}
