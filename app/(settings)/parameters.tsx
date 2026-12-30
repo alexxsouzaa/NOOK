@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '~/components/ui/Screen';
 import { TopBar } from '~/components/ui/TopBar';
@@ -388,75 +388,32 @@ function LimitsForm({
 export default function ParametrosScreen() {
   const { colors } = useTheme();
   const { data: aquariums, isLoading: loadingAquariums } = useAquariums();
-  const { selectedId, setSelectedId } = useSelectedAquarium();
+  const { selectedId } = useSelectedAquarium();
   const { scrolled, setScrolled } = useTopBarScroll();
-
-  const activeId =
-    selectedId && aquariums?.some((a) => a.id === selectedId)
-      ? selectedId
-      : (aquariums?.[0]?.id ?? '');
 
   return (
     <Screen padding={false} safeArea={false}>
       <TopBar
         title="Limites ideais"
         titleSize="lg"
-        subtitle={aquariums?.find((a) => a.id === activeId)?.name}
         scrolled={scrolled}
       />
 
       {loadingAquariums ? (
         <LimitsSkeleton />
-      ) : !aquariums || aquariums.length === 0 ? (
+      ) : !selectedId ? (
         <EmptyState
           icon={<Drops size={48} color={colors.textMuted} />}
-          title="Nenhum aquário cadastrado"
-          message="Cadastre um aquário para configurar as faixas ideais de cada parâmetro."
+          title="Nenhum aquário selecionado"
+          message="Selecione um aquário na tela inicial para configurar as faixas ideais."
           action={
-            <Button onPress={() => router.push('/create-aquarium')}>
-              <Text>Criar aquário</Text>
+            <Button onPress={() => router.push('/(app)')}>
+              <Text>Ir para a tela inicial</Text>
             </Button>
           }
         />
       ) : (
-        <>
-          <View style={styles.selectorWrap}>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.selector}
-            >
-              {aquariums.map((aq) => {
-                const active = aq.id === activeId;
-                return (
-                  <TouchableOpacity
-                    key={aq.id}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    onPress={() => setSelectedId(aq.id)}
-                    style={[
-                      styles.chip,
-                      {
-                        backgroundColor: active ? colors.primary : colors.surface,
-                        borderColor: active ? colors.primary : colors.border,
-                      },
-                    ]}
-                  >
-                    <Text
-                      variant="bodySmall"
-                      color={active ? colors.onPrimary : colors.textSecondary}
-                      style={{ fontWeight: active ? '600' : '500' }}
-                    >
-                      {aq.name}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </View>
-
-          <LimitsForm key={activeId} aquariumId={activeId} onScrollChange={setScrolled} />
-        </>
+        <LimitsForm key={selectedId} aquariumId={selectedId} onScrollChange={setScrolled} />
       )}
     </Screen>
   );
@@ -470,22 +427,6 @@ const styles = StyleSheet.create({
   intro: {
     marginBottom: spacing[4],
     lineHeight: 20,
-  },
-  selectorWrap: {
-    paddingHorizontal: spacing[4],
-    paddingTop: spacing[3],
-    paddingBottom: spacing[1],
-  },
-  selector: {
-    gap: spacing[2],
-  },
-  chip: {
-    paddingVertical: spacing[2],
-    paddingHorizontal: spacing[3],
-    borderRadius: radius.full,
-    borderWidth: 1,
-    minHeight: 44,
-    justifyContent: 'center',
   },
   card: {
     borderRadius: radius.xl,
