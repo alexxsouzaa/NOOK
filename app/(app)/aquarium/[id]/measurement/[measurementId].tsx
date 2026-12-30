@@ -288,7 +288,7 @@ export default function MeasurementDetailScreen() {
                   >
                     <View style={styles.paramBlock}>
                       <View style={styles.paramHeadRow}>
-                        <Text variant="body" color={colors.textSecondary} style={styles.paramName}>
+                        <Text variant="body" color={colors.textPrimary} style={styles.paramName}>
                           {PARAM_UI[key].label}
                         </Text>
                         <Badge variant="subtle" size="sm">
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[10],
   },
   paramBlock: {
-    gap: spacing[2],
+    gap: spacing[3],
   },
   measurementsGridWrap: {
     flexDirection: 'row',
