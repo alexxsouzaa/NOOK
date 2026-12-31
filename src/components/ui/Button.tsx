@@ -10,17 +10,19 @@ import {
 } from 'react-native';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '~/lib/utils';
-import { TextClassContext, TextStyleContext } from './text-class-context';
+import { TextStyleContext } from './text-class-context';
 import { useTheme } from '~/theme/ThemeContext';
 import { radius } from '~/theme/radius';
 import { spacing } from '~/theme/spacing';
 import { typography } from '~/theme/typography';
 import type { ColorTheme } from '~/theme/colors';
 
-// Inspirado em @react-native-reusables/cli add button (cva + TextClassContext + Pressable).
-// Classes enxutas: sem breakpoints sm:, pseudo-classes active:/group-active:
-// nem sombras (inconsistentes no native). Tamanho, cor e feedback são garantidos
-// pelos estilos com tokens NOOK abaixo, que têm precedência sobre o className.
+// Inspirado em @react-native-reusables/cli add button (cva + variantes + Pressable).
+// As variantes cva continuam exportadas para compatibilidade, mas o Pressable não
+// recebe className: o react-native-css-interop substitui `style` quando é uma
+// função `({ pressed }) => ...` e há className no mesmo componente, além de não
+// aplicar de forma confiável as classes no Pressable no native. Tamanho, cor,
+// borda e feedback são garantidos por tokens NOOK via `style`.
 const buttonVariants = cva(
   cn(
     'group shrink-0 flex-row items-center justify-center gap-2 rounded-md',
@@ -174,7 +176,7 @@ type ButtonProps = React.ComponentProps<typeof Pressable> &
   };
 
 function Button({
-  className,
+  className: _className,
   variant,
   size,
   loading,
@@ -195,31 +197,28 @@ function Button({
   };
 
   return (
-    <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
-      <TextStyleContext.Provider value={textStyle}>
-        <Pressable
-          className={cn(buttonVariants({ variant, size }), isInactive && 'opacity-50', className)}
-          role="button"
-          disabled={isInactive}
-          accessibilityState={{ disabled: isInactive, busy: loading }}
-          style={({ pressed }) => [
-            styles.base,
-            styles[resolvedSize],
-            getVariantStyle(resolvedVariant, colors),
-            pressed && !isInactive ? getPressedStyle(resolvedVariant, colors) : null,
-            isInactive ? { opacity: 0.5 } : null,
-            style as StyleProp<ViewStyle>,
-          ]}
-          {...props}
-        >
-          {loading ? (
-            <ActivityIndicator color={isDarkFill ? colors.onPrimary : colors.textPrimary} />
-          ) : (
-            children
-          )}
-        </Pressable>
-      </TextStyleContext.Provider>
-    </TextClassContext.Provider>
+    <TextStyleContext.Provider value={textStyle}>
+      <Pressable
+        role="button"
+        disabled={isInactive}
+        accessibilityState={{ disabled: isInactive, busy: loading }}
+        style={({ pressed }) => [
+          styles.base,
+          styles[resolvedSize],
+          getVariantStyle(resolvedVariant, colors),
+          pressed && !isInactive ? getPressedStyle(resolvedVariant, colors) : null,
+          isInactive ? { opacity: 0.5 } : null,
+          style as StyleProp<ViewStyle>,
+        ]}
+        {...props}
+      >
+        {loading ? (
+          <ActivityIndicator color={isDarkFill ? colors.onPrimary : colors.textPrimary} />
+        ) : (
+          children
+        )}
+      </Pressable>
+    </TextStyleContext.Provider>
   );
 }
 
