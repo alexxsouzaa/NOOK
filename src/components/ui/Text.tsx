@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text as RNText, TextProps as RNTextProps, StyleSheet } from 'react-native';
 import { useTheme } from '~/theme/ThemeContext';
-import { TextClassContext } from './text-class-context';
+import { TextClassContext, TextStyleContext } from './text-class-context';
 import { cn } from '~/lib/utils';
 
 export type TextVariant =
@@ -118,13 +118,15 @@ function Text({
 }: AquaTextProps) {
   const { colors } = useTheme();
   const textClass = React.useContext(TextClassContext);
-  const resolvedColor = color ?? (textClass ? undefined : colors.textPrimary);
+  const textStyle = React.useContext(TextStyleContext);
+  const resolvedColor = color ?? textStyle?.color ?? (textClass ? undefined : colors.textPrimary);
 
   return (
     <RNText
       className={cn(textClass, className)}
       style={[
         styles[VARIANT_STYLE[variant]],
+        textStyle,
         resolvedColor ? { color: resolvedColor } : null,
         align ? { textAlign: align } : null,
         style,
