@@ -465,7 +465,6 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontSize: typography.sizes.xs,
-    lineHeight: typography.lineHeights.tight,
   },
   summaryValue: {
     fontSize: typography.sizes.md,

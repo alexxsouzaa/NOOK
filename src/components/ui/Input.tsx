@@ -22,6 +22,8 @@ function withAlpha(hex: string, alpha: number): string {
 interface InputProps extends TextInputProps {
   label?: string;
   error?: string;
+  /** Aplica a borda de erro sem renderizar a mensagem (útil quando o erro já é exibido em um Alert). */
+  errorBorderOnly?: boolean;
   hint?: string;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
@@ -29,7 +31,18 @@ interface InputProps extends TextInputProps {
 }
 
 export const Input = forwardRef<TextInput, InputProps>(function Input(
-  { label, error, hint, leftIcon, rightIcon, containerStyle, style, editable, ...props },
+  {
+    label,
+    error,
+    errorBorderOnly = false,
+    hint,
+    leftIcon,
+    rightIcon,
+    containerStyle,
+    style,
+    editable,
+    ...props
+  },
   ref
 ) {
   const { colors } = useTheme();
@@ -76,7 +89,7 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
           {hint}
         </Text>
       ) : null}
-      {error ? (
+      {error && !errorBorderOnly ? (
         <Text variant="caption" style={[styles.helper, { color: colors.danger }]}>
           {error}
         </Text>

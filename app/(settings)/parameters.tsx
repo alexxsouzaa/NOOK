@@ -74,24 +74,30 @@ function initWithSaved(saved: ParameterLimitsOverrides): FormState {
 function LimitsSkeleton() {
   const { colors } = useTheme();
   return (
-    <View style={{ padding: 16, gap: 12 }}>
-      <Skeleton width="85%" height={14} borderRadius={6} />
+    <View style={styles.skeletonWrap}>
+      <Skeleton width="85%" height={14} borderRadius={radius.sm} />
       {Array.from({ length: 4 }).map((_, i) => (
         <View
           key={i}
-          style={{
-            borderRadius: 12,
-            borderWidth: 1,
-            borderColor: colors.border,
-            padding: 14,
-            gap: 12,
-          }}
+          style={[
+            styles.card,
+            { borderColor: colors.border, backgroundColor: colors.surface },
+          ]}
         >
-          <Skeleton width="45%" height={16} borderRadius={6} />
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Skeleton width="45%" height={48} borderRadius={8} />
-            <Skeleton width="10%" height={48} borderRadius={8} />
-            <Skeleton width="45%" height={48} borderRadius={8} />
+          <View style={styles.cardHeader}>
+            <Skeleton width={36} height={36} borderRadius={radius.field} />
+            <View style={styles.cardInfo}>
+              <Skeleton width="45%" height={14} borderRadius={radius.sm} />
+            </View>
+          </View>
+          <View style={styles.inputRow}>
+            <View style={styles.inputCol}>
+              <Skeleton width="100%" height={42} borderRadius={radius.field} />
+            </View>
+            <Skeleton width={24} height={14} borderRadius={radius.sm} />
+            <View style={styles.inputCol}>
+              <Skeleton width="100%" height={42} borderRadius={radius.field} />
+            </View>
           </View>
         </View>
       ))}
@@ -326,8 +332,9 @@ function LimitsFormBody({
                   onChangeText={(v) => setField(key, 'min', v)}
                   onBlur={() => handleBlur(key, 'min', current.min)}
                   keyboardType="numeric"
-                  // Espaço ativa a borda de erro sem duplicar a mensagem (já exibida no Alert).
-                  error={fieldErrors[`${key}.min`] ? ' ' : undefined}
+                  error={fieldErrors[`${key}.min`]}
+                  errorBorderOnly
+                  containerStyle={styles.inputContainer}
                 />
               </View>
               <Text variant="bodySmall" color={colors.textMuted} style={styles.between}>
@@ -341,8 +348,9 @@ function LimitsFormBody({
                   onChangeText={(v) => setField(key, 'max', v)}
                   onBlur={() => handleBlur(key, 'max', current.max)}
                   keyboardType="numeric"
-                  // Espaço ativa a borda de erro sem duplicar a mensagem (já exibida no Alert).
-                  error={fieldErrors[`${key}.max`] ? ' ' : undefined}
+                  error={fieldErrors[`${key}.max`]}
+                  errorBorderOnly
+                  containerStyle={styles.inputContainer}
                 />
               </View>
             </View>
@@ -450,9 +458,12 @@ const styles = StyleSheet.create({
     padding: spacing[4],
     paddingBottom: spacing[10],
   },
+  skeletonWrap: {
+    padding: spacing[4],
+    gap: spacing[3],
+  },
   intro: {
     marginBottom: spacing[4],
-    lineHeight: typography.lineHeights.relaxed,
   },
   alertBlock: {
     marginBottom: spacing[3],
@@ -494,11 +505,14 @@ const styles = StyleSheet.create({
   inputCol: {
     flex: 1,
   },
+  inputContainer: {
+    marginBottom: 0,
+  },
   between: {
-    paddingBottom: spacing[4],
+    paddingBottom: spacing[3],
   },
   defaultHint: {
-    marginTop: -spacing[2],
+    marginTop: spacing[2],
   },
   actions: {
     marginTop: spacing[2],
